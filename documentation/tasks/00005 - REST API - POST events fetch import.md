@@ -306,8 +306,8 @@ export class ImportRunningError extends Error {}
 import { hasValidToken } from "@/lib/auth";
 import { importEvents, ImportRunningError } from "@/lib/import/import-events";
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
+// No `dynamic` / `runtime` exports: removed with Cache Components in Next 16 (see task 00002).
+// POST handlers are never prerendered, and the default runtime is already Node.js (needed by `pg` and `fs`).
 export const maxDuration = 300; // seconds
 
 export async function POST(request: Request) {

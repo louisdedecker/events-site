@@ -234,8 +234,9 @@ import type { NextRequest } from "next/server";
 import { getEvents } from "@/lib/events/get-events";
 import { sanitize } from "@/lib/events/params";
 
-export const dynamic = "force-dynamic"; // query the database on each request
-export const runtime = "nodejs";        // the `pg` driver needs Node, not the Edge runtime
+// No `export const dynamic` / `export const runtime` here: Next 16 with Cache Components (on by default)
+// removed them and fails the build if they're present (see task 00002). Reading `request.nextUrl.searchParams`
+// is request data, which already makes this handler run on every request, on Node.js (needed by `pg`).
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -253,8 +254,10 @@ export async function GET(request: NextRequest) {
 }
 ```
 
-> Why `dynamic = "force-dynamic"`: without it, Next.js may try to render a GET route **once at build time** and serve
-> that frozen result (and at build time there is no database).
+> Why this matters: Next.js **prerenders** a GET route at build time when it doesn't read any request data, and serves
+> that frozen result (and at build time there is no database). This handler reads the query string, so it is dynamic.
+> A GET handler that reads nothing from the request must call `await connection()` (from `next/server`) first, like
+> `/api/health` in task 00002. (Older Next.js versions used `export const dynamic = "force-dynamic"` for this.)
 
 ### Tests
 

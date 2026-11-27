@@ -21,6 +21,7 @@ Every task below has its own document in this folder. Do them in order: each one
 |------|----------|------------|
 | Nightly PostgreSQL backups on Coolify, before the first real user | `LATER - postgresql backups on coolify.md` | 00003 |
 | MCP server in the same Next.js app (`/api/mcp`) | `LATER - MCP server.md` | 00006 |
+| Choose a project name (all name ideas collected) | `LATER - project name.md` | – |
 
 ---
 

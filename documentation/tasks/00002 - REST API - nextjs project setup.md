@@ -116,12 +116,20 @@ scp "vps:/path/to/n8n/shared/scraped-events-*.json" ./data/shared/
 `src/app/api/health/route.ts`:
 
 ```ts
-export const dynamic = "force-dynamic"; // never cache this at build time
+import { connection } from "next/server";
 
-export function GET() {
+export async function GET() {
+  await connection(); // wait for a real request: never prerender this at build time
   return Response.json({ ok: true, time: new Date().toISOString() });
 }
 ```
+
+> **Next 16 change.** `create-next-app` now turns on **Cache Components** (`cacheComponents: true` in
+> `next.config.ts`). With it, a GET handler that reads nothing from the request is **prerendered at build time**, so
+> `time` would be frozen at the build date. The old fix, `export const dynamic = "force-dynamic"`, was **removed**
+> (the build fails if it's there), and so was `export const runtime`. The new way is `await connection()`: "stop
+> prerendering here, wait for a request". `npm run build` shows the result: `ƒ /api/health` (dynamic) instead of
+> `○` (static).
 
 Check it: `npm run dev`, then `curl http://localhost:3000/api/health`.
 
@@ -131,17 +139,43 @@ returns a `Response`. These are standard Web API objects, not Next.js-specific o
 ### 7. Unit tests
 
 ```bash
-npm i -D vitest
+npm i -D vitest "@types/node@^22"
 ```
 
-`package.json` → `"test": "vitest"`. We'll write tests for the file-reading logic in task 00005 and the JSON mapping in task 00006. That logic is plain
+(`@types/node` goes from the template's `^20` to `^22`: it matches our Node version, and vitest refuses the old one.)
+
+Scripts in `package.json`:
+
+| Script | Command | Why |
+|---|---|---|
+| `test` | `vitest run` | run once and exit (what CI and the checklist need) |
+| `test:watch` | `vitest` | re-run tests on every save while you code |
+| `typecheck` | `next typegen && tsc --noEmit` | Next generates global types such as `LayoutProps` into `.next/`; without `typegen`, a plain `tsc` on a fresh clone fails |
+
+`vitest.config.mts` repeats the `@/*` alias from `tsconfig.json` so tests can `import … from "@/lib/env"` (`.mts` because
+the project isn't `"type": "module"`). A first test, `src/lib/env.test.ts`, checks `env.ts` with `vi.stubEnv`. We'll write tests for the file-reading logic in task 00005 and the JSON mapping in task 00006. That logic is plain
 TypeScript and doesn't need a running server.
 
 ---
 
 ## Done when
 
-- [ ] `npm run dev` works and `GET /api/health` answers `200 { ok: true }`
-- [ ] `src/types/events-entities.ts` is present
-- [ ] `.env.example` is committed, `.env.local` is ignored by git
-- [ ] `npm run lint`, `npx tsc --noEmit` and `npm test` pass
+- [x] `npm run dev` works and `GET /api/health` answers `200 { ok: true }`
+- [x] `src/types/events-entities.ts` is present
+- [x] `.env.example` is committed, `.env.local` is ignored by git
+- [x] `npm run lint`, `npm run typecheck` and `npm test` pass (plus `npm run build`)
+
+---
+
+## What was done (2026-11-28)
+
+- `create-next-app` refused the non-empty folder, so the app was created in a temp folder and copied here
+  (without its `.git`, and without touching `CLAUDE.md`). Versions: **Next 16.4.6**, React 19.3, Tailwind 4.3,
+  TypeScript 5, Vitest 5.
+- `create-next-app` also added `AGENTS.md`: Next.js's notes for AI agents ("read the docs bundled in
+  `node_modules/next/dist/docs/`, this Next.js is newer than your training"). `next dev` re-adds it, so it's committed.
+- `.gitignore`: `.env*` already ignored everything, so `!.env.example` was added to commit the template, plus `/data`.
+- `.env.local` was created from `.env.example` (fake values; set a real token in task 00005).
+- `data/shared/` exists but is empty: step 5 (copy JSON files from the VPS) is for you to do, it needs your SSH access.
+- Because of the Next 16 change above, the route samples in task 00005 and task 00006 were updated: no more
+  `export const dynamic` / `export const runtime`.

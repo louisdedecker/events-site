@@ -1,33 +1,61 @@
 # Foreword
 The purpose of this project is for me to learn and observe what you do 
-I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a document inside ./documentaion/tasks with files named with (timestamp: yyyymmddhhmmss - [task name].md ) in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
+I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a document inside ./documentation/tasks in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
 
+# tasks
 
+## task documents
+- stored in `documentation/tasks/`
+- planned tasks are named with an incremental 5-digit number, no dates: `00001 - [task name].md`, `00002 - [task name].md`, …
+  - a new planned task takes the highest existing number + 1
+  - refer to another task by its number: "task 00003"
+- tasks not planned yet (for later) do **not** use the incremental number system: `LATER - [task name].md`
+  - when a later task gets planned, rename it with the next free number and drop `LATER`
+- `00001 - REST API - overview.md` lists the REST API tasks in order of work, and the later tasks
+
+## task log
+- whenever I ask Claude Code to perform a task, it adds **one entry** to `documentation/tasks/tasks_log.md`
+  (newest at the bottom):
+  - timestamp (`yyyy-mm-dd hh:mm`) and task title
+  - a link to the task `.md` file when there is one
+  - when there is no task `.md` file: a short explanation of what was done, **2 lines max**
+- format (example entries):
+  ```
+  - 2026-11-28 00:40 · Rename task files to incremental numbers · [00001 - REST API - overview.md](00001%20-%20REST%20API%20-%20overview.md)
+  - 2026-11-28 00:45 · Add task log rule to CLAUDE.md
+    Added the "# tasks" section to CLAUDE.md and created this log file.
+  ```
 
 read documentation /Users/louisdedecker/Documents/development/projects/20260611 scraper - events - api/documentation/events-documentation
 
-# This project has 2 parts
+# About this project
+This project has multiple parts
 
-## REST api part
-- tech: next.js ? : confirm
+## REST api
+Decisions D1–D6 agreed on 2026-11-28; task order in `documentation/tasks/00001 - REST API - overview.md`.
 
+- tech (D1): **one Next.js app** for both the API (Route Handlers in `src/app/api/`) and the website
 - this project will be hosted on the same VPS as the n8N that scraped data
-- create api : 
-  - GET /events/
+- create api (D2: every endpoint is under `/api`, because `/events` is the website page):
+  - `GET /api/events`
     - params:
       - venue
-      - language
-    - returns the data from the json files (reads them on the disk)
-    - suggest how to avoid people abusing from the api ? throttling too many calls from same ip?
-  - POST/PUT (you tell me ) /events/fetch
-    - auth token (hardcoded in .env file)
-    - what it does is reading the scraped json files and put them all in a postgresql database
-- postgresql database
+      - language (fallback en → fr → nl per event)
+    - (D5) reads **PostgreSQL**, never the json files: the DB is the single source of truth for the API, the website
+      and the MCP server planned later
+    - returns the same JSON shape as the n8n endpoint `GET /webhook/scraper/events` (bare array of `Event`)
+    - abuse protection (D6): rate limit per IP in Coolify's proxy (Traefik) + in-app limiter (JSON `429`) + `Cache-Control`
+  - `POST /api/events/fetch` (D3: POST, it's a command, not "store this resource")
+    - auth token (`EVENTS_FETCH_TOKEN` in `.env`, sent as `Authorization: Bearer …`)
+    - reads the scraped json files and upserts them all into the postgresql database, in one transaction
+    - the **only** code that reads the json files; called by n8n at the end of the scrape loop
+- postgresql database, accessed with **Drizzle ORM** on top of `pg` (D4); migrations are generated `.sql` files, committed
   - explain how to setup it
   - create documentation file explaining the table structure based on the scraped json file structure
   
 
-## website that consumes the data
+## user-facing website
+consumes the data
 features
 - list of events with filters
 - if unauthenticated users: consult the list
@@ -40,8 +68,18 @@ features
     - dislike button
     - will attend button
 
+## MCP
+- an mcp that will let users perform similar actions as the user-facing website
+
+# Tech
 
 ## tech stack
 - next js
 - typescript
+- postgresql (stores the scraped events for search/filter, and the users' likes / dislikes / attendance)
 
+## hosting
+- the VPS is managed with **Coolify v4.7.9** (self-hosted PaaS): apps, databases and n8n are Coolify resources (Docker containers)
+- Coolify's built-in reverse proxy handles domains and HTTPS (Let's Encrypt); don't plan a separate nginx
+- PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed
+- dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see `documentation/tasks/00003 - REST API - postgresql setup.md`

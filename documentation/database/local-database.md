@@ -100,7 +100,9 @@ You only edit `docker-compose.yml` to change the setup itself (e.g. adding pgAdm
 | `docker compose down` | delete the container, **data kept** in the volume |
 | `docker compose down -v` | ⚠️ delete the container **and the volume: all data is lost** |
 
-## 4. Connecting a GUI (DBeaver)
+## 4. Connecting a GUI (DBeaver, Drizzle Studio)
+
+### DBeaver
 
 **Database → New Database Connection → PostgreSQL**:
 
@@ -113,6 +115,34 @@ You only edit `docker-compose.yml` to change the setup itself (e.g. adding pgAdm
 
 **Test Connection** (download the driver the first time) → **Finish**. Name it `bel-events (local)`.
 Why DBeaver and not Drizzle Studio or pgAdmin: task 00003, section "Which tool to look at the data".
+
+### Drizzle Studio (quick look, nothing to install)
+
+```bash
+npm run db:up        # local Postgres running (skip if it already is)
+npm run db:studio    # = drizzle-kit studio
+```
+
+It prints a URL: open **`https://local.drizzle.studio`** in the browser. The page is served from drizzle.studio, but
+it talks to a small server running on your Mac, so your data stays on your machine. Keep the terminal open while you
+use it, `Ctrl+C` to stop.
+
+How it knows what to connect to: `drizzle-kit` reads `drizzle.config.ts`, which loads `.env.local` (like `next dev`)
+to get `DATABASE_URL`, and reads `src/db/schema.ts` to know the tables and how they relate.
+
+What you can do:
+- **browse tables**: pick one in the sidebar; filter, sort, expand JSONB columns (e.g. `sessions.prices`)
+- **edit data**: add / change / delete rows, written **straight to the database**: be careful
+- **SQL console**: a basic SQL tab for quick queries (no autocomplete)
+
+| Problem | Fix |
+|---|---|
+| page stays blank / can't connect | Safari and Brave sometimes block an https page from talking to a server on your Mac: use Chrome or Firefox, or turn off Brave Shields for that page |
+| `Missing environment variable DATABASE_URL` | `.env.local` is missing or doesn't set `DATABASE_URL` (see `.env.example`) |
+| connection refused | the Docker database isn't running: `npm run db:up` |
+
+⚠️ **Local database only.** Studio connects to whatever `DATABASE_URL` points at, and it can edit rows. For prod,
+use the read-only user over the SSH tunnel with DBeaver. Comparison with pgAdmin / DBeaver: task 00010, step 1.
 
 ## 5. Starting from scratch
 

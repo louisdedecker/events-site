@@ -8,7 +8,7 @@ task documents (`../tasks/`).
 
 | Document | Content | Status |
 |---|---|---|
-| [`local-database.md`](local-database.md) | the dev database on the Mac (Docker): ports, daily commands, DBeaver, reset, troubleshooting | ✅ |
+| [`local-database.md`](local-database.md) | the dev database on the Mac (Docker): ports, daily commands, DBeaver, Drizzle Studio, reset, troubleshooting | ✅ |
 | [`schema.md`](schema.md) | table structure, based on the scraped JSON format: every table, column, key and index, why, example queries | ✅ |
 
 ## Quick facts
@@ -19,7 +19,7 @@ task documents (`../tasks/`).
 | Address | `localhost:5434` | internal Docker network only, never public |
 | Database / user | `bel_events` / `bel_events` (tests: `bel_events_test`) | `bel_events` / `bel_events` (+ read-only `bel_events_dev_ro`) |
 | Structure changes | `npm run db:generate` → `npm run db:migrate` | migrations run by the deploy (tasks 00008, 00009) |
-| GUI | DBeaver on `localhost:5434` | DBeaver over SSH, read-only user |
+| GUI | DBeaver on `localhost:5434`, Drizzle Studio (`npm run db:studio`) | DBeaver over SSH, read-only user |
 
 Code: `src/db/index.ts` (connection pool), `src/db/schema.ts` (tables), `drizzle.config.ts` (drizzle-kit),
 `drizzle/` (generated migrations, committed).

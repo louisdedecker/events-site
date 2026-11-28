@@ -57,3 +57,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 10:05 · Execute task 00006: GET /api/events (reads PostgreSQL, language fallback per event, current events only) · [00006 - REST API - GET events endpoint.md](00006%20-%20REST%20API%20-%20GET%20events%20endpoint.md)
 - 2026-11-28 10:06 · Document EVENTS_DATA_DIR (where the import reads the JSON files, locally and on the server) in task 00005 · [00005 - REST API - POST events fetch import.md](00005%20-%20REST%20API%20-%20POST%20events%20fetch%20import.md)
 - 2026-11-28 10:21 · Rename task 00007 (abuse protection) to LATER and update references · [LATER - abuse protection.md](LATER%20-%20abuse%20protection.md)
+- 2026-11-28 10:27 · Document Drizzle Studio in local-database.md
+  Added a "Drizzle Studio" subsection to section 4 (how to start it, what it does, gotchas) and updated the database README.

@@ -23,6 +23,7 @@ Every task below has its own document in this folder. Do them in order: each one
 | Protect the API against abuse (rate limiting, caching) | `LATER - abuse protection.md` | 00006 |
 | MCP server in the same Next.js app (`/api/mcp`) | `LATER - MCP server.md` | 00006 |
 | Choose the final project name (working name `bel-events`, all ideas collected) | `LATER - project name.md` | – |
+| Bruno collection for the API (replaces the binary Paw file) | `LATER - bruno collection.md` | 00006 |
 
 ---
 

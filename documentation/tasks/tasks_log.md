@@ -74,3 +74,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Every new or changed API endpoint must be documented in documentation/api-endpoints.md (path, params, response, curl example).
 - 2026-11-28 11:00 · Document existing API endpoints in documentation/api-endpoints.md
   GET /api/health, GET /api/events, POST /api/events/fetch: route file, auth, params, responses, curl examples.
+- 2026-11-28 11:05 · Create later task: Bruno collection for the API · [LATER - bruno collection.md](LATER%20-%20bruno%20collection.md)

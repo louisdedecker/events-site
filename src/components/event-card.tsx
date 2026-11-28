@@ -1,6 +1,11 @@
 // One event in the /events list (task 00011). A Server Component (no "use client"): just markup.
 import type { Event } from "@/types/events-entities";
 
+/** YouTube search for the event title, e.g. "Arctic Monkeys" → …/results?search_query=Arctic%20Monkeys */
+export function youtubeSearchUrl(title: string): string {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
+}
+
 export function EventCard({ event, language }: { event: Event; language: string }) {
   const first = event.sessions[0];
   // first.date is "YYYY-MM-DD": parse it as noon UTC so the day never shifts with the server's time zone
@@ -41,6 +46,18 @@ export function EventCard({ event, language }: { event: Event; language: string 
         <p className="text-sm text-zinc-500">
           {event.location.venue}, {event.location.city}
         </p>
+        {/* concerts only (CLAUDE.md "user-facing website"): listen to the artist before buying a ticket */}
+        {event.category === "concert" && (
+          <a
+            href={youtubeSearchUrl(event.title)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Play ${event.title} on YouTube`}
+            className="mt-2 inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700"
+          >
+            <span aria-hidden="true">▶</span> Play
+          </a>
+        )}
       </div>
     </li>
   );

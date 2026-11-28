@@ -79,3 +79,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 11:13 · Website event card: tapping the thumbnail opens the event link
   Wrapped the thumbnail in the same link as the title (src/components/event-card.tsx), hidden from keyboard/screen readers.
 - 2026-11-28 11:16 · Execute task 00012: website - results per page · [00012 - website - results per page.md](00012%20-%20website%20-%20results%20per%20page.md)
+- 2026-11-28 11:16 · Website event card: play button that opens a YouTube search for the event title
+  Concert cards only (per CLAUDE.md): red "▶ Play" link to youtube.com/results?search_query=<title>, in src/components/event-card.tsx (+ test).

@@ -1,5 +1,6 @@
 // One event in the /events list (task 00011). A Server Component (no "use client"): just markup.
-import Link from "next/link";
+// Only the ⓘ button inside it is a Client Component (event-info-button.tsx).
+import { EventInfoButton } from "@/components/event-info-button";
 import type { Event } from "@/types/events-entities";
 
 /** YouTube search for the event title, e.g. "Arctic Monkeys" → …/results?search_query=Arctic%20Monkeys */
@@ -65,18 +66,9 @@ export function EventCard({ event, language }: { event: Event; language: string 
           </a>
         )}
       </div>
-      {/* ⓘ on the far right (the text column above is flex-1). A link to /events/<id>: from here Next.js intercepts it
-          and shows the details in an overlay above the list (task 00014). scroll={false}: stay where you are;
-          prefetch={false}: query PostgreSQL only on tap, not for every ⓘ that scrolls into view */}
-      <Link
-        href={eventDetailHref(event.id, language)}
-        scroll={false}
-        prefetch={false}
-        aria-label={`Details of ${event.title}`}
-        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-semibold text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
-      >
-        <span aria-hidden="true">i</span>
-      </Link>
+      {/* ⓘ on the far right (the text column above is flex-1): opens the details in an overlay above the list
+          (task 00014). A client button, not a link: see event-info-button.tsx (task 00015) */}
+      <EventInfoButton href={eventDetailHref(event.id, language)} title={event.title} />
     </li>
   );
 }

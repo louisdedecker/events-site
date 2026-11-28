@@ -92,3 +92,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Moved the product sections of CLAUDE.md to documentation/specs/ (api, website, mobile app); CLAUDE.md now points to them.
 - 2026-11-28 23:53 · CLAUDE.md: About this project on top, uppercase H1 titles
   Moved "# ABOUT THIS PROJECT" to the top of CLAUDE.md and wrote every level-1 heading in capitals.
+- 2026-11-28 23:59 · Task 00015: website - compact filters and info button · [00015 - website - compact filters and info button.md](00015%20-%20website%20-%20compact%20filters%20and%20info%20button.md)

@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import type { Event } from "@/types/events-entities";
+import { filterEvents, fold } from "./filter-events";
+
+// Minimal events: only the fields filterEvents looks at matter.
+const make = (id: string, category: Event["category"], title: string, extra: Partial<Event> = {}) =>
+  ({
+    id,
+    category,
+    title,
+    url: `https://example.com/${id}`,
+    location: { venue: "Venue", city: "Brussels" },
+    sessions: [{ start: "2026-12-01", date: "2026-12-01", status: "available" }],
+    ...extra,
+  }) as Event;
+
+const events = [
+  make("a", "concert", "Björk", { tags: ["Electronic"] }),
+  make("b", "theatre", "Le Théâtre des Rêves", { description: "Une pièce à Bruxelles" }),
+  make("c", "concert", "Jazz Night", { subtitle: "Brussels Big Band" }),
+];
+const ids = (list: Event[]) => list.map((e) => e.id);
+
+describe("fold", () => {
+  it("lowercases and removes accents", () => {
+    expect(fold("Théâtre")).toBe("theatre");
+    expect(fold("BJÖRK")).toBe("bjork");
+  });
+});
+
+describe("filterEvents", () => {
+  it("no filters → same array", () => {
+    expect(filterEvents(events, {})).toBe(events);
+  });
+
+  it("filters on category", () => {
+    expect(ids(filterEvents(events, { category: "concert" }))).toEqual(["a", "c"]);
+  });
+
+  it("search ignores case and accents", () => {
+    expect(ids(filterEvents(events, { q: "theatre" }))).toEqual(["b"]);
+    expect(ids(filterEvents(events, { q: "bjork" }))).toEqual(["a"]);
+  });
+
+  it("searches subtitle, description and tags too", () => {
+    expect(ids(filterEvents(events, { q: "electronic" }))).toEqual(["a"]);
+    expect(ids(filterEvents(events, { q: "bruxelles" }))).toEqual(["b"]);
+  });
+
+  it("every word must appear, in any order", () => {
+    expect(ids(filterEvents(events, { q: "band jazz" }))).toEqual(["c"]);
+    expect(ids(filterEvents(events, { q: "jazz bjork" }))).toEqual([]);
+  });
+
+  it("combines category and search", () => {
+    expect(ids(filterEvents(events, { category: "theatre", q: "jazz" }))).toEqual([]);
+  });
+});

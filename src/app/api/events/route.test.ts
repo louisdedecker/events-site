@@ -32,4 +32,15 @@ describe("GET /api/events", () => {
   it("?venue=../x gives []", async () => {
     expect(await (await get("?venue=../x")).json()).toEqual([]);
   });
+
+  it("?category=exhibition keeps only exhibitions, ?category=nope is ignored", async () => {
+    const body = await (await get("?category=exhibition")).json();
+    expect(body.map((e: { category: string }) => e.category)).toEqual(["exhibition"]);
+    expect(await (await get("?category=nope")).json()).toHaveLength(4);
+  });
+
+  it("?q= searches the text, ignoring case", async () => {
+    const body = await (await get("?q=JAZZ")).json();
+    expect(body.map((e: { title: string }) => e.title)).toEqual(["Jazz Night"]);
+  });
 });

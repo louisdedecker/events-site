@@ -1,0 +1,43 @@
+// One event in the /events list (task 00011). A Server Component (no "use client"): just markup.
+import type { Event } from "@/types/events-entities";
+
+export function EventCard({ event, language }: { event: Event; language: string }) {
+  const first = event.sessions[0];
+  // first.date is "YYYY-MM-DD": parse it as noon UTC so the day never shifts with the server's time zone
+  const date = new Intl.DateTimeFormat(`${language}-BE`, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${first.date}T12:00:00Z`));
+  const more = event.sessions.length > 1 ? ` (+${event.sessions.length - 1} dates)` : "";
+  const image = event.thumbnail ?? event.image;
+
+  return (
+    <li className="flex gap-4 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+      {image ? (
+        // next/image would need every venue's image domain in next.config.ts (task 00011, decision 6)
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded object-cover" />
+      ) : (
+        <div className="h-24 w-24 shrink-0 rounded bg-zinc-100 dark:bg-zinc-900" />
+      )}
+      <div className="min-w-0">
+        <p className="text-sm text-zinc-500">
+          {date}
+          {first.time && ` ${first.time}`}
+          {more} · {event.category}
+        </p>
+        <h2 className="font-semibold">
+          <a href={event.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+            {event.title}
+          </a>
+        </h2>
+        {event.subtitle && <p className="text-sm">{event.subtitle}</p>}
+        <p className="text-sm text-zinc-500">
+          {event.location.venue}, {event.location.city}
+        </p>
+      </div>
+    </li>
+  );
+}

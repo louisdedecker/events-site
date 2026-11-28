@@ -1,6 +1,6 @@
 # 00011 - setup website: display items
 
-> **Status: planned on 2026-11-28, not started.**
+> **Status: done on 2026-11-28.** See "How it went" at the bottom for what differs from the plan.
 > Depends on task 00006 (`getEvents()` exists and reads PostgreSQL) and on at least one import (task 00005), so the
 > tables have data.
 
@@ -369,3 +369,29 @@ And in `layout.tsx`: `title: "bel-events"` instead of "Create Next App" (the fin
    GraphQL API? A GraphQL endpoint (e.g. `/api/graphql` with GraphQL Yoga) is possible, but it would be a second API
    next to the REST one, for the same data; I'd only add it if a client needs it.
 2. **Default language** of the page: `en` (like the API), or detect it from the browser (`Accept-Language`)?
+
+---
+
+## How it went (2026-11-28)
+
+Built as planned (steps 1–8). Checks (step 9): `npm test` (57 tests), `typecheck`, `lint` and `npm run build` are
+green. The build output shows `◐ /events` (**Partial Prerender**): the static shell is prerendered, the
+`<Suspense>` part is streamed per request, which is decision 7 working. Against the dev database (888 events,
+9 venues): `/` redirects (307) to `/events`, each filter narrows the list, `?q=theatre` finds `théâtre`,
+`Théâtre` and `amphithéâtres`, a nonsense search shows "No events match these filters.", and
+`?category=&venue=&q=` (an empty form submit) shows everything.
+
+Small differences from the sample code:
+
+- **Date on the card**: `new Date("2026-12-03")` is midnight **UTC**, which a server in a time zone west of UTC
+  would show as the day before. The card parses `${date}T12:00:00Z` and formats with `timeZone: "UTC"`, so the day
+  never shifts. It also shows the start time when known (`Wed 3 Dec 20:00`).
+- **Page title**: `layout.tsx` uses a title template, `{ default: "bel-events", template: "%s · bel-events" }`, so
+  `/events` is titled "Events · bel-events".
+- `filterEvents()` returns the **same array** (no copy) when there's no filter.
+- Only `public/next.svg` and `public/vercel.svg` were deleted (as planned); `file.svg`, `globe.svg`, `window.svg`
+  are also unused create-next-app leftovers and can go whenever.
+
+Open questions above are still open; the page defaults to `en`, like the API. Not checked by hand here: the
+browser-only items of step 9 (back button, JavaScript disabled); they follow from the plain `<form method="get">`.
+

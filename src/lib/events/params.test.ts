@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLanguage, sanitize } from "./params";
+import { parseCategory, parseLanguage, parseSearch, sanitize } from "./params";
 
 describe("sanitize", () => {
   it("lowercases and keeps only [a-z0-9-]", () => {
@@ -28,5 +28,34 @@ describe("parseLanguage", () => {
     expect(lang("")).toBe("en");
     expect(lang("language=french")).toBe("en");
     expect(lang("language=f")).toBe("en");
+  });
+});
+
+describe("parseCategory", () => {
+  const cat = (qs: string) => parseCategory(new URLSearchParams(qs));
+
+  it("accepts the enum values, case-insensitive", () => {
+    expect(cat("category=concert")).toBe("concert");
+    expect(cat("category=CONCERT")).toBe("concert");
+  });
+
+  it("returns undefined for missing, empty or unknown values", () => {
+    expect(cat("")).toBeUndefined();
+    expect(cat("category=")).toBeUndefined();
+    expect(cat("category=nope")).toBeUndefined();
+  });
+});
+
+describe("parseSearch", () => {
+  const search = (qs: string) => parseSearch(new URLSearchParams(qs));
+
+  it("trims, and returns undefined when empty", () => {
+    expect(search("q=%20jazz%20")).toBe("jazz");
+    expect(search("q=%20%20")).toBeUndefined();
+    expect(search("")).toBeUndefined();
+  });
+
+  it("cuts long values to 100 characters", () => {
+    expect(search(`q=${"a".repeat(500)}`)).toHaveLength(100);
   });
 });

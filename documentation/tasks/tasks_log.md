@@ -90,3 +90,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 23:33 · Task 00013: analyse auth for web now + mobile app later · [00013 - website - authentication.md](00013%20-%20website%20-%20authentication.md)
 - 2026-11-28 23:50 · Fill in the API, website and mobile app specs
   Moved the product sections of CLAUDE.md to documentation/specs/ (api, website, mobile app); CLAUDE.md now points to them.
+- 2026-11-28 23:53 · CLAUDE.md: About this project on top, uppercase H1 titles
+  Moved "# ABOUT THIS PROJECT" to the top of CLAUDE.md and wrote every level-1 heading in capitals.

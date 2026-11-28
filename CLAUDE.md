@@ -1,8 +1,24 @@
-# Foreword
+# ABOUT THIS PROJECT
+
+## Name
+Working name: **bel-events** (2026-11-28; the final name is still open, see `documentation/tasks/LATER - project name.md`).
+Infrastructure names: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`, `package.json` name
+`bel-events`; PostgreSQL database and user `bel_events` (underscore: a dash would need quotes in SQL).
+Table names, `/api/events` and `EVENTS_*` variables keep their names.
+
+## Parts and specs
+What each part must do is in `documentation/specs/` (the product requirements; read the relevant file before a task):
+- `api-specs.md`: REST API (decisions D1–D6, endpoints), database, MCP server
+- `website-specs.md`: the user-facing website (features, status)
+- `mobile-app-specs.md`: the future mobile app (React Native / Expo, login constraints)
+
+When a decision changes what a part must do, update its spec file in the same task.
+
+# FOREWORD
 The purpose of this project is for me to learn and observe what you do 
 I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a document inside ./documentation/tasks in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
 
-# tasks
+# TASKS
 
 ## task documents
 - stored in `documentation/tasks/`
@@ -35,9 +51,9 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
 - commit on the current branch; **don't push** unless I ask
 - never commit secrets: `.env.local` and other `.env*` files stay ignored (only `.env.example` is committed)
 
-# documentation
+# DOCUMENTATION
 - `documentation/specs/`: product specs per part (API, website, mobile app), see "## Parts and specs"
-- `documentation/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# tasks"
+- `documentation/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# TASKS"
 - `documentation/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
   - `local-database.md`: the dev database in Docker (ports, commands, DBeaver, reset, troubleshooting)
@@ -55,23 +71,7 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
     - a `curl` example, for dev (`http://localhost:3000`) and, when relevant, with the auth header
   - when an endpoint is removed, remove it from this file too
 
-# About this project
-
-## Name
-Working name: **bel-events** (2026-11-28; the final name is still open, see `documentation/tasks/LATER - project name.md`).
-Infrastructure names: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`, `package.json` name
-`bel-events`; PostgreSQL database and user `bel_events` (underscore: a dash would need quotes in SQL).
-Table names, `/api/events` and `EVENTS_*` variables keep their names.
-
-## Parts and specs
-What each part must do is in `documentation/specs/` (the product requirements; read the relevant file before a task):
-- `api-specs.md`: REST API (decisions D1–D6, endpoints), database, MCP server
-- `website-specs.md`: the user-facing website (features, status)
-- `mobile-app-specs.md`: the future mobile app (React Native / Expo, login constraints)
-
-When a decision changes what a part must do, update its spec file in the same task.
-
-# Tech
+# TECH
 
 ## tech stack
 - next js

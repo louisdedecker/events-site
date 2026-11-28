@@ -30,6 +30,35 @@ export function formatDuration(minutes: number): string {
   return `${Math.floor(minutes / 60)}h${m ? String(m).padStart(2, "0") : ""}`;
 }
 
+/** "YYYY-MM-DD" at noon UTC, so the day never shifts with the time zone (same trick as event-card.tsx). */
+const utcNoon = (date: string) => new Date(`${date}T12:00:00Z`);
+
+/**
+ * The date line under the title (task 00018).
+ * One session → "Saturday, 28 November 2026 · 20:00". Several → "28 November – 3 December 2026 · 3 dates"
+ * (first to last day; Intl's formatRange() writes the shared month/year only once).
+ */
+export function headerDate(sessions: Session[], language: string): string {
+  const locale = `${language}-BE`;
+  const days = sessions.map((s) => s.date).sort();
+  const first = days[0];
+  const last = days[days.length - 1];
+  const full = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+  if (sessions.length === 1) return [full.format(utcNoon(first)), sessions[0].time].filter(Boolean).join(" · ");
+
+  const count = `${sessions.length} dates`;
+  if (first === last) return `${full.format(utcNoon(first))} · ${count}`;
+  const range = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return `${range.formatRange(utcNoon(first), utcNoon(last))} · ${count}`;
+}
+
 /** The category-specific `details`, flattened to label/value rows (only the fields that are present). */
 export function detailRows(event: Event): [string, string][] {
   const rows: [string, string | undefined][] = [];
@@ -80,9 +109,10 @@ export function EventDetails({ event, language }: { event: Event; language: stri
         // eslint-disable-next-line @next/next/no-img-element -- same reason as in event-card.tsx
         <img src={image} alt="" loading="lazy" className="max-h-72 w-full rounded object-cover" />
       )}
-      <header className="pr-8">
+      <header>
         <p className="text-sm text-zinc-500 capitalize">{event.category}</p>
         <h2 className="text-xl font-semibold">{event.title}</h2>
+        <p className="font-medium">{headerDate(event.sessions, language)}</p>
         {event.subtitle && <p>{event.subtitle}</p>}
         <p className="text-sm text-zinc-500">{[venue, address, city].filter(Boolean).join(", ")}</p>
       </header>

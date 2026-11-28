@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Event, Session } from "@/types/events-entities";
-import { detailRows, formatDuration, formatPrices, statusLabel } from "./event-details";
+import { detailRows, formatDuration, formatPrices, headerDate, statusLabel } from "./event-details";
 
 const session: Session = { start: "2026-12-01", date: "2026-12-01", status: "available" };
 const base = {
@@ -51,5 +51,27 @@ describe("detailRows", () => {
 
   it("is empty for a concert without language", () => {
     expect(detailRows({ ...base, category: "concert" } as Event)).toEqual([]);
+  });
+});
+
+describe("headerDate", () => {
+  const s = (date: string, time?: string): Session => ({ start: date, date, time, status: "available" });
+
+  it("one session: full date and time", () => {
+    expect(headerDate([s("2026-11-28", "20:00")], "en")).toBe("Saturday, 28 November 2026 · 20:00");
+    expect(headerDate([s("2026-11-28")], "en")).toBe("Saturday, 28 November 2026");
+  });
+
+  it("several sessions: first – last day and the number of dates (unsorted input)", () => {
+    // Intl puts thin spaces (U+2009) around the "–": compare with plain spaces
+    expect(headerDate([s("2026-12-03"), s("2026-11-28"), s("2026-11-30")], "en").replace(/\s/g, " ")).toBe(
+      "28 November – 3 December 2026 · 3 dates",
+    );
+  });
+
+  it("several sessions on the same day: that day and the number of dates", () => {
+    expect(headerDate([s("2026-11-28", "14:00"), s("2026-11-28", "20:00")], "en")).toBe(
+      "Saturday, 28 November 2026 · 2 dates",
+    );
   });
 });

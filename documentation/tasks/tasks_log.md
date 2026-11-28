@@ -76,3 +76,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   GET /api/health, GET /api/events, POST /api/events/fetch: route file, auth, params, responses, curl examples.
 - 2026-11-28 11:05 · Create later task: Bruno collection for the API · [LATER - bruno collection.md](LATER%20-%20bruno%20collection.md)
 - 2026-11-28 11:20 · Execute task 00011: setup website - display items · [00011 - setup website - display items.md](00011%20-%20setup%20website%20-%20display%20items.md)
+- 2026-11-28 11:13 · Website event card: tapping the thumbnail opens the event link
+  Wrapped the thumbnail in the same link as the title (src/components/event-card.tsx), hidden from keyboard/screen readers.

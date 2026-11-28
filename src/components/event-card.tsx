@@ -15,13 +15,17 @@ export function EventCard({ event, language }: { event: Event; language: string 
 
   return (
     <li className="flex gap-4 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-      {image ? (
-        // next/image would need every venue's image domain in next.config.ts (task 00011, decision 6)
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded object-cover" />
-      ) : (
-        <div className="h-24 w-24 shrink-0 rounded bg-zinc-100 dark:bg-zinc-900" />
-      )}
+      {/* the thumbnail opens the same link as the title; tabIndex -1 + aria-hidden: keyboard and
+          screen-reader users already have the title link, so this one doesn't add a duplicate stop */}
+      <a href={event.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="shrink-0">
+        {image ? (
+          // next/image would need every venue's image domain in next.config.ts (task 00011, decision 6)
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt="" loading="lazy" className="h-24 w-24 rounded object-cover hover:opacity-80" />
+        ) : (
+          <div className="h-24 w-24 rounded bg-zinc-100 dark:bg-zinc-900" />
+        )}
+      </a>
       <div className="min-w-0">
         <p className="text-sm text-zinc-500">
           {date}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "source": "ab",
+  "sourceName": "Ancienne Belgique",
+  "sourceUrl": "https://www.abconcerts.be/fr/agenda",
+  "categories": ["concert"],
+  "scrapedAt": "2026-11-27T08:25:02.000Z",
+  "count": 1,
+  "events": [
+    {
+      "id": "ab:lorde",
+      "category": "concert",
+      "title": "Lorde (FR)",
+      "subtitle": "Tournée mondiale Ultrasound",
+      "url": "https://www.abconcerts.be/fr/agenda/lorde",
+      "thumbnail": "https://www.abconcerts.be/img/lorde-small.jpg",
+      "image": "https://www.abconcerts.be/img/lorde.jpg",
+      "description": "La chanteuse néo-zélandaise Lorde revient à Bruxelles.",
+      "tags": ["Pop", "Indie"],
+      "location": { "venue": "Ancienne Belgique", "city": "Brussels", "address": "Anspachlaan 110, 1000 Brussels", "geo": { "lat": 50.8467, "lng": 4.3488 } },
+      "sessions": [
+        {
+          "start": "2027-03-10T20:00:00+01:00",
+          "date": "2027-03-10",
+          "time": "20:00",
+          "doors": "19:00",
+          "room": "AB Main Hall",
+          "status": "sold_out",
+          "ticketUrl": "https://www.abconcerts.be/fr/tickets/lorde",
+          "prices": [{ "label": "Standard", "amount": 49.5, "currency": "EUR" }],
+          "participants": [{ "name": "Lorde", "role": "headliner" }, { "name": "Support Act", "role": "support", "time": "20:00" }]
+        }
+      ]
+    }
+  ]
+}

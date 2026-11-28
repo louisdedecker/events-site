@@ -1,0 +1,32 @@
+[
+  {
+    "schemaVersion": 1,
+    "source": "botanique",
+    "sourceName": "Botanique",
+    "sourceUrl": "https://botanique.be/en/concerts",
+    "categories": ["concert"],
+    "scrapedAt": "2026-11-27T08:40:00.000Z",
+    "count": 2,
+    "events": [
+      {
+        "id": "botanique:two-nights",
+        "category": "concert",
+        "title": "Two Nights Band",
+        "url": "https://botanique.be/en/concerts/two-nights",
+        "location": { "venue": "Orangerie", "city": "Brussels" },
+        "sessions": [
+          { "start": "2027-05-02T20:30:00+02:00", "date": "2027-05-02", "time": "20:30", "status": "last_tickets", "attributes": ["Seated"] },
+          { "start": "2027-05-01T20:30:00+02:00", "date": "2027-05-01", "time": "20:30", "status": "available" }
+        ]
+      },
+      {
+        "id": "botanique:opera",
+        "category": "opera",
+        "title": "A category the database doesn't know",
+        "url": "https://botanique.be/en/concerts/opera",
+        "location": { "venue": "Botanique", "city": "Brussels" },
+        "sessions": [{ "start": "2027-06-01", "date": "2027-06-01", "status": "available" }]
+      }
+    ]
+  }
+]

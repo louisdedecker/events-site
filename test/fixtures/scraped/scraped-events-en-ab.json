@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "source": "ab",
+  "sourceName": "Ancienne Belgique",
+  "sourceUrl": "https://www.abconcerts.be/en/agenda",
+  "categories": ["concert"],
+  "scrapedAt": "2026-11-27T08:23:41.512Z",
+  "count": 2,
+  "events": [
+    {
+      "id": "ab:lorde",
+      "category": "concert",
+      "title": "Lorde",
+      "subtitle": "Ultrasound World Tour",
+      "url": "https://www.abconcerts.be/en/agenda/lorde",
+      "thumbnail": "https://www.abconcerts.be/img/lorde-small.jpg",
+      "image": "https://www.abconcerts.be/img/lorde.jpg",
+      "description": "New Zealand singer-songwriter Lorde returns to Brussels.",
+      "tags": ["Pop", "Indie"],
+      "location": { "venue": "Ancienne Belgique", "city": "Brussels", "address": "Anspachlaan 110, 1000 Brussels", "geo": { "lat": 50.8467, "lng": 4.3488 } },
+      "sessions": [
+        {
+          "start": "2027-03-10T20:00:00+01:00",
+          "date": "2027-03-10",
+          "time": "20:00",
+          "doors": "19:00",
+          "room": "AB Main Hall",
+          "status": "sold_out",
+          "ticketUrl": "https://www.abconcerts.be/en/tickets/lorde",
+          "prices": [{ "label": "Standard", "amount": 49.5, "currency": "EUR" }],
+          "participants": [{ "name": "Lorde", "role": "headliner" }, { "name": "Support Act", "role": "support", "time": "20:00" }]
+        }
+      ]
+    },
+    {
+      "id": "ab:jazz-night",
+      "category": "concert",
+      "title": "Jazz Night",
+      "url": "https://www.abconcerts.be/en/agenda/jazz-night",
+      "location": { "venue": "Ancienne Belgique", "city": "Brussels" },
+      "sessions": [{ "start": "2027-02-01", "date": "2027-02-01", "status": "available" }]
+    }
+  ]
+}

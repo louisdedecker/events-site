@@ -1,5 +1,20 @@
 # 00005 - REST API: `POST /api/events/fetch` (import into PostgreSQL)
 
+> **Status: done on 2026-11-28.** Code: `src/lib/auth.ts`, `src/lib/languages.ts`, `src/lib/import/*`,
+> `src/app/api/events/fetch/route.ts`. Differences from the samples below, found while implementing:
+>
+> - **One bad event no longer fails the whole import.** The sample inserted every event as-is: one event with an
+>   unknown category (a new one added to a scraper) or without sessions would make PostgreSQL reject the insert and
+>   roll back **everything**. `invalidReason()` (in `map-event.ts`) checks each event first; invalid ones are skipped,
+>   logged, and counted in a new response field **`skippedEvents`**.
+> - The token check requires the `Bearer ` prefix (the sample also accepted a bare token).
+> - `skippedFiles` lists file **names**, not full paths (no server paths in responses).
+> - The events upsert updates **every** column except `first_seen_at` (the sample showed a partial list).
+> - Tests run against a **separate test database** `bel_events_test` (see "Tests" below).
+>
+> Verified: 401 without / with a wrong token, 200 with the counts, two parallel calls → one `409`, a second import
+> gives the same rows.
+
 ## High-level overview
 
 A protected endpoint that reads **all** scraped JSON files and writes them into the tables from task 00004.
@@ -11,7 +26,7 @@ future MCP all read the database. So the file-reading helpers live here (step 2)
 POST /api/events/fetch
 Authorization: Bearer <EVENTS_FETCH_TOKEN>
 
-200 { "files": 25, "events": 1432, "skippedFiles": ["scraped-events-fr-xyz.json"], "durationMs": 1830 }
+200 { "files": 25, "events": 1432, "skippedFiles": ["scraped-events-fr-xyz.json"], "skippedEvents": 0, "durationMs": 1830 }
 401 { "error": "Unauthorized" }             missing or wrong token
 409 { "error": "Import already running" }
 ```
@@ -340,6 +355,22 @@ In n8n, at the end of `scraper - events - loop`: an **HTTP Request** node, metho
 
 ## Tests
 
+**How they run** (`npm test`): unit tests need nothing; the import and route tests use a real database.
+
+| File | Role |
+|---|---|
+| `.env.test` (committed, no secret) | `DATABASE_URL` → **`bel_events_test`**, a second database in the same Docker container, so the tests never touch your dev data. Also a test token and `EVENTS_DATA_DIR=./test/fixtures/scraped` |
+| `test/global-setup.ts` | once before all tests: creates `bel_events_test` if needed and applies the migrations from `./drizzle` |
+| `test/setup-env.ts` | in every test worker: loads `.env.test` like Next.js does (vitest sets `NODE_ENV=test`, so `.env.local` is **not** read) |
+| `test/db.ts` | `resetDatabase()` (TRUNCATE every table before each test), `countRows()` |
+| `test/fixtures/scraped/` | small files in the real format: a missing French translation, a date-only start, an exhibition, an array-wrapped file, a broken file, an event with an unknown category, a non-matching file name |
+| `vitest.config.mts` | `fileParallelism: false`: the test files share one database, so they run one after the other |
+
+In CI (task 00009) the real `DATABASE_URL` environment variable overrides `.env.test`: same tests, throwaway database.
+
+**What they cover:**
+
+
 - `readScrapeFile` with a temp folder: valid file, array-wrapped file, broken file (→ `null`), `schemaVersion: 2`
   (→ `null`).
 - `mapEvent`: date-only `start` → `startAt = null`; exhibition `end` → `lastDate`; missing optional fields → `null`.
@@ -349,8 +380,8 @@ In n8n, at the end of `scraper - events - loop`: an **HTTP Request** node, metho
 
 ## Done when
 
-- [ ] Without the token or with a wrong one → `401`, and nothing is written
-- [ ] With the token → tables filled, response gives the counts
-- [ ] Running it twice doesn't duplicate anything
-- [ ] Two parallel calls → one gets `409`
-- [ ] `select count(*) from events` ≈ number of distinct ids across the files
+- [x] Without the token or with a wrong one → `401`, and nothing is written
+- [x] With the token → tables filled, response gives the counts
+- [x] Running it twice doesn't duplicate anything
+- [x] Two parallel calls → one gets `409`
+- [x] `select count(*) from events` ≈ number of distinct ids across the files

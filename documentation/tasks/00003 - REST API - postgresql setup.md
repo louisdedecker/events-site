@@ -321,8 +321,16 @@ import { env } from "@/lib/env";
 // A pool keeps a few connections open and reuses them: opening a connection per query is slow.
 // globalThis trick: in `next dev`, hot reload re-runs this file; without it we'd leak pools.
 const globalForDb = globalThis as unknown as { pool?: Pool };
-const pool = globalForDb.pool ?? new Pool({ connectionString: env.databaseUrl, max: 10 });
+export const pool = globalForDb.pool ?? createPool();
 if (process.env.NODE_ENV !== "production") globalForDb.pool = pool;
+
+function createPool() {
+  const p = new Pool({ connectionString: env.databaseUrl, max: 10 });
+  // An IDLE connection that dies (database restarted) makes the pool emit "error". Without a listener Node.js
+  // treats it as an uncaught exception and the app crashes (found while testing: stopping the DB killed `next dev`).
+  p.on("error", (err) => console.error("[db] idle connection error", err.message));
+  return p;
+}
 
 export const db = drizzle(pool, { schema });
 ```

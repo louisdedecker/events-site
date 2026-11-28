@@ -182,3 +182,12 @@ DBeaver caches the tree.
 | System Info (server level) | server version, settings | no |
 
 `DBeaver Sample Database (SQLite)` is a demo database DBeaver installs with itself; you can delete that connection.
+
+## Test database (`bel_events_test`)
+
+The same Docker container also holds a second database, **`bel_events_test`**, used only by `npm test`
+(see `.env.test`). It's created and migrated automatically by `test/global-setup.ts`, and the integration tests
+empty its tables before each test. Your dev data in `bel_events` is never touched by the tests.
+
+In DBeaver you can see it by ticking **Show all databases** on the connection (Main tab). After `docker compose down -v`
+it's simply recreated on the next `npm test`.

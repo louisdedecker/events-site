@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "source": "trix",
+  "sourceName": "Trix",
+  "sourceUrl": "https://www.trixonline.be/nl/program",
+  "categories": ["concert", "exhibition"],
+  "scrapedAt": "2026-11-27T08:30:00.000Z",
+  "count": 1,
+  "events": [
+    {
+      "id": "trix:expo-posters",
+      "category": "exhibition",
+      "title": "Affiches uit 20 jaar Trix",
+      "url": "https://www.trixonline.be/nl/program/expo-posters",
+      "language": "nl",
+      "location": { "venue": "KMSKA", "city": "Antwerp" },
+      "sessions": [{ "start": "2027-01-15", "end": "2027-04-30", "date": "2027-01-15", "status": "free" }],
+      "details": { "artists": ["Studio Trix"], "openingHours": "Tue–Sun 10:00–18:00" }
+    }
+  ]
+}

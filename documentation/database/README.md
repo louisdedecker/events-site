@@ -17,7 +17,7 @@ task documents (`../tasks/`).
 |---|---|---|
 | PostgreSQL | 18 (`postgres:18-alpine`), Docker | 18 (`postgres:18-alpine`), Coolify resource `bel-events-db` |
 | Address | `localhost:5434` | internal Docker network only, never public |
-| Database / user | `bel_events` / `bel_events` | `bel_events` / `bel_events` (+ read-only `bel_events_dev_ro`) |
+| Database / user | `bel_events` / `bel_events` (tests: `bel_events_test`) | `bel_events` / `bel_events` (+ read-only `bel_events_dev_ro`) |
 | Structure changes | `npm run db:generate` → `npm run db:migrate` | migrations run by the deploy (tasks 00008, 00009) |
 | GUI | DBeaver on `localhost:5434` | DBeaver over SSH, read-only user |
 

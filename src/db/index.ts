@@ -8,8 +8,17 @@ import * as schema from "./schema";
 // open a new pool and the old connections would stay open (PostgreSQL allows ~100 connections in total).
 const globalForDb = globalThis as unknown as { pool?: Pool };
 
-const pool = globalForDb.pool ?? new Pool({ connectionString: env.databaseUrl, max: 10 });
+export const pool = globalForDb.pool ?? createPool();
 if (process.env.NODE_ENV !== "production") globalForDb.pool = pool;
+
+function createPool() {
+  const p = new Pool({ connectionString: env.databaseUrl, max: 10 });
+  // When an IDLE connection dies (database restarted, network cut), the pool emits "error". Without a listener,
+  // Node.js treats it as an uncaught exception and the whole app crashes. With it: log, the pool drops that
+  // connection and opens a new one on the next query.
+  p.on("error", (err) => console.error("[db] idle connection error", err.message));
+  return p;
+}
 
 // `db` is what the rest of the app imports: db.select()..., db.insert()..., db.execute(sql`...`)
 export const db = drizzle(pool, { schema });

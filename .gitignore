@@ -41,6 +41,7 @@ yarn-error.log*
 next-env.d.ts
 # ...but commit the template listing the variables (fake values only)
 !.env.example
+!.env.test
 
 # local copies of the scraped json files (see task 00002, step 5)
 /data

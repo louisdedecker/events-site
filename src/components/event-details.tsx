@@ -1,0 +1,173 @@
+// The full detail view of one event, shown in the card's overlay (<InfoDialog>). A Server Component:
+// it only turns the Event (types/events-entities.ts) into markup; every optional field is left out when missing.
+import type { Event, Price, Session, SessionStatus } from "@/types/events-entities";
+
+const STATUS_LABELS: Record<SessionStatus, string> = {
+  available: "Available",
+  last_tickets: "Last tickets",
+  sold_out: "Sold out",
+  cancelled: "Cancelled",
+  postponed: "Postponed",
+  free: "Free",
+  unknown: "",
+};
+
+/** "sold_out" → "Sold out"; "unknown" → "" (nothing to show). */
+export function statusLabel(status: SessionStatus): string {
+  return STATUS_LABELS[status] ?? status;
+}
+
+/** [{label: "Presale", amount: 25, …}] → "Presale €25.00"; several prices joined with " · ". */
+export function formatPrices(prices: Price[], language: string): string {
+  const money = new Intl.NumberFormat(`${language}-BE`, { style: "currency", currency: "EUR" });
+  return prices.map((p) => `${p.label ? `${p.label} ` : ""}${money.format(p.amount)}`).join(" · ");
+}
+
+/** 135 → "2h15", 45 → "45 min". */
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const m = minutes % 60;
+  return `${Math.floor(minutes / 60)}h${m ? String(m).padStart(2, "0") : ""}`;
+}
+
+/** The category-specific `details`, flattened to label/value rows (only the fields that are present). */
+export function detailRows(event: Event): [string, string][] {
+  const rows: [string, string | undefined][] = [];
+  switch (event.category) {
+    case "movie": {
+      const d = event.details;
+      rows.push(
+        ["Original title", d?.originalTitle],
+        ["Director", d?.directors?.join(", ")],
+        ["Cast", d?.cast?.join(", ")],
+        ["Year", d?.year?.toString()],
+        ["Duration", d?.duration ? formatDuration(d.duration) : undefined],
+        ["Countries", d?.countries?.join(", ")],
+        ["Languages", d?.languages?.join(", ")],
+        ["Age rating", d?.ageRating],
+      );
+      break;
+    }
+    case "theatre":
+    case "comedy":
+    case "dance": {
+      const d = event.details;
+      rows.push(
+        ["Company", d?.company],
+        ["Created by", d?.creators?.join(", ")],
+        ["Duration", d?.duration ? formatDuration(d.duration) : undefined],
+        ["Subtitles", d?.subtitles?.join(", ")],
+      );
+      break;
+    }
+    case "exhibition": {
+      const d = event.details;
+      rows.push(["Artists", d?.artists?.join(", ")], ["Opening hours", d?.openingHours]);
+      break;
+    }
+  }
+  rows.push(["Language", event.language]);
+  return rows.filter((r): r is [string, string] => !!r[1]);
+}
+
+export function EventDetails({ event, language }: { event: Event; language: string }) {
+  const image = event.image ?? event.thumbnail;
+  const { venue, city, address } = event.location;
+
+  return (
+    <article className="flex flex-col gap-4">
+      {image && (
+        // eslint-disable-next-line @next/next/no-img-element -- same reason as in event-card.tsx
+        <img src={image} alt="" loading="lazy" className="max-h-72 w-full rounded object-cover" />
+      )}
+      <header className="pr-8">
+        <p className="text-sm text-zinc-500 capitalize">{event.category}</p>
+        <h2 className="text-xl font-semibold">{event.title}</h2>
+        {event.subtitle && <p>{event.subtitle}</p>}
+        <p className="text-sm text-zinc-500">{[venue, address, city].filter(Boolean).join(", ")}</p>
+      </header>
+
+      {event.description && <p className="text-sm whitespace-pre-line">{event.description}</p>}
+
+      {event.tags && (
+        <ul className="flex flex-wrap gap-1">
+          {event.tags.map((t) => (
+            <li key={t} className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800">
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {detailRows(event).length > 0 && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          {detailRows(event).map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-zinc-500">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <section>
+        <h3 className="mb-2 font-semibold">{event.sessions.length > 1 ? `${event.sessions.length} dates` : "Date"}</h3>
+        <ul className="flex flex-col gap-2">
+          {event.sessions.map((s, i) => (
+            <SessionRow key={`${s.start}-${s.room ?? ""}-${i}`} session={s} language={language} />
+          ))}
+        </ul>
+      </section>
+
+      <a
+        href={event.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="self-start text-sm font-medium underline hover:no-underline"
+      >
+        View on the {venue} website ↗
+      </a>
+    </article>
+  );
+}
+
+function SessionRow({ session: s, language }: { session: Session; language: string }) {
+  // same trick as event-card.tsx: "YYYY-MM-DD" at noon UTC so the day never shifts with the time zone
+  const date = new Intl.DateTimeFormat(`${language}-BE`, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${s.date}T12:00:00Z`));
+  const status = statusLabel(s.status);
+  const muted = s.status === "cancelled" || s.status === "sold_out";
+
+  return (
+    <li className="rounded border border-zinc-200 p-2 text-sm dark:border-zinc-800">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className={muted ? "text-zinc-500 line-through" : "font-medium"}>
+          {date}
+          {s.time && ` · ${s.time}`}
+          {s.doors && ` (doors ${s.doors})`}
+          {s.room && ` · ${s.room}`}
+        </span>
+        {status && <span className="text-xs text-zinc-500 uppercase">{status}</span>}
+      </div>
+      {s.attributes && <p className="text-zinc-500">{s.attributes.join(", ")}</p>}
+      {s.participants && (
+        <p>
+          {s.participants
+            .map((p) => [p.name, p.role && `(${p.role})`, p.time, p.area].filter(Boolean).join(" "))
+            .join(" · ")}
+        </p>
+      )}
+      {s.prices && <p className="text-zinc-500">{formatPrices(s.prices, language)}</p>}
+      {s.ticketUrl && !muted && (
+        <a href={s.ticketUrl} target="_blank" rel="noopener noreferrer" className="underline hover:no-underline">
+          Tickets ↗
+        </a>
+      )}
+    </li>
+  );
+}

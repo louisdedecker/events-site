@@ -1,5 +1,7 @@
 // One event in the /events list (task 00011). A Server Component (no "use client"): just markup.
 import type { Event } from "@/types/events-entities";
+import { EventDetails } from "./event-details";
+import { InfoDialog } from "./info-dialog";
 
 /** YouTube search for the event title, e.g. "Arctic Monkeys" → …/results?search_query=Arctic%20Monkeys */
 export function youtubeSearchUrl(title: string): string {
@@ -46,18 +48,24 @@ export function EventCard({ event, language }: { event: Event; language: string 
         <p className="text-sm text-zinc-500">
           {event.location.venue}, {event.location.city}
         </p>
-        {/* concerts only (CLAUDE.md "user-facing website"): listen to the artist before buying a ticket */}
-        {event.category === "concert" && (
-          <a
-            href={youtubeSearchUrl(event.title)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Play ${event.title} on YouTube`}
-            className="mt-2 inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700"
-          >
-            <span aria-hidden="true">▶</span> Play
-          </a>
-        )}
+        <div className="mt-2 flex items-center gap-2">
+          {/* ⓘ: the full details in an overlay; <EventDetails> is rendered here on the server, <InfoDialog> only opens it */}
+          <InfoDialog title={event.title}>
+            <EventDetails event={event} language={language} />
+          </InfoDialog>
+          {/* concerts only (CLAUDE.md "user-facing website"): listen to the artist before buying a ticket */}
+          {event.category === "concert" && (
+            <a
+              href={youtubeSearchUrl(event.title)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Play ${event.title} on YouTube`}
+              className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700"
+            >
+              <span aria-hidden="true">▶</span> Play
+            </a>
+          )}
+        </div>
       </div>
     </li>
   );

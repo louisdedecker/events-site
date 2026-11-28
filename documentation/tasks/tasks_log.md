@@ -82,3 +82,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 11:16 · Website event card: play button that opens a YouTube search for the event title
   Concert cards only (per CLAUDE.md): red "▶ Play" link to youtube.com/results?search_query=<title>, in src/components/event-card.tsx (+ test).
 - 2026-11-28 11:17 · Create task 00013: website - authentication (analysis + plan) · [00013 - website - authentication.md](00013%20-%20website%20-%20authentication.md)
+- 2026-11-28 16:26 · Website event card: info button that opens the event details in an overlay
+  ⓘ button on every card opens a native <dialog> (src/components/info-dialog.tsx, client) with the full event (src/components/event-details.tsx, server, + test).

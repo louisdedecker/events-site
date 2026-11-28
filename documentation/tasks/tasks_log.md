@@ -84,3 +84,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 11:17 · Create task 00013: website - authentication (analysis + plan) · [00013 - website - authentication.md](00013%20-%20website%20-%20authentication.md)
 - 2026-11-28 16:26 · Website event card: info button that opens the event details in an overlay
   ⓘ button on every card opens a native <dialog> (src/components/info-dialog.tsx, client) with the full event (src/components/event-details.tsx, server, + test).
+- 2026-11-28 16:32 · Website event card: info button on the far right of the card
+  Moved the ⓘ out of the Play row into its own column at the card's right edge (text column is now flex-1), in src/components/event-card.tsx.

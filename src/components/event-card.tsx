@@ -33,7 +33,7 @@ export function EventCard({ event, language }: { event: Event; language: string 
           <div className="h-24 w-24 rounded bg-zinc-100 dark:bg-zinc-900" />
         )}
       </a>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-sm text-zinc-500">
           {date}
           {first.time && ` ${first.time}`}
@@ -48,24 +48,25 @@ export function EventCard({ event, language }: { event: Event; language: string 
         <p className="text-sm text-zinc-500">
           {event.location.venue}, {event.location.city}
         </p>
-        <div className="mt-2 flex items-center gap-2">
-          {/* ⓘ: the full details in an overlay; <EventDetails> is rendered here on the server, <InfoDialog> only opens it */}
-          <InfoDialog title={event.title}>
-            <EventDetails event={event} language={language} />
-          </InfoDialog>
-          {/* concerts only (CLAUDE.md "user-facing website"): listen to the artist before buying a ticket */}
-          {event.category === "concert" && (
-            <a
-              href={youtubeSearchUrl(event.title)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Play ${event.title} on YouTube`}
-              className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700"
-            >
-              <span aria-hidden="true">▶</span> Play
-            </a>
-          )}
-        </div>
+        {/* concerts only (CLAUDE.md "user-facing website"): listen to the artist before buying a ticket */}
+        {event.category === "concert" && (
+          <a
+            href={youtubeSearchUrl(event.title)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Play ${event.title} on YouTube`}
+            className="mt-2 inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700"
+          >
+            <span aria-hidden="true">▶</span> Play
+          </a>
+        )}
+      </div>
+      {/* ⓘ on the far right: the text column above is flex-1, so it takes all the space in between.
+          <EventDetails> is rendered here on the server, <InfoDialog> only opens it */}
+      <div className="shrink-0">
+        <InfoDialog title={event.title}>
+          <EventDetails event={event} language={language} />
+        </InfoDialog>
       </div>
     </li>
   );

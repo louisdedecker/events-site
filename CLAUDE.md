@@ -28,6 +28,22 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 
 read documentation /Users/louisdedecker/Documents/development/projects/20260611 scraper - events - api/documentation/events-documentation
 
+## commit after each task
+- when a task I asked for is finished (and its `tasks_log.md` entry is written), Claude Code **commits** it
+- commit message = the task title, the same text as in the log entry (e.g. `Execute task 00003 part C: Drizzle connected`)
+- one commit per task, with only that task's changes (`git add` the task's files, not unrelated work in progress)
+- commit on the current branch; **don't push** unless I ask
+- never commit secrets: `.env.local` and other `.env*` files stay ignored (only `.env.example` is committed)
+
+# documentation
+- `documentation/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# tasks"
+- `documentation/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
+  - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
+  - `local-database.md`: the dev database in Docker (ports, commands, DBeaver, reset, troubleshooting)
+  - `schema.md`: table structure (deliverable of task 00004)
+  - any new database-related reference doc goes in this folder and gets a line in its `README.md`
+  - when the database changes (setup, ports, names, tables), update these documents in the same task
+
 # About this project
 
 ## Name

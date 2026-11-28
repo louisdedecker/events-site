@@ -49,3 +49,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 09:53 · Explain the DBeaver navigator tree (schemas drizzle/public, other folders)
   Added section 7 "What you see in DBeaver" to documentation/local-database.md.
 - 2026-11-28 09:57 · Create documentation/database/ (README index, local-database.md moved there, schema.md planned) + "# documentation" section in CLAUDE.md · [README.md](../database/README.md)
+- 2026-11-28 09:58 · Add rule to CLAUDE.md: commit after each task, task title as commit message
+  New "## commit after each task" section under "# tasks"; the two previous tasks committed separately.

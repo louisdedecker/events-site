@@ -73,6 +73,41 @@ the endpoint only reachable over **HTTPS** (otherwise the token travels in clear
 
 ### 2. Finding and reading the files
 
+#### Where the files are: `EVENTS_DATA_DIR`
+
+The import reads **one folder**, set by the environment variable **`EVENTS_DATA_DIR`** (read in `src/lib/env.ts`).
+It takes every file in that folder whose name matches `scraped-events-<language>-<venue>.json`, the same names n8n
+writes (`/data/shared/scraped-events-{{ language }}-cirque-royal.json` in the `cirque-royal` workflow).
+
+| Where | `EVENTS_DATA_DIR` | Set in | The folder is |
+|---|---|---|---|
+| Your Mac (`npm run dev`) | `./data/shared` | `.env.local` | `<repo>/data/shared/`, ignored by git (`/data` in `.gitignore`) |
+| Tests (`npm test`) | `./test/fixtures/scraped` | `.env.test` | small hand-written files, committed |
+| Prod (Coolify) | `/data/shared` (also the default when the variable is missing) | Coolify env variables | n8n's volume, mounted into the app container (task 00008) |
+
+- A **relative** path (`./data/shared`) is relative to the folder you start the app from: the repo root with
+  `npm run dev`. An **absolute** path works too, e.g. a folder you sync from the VPS:
+  `EVENTS_DATA_DIR=/Users/<you>/Downloads/scraped`.
+- After changing `.env.local`, `next dev` reloads it by itself ("Reload env: .env.local" in the terminal).
+
+**Getting real files on your Mac.** The files live in n8n's Docker volume on the VPS. Copy them out of the n8n
+container, then to your Mac:
+
+```bash
+# on the VPS: find the n8n container, copy its /data/shared to a temporary folder
+docker ps --format '{{.Names}}' | grep -i n8n
+docker cp <n8n-container>:/data/shared/. /tmp/scraped/
+
+# on the Mac, from the repo root: empty the local folder (it may hold test files), then download
+rm -f data/shared/scraped-events-*.json
+scp 'vps:/tmp/scraped/scraped-events-*.json' data/shared/
+
+# import them into the dev database (token: EVENTS_FETCH_TOKEN in .env.local)
+curl -X POST localhost:3000/api/events/fetch -H "Authorization: Bearer <token>"
+```
+
+Remove `/tmp/scraped/` on the VPS afterwards (`rm -rf /tmp/scraped`).
+
 The rules (from `events-documentation.md` §5):
 
 - **Find files**: list the folder and keep names matching `^scraped-events-([a-z]{2})-([a-z0-9-]+)\.json$`. Don't

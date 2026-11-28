@@ -72,3 +72,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Added /vps-download-shared-json.sh (renamed from download-shared.sh) to .gitignore and untracked it (git rm --cached); the file stays on disk.
 - 2026-11-28 11:00 · Add API endpoint documentation rule to CLAUDE.md
   Every new or changed API endpoint must be documented in documentation/api-endpoints.md (path, params, response, curl example).
+- 2026-11-28 11:00 · Document existing API endpoints in documentation/api-endpoints.md
+  GET /api/health, GET /api/events, POST /api/events/fetch: route file, auth, params, responses, curl examples.

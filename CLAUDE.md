@@ -98,8 +98,11 @@ features
   - when user is authenticated
   - consult events but has extra options:
     - like button
-    - dislike button
+    - dislike button > will hide items from the list (but theres a filter to see liked/disliked)
     - will attend button
+other feats
+- last refresh timestqp
+- suggestion feat so user suggest venue
 
 ## MCP
 - an mcp that will let users perform similar actions as the user-facing website

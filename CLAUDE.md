@@ -113,6 +113,7 @@ other feats
 - next js
 - typescript
 - postgresql (stores the scraped events for search/filter, and the users' likes / dislikes / attendance)
+- react native will be used for a future mobile application
 
 ## hosting
 - the VPS is managed with **Coolify v4.7.9** (self-hosted PaaS): apps, databases and n8n are Coolify resources (Docker containers)

@@ -5,12 +5,12 @@
 
 ## High-level overview
 
-Set up automatic nightly backups of the production database `events-db` (created in task 00003), with a copy
+Set up automatic nightly backups of the production database `bel-events-db` (created in task 00003), with a copy
 **off the VPS**, and prove that a backup can actually be restored.
 
 ```
 every night 03:00
-Coolify ──pg_dump──▶ events-db ──▶ backup file on the VPS (/data/coolify/backups/…)  ── keep 7
+Coolify ──pg_dump──▶ bel-events-db ──▶ backup file on the VPS (/data/coolify/backups/…)  ── keep 7
                                          └──upload──▶ S3 bucket (off-site)            ── keep 30
 
 once a month
@@ -20,7 +20,7 @@ S3 / VPS backup ──pg_restore──▶ temporary database resource ──▶ 
 Steps:
 1. Understand the concepts (below, ~5 minutes of reading)
 2. Create an S3 bucket and add it to Coolify
-3. Schedule the backup on `events-db`
+3. Schedule the backup on `bel-events-db`
 4. Run one backup by hand and check it arrived
 5. Test a restore
 6. Back up what isn't in the database (secrets, Coolify itself)
@@ -61,14 +61,14 @@ The file could be empty, truncated, or missing a table. The only proof is restor
 
 1. Pick an S3-compatible provider: **Backblaze B2**, **Cloudflare R2**, **Hetzner Object Storage** or AWS S3. All
    cost cents per month at this size.
-2. Create a **private** bucket, e.g. `events-site-backups`.
+2. Create a **private** bucket, e.g. `bel-events-backups`.
 3. Create an access key that can **only** access that bucket (not your whole account).
 4. Coolify → **S3 Storages** → add: endpoint, bucket, region, key, secret. Coolify tests the connection when you save.
 5. Save the key in your password manager.
 
 ## 3. Schedule the backup
 
-On the `events-db` resource → **Backups** → add a scheduled backup:
+On the `bel-events-db` resource → **Backups** → add a scheduled backup:
 
 | Setting | Value |
 |---|---|
@@ -86,8 +86,8 @@ On the `events-db` resource → **Backups** → add a scheduled backup:
 
 ## 5. Test a restore (now, then once a month)
 
-1. In Coolify, create a **temporary** PostgreSQL resource in the same project, **same version** as `events-db`
-   (`postgres:18-alpine`), user and database `events`.
+1. In Coolify, create a **temporary** PostgreSQL resource in the same project, **same version** as `bel-events-db`
+   (`postgres:18-alpine`), user and database `bel_events`.
 2. Restore the latest dump into it, using either:
    - Coolify's import/restore option on that resource (called "Import Backup" or similar), or
    - by hand on the VPS (see the commands in section 7).
@@ -120,13 +120,13 @@ Do this on the VPS and not on your Mac: the dump holds users' personal data (e-m
 docker ps --format 'table {{.Names}}\t{{.Image}}' | grep postgres
 
 # backup: -Fc = "custom format", compressed, restored with pg_restore
-docker exec <resource-uuid> pg_dump -U events -Fc events > events-$(date +%F).dump
+docker exec <resource-uuid> pg_dump -U bel_events -Fc bel_events > bel-events-$(date +%F).dump
 
 # what's inside? (lists tables, indexes… without restoring anything)
 pg_restore --list events-2026-11-28.dump | head
 
 # restore: --clean --if-exists drops each object before recreating it
-docker exec -i <resource-uuid> pg_restore -U events -d events --clean --if-exists < events-2026-11-28.dump
+docker exec -i <resource-uuid> pg_restore -U bel_events -d bel_events --clean --if-exists < bel-events-2026-11-28.dump
 ```
 
 ## What to do in a real incident
@@ -134,7 +134,7 @@ docker exec -i <resource-uuid> pg_restore -U events -d events --clean --if-exist
 Production data is lost or broken (bad migration, accidental delete, dead disk):
 
 1. **Stop the app** in Coolify, so nothing writes while you restore.
-2. Restore the last good dump into the production database (step 5, but into `events-db`). If the VPS itself is
+2. Restore the last good dump into the production database (step 5, but into `bel-events-db`). If the VPS itself is
    gone: new VPS → Coolify → new PostgreSQL resource → restore the dump **from S3**.
 3. Start the app, check the site.
 4. Run `POST /api/events/fetch` to bring the events up to date.
@@ -144,7 +144,7 @@ Production data is lost or broken (bad migration, accidental delete, dead disk):
 ## Done when
 
 - [ ] S3 bucket created, private, with a key limited to that bucket, added to Coolify
-- [ ] Nightly backup scheduled on `events-db`, S3 enabled, retention set
+- [ ] Nightly backup scheduled on `bel-events-db`, S3 enabled, retention set
 - [ ] One manual backup checked: size isn't zero, present on the VPS **and** in S3
 - [ ] One test restore done into a temporary resource, counts compared, resource deleted
 - [ ] Secrets in a password manager, Coolify's own backup enabled

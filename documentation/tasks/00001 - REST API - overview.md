@@ -14,6 +14,7 @@ Every task below has its own document in this folder. Do them in order: each one
 | 00007 | Protect the API against abuse (rate limiting, caching) | `00007 - REST API - abuse protection.md` | 00006 |
 | 00008 | Deploy on the VPS, next to n8n | `00008 - REST API - deployment on the VPS.md` | all |
 | 00009 | CI/CD: push to `main` → GitHub Actions checks → Coolify deploy | `00009 - REST API - CI CD github actions to coolify.md` | 00008 |
+| 00010 | Database GUI to browse the data (Drizzle Studio, pgAdmin in Docker, desktop app over SSH) | `00010 - REST API - database GUI to browse the data.md` | 00004 |
 
 **Later (not planned yet, so no number):**
 
@@ -21,7 +22,7 @@ Every task below has its own document in this folder. Do them in order: each one
 |------|----------|------------|
 | Nightly PostgreSQL backups on Coolify, before the first real user | `LATER - postgresql backups on coolify.md` | 00003 |
 | MCP server in the same Next.js app (`/api/mcp`) | `LATER - MCP server.md` | 00006 |
-| Choose a project name (all name ideas collected) | `LATER - project name.md` | – |
+| Choose the final project name (working name `bel-events`, all ideas collected) | `LATER - project name.md` | – |
 
 ---
 

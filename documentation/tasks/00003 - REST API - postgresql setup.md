@@ -16,23 +16,72 @@ The app connects through **Drizzle ORM** (see `CLAUDE.md`). The **same code** ru
 the configuration changes (see "Dev vs prod" below).
 
 ```
-DEV  (Mac)    npm run dev ──DATABASE_URL=localhost:5432──▶ postgres container (docker compose)
+DEV  (Mac)    npm run dev ──DATABASE_URL=localhost:5434──▶ postgres container (docker compose)
 PROD (VPS)    Coolify app ──DATABASE_URL=<internal host>:5432──▶ Coolify PostgreSQL resource
                                 (private Docker network, not reachable from the internet)
 ```
 
 ---
 
+## Names (working project name: **bel-events**, final name still open: `LATER - project name.md`)
+
+| What | Name |
+|---|---|
+| Coolify project | `bel-events` (environment `production`) |
+| Coolify PostgreSQL resource | `bel-events-db` |
+| Database / user (dev and prod) | `bel_events` / `bel_events` |
+| Read-only user (A4) | `bel_events_dev_ro` |
+| Coolify app resource (task 00008) | `bel-events-app` |
+
+PostgreSQL names use an **underscore** (`bel_events`), the rest a dash (`bel-events`): in SQL a dash in a name
+needs double quotes every time (`CREATE ROLE "bel-events"`), an underscore doesn't.
+
+Table names (`events`, `sessions`…), the `/api/events` URL and the `EVENTS_*` variables keep their names: they
+describe the data, not the project.
+
 ## PostgreSQL basics you'll meet
 
 | Term | Meaning |
 |---|---|
 | **server / cluster** | the running PostgreSQL process. One server holds several databases |
-| **database** | an isolated set of tables. Ours is called `events` |
-| **role / user** | a login. Ours is `events` |
+| **database** | an isolated set of tables. Ours is called `bel_events` |
+| **role / user** | a login. Ours is `bel_events` |
 | **schema** | a namespace inside a database. We just use the default `public` |
 | **`psql`** | the command-line client: `\l` lists databases, `\dt` lists tables, `\d events` describes a table, `\q` quits |
 | **migration** | a versioned `.sql` file that changes the structure (create table, add column…). Applied in order, never edited afterwards |
+
+---
+
+## Which tool to look at the data (a GUI, like phpMyAdmin)
+
+phpMyAdmin only works with MySQL. For PostgreSQL there are several GUIs, and they don't all do the same job:
+
+| | Drizzle Studio | pgAdmin 4 | Desktop app (DBeaver / TablePlus) |
+|---|---|---|---|
+| Setup | none: `npm run db:studio` (part C) | a Docker service | install one app |
+| Browse and edit rows | ✅ good | ✅ | ✅ very good |
+| SQL editor | basic console | ✅ full, with query plans | ✅ full, with autocomplete |
+| Prod over an SSH tunnel | only with a tunnel you start yourself | awkward from Docker | ✅ built in |
+| Users and permissions, indexes, `EXPLAIN` | ❌ | ✅ | ✅ |
+| Works with other projects and databases | ❌ only this Drizzle project | PostgreSQL only | ✅ any database |
+| Feels like phpMyAdmin | a little | ✅ the most | – |
+
+**Drizzle Studio is the quickest, not the best.** Its limits for this project:
+
+- it shows tables the way the Drizzle schema sees them and **hides the SQL**, while the goal here is to learn PostgreSQL
+- it only works inside a repo that has `drizzle.config.ts`
+- it isn't made for prod: no built-in SSH tunnel, and its grid is editable by default
+- its interface loads from `local.drizzle.studio` (your data stays on the Mac, but the page needs internet)
+
+**Decision:**
+
+1. **Main tool: one desktop app**, **DBeaver Community** (free) or **TablePlus**, for both local and prod. Prod is a
+   **red, read-only** connection over SSH (A3, A4). One tool to learn, it works for every future project, and it has
+   the best SQL editor.
+2. **Drizzle Studio as a bonus**: costs nothing, handy for a 10-second check right after a migration or an import.
+3. **pgAdmin optional**: only if you want the phpMyAdmin-style web page. The desktop app covers the rest.
+
+Installing and configuring each one, step by step: **task 00010**.
 
 ---
 
@@ -44,11 +93,11 @@ Yes, Coolify can run as many PostgreSQL databases as the VPS's memory allows. Th
 
 ```
 Option 1 (recommended): one PostgreSQL resource per project
-  Coolify project "events-site"  → env production → resource events-db     (container, own volume, own backups)
+  Coolify project "bel_events"  → env production → resource bel-events-db (container, own volume, own backups)
   Coolify project "other-app"    → env production → resource other-app-db  (container, own volume, own backups)
 
 Option 2: one shared PostgreSQL resource, one database + one user per project inside it
-  resource shared-db ─┬─ database events     (user events)
+  resource shared-db ─┬─ database bel_events (user bel_events)
                       └─ database other_app  (user other_app)
 ```
 
@@ -75,21 +124,21 @@ Good to know:
 
 ### A1. Create the database resource
 
-In Coolify: **your project → environment `production` → + New → Databases → PostgreSQL**.
+In Coolify: **project `bel-events` → environment `production` → + New → Databases → PostgreSQL**.
 
 | Setting | Value | Why |
 |---|---|---|
-| Name | `events-db` | |
+| Name | `bel-events-db` | |
 | Image | `postgres:18-alpine` | same major version as dev. 19.0 came out on 2026-11-19: wait for 19.1+ before upgrading |
-| Username | `events` | |
+| Username | `bel_events` | |
 | Password | let Coolify generate it | |
-| Initial database | `events` | |
+| Initial database | `bel_events` | |
 | **Make it publicly available** | **OFF** | the database must never be reachable from the internet |
 
 Start it. On the resource page Coolify shows a **Postgres URL (internal)**, something like:
 
 ```
-postgres://events:<password>@<resource-uuid>:5432/events
+postgres://bel_events:<password>@<resource-uuid>:5432/bel_events
 ```
 
 The host is the container name. It only resolves **inside the Docker network Coolify uses on that server**, so the
@@ -102,8 +151,8 @@ Since version 18, the official image keeps its data in `/var/lib/postgresql` ins
 database that disappears when the container is recreated**. Check it once, before putting any data in:
 
 1. Database resource → **Persistent Storage** tab: the destination path must be `/var/lib/postgresql`.
-2. Test it: in the **Terminal** tab run `psql -U events events -c "create table persist_test(x int);"`, then
-   **Restart** the resource, then `psql -U events events -c "\dt"`. If `persist_test` is still there, the storage works.
+2. Test it: in the **Terminal** tab run `psql -U bel_events bel_events -c "create table persist_test(x int);"`, then
+   **Restart** the resource, then `psql -U bel_events bel_events -c "\dt"`. If `persist_test` is still there, the storage works.
    Clean up with `drop table persist_test;`.
 
 ### A2. Backups
@@ -114,7 +163,7 @@ off-site copy, scheduled `pg_dump` in Coolify, restore tests). Do it before the 
 ### A3. Looking inside the prod database (rarely, carefully)
 
 - **Quick look:** Coolify's database page has a **Terminal** tab. Or over SSH:
-  `docker exec -it <resource-uuid> psql -U events events`
+  `docker exec -it <resource-uuid> psql -U bel_events bel_events`
 - **GUI from the Mac (JetBrains Database tool, TablePlus…):** use an **SSH tunnel**. The GUI connects to the VPS over
   SSH, then to the container's internal IP:
 
@@ -128,6 +177,8 @@ off-site copy, scheduled `pg_dump` in Coolify, restore tests). Do it before the 
 
 Never use "make it publicly available" just for convenience.
 
+Step by step (apps, settings, pgAdmin for dev): **task 00010**.
+
 ### A4. Running `npm run dev` against the hosted database (read-only)
 
 You can point your **local** app at the prod database to browse real data, through the same SSH tunnel as A3. The
@@ -135,23 +186,24 @@ local Docker database (part B) stays the default.
 
 ```
 Mac                                              VPS
-npm run dev:remote ──▶ localhost:5433 ══SSH══▶ sshd ──▶ events-db container :5432
-npm run dev        ──▶ localhost:5432 ──────▶ local Docker postgres (part B)
+npm run dev:remote ──▶ localhost:5433 ══SSH══▶ sshd ──▶ bel-events-db container :5432
+npm run dev        ──▶ localhost:5434 ──────▶ local Docker postgres (part B)
 ```
 
-**1. A read-only user**, created once in the `events-db` Terminal tab. When the Mac points at prod, a test import, a
+**1. A read-only user**, created once in the `bel-events-db` Terminal tab. When the Mac points at prod, a test import, a
 `drizzle-kit push` or a "like" clicked while testing would change real data. With SELECT rights only, they fail.
 
 ```sql
-CREATE ROLE events_dev_ro LOGIN PASSWORD '<long random password>';
-GRANT CONNECT ON DATABASE events TO events_dev_ro;
-GRANT USAGE ON SCHEMA public TO events_dev_ro;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO events_dev_ro;
+CREATE ROLE bel_events_dev_ro LOGIN PASSWORD '<long random password>';
+GRANT CONNECT ON DATABASE bel_events TO bel_events_dev_ro;
+GRANT USAGE ON SCHEMA public TO bel_events_dev_ro;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO bel_events_dev_ro;
 -- tables created by future migrations get SELECT too:
-ALTER DEFAULT PRIVILEGES FOR ROLE events IN SCHEMA public GRANT SELECT ON TABLES TO events_dev_ro;
+ALTER DEFAULT PRIVILEGES FOR ROLE bel_events IN SCHEMA public GRANT SELECT ON TABLES TO bel_events_dev_ro;
 ```
 
-**2. The tunnel** (leave it running in a terminal). Local port **5433**, so it doesn't clash with the local DB on 5432:
+**2. The tunnel** (leave it running in a terminal). Local port **5433**, so it doesn't clash with the local Docker DB on 5434
+or Homebrew PostgreSQL on 5432:
 
 ```bash
 ssh vps "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' <resource-uuid>"
@@ -171,7 +223,7 @@ file (`npm i -D dotenv-cli`):
 
 ```bash
 # .env.remote.local (never committed: .env*.local is in .gitignore)
-DATABASE_URL=postgres://events_dev_ro:<password>@localhost:5433/events
+DATABASE_URL=postgres://bel_events_dev_ro:<password>@localhost:5433/bel_events
 ```
 
 Rules:
@@ -195,32 +247,39 @@ services:
     image: postgres:18-alpine          # same as prod
     restart: unless-stopped
     environment:
-      POSTGRES_DB: events
-      POSTGRES_USER: events
-      POSTGRES_PASSWORD: events        # dev only, so a simple password is fine
+      POSTGRES_DB: bel_events
+      POSTGRES_USER: bel_events
+      POSTGRES_PASSWORD: bel_events        # dev only, so a simple password is fine
     ports:
-      - "127.0.0.1:5432:5432"          # reachable from the Mac only
+      - "127.0.0.1:5434:5432"          # Mac port 5434 → container port 5432, Mac only
     volumes:
       - db-data:/var/lib/postgresql      # 18+: the parent folder, not .../data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U events -d events"]
+      test: ["CMD-SHELL", "pg_isready -U bel_events -d bel_events"]
       interval: 10s
 
 volumes:
   db-data:
 ```
 
+> **Why port 5434 on the Mac:** `ports: "<Mac port>:<container port>"`. Inside the container PostgreSQL always
+> listens on 5432. On this Mac, 5432 is already taken by a Homebrew PostgreSQL 17 (`brew services list`) and 5433 is
+> kept for the prod SSH tunnel (A4), so the Docker DB is published on **5434**. Only `DATABASE_URL` and the GUI need
+> to know it.
+
 > `POSTGRES_*` variables are read **only the first time**, when the volume is empty. To start from scratch:
 > `docker compose down -v` deletes the volume, and all its data with it.
 
 ### B2. Start it and look inside
+
+> Day-to-day use, commands and troubleshooting: **`documentation/local-database.md`**.
 
 Install Docker Desktop or OrbStack, then:
 
 ```bash
 docker compose up -d db                       # start in the background
 docker compose ps                             # status should become "healthy"
-docker compose exec db psql -U events events  # open psql
+docker compose exec db psql -U bel_events bel_events  # open psql
 ```
 
 ```sql
@@ -229,8 +288,8 @@ SELECT version();
 \q
 ```
 
-GUI: your JetBrains IDE's **Database** tool window → host `localhost`, port `5432`, user / password / database
-`events`.
+GUI: your JetBrains IDE's **Database** tool window → host `localhost`, port `5434`, user / password / database
+`bel_events`.
 
 ---
 
@@ -305,7 +364,7 @@ The code never contains `if (prod) connect to X`. Everything that differs betwee
 | Variable | Dev (Mac) | Prod (Coolify) |
 |---|---|---|
 | `APP_ENV` | `development` | `production` |
-| `DATABASE_URL` | `postgres://events:events@localhost:5432/events` | the **internal** URL from step A1 |
+| `DATABASE_URL` | `postgres://bel_events:bel_events@localhost:5434/bel_events` | the **internal** URL from step A1 |
 | `EVENTS_DATA_DIR` | `./data/shared` (copied sample files) | `/data/shared` (n8n's volume, task 00008) |
 | `EVENTS_FETCH_TOKEN` | any value | long random value (`openssl rand -hex 32`) |
 | `NODE_ENV` | set automatically to `development` by `next dev` | set automatically to `production` by `next build` / `next start` |
@@ -371,7 +430,7 @@ not needed at the start: dev + prod is enough for a project this size.
 
 ## Done when
 
-- [ ] Prod: Coolify PostgreSQL resource `events-db` in the project's own Coolify project, running and **not public**
+- [ ] Prod: Coolify PostgreSQL resource `bel-events-db` in the project's own Coolify project, running and **not public**
 - [ ] Backups: see the separate task `LATER - postgresql backups on coolify.md`
 - [ ] Dev: `npm run db:up` starts a healthy PostgreSQL on the Mac, and you can open it with `psql` and a GUI
 - [ ] `/api/health` returns the database time and `APP_ENV`

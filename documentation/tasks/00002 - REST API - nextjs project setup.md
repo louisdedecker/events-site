@@ -81,7 +81,7 @@ EVENTS_DATA_DIR=./data/shared
 # token required by POST /api/events/fetch (task 00005). Generate with: openssl rand -hex 32
 EVENTS_FETCH_TOKEN=change-me
 # PostgreSQL (task 00003)
-DATABASE_URL=postgres://events:events@localhost:5432/events
+DATABASE_URL=postgres://bel_events:bel_events@localhost:5434/bel_events
 ```
 
 Commit an `.env.example` with the same keys and fake values, so anyone knows what to set.

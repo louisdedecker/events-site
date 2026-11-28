@@ -18,3 +18,22 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 00:52 · More naming approaches for the project (English)
   Answered in chat only (no files changed besides this log).
 - 2026-11-28 00:56 · Store all project name ideas in a LATER task · [LATER - project name.md](LATER%20-%20project%20name.md)
+- 2026-11-28 01:05 · Database GUI to browse the data (pgAdmin, Drizzle Studio, desktop app) · [00010 - REST API - database GUI to browse the data.md](00010%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
+- 2026-11-28 01:16 · Next steps after creating the Coolify PostgreSQL resource · [00003 - REST API - postgresql setup.md](00003%20-%20REST%20API%20-%20postgresql%20setup.md) (A1 → A1b)
+- 2026-11-28 01:17 · Is Drizzle Studio the best database GUI?
+  Answered in chat only: compared Drizzle Studio, pgAdmin and desktop GUIs (no files changed besides this log).
+- 2026-11-28 01:19 · Write the database GUI comparison and choice into task 00003 · [00003 - REST API - postgresql setup.md](00003%20-%20REST%20API%20-%20postgresql%20setup.md) (section "Which tool to look at the data")
+- 2026-11-28 01:22 · DBeaver installed: next steps to connect it
+  Answered in chat only: checked project state (no docker-compose.yml / DB yet), listed the steps (no files changed besides this log).
+- 2026-11-28 01:23 · How to define the database locally and "push" it to prod
+  Answered in chat only: schema.ts → migration files → git → Coolify runs them (no files changed besides this log).
+- 2026-11-28 01:31 · Name the project Eventualist (Coolify project, PostgreSQL resource / database / user, package.json) · [LATER - project name.md](LATER%20-%20project%20name.md)
+- 2026-11-28 01:32 · Where to save docker-compose.yml (task 00003 B1)
+  Answered in chat only: repo root, next to package.json (no files changed besides this log).
+- 2026-11-28 09:28 · Create docker-compose.yml and start the local PostgreSQL 18 (port 5434) · [00003 - REST API - postgresql setup.md](00003%20-%20REST%20API%20-%20postgresql%20setup.md) (part B)
+  Port 5432 was taken by Homebrew PostgreSQL 17, so the Docker DB is on localhost:5434; .env files and docs updated.
+- 2026-11-28 09:30 · Explain what docker-compose.yml does and how the local DB runs
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:33 · Document the local Docker database · [local-database.md](../local-database.md)
+- 2026-11-28 09:38 · Rename the project to the working name bel-events (PostgreSQL: bel_events), local DB recreated · [LATER - project name.md](LATER%20-%20project%20name.md)
+  Eventualist dropped; name task back to LATER; Coolify/resources/package use bel-events, database/user bel_events.

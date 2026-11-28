@@ -12,10 +12,10 @@ Run the Next.js app and its PostgreSQL as **Docker containers** on the VPS that 
 - n8n able to call `POST /api/events/fetch` over the internal Docker network
 
 ```
-internet ──HTTPS──▶ nginx/Caddy ──▶ events-site:3000 (Next.js) ──▶ db:5432 (PostgreSQL)
+internet ──HTTPS──▶ nginx/Caddy ──▶ bel-events-app:3000 (Next.js) ──▶ db:5432 (PostgreSQL)
                                           ▲  reads (read-only)
  n8n container ── writes ──▶ /data/shared volume
-      └──── POST http://events-site:3000/api/events/fetch (Docker network)
+      └──── POST http://bel-events-app:3000/api/events/fetch (Docker network)
 ```
 
 > Open questions from the overview (Docker? which proxy?) must be answered first. This document assumes n8n runs in
@@ -74,7 +74,7 @@ Extends the one from task 00003:
 services:
   app:
     build: .
-    container_name: events-site
+    container_name: bel-events-app
     restart: unless-stopped
     env_file: .env.production            # EVENTS_FETCH_TOKEN, DATABASE_URL, EVENTS_DATA_DIR=/data/shared
     volumes:
@@ -91,7 +91,7 @@ services:
 networks:
   n8n:
     external: true
-    name: <n8n's network>               # docker network ls: lets n8n reach http://events-site:3000
+    name: <n8n's network>               # docker network ls: lets n8n reach http://bel-events-app:3000
 ```
 
 In production `DATABASE_URL=postgres://events:<password>@db:5432/events`. `db` is the service name, which
@@ -120,7 +120,7 @@ sudo certbot --nginx -d events.example.com
 
 ```bash
 ssh vps
-cd /opt/events-site && git pull
+cd /opt/bel-events && git pull
 docker compose build app
 docker compose run --rm app <migrate command>
 docker compose up -d

@@ -56,7 +56,7 @@ Pull requests run the same **check** job but never deploy.
 Create a **private** repository on GitHub, then:
 
 ```bash
-git remote add origin git@github.com:<you>/events-site.git
+git remote add origin git@github.com:<you>/bel-events.git
 git push -u origin main
 ```
 
@@ -129,16 +129,16 @@ jobs:
       postgres:                         # throwaway DB for integration tests, deleted after the job
         image: postgres:18-alpine       # same major version as dev and prod (task 00003)
         env:
-          POSTGRES_USER: events
-          POSTGRES_PASSWORD: events
-          POSTGRES_DB: events
+          POSTGRES_USER: bel_events
+          POSTGRES_PASSWORD: bel_events
+          POSTGRES_DB: bel_events
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U events"
+          --health-cmd "pg_isready -U bel_events"
           --health-interval 5s --health-timeout 5s --health-retries 10
 
     env:                                # dummy values: src/lib/env.ts refuses to start without them
-      DATABASE_URL: postgres://events:events@localhost:5432/events
+      DATABASE_URL: postgres://bel_events:bel_events@localhost:5432/bel_events
       EVENTS_FETCH_TOKEN: ci-only-not-a-real-token-0123456789abcdef
       EVENTS_DATA_DIR: ./test/fixtures  # a few small sample JSON files, committed
 

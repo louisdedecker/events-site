@@ -333,7 +333,7 @@ curl -X POST http://localhost:3000/api/events/fetch -H "Authorization: Bearer $E
 ```
 
 In n8n, at the end of `scraper - events - loop`: an **HTTP Request** node, method `POST`, URL
-`http://events-site:3000/api/events/fetch` (Docker network name, see task 00008), header
+`http://bel-events-app:3000/api/events/fetch` (Docker network name, see task 00008), header
 `Authorization: Bearer …` stored as an n8n **credential** (Header Auth), not typed in the node.
 
 ---

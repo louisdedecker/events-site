@@ -1,7 +1,10 @@
 # LATER: choose a project name
 
-> **Status: later.** Not planned yet. Name ideas collected on 2026-11-28 in a brainstorm with Claude Code.
-> Nothing has been checked yet: no trademark search, no domain lookup.
+> **Status: later.** Final name not chosen yet. **Working name: `bel-events`** (2026-11-28), used for every
+> infrastructure name for now: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`,
+> PostgreSQL database / user `bel_events`, `package.json` name (see task 00003, section "Names").
+> "Eventualist" was picked first, then dropped (not convinced). Name ideas from the 2026-11-28 brainstorm below;
+> nothing has been checked yet (no trademark search, no domain lookup).
 
 ## High-level overview
 
@@ -131,5 +134,12 @@ Scout, Usher, Concierge
 7. **Apply the name** (that part becomes a numbered task):
    - `package.json` `name`, README, the `<title>` and metadata of the website
    - Coolify resource names and domains (task 00008), GitHub repo name (task 00009)
-   - MCP server name (`LATER - MCP server.md`), e.g. `name: "kalevent"` in the server info
+   - MCP server name (`LATER - MCP server.md`), e.g. `name: "bel-events"` in the server info
    - this project's `CLAUDE.md`
+
+
+# ideas
+eventualist.be > not good in the end
+
+eventpulse.be
+

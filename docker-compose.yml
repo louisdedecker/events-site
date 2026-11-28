@@ -1,0 +1,21 @@
+# Dev only: local PostgreSQL for `npm run dev` (task 00003, part B).
+# Coolify does not use this file: prod runs the Coolify resource `bel-events-db`.
+services:
+  db:
+    image: postgres:18-alpine          # same major version as prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bel_events
+      POSTGRES_USER: bel_events
+      POSTGRES_PASSWORD: bel_events   # dev only, so a simple password is fine
+    ports:
+      - "127.0.0.1:5434:5432"          # Mac port 5434 → container port 5432, reachable from the Mac only
+                                       # (5432 = Homebrew PostgreSQL 17, 5433 = prod SSH tunnel)
+    volumes:
+      - db-data:/var/lib/postgresql    # 18+: the parent folder, not .../data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bel_events -d bel_events"]
+      interval: 10s
+
+volumes:
+  db-data:

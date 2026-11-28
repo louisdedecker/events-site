@@ -9,6 +9,8 @@ export interface EventFilters {
   q?: string;
   /** "this week" / "this month" (task 00021); undefined = all time. */
   when?: When;
+  /** Only events with a session today or later (or still running): the website, task 00022. The API keeps all. */
+  upcoming?: boolean;
   /** The day `when` counts from; default today in Belgium. Passed in by the tests. */
   today?: IsoDate;
 }
@@ -19,13 +21,16 @@ export function fold(text: string): string {
 }
 
 /**
- * Keeps the events of `category` (if given), with a session in the `when` period (if given), whose text contains
+ * Keeps the events of `category` (if given), with a session in the `when` period (if given) or from today on
+ * (`upcoming`), whose text contains
  * EVERY word of `q` (any order, ignoring case/accents).
  */
-export function filterEvents(events: Event[], { category, q, when, today }: EventFilters): Event[] {
+export function filterEvents(events: Event[], { category, q, when, upcoming, today }: EventFilters): Event[] {
   const words = q ? fold(q).split(/\s+/).filter(Boolean) : [];
-  if (!category && !when && words.length === 0) return events;
-  const range = when ? dateRange(when, today ?? todayInBelgium()) : undefined;
+  if (!category && !when && !upcoming && words.length === 0) return events;
+  const day = today ?? todayInBelgium();
+  // `when` already starts today; `upcoming` alone = from today, no end ("9999-12-31" sorts after any real date)
+  const range = when ? dateRange(when, day) : upcoming ? { from: day, to: "9999-12-31" } : undefined;
 
   return events.filter((e) => {
     if (category && e.category !== category) return false;

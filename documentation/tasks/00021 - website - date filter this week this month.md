@@ -1,6 +1,6 @@
 # 00021 - website - date filter: all time / this week / this month
 
-Status: done ✅
+Status: done ✅ (since task 00022 the site hides past events, so "All time" = from today on)
 
 ## Overview
 A new dropdown in the filter bar, **after the venues**: *All time* · *This week* · *This month*.

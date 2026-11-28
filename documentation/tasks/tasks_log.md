@@ -103,3 +103,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 01:00 · Website - remove the "Events" page title
   Removed the `<h1>` from `/[locale]/events` (the top bar names the site); the browser tab title stays.
 - 2026-11-29 01:10 · Task 00021: website - date filter this week this month · [00021 - website - date filter this week this month.md](00021%20-%20website%20-%20date%20filter%20this%20week%20this%20month.md)
+- 2026-11-29 01:20 · Task 00022: website - hide past events · [00022 - website - hide past events.md](00022%20-%20website%20-%20hide%20past%20events.md)

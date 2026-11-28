@@ -50,7 +50,9 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const perPage = parsePerPage(query);
 
   // the two queries are independent: run them at the same time
-  const [all, venues] = await Promise.all([getEvents({ language, venue }), getVenues()]);
+  const [current, venues] = await Promise.all([getEvents({ language, venue }), getVenues()]);
+  // task 00022: the site never shows events whose dates are all before today (the API still returns them)
+  const all = filterEvents(current, { upcoming: true });
   const filtered = filterEvents(all, { category, q, when });
   // task 00012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
   const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));

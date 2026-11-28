@@ -72,3 +72,17 @@ describe("filterEvents with when (task 00021)", () => {
     expect(ids(filterEvents(dated, { when: "week", category: "theatre", today: "2026-11-25" }))).toEqual([]);
   });
 });
+
+describe("filterEvents with upcoming (task 00022)", () => {
+  const dated = [
+    make("past", "concert", "Yesterday", { sessions: [{ start: "2026-11-28", date: "2026-11-28", status: "available" }] }),
+    make("today", "concert", "Today", { sessions: [{ start: "2026-11-29", date: "2026-11-29", status: "available" }] }),
+    make("expo", "exhibition", "Still running", {
+      sessions: [{ start: "2026-10-01", end: "2027-01-10", date: "2026-10-01", status: "available" }],
+    }),
+  ];
+
+  it("hides events whose dates are all before today, keeps today and running exhibitions", () => {
+    expect(ids(filterEvents(dated, { upcoming: true, today: "2026-11-29" }))).toEqual(["today", "expo"]);
+  });
+});

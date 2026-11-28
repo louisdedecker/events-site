@@ -2,7 +2,7 @@
 
 > Branch: the repo's default branch is **`main`** (not `master`), so everything here uses `main`.
 > Prerequisite: the app already exists as a Coolify application and deploys by hand (task 008).
-> The repo has no GitHub remote yet: step 1 creates it.
+> The GitHub remote `origin` already exists (`git@github.com:louisdedecker/bel-events.git`); step 1 only pushes.
 
 ## High-level overview
 
@@ -51,12 +51,35 @@ Pull requests run the same **check** job but never deploy.
 
 ## Steps
 
-### 1. Put the repo on GitHub
+### 0. The npm scripts the workflow runs
 
-Create a **private** repository on GitHub, then:
+The workflow runs **the same `npm run …` scripts you run on your Mac**, never its own `npx …` commands. Then
+"green on my Mac" means "green in CI", and if a command changes (a new flag, an extra step), you change it once in
+`package.json` and the workflow follows.
+
+The project must provide these scripts in `package.json`. They were added in task 002 and task 003. If one is
+missing when you do this task, add it **before** writing the YAML:
+
+| Script | Command | Used by CI for |
+|---|---|---|
+| `lint` | `eslint` | code style and common bugs |
+| `typecheck` | `next typegen && tsc --noEmit` | type errors. `next typegen` first: Next generates global types (`LayoutProps`…) into `.next/`, so a plain `tsc` fails on a fresh clone, which is what a CI runner is |
+| `db:generate` | `drizzle-kit generate` | the "schema changed without a migration?" check |
+| `db:migrate` | `drizzle-kit migrate` | proves every migration applies on an empty database |
+| `test` | `vitest run` | unit and integration tests (one run, no watch mode) |
+| `build` | `next build` | proves the production build works |
+
+Check that each one passes on your Mac, in the order CI runs them:
 
 ```bash
-git remote add origin git@github.com:<you>/bel-events.git
+npm run lint && npm run typecheck && npm run db:generate && npm run db:migrate && npm test && npm run build
+```
+
+### 1. Put the repo on GitHub
+
+The private repository and the remote already exist (`git@github.com:louisdedecker/bel-events.git`). Push:
+
+```bash
 git push -u origin main
 ```
 
@@ -140,7 +163,7 @@ jobs:
     env:                                # dummy values: src/lib/env.ts refuses to start without them
       DATABASE_URL: postgres://bel_events:bel_events@localhost:5432/bel_events
       EVENTS_FETCH_TOKEN: ci-only-not-a-real-token-0123456789abcdef
-      EVENTS_DATA_DIR: ./test/fixtures  # a few small sample JSON files, committed
+      EVENTS_DATA_DIR: ./test/fixtures/scraped  # small sample JSON files, committed (task 005)
 
     steps:
       - uses: actions/checkout@v5       # use the latest major versions when you write it
@@ -151,15 +174,15 @@ jobs:
 
       - run: npm ci                     # exact versions from package-lock.json
       - run: npm run lint
-      - run: npx tsc --noEmit           # type errors fail the build
+      - run: npm run typecheck          # next typegen + tsc: type errors fail the build
 
       - name: Schema changed without a migration?
         run: |
-          npx drizzle-kit generate
+          npm run db:generate
           git diff --exit-code drizzle/ || (echo "Run npm run db:generate and commit the migration" && exit 1)
 
       - run: npm run db:migrate         # also proves every migration applies on an empty database
-      - run: npx vitest run
+      - run: npm test                   # test/global-setup.ts creates + migrates the test database
       - run: npm run build
 
   deploy:
@@ -210,6 +233,8 @@ later one.
 
 ## Done when
 
+- [ ] `package.json` has the `lint`, `typecheck`, `db:generate`, `db:migrate`, `test` and `build` scripts, they all
+  pass on the Mac, and the workflow calls them (no `npx` commands of its own)
 - [ ] Repo on GitHub, private, no secrets committed
 - [ ] Coolify deploys from the GitHub App, **auto-deploy off**
 - [ ] A push to `main` → check job green → deploy job green → new version live in Coolify

@@ -262,7 +262,7 @@ export async function GET(request: NextRequest) {
   const events = await getEvents({ language, venue });
 
   return Response.json(events, {
-    headers: { "Cache-Control": "public, max-age=300" }, // see task 00007
+    headers: { "Cache-Control": "public, max-age=300" }, // see LATER - abuse protection.md
   });
 }
 ```

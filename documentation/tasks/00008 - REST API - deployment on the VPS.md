@@ -8,7 +8,7 @@
 Run the Next.js app and its PostgreSQL as **Docker containers** on the VPS that already runs n8n, with:
 
 - the scraped files folder (`/data/shared` in n8n) mounted **read-only** in our app container
-- the app only reachable through the **reverse proxy** (HTTPS + rate limiting from task 00007)
+- the app only reachable through the **reverse proxy** (HTTPS + rate limiting from `LATER - abuse protection.md`)
 - n8n able to call `POST /api/events/fetch` over the internal Docker network
 
 ```
@@ -110,7 +110,7 @@ or use Drizzle's programmatic `migrate()` in a startup script. We'll choose when
 
 ### 5. Reverse proxy
 
-Add the nginx `server { }` block from task 00007, then HTTPS with Let's Encrypt:
+Add the nginx `server { }` block from `LATER - abuse protection.md`, then HTTPS with Let's Encrypt:
 
 ```bash
 sudo certbot --nginx -d events.example.com

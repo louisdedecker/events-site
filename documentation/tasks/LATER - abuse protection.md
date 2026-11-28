@@ -1,4 +1,7 @@
-# 00007 - REST API: protecting the API against abuse
+# LATER: protecting the API against abuse (REST API)
+
+> **Status: later** (was task 00007 until 2026-11-28). Not planned yet. Until then `GET /api/events` already sends
+> `Cache-Control: public, max-age=300` (task 00006); there is no rate limiting.
 
 
 > **Update (Coolify):** the VPS runs Coolify, whose built-in proxy (Traefik by default) sits in front of the app, so the nginx example below doesn't apply. The proxy-level limit becomes a Traefik `ratelimit` middleware added as custom labels on the Coolify app. The in-app limiter is unchanged. The client IP comes from `X-Forwarded-For` / `X-Real-IP` set by Traefik. To be rewritten.

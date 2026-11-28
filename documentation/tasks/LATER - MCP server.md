@@ -24,7 +24,7 @@ Why the same project:
 - **Shared code**: a tool is a thin wrapper around `getEvents()`. No HTTP call to our own API, no duplicated queries.
   This is the reason `GET` reads PostgreSQL and not the files.
 - **One deployment**: same Coolify app, domain, HTTPS, env variables and database connection.
-- **Same protection**: the rate limiting from task 00007 covers this endpoint too.
+- **Same protection**: the rate limiting from `LATER - abuse protection.md` covers this endpoint too.
 
 A separate project would only make sense for a **local stdio** server (a process started by Claude Desktop on your
 Mac) or a server published and versioned on its own.

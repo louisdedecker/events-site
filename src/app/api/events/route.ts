@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   try {
     const events = await getEvents({ language, venue });
     return Response.json(events, {
-      headers: { "Cache-Control": "public, max-age=300" }, // clients / proxies may reuse it 5 minutes (task 00007)
+      headers: { "Cache-Control": "public, max-age=300" }, // clients / proxies may reuse it 5 minutes (see LATER - abuse protection.md)
     });
   } catch (err) {
     console.error("[events] query failed", err); // details in the server log only

@@ -1,0 +1,25 @@
+// Entry point for "give me the events": used by GET /api/events, later by the website and the MCP server
+// (they call this function directly, no HTTP round trip).
+import type { Event } from "@/types/events-entities";
+import { type EventQueryOptions, queryEvents } from "./query";
+import { type SessionRow, toApiEvent } from "./to-api-event";
+
+/** Sort key: first day of the event, then first start time (events with a time before date-only ones that day). */
+function sortKey(firstStart: Date | null, sessionRows: SessionRow[]): string {
+  const firstDay = sessionRows.map((s) => s.date).sort()[0] ?? "9999-12-31";
+  return `${firstDay}|${firstStart?.toISOString() ?? "~"}`; // "~" sorts after any ISO string
+}
+
+export async function getEvents(opts: EventQueryOptions): Promise<Event[]> {
+  const { rows, sessionRows } = await queryEvents(opts);
+  const sessionsByEvent = Map.groupBy(sessionRows, (s) => s.eventId); // Node 21+
+
+  return rows
+    .map((r) => {
+      const eventSessions = sessionsByEvent.get(r.event.id) ?? [];
+      return { key: sortKey(r.event.firstStart, eventSessions), event: toApiEvent(r.event, r.text, eventSessions) };
+    })
+    // DISTINCT ON forced "ORDER BY id" in SQL; now sort by date (id as tie-breaker, for a stable order)
+    .sort((a, b) => a.key.localeCompare(b.key) || a.event.id.localeCompare(b.event.id))
+    .map((x) => x.event);
+}

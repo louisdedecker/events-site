@@ -54,3 +54,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 09:59 · Execute task 00004: database schema (5 tables, first migration, documentation/database/schema.md) · [00004 - REST API - database schema.md](00004%20-%20REST%20API%20-%20database%20schema.md)
 - 2026-11-28 10:04 · Execute task 00005: POST /api/events/fetch (import JSON files into PostgreSQL, tests on a separate test database) · [00005 - REST API - POST events fetch import.md](00005%20-%20REST%20API%20-%20POST%20events%20fetch%20import.md)
   Also fixed: db pool crashed the app when an idle connection died (missing "error" listener).
+- 2026-11-28 10:05 · Execute task 00006: GET /api/events (reads PostgreSQL, language fallback per event, current events only) · [00006 - REST API - GET events endpoint.md](00006%20-%20REST%20API%20-%20GET%20events%20endpoint.md)

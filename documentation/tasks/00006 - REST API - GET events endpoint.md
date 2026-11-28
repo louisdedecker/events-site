@@ -3,6 +3,19 @@
 > **Rewritten on 2026-11-28 (the API reads the database, see `CLAUDE.md`):** this endpoint reads **PostgreSQL**, not the JSON files. Do it **after**
 > task 00005: the tables must have been filled by at least one import.
 
+> **Status: done on 2026-11-28** (except the comparison with the n8n endpoint, which needs real scraped files).
+> Code: `src/lib/events/*` (`query.ts`, `to-api-event.ts`, `get-events.ts`, `params.ts`), `src/app/api/events/route.ts`.
+> Differences from the samples below, found while implementing:
+>
+> - **Sort order:** the sample sorted on `first_start` with "no start time → last", which put a January exhibition
+>   (date only) after May concerts. Now: sort by the event's **first day**, then by start time, then by id.
+> - **Errors:** a database failure returns `503 {"error":"Service unavailable"}` (details in the server log), instead
+>   of an empty `500`.
+> - `parseLanguage()` (in `params.ts`) holds the `language` / `languages` rule, so it's unit tested.
+>
+> Verified on a production build: `?language=fr` gives French titles with per-event fallback, `?venue=AB` = `ab`,
+> `?venue=../x` → `[]`, `Cache-Control: public, max-age=300`, no `null` in the JSON.
+
 ## High-level overview
 
 An endpoint that queries the tables from task 00004, picks **one translation per event** for the requested language,
@@ -288,7 +301,7 @@ need the same filters, they call `getEvents()` directly (no HTTP round trip).
 
 - [ ] Same events as the n8n endpoint for the same `venue` / `language` (compare with `curl … | jq length` and
       `jq '.[0]'`)
-- [ ] An event missing in the requested language falls back to `en` / `fr` / `nl`
-- [ ] Events no longer in the latest scrape aren't returned
-- [ ] `venue=../x` returns `[]`
-- [ ] Unit tests pass
+- [x] An event missing in the requested language falls back to `en` / `fr` / `nl`
+- [x] Events no longer in the latest scrape aren't returned
+- [x] `venue=../x` returns `[]`
+- [x] Unit tests pass (and the integration tests, against `bel_events_test`)

@@ -16,6 +16,13 @@ describe("env", () => {
     expect(() => env.eventsFetchToken).toThrow("Missing environment variable EVENTS_FETCH_TOKEN");
   });
 
+  it("returns APP_ENV, defaulting to development", () => {
+    vi.stubEnv("APP_ENV", "production");
+    expect(env.appEnv).toBe("production");
+    vi.stubEnv("APP_ENV", undefined);
+    expect(env.appEnv).toBe("development");
+  });
+
   it("falls back to /data/shared for EVENTS_DATA_DIR", () => {
     vi.stubEnv("EVENTS_DATA_DIR", undefined);
     expect(env.eventsDataDir).toBe("/data/shared");

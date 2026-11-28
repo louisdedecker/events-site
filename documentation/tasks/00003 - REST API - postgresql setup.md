@@ -272,7 +272,7 @@ volumes:
 
 ### B2. Start it and look inside
 
-> Day-to-day use, commands and troubleshooting: **`documentation/local-database.md`**.
+> Day-to-day use, commands and troubleshooting: **`documentation/database/local-database.md`**.
 
 Install Docker Desktop or OrbStack, then:
 
@@ -295,10 +295,20 @@ GUI: your JetBrains IDE's **Database** tool window → host `localhost`, port `5
 
 ## Part C: connecting the app (Drizzle)
 
+> **Status: done on 2026-11-28.** The real files are `src/db/index.ts`, `src/db/schema.ts` (empty until task 00004),
+> `drizzle.config.ts` and `src/app/api/health/route.ts`. The samples below match them.
+
 ```bash
-npm i drizzle-orm pg
-npm i -D drizzle-kit @types/pg
+npm i drizzle-orm pg                       # the ORM + the PostgreSQL driver it uses (runtime)
+npm i -D drizzle-kit @types/pg @next/env   # CLI for migrations, pg types, Next's .env loader (dev only)
 ```
+
+| Package | Role |
+|---|---|
+| `pg` (node-postgres) | the **driver**: opens TCP connections to PostgreSQL and sends SQL |
+| `drizzle-orm` | the **ORM**: builds type-safe SQL from TypeScript (`db.select().from(events)…`) and runs it through `pg` |
+| `drizzle-kit` | the **CLI**: `generate` (schema → migration `.sql`), `migrate` (apply them), `studio` |
+| `@next/env` | loads `.env*` files like Next.js does, for tools that run **outside** Next.js (drizzle-kit) |
 
 `src/db/index.ts`: **one** connection pool for the whole app:
 
@@ -320,15 +330,26 @@ export const db = drizzle(pool, { schema });
 `drizzle.config.ts` (repo root):
 
 ```ts
+import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "drizzle-kit";
+
+// drizzle-kit runs outside Next.js, so it doesn't read .env.local by itself:
+// loadEnvConfig loads the .env* files exactly like `next dev` does.
+loadEnvConfig(process.cwd());
+
+if (!process.env.DATABASE_URL) throw new Error("Missing environment variable DATABASE_URL (see .env.example)");
 
 export default defineConfig({
   dialect: "postgresql",
   schema: "./src/db/schema.ts",
   out: "./drizzle",                          // generated migration .sql files, committed to git
-  dbCredentials: { url: process.env.DATABASE_URL! },
+  dbCredentials: { url: process.env.DATABASE_URL },
 });
 ```
+
+Without `loadEnvConfig`, `npm run db:migrate` fails with "url is undefined": `.env.local` is a Next.js convention,
+not something Node.js reads on its own. On Coolify there is no `.env.local`: the variables are real environment
+variables, and `loadEnvConfig` leaves them alone (real variables always win).
 
 `package.json` scripts:
 
@@ -342,14 +363,40 @@ export default defineConfig({
 Smoke test in `/api/health`:
 
 ```ts
+import { connection } from "next/server";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { env } from "@/lib/env";
 
 export async function GET() {
-  const { rows } = await db.execute(sql`select now() as now`);
-  return Response.json({ ok: true, env: process.env.APP_ENV, dbTime: rows[0].now });
+  await connection();                        // Next 16: run on every request, not once at build time
+  const time = new Date().toISOString();
+  const appEnv = env.appEnv;
+
+  try {
+    // Drizzle's node-postgres driver returns timestamps as text, not as Date.
+    const { rows } = await db.execute<{ now: string }>(sql`select now() as now`);
+    return Response.json({ ok: true, env: appEnv, time, db: { ok: true, time: rows[0].now } });
+  } catch (error) {
+    console.error("health: database unreachable", error);   // details in the server log only
+    return Response.json({ ok: false, env: appEnv, time, db: { ok: false } }, { status: 503 });
+  }
 }
 ```
+
+Result:
+
+```
+database up       → 200 {"ok":true,"env":"development","time":"…","db":{"ok":true,"time":"2026-11-28 08:50:44.63+00"}}
+database stopped  → 503 {"ok":false,"env":"development","time":"…","db":{"ok":false}}
+```
+
+**503** ("service unavailable") means "the app runs but can't do its job". Coolify's health check (task 00008) and
+monitoring can react to it. The error details stay in the server log: they can contain host names.
+
+`src/db/schema.ts` is an empty module for now (`export {};`): `npm run db:generate` says "No schema changes" until
+task 00004 adds the tables. `npm run db:migrate` already works: it creates a `drizzle` schema in the database with a
+table `__drizzle_migrations`, where Drizzle records which migration files have run. You'll see it in DBeaver.
 
 ---
 
@@ -432,7 +479,7 @@ not needed at the start: dev + prod is enough for a project this size.
 
 - [ ] Prod: Coolify PostgreSQL resource `bel-events-db` in the project's own Coolify project, running and **not public**
 - [ ] Backups: see the separate task `LATER - postgresql backups on coolify.md`
-- [ ] Dev: `npm run db:up` starts a healthy PostgreSQL on the Mac, and you can open it with `psql` and a GUI
-- [ ] `/api/health` returns the database time and `APP_ENV`
-- [ ] `.env.example` is committed, `.env.local` is ignored by git
+- [x] Dev: `npm run db:up` starts a healthy PostgreSQL on the Mac, and you can open it with `psql` and a GUI
+- [x] `/api/health` returns the database time and `APP_ENV`
+- [x] `.env.example` is committed, `.env.local` is ignored by git
 - [ ] You can explain where each environment's `DATABASE_URL` comes from

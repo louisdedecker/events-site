@@ -10,6 +10,10 @@ function required(name: string): string {
 }
 
 export const env = {
+  /** Where the app runs: "development" (Mac), "production" (Coolify)… Ours, unlike NODE_ENV (see task 00003 part D). */
+  get appEnv(): string {
+    return process.env.APP_ENV ?? "development";
+  },
   get eventsDataDir(): string {
     return process.env.EVENTS_DATA_DIR ?? "/data/shared";
   },

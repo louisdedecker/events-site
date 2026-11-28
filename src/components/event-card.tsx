@@ -1,11 +1,15 @@
 // One event in the /events list (task 00011). A Server Component (no "use client"): just markup.
+import Link from "next/link";
 import type { Event } from "@/types/events-entities";
-import { EventDetails } from "./event-details";
-import { InfoDialog } from "./info-dialog";
 
 /** YouTube search for the event title, e.g. "Arctic Monkeys" → …/results?search_query=Arctic%20Monkeys */
 export function youtubeSearchUrl(title: string): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
+}
+
+/** "ab:123", "fr" → "/events/ab%3A123?language=fr" */
+export function eventDetailHref(id: string, language: string): string {
+  return `/events/${encodeURIComponent(id)}?language=${encodeURIComponent(language)}`;
 }
 
 export function EventCard({ event, language }: { event: Event; language: string }) {
@@ -61,13 +65,18 @@ export function EventCard({ event, language }: { event: Event; language: string 
           </a>
         )}
       </div>
-      {/* ⓘ on the far right: the text column above is flex-1, so it takes all the space in between.
-          <EventDetails> is rendered here on the server, <InfoDialog> only opens it */}
-      <div className="shrink-0">
-        <InfoDialog title={event.title}>
-          <EventDetails event={event} language={language} />
-        </InfoDialog>
-      </div>
+      {/* ⓘ on the far right (the text column above is flex-1). A link to /events/<id>: from here Next.js intercepts it
+          and shows the details in an overlay above the list (task 00014). scroll={false}: stay where you are;
+          prefetch={false}: query PostgreSQL only on tap, not for every ⓘ that scrolls into view */}
+      <Link
+        href={eventDetailHref(event.id, language)}
+        scroll={false}
+        prefetch={false}
+        aria-label={`Details of ${event.title}`}
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-semibold text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      >
+        <span aria-hidden="true">i</span>
+      </Link>
     </li>
   );
 }

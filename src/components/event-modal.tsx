@@ -1,0 +1,55 @@
+"use client";
+// The overlay around an event's details (task 00014). A Client Component: it needs a ref, an effect and the router.
+// The content (children) is rendered on the server and passed in.
+//
+// Native <dialog> + showModal(): backdrop, focus trap, Escape and an inert page behind it, no library.
+// Every way to close it (Escape, ×, backdrop click) ends in the dialog's "close" event → router.back(),
+// so the URL goes from /events/<id> back to /events?… and the @modal slot renders nothing again.
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
+
+export function EventModal({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const hidden = useRef(false); // true while React keeps this route alive but hidden (see the effect)
+  const router = useRouter();
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    hidden.current = false;
+    if (!dialog.open) dialog.showModal();
+    // Cleanup runs when the route is left by the browser's Back button. With Cache Components, Next.js doesn't
+    // unmount the previous route, it hides it (React <Activity>): an open modal <dialog> would stay in the "top
+    // layer" and keep the list behind it inert. So close it here, flagged so onClose doesn't go back a second time.
+    return () => {
+      hidden.current = true;
+      dialog.close();
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Event details"
+      // the "close" event is async: when the cleanup's close() is followed by a showModal() before it fires
+      // (dev Strict Mode runs effects twice, or the route is shown again), the dialog is open again → ignore it
+      onClose={(e) => !hidden.current && !e.currentTarget.open && router.back()}
+      // a click on the backdrop has the <dialog> itself as target (clicks inside hit its children) → close
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      // m-auto: Tailwind's reset sets margin 0 on everything, which would pin the dialog to the top-left corner
+      className="m-auto max-h-[calc(100%-2rem)] w-[min(42rem,calc(100%-2rem))] rounded-lg bg-background p-0 text-foreground shadow-xl backdrop:bg-black/60"
+    >
+      <div className="relative p-5">
+        <button
+          type="button"
+          onClick={() => ref.current?.close()}
+          aria-label="Close"
+          className="absolute top-3 right-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+        {children}
+      </div>
+    </dialog>
+  );
+}

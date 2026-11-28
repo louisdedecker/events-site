@@ -7,6 +7,8 @@ import { languageOrder } from "@/lib/languages";
 export interface EventQueryOptions {
   language: string;
   venue?: string;
+  /** One event only (the detail page / overlay, task 00014). */
+  id?: string;
 }
 
 export async function queryEvents(opts: EventQueryOptions) {
@@ -39,6 +41,7 @@ export async function queryEvents(opts: EventQueryOptions) {
       and(
         gte(events.lastSeenAt, latestImport),
         opts.venue ? eq(events.venueCode, opts.venue) : undefined, // `and()` ignores undefined
+        opts.id ? eq(events.id, opts.id) : undefined,
       ),
     )
     .orderBy(events.id, sql`array_position(${orderArray}, ${eventTranslations.language}::text)`);

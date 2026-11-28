@@ -62,6 +62,9 @@ export function EventFilters({ venues, current }: Props) {
       <button type="submit" className="rounded bg-zinc-900 px-3 py-1 text-white dark:bg-zinc-100 dark:text-black">
         Filter
       </button>
+      {/* a full page load on purpose, not <Link>: a client-side navigation keeps this form mounted, and its
+          defaultValue inputs would keep showing the old filters */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/events" className="text-sm underline">
         Reset
       </a>

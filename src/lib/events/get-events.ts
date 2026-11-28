@@ -23,3 +23,8 @@ export async function getEvents(opts: EventQueryOptions): Promise<Event[]> {
     .sort((a, b) => a.key.localeCompare(b.key) || a.event.id.localeCompare(b.event.id))
     .map((x) => x.event);
 }
+
+/** One current event, in the best available language; null when it doesn't exist (or left the venue's site). */
+export async function getEvent(id: string, language: string): Promise<Event | null> {
+  return (await getEvents({ id, language }))[0] ?? null;
+}

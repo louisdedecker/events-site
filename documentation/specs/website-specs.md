@@ -34,16 +34,28 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 ## Authenticated users
 Same list as unauthenticated users, with extra options per event:
 - **like** button
-- **dislike** button: hides the event from the list (a filter shows the liked / disliked events again)
+- **dislike** button
+  - grays out event card or hides it (because defaulf filter is "show liked or marked events)
 - **will attend** button
 these actions are stored in the DB
-
+- new filter lets user selected like/dislike/will attend 
  
 
 
 ## brainstorm
 - suggestion feature: users suggest a venue
 - theme: site should have a dark mode theme
+- detail screen : ai agent rewrites text (for scraping purpotses-)
+- show past events
+- user space
+  - user can encode artists he likes
+  - user could encode banned artists? ban button too on card
+- show location logo ?
+- location city
+- on thumb hover: plays song? for x seconds
+- music genre?
+- proper design
+- site icon
 
 ## Status (2026-11-29)
 
@@ -51,10 +63,8 @@ these actions are stored in the DB
 |---|---|---|
 | list of events + filters (venue, category, search) | done ✅ | 00011 |
 | results per page | done ✅ | 00012 |
-| date filter: all time / today / this week / this month (after the venues) | done ✅ | 00021, 00023 |
-| only events with a date today or later (past events hidden) | done ✅ | 00022 |
+| date filter: all time / this week / this month (after the venues) | done ✅ | 00021 |
 | event detail overlay | done ✅ | 00014 |
-| detail: header title / date / type – location, image opens the source page | done ✅ | 00020 |
 | YouTube play button on concerts | done ✅ | – |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | last refresh timestamp (footer) | done ✅ | 00019 |

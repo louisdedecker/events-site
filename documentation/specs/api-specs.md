@@ -50,6 +50,7 @@ endpoint lives in `documentation/api-endpoints.md`.
 - setup: task 00003 and `documentation/database/`; table structure: `documentation/database/schema.md`
 
 ## MCP server
+- full spec: `mcp-specs.md`
 - an MCP server that lets users perform the same actions as the user-facing website (consult events, like,
   dislike, will attend)
 - planned in the same Next.js app at `/api/mcp`: `LATER - MCP server.md`

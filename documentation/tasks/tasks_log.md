@@ -97,3 +97,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 00:15 · Task 00017: website - fix 404 instead of the detail overlay · [00017 - website - fix 404 instead of the detail overlay.md](00017%20-%20website%20-%20fix%20404%20instead%20of%20the%20detail%20overlay.md)
 - 2026-11-29 00:25 · Task 00018: website - detail overlay close button, scroll lock and date · [00018 - website - detail overlay close button, scroll lock and date.md](00018%20-%20website%20-%20detail%20overlay%20close%20button,%20scroll%20lock%20and%20date.md)
 - 2026-11-29 00:23 · Task 00019: website - layout, footer and multilingual EN FR NL · [00019 - website - layout, footer and multilingual EN FR NL.md](00019%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)
+- 2026-11-29 00:35 · Add MCP and RAG specs intro
+  Wrote a basic intro in `specs/mcp-specs.md` and `specs/rag-specs.md`; `api-specs.md` links to the MCP spec.

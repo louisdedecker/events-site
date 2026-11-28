@@ -105,15 +105,22 @@ export function EventDetails({ event, language }: { event: Event; language: stri
   return (
     <article className="flex flex-col gap-4">
       {image && (
-        // eslint-disable-next-line @next/next/no-img-element -- same reason as in event-card.tsx
-        <img src={image} alt="" loading="lazy" className="max-h-72 w-full rounded object-cover" />
+        // task 00020: the big image opens the event's page on the source site (same link as "View on …")
+        <a href={event.url} target="_blank" rel="noopener noreferrer" aria-label={t("viewOn", { venue })}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- same reason as in event-card.tsx */}
+          <img src={image} alt="" loading="lazy" className="max-h-72 w-full rounded object-cover hover:opacity-90" />
+        </a>
       )}
+      {/* task 00020: title, then date, then "type – location" */}
       <header>
-        <p className="text-sm text-zinc-500 capitalize">{tc(event.category)}</p>
         <h2 className="text-xl font-semibold">{event.title}</h2>
         <p className="font-medium">{headerDate(event.sessions, language, t)}</p>
-        {event.subtitle && <p>{event.subtitle}</p>}
-        <p className="text-sm text-zinc-500">{[venue, address, city].filter(Boolean).join(", ")}</p>
+        <p className="text-sm text-zinc-500">
+          <span className="capitalize">{tc(event.category)}</span>
+          {" – "}
+          {[venue, address, city].filter(Boolean).join(", ")}
+        </p>
+        {event.subtitle && <p className="mt-1">{event.subtitle}</p>}
       </header>
 
       {event.description && <p className="text-sm whitespace-pre-line">{event.description}</p>}

@@ -52,6 +52,7 @@ these actions are stored in the DB
 | list of events + filters (venue, category, search) | done ✅ | 00011 |
 | results per page | done ✅ | 00012 |
 | event detail overlay | done ✅ | 00014 |
+| detail: header title / date / type – location, image opens the source page | done ✅ | 00020 |
 | YouTube play button on concerts | done ✅ | – |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | last refresh timestamp (footer) | done ✅ | 00019 |

@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "description": "Concerts, films, théâtre et plus en Belgique"
+  },
+  "header": {
+    "home": "Tous les événements",
+    "language": "Langue"
+  },
+  "footer": {
+    "lastRefresh": "Événements mis à jour le {date}",
+    "noRefresh": "Aucun événement importé pour l'instant",
+    "createdBy": "Créé par"
+  },
+  "events": {
+    "title": "Événements",
+    "loading": "Chargement des événements…",
+    "count": "{total, plural, one {# événement} other {# événements}}",
+    "showing": "affichage {from}–{to}",
+    "empty": "Aucun événement ne correspond à ces filtres.",
+    "unavailable": "Les événements sont indisponibles pour le moment, réessayez plus tard.",
+    "tryAgain": "Réessayer"
+  },
+  "filters": {
+    "search": "Rechercher",
+    "clearSearch": "Effacer la recherche",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "venue": "Lieu",
+    "allVenues": "Tous les lieux",
+    "perPage": "Résultats par page",
+    "perPageOption": "{n} par page",
+    "allPages": "Tout afficher",
+    "reset": "Réinitialiser les filtres"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "← Précédent",
+    "next": "Suivant →",
+    "page": "Page {page} sur {pageCount}"
+  },
+  "card": {
+    "moreDates": "{count, plural, one {+# date} other {+# dates}}",
+    "play": "Écouter",
+    "playLabel": "Écouter {title} sur YouTube",
+    "info": "info",
+    "infoLabel": "Info : {title}"
+  },
+  "categories": {
+    "concert": "concert",
+    "movie": "film",
+    "theatre": "théâtre",
+    "comedy": "humour",
+    "dance": "danse",
+    "exhibition": "exposition",
+    "festival": "festival",
+    "workshop": "atelier",
+    "other": "autre"
+  },
+  "details": {
+    "back": "← Tous les événements",
+    "loading": "Chargement de l'événement…",
+    "loadingShort": "Chargement…",
+    "close": "Fermer",
+    "dialogLabel": "Détails de l'événement",
+    "date": "Date",
+    "dateCount": "{count, plural, one {# date} other {# dates}}",
+    "doors": "portes {time}",
+    "tickets": "Billets ↗",
+    "viewOn": "Voir sur le site de {venue} ↗",
+    "rows": {
+      "originalTitle": "Titre original",
+      "director": "Réalisation",
+      "cast": "Distribution",
+      "year": "Année",
+      "duration": "Durée",
+      "countries": "Pays",
+      "languages": "Langues",
+      "ageRating": "Âge conseillé",
+      "company": "Compagnie",
+      "createdBy": "Création",
+      "subtitles": "Sous-titres",
+      "artists": "Artistes",
+      "openingHours": "Heures d'ouverture",
+      "language": "Langue"
+    },
+    "status": {
+      "available": "Disponible",
+      "last_tickets": "Derniers billets",
+      "sold_out": "Complet",
+      "cancelled": "Annulé",
+      "postponed": "Reporté",
+      "free": "Gratuit"
+    }
+  }
+}

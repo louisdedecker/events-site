@@ -5,10 +5,12 @@
 // Native <dialog> + showModal(): backdrop, focus trap, Escape and an inert page behind it, no library.
 // Every way to close it (Escape, ×, backdrop click) ends in the dialog's "close" event → router.back(),
 // so the URL goes from /events/<id> back to /events?… and the @modal slot renders nothing again.
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
 export function EventModal({ children }: { children: ReactNode }) {
+  const t = useTranslations("details");
   const ref = useRef<HTMLDialogElement>(null);
   const hidden = useRef(false); // true while React keeps this route alive but hidden (see the effect)
   const router = useRouter();
@@ -30,7 +32,7 @@ export function EventModal({ children }: { children: ReactNode }) {
   return (
     <dialog
       ref={ref}
-      aria-label="Event details"
+      aria-label={t("dialogLabel")}
       // the "close" event is async: when the cleanup's close() is followed by a showModal() before it fires
       // (dev Strict Mode runs effects twice, or the route is shown again), the dialog is open again → ignore it
       onClose={(e) => !hidden.current && !e.currentTarget.open && router.back()}
@@ -47,7 +49,7 @@ export function EventModal({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => ref.current?.close()}
-          aria-label="Close"
+          aria-label={t("close")}
           className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
         >
           <span aria-hidden="true">×</span>

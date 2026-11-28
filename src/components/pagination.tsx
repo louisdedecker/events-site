@@ -1,5 +1,9 @@
-// Previous / next links under the /events list (task 00012). Plain links, no JavaScript: each one is the current
-// URL with only `page` changed, so the filters (q, category, venue, language, per_page) are kept.
+// Previous / next links under the /events list (task 00012). Each one is the current URL with only `page` changed,
+// so the filters (q, category, venue, per_page) are kept. Task 00019: the i18n Link (an <a> that also works without
+// JavaScript) adds the language in front: "/events?page=2" → "/fr/events?page=2".
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+
 interface Props {
   params: URLSearchParams; // the current query string
   page: number;
@@ -15,17 +19,16 @@ function hrefFor(params: URLSearchParams, page: number): string {
 }
 
 export function Pagination({ params, page, pageCount }: Props) {
+  const t = useTranslations("pagination");
   if (pageCount <= 1) return null;
   const link = "rounded border border-zinc-300 px-3 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900";
   const off = "rounded border border-zinc-200 px-3 py-1 text-zinc-400 dark:border-zinc-800";
 
   return (
-    <nav aria-label="Pages" className="my-4 flex items-center justify-between text-sm">
-      {page > 1 ? <a href={hrefFor(params, page - 1)} className={link}>← Previous</a> : <span className={off}>← Previous</span>}
-      <span className="text-zinc-500">
-        Page {page} of {pageCount}
-      </span>
-      {page < pageCount ? <a href={hrefFor(params, page + 1)} className={link}>Next →</a> : <span className={off}>Next →</span>}
+    <nav aria-label={t("label")} className="my-4 flex items-center justify-between text-sm">
+      {page > 1 ? <Link href={hrefFor(params, page - 1)} className={link}>{t("previous")}</Link> : <span className={off}>{t("previous")}</span>}
+      <span className="text-zinc-500">{t("page", { page, pageCount })}</span>
+      {page < pageCount ? <Link href={hrefFor(params, page + 1)} className={link}>{t("next")}</Link> : <span className={off}>{t("next")}</span>}
     </nav>
   );
 }

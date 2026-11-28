@@ -1,5 +1,6 @@
 // One event in the /events list (task 00011). A Server Component (no "use client"): just markup.
 // Only the ⓘ button inside it is a Client Component (event-info-button.tsx).
+import { useTranslations } from "next-intl";
 import { EventInfoButton } from "@/components/event-info-button";
 import type { Event } from "@/types/events-entities";
 
@@ -8,12 +9,13 @@ export function youtubeSearchUrl(title: string): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
 }
 
-/** "ab:123", "fr" → "/events/ab%3A123?language=fr" */
-export function eventDetailHref(id: string, language: string): string {
-  return `/events/${encodeURIComponent(id)}?language=${encodeURIComponent(language)}`;
+/** "ab:123" → "/events/ab%3A123". No language: the i18n router puts it in front ("/fr/events/…", task 00019). */
+export function eventDetailHref(id: string): string {
+  return `/events/${encodeURIComponent(id)}`;
 }
 
 export function EventCard({ event, language }: { event: Event; language: string }) {
+  const t = useTranslations();
   const first = event.sessions[0];
   // first.date is "YYYY-MM-DD": parse it as noon UTC so the day never shifts with the server's time zone
   const date = new Intl.DateTimeFormat(`${language}-BE`, {
@@ -22,7 +24,7 @@ export function EventCard({ event, language }: { event: Event; language: string 
     month: "short",
     timeZone: "UTC",
   }).format(new Date(`${first.date}T12:00:00Z`));
-  const more = event.sessions.length > 1 ? ` (+${event.sessions.length - 1} dates)` : "";
+  const more = event.sessions.length > 1 ? ` (${t("card.moreDates", { count: event.sessions.length - 1 })})` : "";
   const image = event.thumbnail ?? event.image;
 
   return (
@@ -47,7 +49,7 @@ export function EventCard({ event, language }: { event: Event; language: string 
         <p className="text-sm text-zinc-500">
           {date}
           {first.time && ` ${first.time}`}
-          {more} · {event.category}
+          {more} · {t(`categories.${event.category}`)}
         </p>
         {event.subtitle && <p className="text-sm">{event.subtitle}</p>}
         <p className="text-sm text-zinc-500">
@@ -62,14 +64,14 @@ export function EventCard({ event, language }: { event: Event; language: string 
             href={youtubeSearchUrl(event.title)}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Play ${event.title} on YouTube`}
+            aria-label={t("card.playLabel", { title: event.title })}
             className="inline-flex h-9 w-20 items-center justify-center gap-1 rounded-full bg-red-600 text-sm font-medium text-white hover:bg-red-700"
           >
-            <span aria-hidden="true">▶</span> Play
+            <span aria-hidden="true">▶</span> {t("card.play")}
           </a>
         )}
         {/* opens the details in an overlay above the list (task 00014); a client button, not a link (task 00015) */}
-        <EventInfoButton href={eventDetailHref(event.id, language)} title={event.title} />
+        <EventInfoButton href={eventDetailHref(event.id)} title={event.title} />
       </div>
     </li>
   );

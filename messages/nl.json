@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "description": "Concerten, films, theater en meer in België"
+  },
+  "header": {
+    "home": "Alle evenementen",
+    "language": "Taal"
+  },
+  "footer": {
+    "lastRefresh": "Evenementen bijgewerkt op {date}",
+    "noRefresh": "Nog geen evenementen geïmporteerd",
+    "createdBy": "Gemaakt door"
+  },
+  "events": {
+    "title": "Evenementen",
+    "loading": "Evenementen laden…",
+    "count": "{total, plural, one {# evenement} other {# evenementen}}",
+    "showing": "{from}–{to} getoond",
+    "empty": "Geen evenementen voor deze filters.",
+    "unavailable": "De evenementen zijn nu niet beschikbaar, probeer het later opnieuw.",
+    "tryAgain": "Opnieuw proberen"
+  },
+  "filters": {
+    "search": "Zoeken",
+    "clearSearch": "Zoekopdracht wissen",
+    "category": "Categorie",
+    "allCategories": "Alle categorieën",
+    "venue": "Locatie",
+    "allVenues": "Alle locaties",
+    "perPage": "Resultaten per pagina",
+    "perPageOption": "{n} per pagina",
+    "allPages": "Alles tonen",
+    "reset": "Filters wissen"
+  },
+  "pagination": {
+    "label": "Pagina's",
+    "previous": "← Vorige",
+    "next": "Volgende →",
+    "page": "Pagina {page} van {pageCount}"
+  },
+  "card": {
+    "moreDates": "{count, plural, one {+# datum} other {+# data}}",
+    "play": "Luister",
+    "playLabel": "Luister naar {title} op YouTube",
+    "info": "info",
+    "infoLabel": "Info: {title}"
+  },
+  "categories": {
+    "concert": "concert",
+    "movie": "film",
+    "theatre": "theater",
+    "comedy": "comedy",
+    "dance": "dans",
+    "exhibition": "tentoonstelling",
+    "festival": "festival",
+    "workshop": "workshop",
+    "other": "andere"
+  },
+  "details": {
+    "back": "← Alle evenementen",
+    "loading": "Evenement laden…",
+    "loadingShort": "Laden…",
+    "close": "Sluiten",
+    "dialogLabel": "Details van het evenement",
+    "date": "Datum",
+    "dateCount": "{count, plural, one {# datum} other {# data}}",
+    "doors": "deuren {time}",
+    "tickets": "Tickets ↗",
+    "viewOn": "Bekijk op de website van {venue} ↗",
+    "rows": {
+      "originalTitle": "Originele titel",
+      "director": "Regie",
+      "cast": "Cast",
+      "year": "Jaar",
+      "duration": "Duur",
+      "countries": "Landen",
+      "languages": "Talen",
+      "ageRating": "Leeftijd",
+      "company": "Gezelschap",
+      "createdBy": "Gemaakt door",
+      "subtitles": "Ondertitels",
+      "artists": "Kunstenaars",
+      "openingHours": "Openingsuren",
+      "language": "Taal"
+    },
+    "status": {
+      "available": "Beschikbaar",
+      "last_tickets": "Laatste tickets",
+      "sold_out": "Uitverkocht",
+      "cancelled": "Geannuleerd",
+      "postponed": "Uitgesteld",
+      "free": "Gratis"
+    }
+  }
+}

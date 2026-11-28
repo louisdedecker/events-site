@@ -16,8 +16,8 @@ describe("decodeId", () => {
 });
 
 describe("detailParams", () => {
-  it("reads id and language", async () => {
-    const r = await detailParams(Promise.resolve({ id: "ab%3A1" }), Promise.resolve({ language: "nl" }));
+  it("reads the id and takes the language from the URL's locale", async () => {
+    const r = await detailParams(Promise.resolve({ locale: "nl", id: "ab%3A1" }));
     expect(r).toEqual({ id: "ab:1", language: "nl" });
   });
 });

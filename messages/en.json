@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "description": "Concerts, films, theatre and more in Belgium"
+  },
+  "header": {
+    "home": "All events",
+    "language": "Language"
+  },
+  "footer": {
+    "lastRefresh": "Events updated on {date}",
+    "noRefresh": "No events imported yet",
+    "createdBy": "Created by"
+  },
+  "events": {
+    "title": "Events",
+    "loading": "Loading events…",
+    "count": "{total, plural, one {# event} other {# events}}",
+    "showing": "showing {from}–{to}",
+    "empty": "No events match these filters.",
+    "unavailable": "Events are unavailable right now, try again later.",
+    "tryAgain": "Try again"
+  },
+  "filters": {
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "category": "Category",
+    "allCategories": "All categories",
+    "venue": "Venue",
+    "allVenues": "All venues",
+    "perPage": "Results per page",
+    "perPageOption": "{n} per page",
+    "allPages": "All pages",
+    "reset": "Reset filters"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "← Previous",
+    "next": "Next →",
+    "page": "Page {page} of {pageCount}"
+  },
+  "card": {
+    "moreDates": "{count, plural, one {+# date} other {+# dates}}",
+    "play": "Play",
+    "playLabel": "Play {title} on YouTube",
+    "info": "info",
+    "infoLabel": "Info: {title}"
+  },
+  "categories": {
+    "concert": "concert",
+    "movie": "movie",
+    "theatre": "theatre",
+    "comedy": "comedy",
+    "dance": "dance",
+    "exhibition": "exhibition",
+    "festival": "festival",
+    "workshop": "workshop",
+    "other": "other"
+  },
+  "details": {
+    "back": "← All events",
+    "loading": "Loading event…",
+    "loadingShort": "Loading…",
+    "close": "Close",
+    "dialogLabel": "Event details",
+    "date": "Date",
+    "dateCount": "{count, plural, one {# date} other {# dates}}",
+    "doors": "doors {time}",
+    "tickets": "Tickets ↗",
+    "viewOn": "View on the {venue} website ↗",
+    "rows": {
+      "originalTitle": "Original title",
+      "director": "Director",
+      "cast": "Cast",
+      "year": "Year",
+      "duration": "Duration",
+      "countries": "Countries",
+      "languages": "Languages",
+      "ageRating": "Age rating",
+      "company": "Company",
+      "createdBy": "Created by",
+      "subtitles": "Subtitles",
+      "artists": "Artists",
+      "openingHours": "Opening hours",
+      "language": "Language"
+    },
+    "status": {
+      "available": "Available",
+      "last_tickets": "Last tickets",
+      "sold_out": "Sold out",
+      "cancelled": "Cancelled",
+      "postponed": "Postponed",
+      "free": "Free"
+    }
+  }
+}

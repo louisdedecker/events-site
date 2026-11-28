@@ -1,0 +1,82 @@
+// GET /<locale>/events (task 00011; language in the URL since task 00019): the public list of current events,
+// filters in the query string. Calls getEvents() directly (same app, no HTTP round trip to /api/events).
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { EventCard } from "@/components/event-card";
+import { EventFilters } from "@/components/event-filters";
+import { Pagination } from "@/components/pagination";
+import { categoriesOf } from "@/lib/events/categories";
+import { filterEvents } from "@/lib/events/filter-events";
+import { getEvents } from "@/lib/events/get-events";
+import { paginate } from "@/lib/events/paginate";
+import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, sanitize } from "@/lib/events/params";
+import { getVenues } from "@/lib/venues/get-venues";
+
+export async function generateMetadata() {
+  const t = await getTranslations("events");
+  return { title: t("title") };
+}
+
+// Static shell: rendered once per language, served instantly. With Cache Components, reading searchParams is request
+// data: it must happen inside <Suspense>, otherwise the build fails ("Uncached data was accessed outside of <Suspense>").
+export default function EventsPage({ params, searchParams }: PageProps<"/[locale]/events">) {
+  // useTranslations in a Server Component that isn't async; the language comes from the URL (src/i18n/request.ts)
+  const t = useTranslations("events");
+  return (
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+      <h1 className="mb-4 text-2xl font-semibold">{t("title")}</h1>
+      <Suspense fallback={<p>{t("loading")}</p>}>
+        <EventsList params={params} searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/events">, "params" | "searchParams">) {
+  // the site's language is also the language of the event texts (task 00019; the API keeps its ?language=)
+  const [{ locale: language }, t] = await Promise.all([params, getTranslations("events")]);
+  // searchParams is a Promise (Next 15+); a value can be string | string[] → copy into URLSearchParams,
+  // so the page uses exactly the same parse* functions as the API
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    for (const v of [value ?? []].flat()) query.append(key, v);
+  }
+  const venue = sanitize(query.get("venue"));
+  const category = parseCategory(query);
+  const q = parseSearch(query);
+  const perPage = parsePerPage(query);
+
+  // the two queries are independent: run them at the same time
+  const [all, venues] = await Promise.all([getEvents({ language, venue }), getVenues()]);
+  const filtered = filterEvents(all, { category, q });
+  // task 00012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
+  const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
+
+  return (
+    <>
+      {/* categories: only those with events (in the chosen venue) → no option that shows an empty list (task 00016).
+          The lists are passed in: EventFilters is a Client Component, it doesn't import server code */}
+      <EventFilters
+        venues={venues}
+        categories={categoriesOf(all, category)}
+        perPageOptions={PER_PAGE_OPTIONS}
+        current={{ category, venue, q, perPage }}
+      />
+      <p className="my-4 text-sm text-zinc-500">
+        {t("count", { total })}
+        {pageCount > 1 && ` · ${t("showing", { from, to })}`}
+      </p>
+      {total === 0 ? (
+        <p>{t("empty")}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {events.map((e) => (
+            <EventCard key={e.id} event={e} language={language} />
+          ))}
+        </ul>
+      )}
+      <Pagination params={query} page={page} pageCount={pageCount} />
+    </>
+  );
+}

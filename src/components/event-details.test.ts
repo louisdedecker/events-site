@@ -1,6 +1,13 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import type { Event, Session } from "@/types/events-entities";
-import { detailRows, formatDuration, formatPrices, headerDate, statusLabel } from "./event-details";
+import en from "../../messages/en.json";
+import { detailRows, formatDuration, formatPrices, headerDate, statusLabel, type Translate } from "./event-details";
+
+// the real English strings (task 00019), the same `t` the component gets from useTranslations("details")
+const translate = createTranslator({ locale: "en", messages: en, namespace: "details" });
+// createTranslator's types know every key and its {placeholders}; the helpers take a plain (key, values) function
+const t: Translate = (key, values) => translate(key as never, values as never);
 
 const session: Session = { start: "2026-12-01", date: "2026-12-01", status: "available" };
 const base = {
@@ -21,8 +28,8 @@ describe("formatDuration", () => {
 
 describe("statusLabel", () => {
   it("is readable, and empty for unknown", () => {
-    expect(statusLabel("sold_out")).toBe("Sold out");
-    expect(statusLabel("unknown")).toBe("");
+    expect(statusLabel("sold_out", t)).toBe("Sold out");
+    expect(statusLabel("unknown", t)).toBe("");
   });
 });
 
@@ -42,7 +49,7 @@ describe("formatPrices", () => {
 describe("detailRows", () => {
   it("keeps only the details that are present", () => {
     const event = { ...base, category: "movie", details: { directors: ["A", "B"], duration: 95 }, language: "fr" } as Event;
-    expect(detailRows(event)).toEqual([
+    expect(detailRows(event, t)).toEqual([
       ["Director", "A, B"],
       ["Duration", "1h35"],
       ["Language", "fr"],
@@ -50,7 +57,7 @@ describe("detailRows", () => {
   });
 
   it("is empty for a concert without language", () => {
-    expect(detailRows({ ...base, category: "concert" } as Event)).toEqual([]);
+    expect(detailRows({ ...base, category: "concert" } as Event, t)).toEqual([]);
   });
 });
 
@@ -58,19 +65,19 @@ describe("headerDate", () => {
   const s = (date: string, time?: string): Session => ({ start: date, date, time, status: "available" });
 
   it("one session: full date and time", () => {
-    expect(headerDate([s("2026-11-28", "20:00")], "en")).toBe("Saturday, 28 November 2026 · 20:00");
-    expect(headerDate([s("2026-11-28")], "en")).toBe("Saturday, 28 November 2026");
+    expect(headerDate([s("2026-11-28", "20:00")], "en", t)).toBe("Saturday, 28 November 2026 · 20:00");
+    expect(headerDate([s("2026-11-28")], "en", t)).toBe("Saturday, 28 November 2026");
   });
 
   it("several sessions: first – last day and the number of dates (unsorted input)", () => {
     // Intl puts thin spaces (U+2009) around the "–": compare with plain spaces
-    expect(headerDate([s("2026-12-03"), s("2026-11-28"), s("2026-11-30")], "en").replace(/\s/g, " ")).toBe(
+    expect(headerDate([s("2026-12-03"), s("2026-11-28"), s("2026-11-30")], "en", t).replace(/\s/g, " ")).toBe(
       "28 November – 3 December 2026 · 3 dates",
     );
   });
 
   it("several sessions on the same day: that day and the number of dates", () => {
-    expect(headerDate([s("2026-11-28", "14:00"), s("2026-11-28", "20:00")], "en")).toBe(
+    expect(headerDate([s("2026-11-28", "14:00"), s("2026-11-28", "20:00")], "en", t)).toBe(
       "Saturday, 28 November 2026 · 2 dates",
     );
   });

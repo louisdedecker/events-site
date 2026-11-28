@@ -1,15 +1,9 @@
-// Turns the route's params + searchParams into { id, language } for the detail page and the overlay (task 00014).
-import { parseLanguage } from "./params";
+// Turns the route's params into { id, language } for the detail page and the overlay (task 00014).
+// Task 00019: the language is the URL's /<locale>/ segment, no longer a ?language= parameter.
 
-type SearchParams = Record<string, string | string[] | undefined>;
-
-export async function detailParams(params: Promise<{ id: string }>, searchParams: Promise<SearchParams>) {
-  const { id } = await params;
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams)) {
-    for (const v of [value ?? []].flat()) query.append(key, v);
-  }
-  return { id: decodeId(id), language: parseLanguage(query) };
+export async function detailParams(params: Promise<{ locale: string; id: string }>) {
+  const { locale, id } = await params;
+  return { id: decodeId(id), language: locale };
 }
 
 /**

@@ -1,20 +1,16 @@
 // The full detail view of one event, shown in the card's overlay (<InfoDialog>). A Server Component:
 // it only turns the Event (types/events-entities.ts) into markup; every optional field is left out when missing.
+// Task 00019: the labels come from messages/<locale>.json ("details" section). The helpers below get the translate
+// function `t` as a parameter, so the tests can pass one built from the real English strings.
+import { useTranslations } from "next-intl";
 import type { Event, Price, Session, SessionStatus } from "@/types/events-entities";
 
-const STATUS_LABELS: Record<SessionStatus, string> = {
-  available: "Available",
-  last_tickets: "Last tickets",
-  sold_out: "Sold out",
-  cancelled: "Cancelled",
-  postponed: "Postponed",
-  free: "Free",
-  unknown: "",
-};
+/** t("rows.director") → "Director" (en) / "Réalisation" (fr); t("dateCount", { count: 3 }) → "3 dates". */
+export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
 /** "sold_out" → "Sold out"; "unknown" → "" (nothing to show). */
-export function statusLabel(status: SessionStatus): string {
-  return STATUS_LABELS[status] ?? status;
+export function statusLabel(status: SessionStatus, t: Translate): string {
+  return status === "unknown" ? "" : t(`status.${status}`);
 }
 
 /** [{label: "Presale", amount: 25, …}] → "Presale €25.00"; several prices joined with " · ". */
@@ -38,7 +34,7 @@ const utcNoon = (date: string) => new Date(`${date}T12:00:00Z`);
  * One session → "Saturday, 28 November 2026 · 20:00". Several → "28 November – 3 December 2026 · 3 dates"
  * (first to last day; Intl's formatRange() writes the shared month/year only once).
  */
-export function headerDate(sessions: Session[], language: string): string {
+export function headerDate(sessions: Session[], language: string, t: Translate): string {
   const locale = `${language}-BE`;
   const days = sessions.map((s) => s.date).sort();
   const first = days[0];
@@ -53,27 +49,27 @@ export function headerDate(sessions: Session[], language: string): string {
 
   if (sessions.length === 1) return [full.format(utcNoon(first)), sessions[0].time].filter(Boolean).join(" · ");
 
-  const count = `${sessions.length} dates`;
+  const count = t("dateCount", { count: sessions.length });
   if (first === last) return `${full.format(utcNoon(first))} · ${count}`;
   const range = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return `${range.formatRange(utcNoon(first), utcNoon(last))} · ${count}`;
 }
 
 /** The category-specific `details`, flattened to label/value rows (only the fields that are present). */
-export function detailRows(event: Event): [string, string][] {
+export function detailRows(event: Event, t: Translate): [string, string][] {
   const rows: [string, string | undefined][] = [];
   switch (event.category) {
     case "movie": {
       const d = event.details;
       rows.push(
-        ["Original title", d?.originalTitle],
-        ["Director", d?.directors?.join(", ")],
-        ["Cast", d?.cast?.join(", ")],
-        ["Year", d?.year?.toString()],
-        ["Duration", d?.duration ? formatDuration(d.duration) : undefined],
-        ["Countries", d?.countries?.join(", ")],
-        ["Languages", d?.languages?.join(", ")],
-        ["Age rating", d?.ageRating],
+        [t("rows.originalTitle"), d?.originalTitle],
+        [t("rows.director"), d?.directors?.join(", ")],
+        [t("rows.cast"), d?.cast?.join(", ")],
+        [t("rows.year"), d?.year?.toString()],
+        [t("rows.duration"), d?.duration ? formatDuration(d.duration) : undefined],
+        [t("rows.countries"), d?.countries?.join(", ")],
+        [t("rows.languages"), d?.languages?.join(", ")],
+        [t("rows.ageRating"), d?.ageRating],
       );
       break;
     }
@@ -82,24 +78,27 @@ export function detailRows(event: Event): [string, string][] {
     case "dance": {
       const d = event.details;
       rows.push(
-        ["Company", d?.company],
-        ["Created by", d?.creators?.join(", ")],
-        ["Duration", d?.duration ? formatDuration(d.duration) : undefined],
-        ["Subtitles", d?.subtitles?.join(", ")],
+        [t("rows.company"), d?.company],
+        [t("rows.createdBy"), d?.creators?.join(", ")],
+        [t("rows.duration"), d?.duration ? formatDuration(d.duration) : undefined],
+        [t("rows.subtitles"), d?.subtitles?.join(", ")],
       );
       break;
     }
     case "exhibition": {
       const d = event.details;
-      rows.push(["Artists", d?.artists?.join(", ")], ["Opening hours", d?.openingHours]);
+      rows.push([t("rows.artists"), d?.artists?.join(", ")], [t("rows.openingHours"), d?.openingHours]);
       break;
     }
   }
-  rows.push(["Language", event.language]);
+  rows.push([t("rows.language"), event.language]);
   return rows.filter((r): r is [string, string] => !!r[1]);
 }
 
 export function EventDetails({ event, language }: { event: Event; language: string }) {
+  const t = useTranslations("details");
+  const tc = useTranslations("categories");
+  const rows = detailRows(event, t);
   const image = event.image ?? event.thumbnail;
   const { venue, city, address } = event.location;
 
@@ -110,9 +109,9 @@ export function EventDetails({ event, language }: { event: Event; language: stri
         <img src={image} alt="" loading="lazy" className="max-h-72 w-full rounded object-cover" />
       )}
       <header>
-        <p className="text-sm text-zinc-500 capitalize">{event.category}</p>
+        <p className="text-sm text-zinc-500 capitalize">{tc(event.category)}</p>
         <h2 className="text-xl font-semibold">{event.title}</h2>
-        <p className="font-medium">{headerDate(event.sessions, language)}</p>
+        <p className="font-medium">{headerDate(event.sessions, language, t)}</p>
         {event.subtitle && <p>{event.subtitle}</p>}
         <p className="text-sm text-zinc-500">{[venue, address, city].filter(Boolean).join(", ")}</p>
       </header>
@@ -129,9 +128,9 @@ export function EventDetails({ event, language }: { event: Event; language: stri
         </ul>
       )}
 
-      {detailRows(event).length > 0 && (
+      {rows.length > 0 && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          {detailRows(event).map(([label, value]) => (
+          {rows.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-zinc-500">{label}</dt>
               <dd>{value}</dd>
@@ -141,7 +140,7 @@ export function EventDetails({ event, language }: { event: Event; language: stri
       )}
 
       <section>
-        <h3 className="mb-2 font-semibold">{event.sessions.length > 1 ? `${event.sessions.length} dates` : "Date"}</h3>
+        <h3 className="mb-2 font-semibold">{event.sessions.length > 1 ? t("dateCount", { count: event.sessions.length }) : t("date")}</h3>
         <ul className="flex flex-col gap-2">
           {event.sessions.map((s, i) => (
             <SessionRow key={`${s.start}-${s.room ?? ""}-${i}`} session={s} language={language} />
@@ -155,13 +154,14 @@ export function EventDetails({ event, language }: { event: Event; language: stri
         rel="noopener noreferrer"
         className="self-start text-sm font-medium underline hover:no-underline"
       >
-        View on the {venue} website ↗
+        {t("viewOn", { venue })}
       </a>
     </article>
   );
 }
 
 function SessionRow({ session: s, language }: { session: Session; language: string }) {
+  const t = useTranslations("details");
   // same trick as event-card.tsx: "YYYY-MM-DD" at noon UTC so the day never shifts with the time zone
   const date = new Intl.DateTimeFormat(`${language}-BE`, {
     weekday: "long",
@@ -170,7 +170,7 @@ function SessionRow({ session: s, language }: { session: Session; language: stri
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${s.date}T12:00:00Z`));
-  const status = statusLabel(s.status);
+  const status = statusLabel(s.status, t);
   const muted = s.status === "cancelled" || s.status === "sold_out";
 
   return (
@@ -179,7 +179,7 @@ function SessionRow({ session: s, language }: { session: Session; language: stri
         <span className={muted ? "text-zinc-500 line-through" : "font-medium"}>
           {date}
           {s.time && ` · ${s.time}`}
-          {s.doors && ` (doors ${s.doors})`}
+          {s.doors && ` (${t("doors", { time: s.doors })})`}
           {s.room && ` · ${s.room}`}
         </span>
         {status && <span className="text-xs text-zinc-500 uppercase">{status}</span>}
@@ -195,7 +195,7 @@ function SessionRow({ session: s, language }: { session: Session; language: stri
       {s.prices && <p className="text-zinc-500">{formatPrices(s.prices, language)}</p>}
       {s.ticketUrl && !muted && (
         <a href={s.ticketUrl} target="_blank" rel="noopener noreferrer" className="underline hover:no-underline">
-          Tickets ↗
+          {t("tickets")}
         </a>
       )}
     </li>

@@ -6,7 +6,10 @@
 // - the (x) in the search clears it, the (x) at the far right resets every filter
 // Applying = router.push() to the new /events?… URL (filtersHref): a client-side navigation, so this component
 // stays mounted (the search keeps its focus while you type) and only the list below is rendered again.
-import { useRouter } from "next/navigation";
+// Task 00019: no language dropdown any more (the language button in the top bar sets it), translated strings,
+// and the i18n router, which keeps the URL's language: "/events?q=jazz" → "/fr/events?q=jazz".
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { filtersHref, type FilterValues } from "@/lib/events/filters-href";
 
@@ -14,7 +17,7 @@ interface Props {
   venues: { code: string; name: string }[];
   categories: readonly string[];
   perPageOptions: readonly string[];
-  current: { category?: string; venue?: string; q?: string; language: string; perPage: string };
+  current: { category?: string; venue?: string; q?: string; perPage: string };
 }
 
 const SEARCH_DELAY_MS = 1000;
@@ -27,7 +30,6 @@ function fromProps(current: Props["current"]): FilterValues {
     q: current.q ?? "",
     category: current.category ?? "",
     venue: current.venue ?? "",
-    language: current.language,
     perPage: current.perPage,
   };
 }
@@ -41,6 +43,7 @@ function XIcon({ className }: { className: string }) {
 }
 
 export function EventFilters({ venues, categories, perPageOptions, current }: Props) {
+  const t = useTranslations();
   const router = useRouter();
   const [values, setValues] = useState(() => fromProps(current));
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -70,7 +73,7 @@ export function EventFilters({ venues, categories, perPageOptions, current }: Pr
     timer.current = setTimeout(() => apply(next), SEARCH_DELAY_MS);
   }
 
-  // one handler for the 4 dropdowns: the <select>'s data-filter attribute says which value it changes
+  // one handler for the 3 dropdowns: the <select>'s data-filter attribute says which value it changes
   function onSelectChange(e: React.ChangeEvent<HTMLSelectElement>) {
     apply({ ...values, [e.target.dataset.filter as keyof FilterValues]: e.target.value });
   }
@@ -95,8 +98,8 @@ export function EventFilters({ venues, categories, perPageOptions, current }: Pr
           enterKeyHint="search"
           value={values.q}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search"
-          aria-label="Search"
+          placeholder={t("filters.search")}
+          aria-label={t("filters.search")}
           className={`${field} w-full pr-8`}
         />
         {values.q && (
@@ -106,46 +109,41 @@ export function EventFilters({ venues, categories, perPageOptions, current }: Pr
               apply({ ...values, q: "" });
               searchRef.current?.focus();
             }}
-            aria-label="Clear search"
+            aria-label={t("filters.clearSearch")}
             className={`${roundButton} absolute top-1/2 right-1.5 h-6 w-6 -translate-y-1/2`}
           >
             <XIcon className="h-4 w-4" />
           </button>
         )}
       </div>
-      <select data-filter="category" value={values.category} onChange={onSelectChange} aria-label="Category" className={field}>
-        <option value="">All categories</option>
+      <select data-filter="category" value={values.category} onChange={onSelectChange} aria-label={t("filters.category")} className={field}>
+        <option value="">{t("filters.allCategories")}</option>
         {categories.map((c) => (
           <option key={c} value={c}>
-            {c}
+            {t(`categories.${c}`)}
           </option>
         ))}
       </select>
-      <select data-filter="venue" value={values.venue} onChange={onSelectChange} aria-label="Venue" className={`${field} max-w-40`}>
-        <option value="">All venues</option>
+      <select data-filter="venue" value={values.venue} onChange={onSelectChange} aria-label={t("filters.venue")} className={`${field} max-w-40`}>
+        <option value="">{t("filters.allVenues")}</option>
         {venues.map((v) => (
           <option key={v.code} value={v.code}>
             {v.name}
           </option>
         ))}
       </select>
-      <select data-filter="language" value={values.language} onChange={onSelectChange} aria-label="Language" className={field}>
-        <option value="en">EN</option>
-        <option value="fr">FR</option>
-        <option value="nl">NL</option>
-      </select>
-      <select data-filter="perPage" value={values.perPage} onChange={onSelectChange} aria-label="Results per page" className={field}>
+      <select data-filter="perPage" value={values.perPage} onChange={onSelectChange} aria-label={t("filters.perPage")} className={field}>
         {perPageOptions.map((n) => (
           <option key={n} value={n}>
-            {n === "all" ? "All pages" : `${n} per page`}
+            {n === "all" ? t("filters.allPages") : t("filters.perPageOption", { n })}
           </option>
         ))}
       </select>
       <button
         type="button"
-        onClick={() => apply(fromProps({ language: "en", perPage: "100" }))}
-        aria-label="Reset filters"
-        title="Reset filters"
+        onClick={() => apply(fromProps({ perPage: "100" }))}
+        aria-label={t("filters.reset")}
+        title={t("filters.reset")}
         className={`${roundButton} h-9 w-9 border border-zinc-300 dark:border-zinc-700`}
       >
         <XIcon className="h-5 w-5" />

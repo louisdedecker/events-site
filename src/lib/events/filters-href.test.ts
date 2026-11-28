@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { filtersHref } from "./filters-href";
 
-const none = { q: "", category: "", venue: "", language: "en", perPage: "100" };
+const none = { q: "", category: "", venue: "", perPage: "100" };
 
 describe("filtersHref", () => {
   it("is the plain /events when every filter is empty or the default", () => {
@@ -9,9 +9,7 @@ describe("filtersHref", () => {
   });
 
   it("keeps the set filters, trims the search, leaves out empty values and defaults", () => {
-    expect(filtersHref({ ...none, q: " jazz ", category: "concert", language: "fr" })).toBe(
-      "/events?q=jazz&category=concert&language=fr",
-    );
+    expect(filtersHref({ ...none, q: " jazz ", category: "concert" })).toBe("/events?q=jazz&category=concert");
   });
 
   it("uses per_page as the parameter name", () => {

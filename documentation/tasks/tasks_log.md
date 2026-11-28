@@ -100,3 +100,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 00:35 · Add MCP and RAG specs intro
   Wrote a basic intro in `specs/mcp-specs.md` and `specs/rag-specs.md`; `api-specs.md` links to the MCP spec.
 - 2026-11-29 00:45 · Task 00020: website - detail header order and clickable image · [00020 - website - detail header order and clickable image.md](00020%20-%20website%20-%20detail%20header%20order%20and%20clickable%20image.md)
+- 2026-11-29 01:00 · Website - remove the "Events" page title
+  Removed the `<h1>` from `/[locale]/events` (the top bar names the site); the browser tab title stays.

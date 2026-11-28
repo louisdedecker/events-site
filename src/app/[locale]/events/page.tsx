@@ -25,7 +25,7 @@ export default function EventsPage({ params, searchParams }: PageProps<"/[locale
   const t = useTranslations("events");
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
-      <h1 className="mb-4 text-2xl font-semibold">{t("title")}</h1>
+      {/* no <h1> "Events" any more: the top bar names the site; the browser tab keeps the title (generateMetadata) */}
       <Suspense fallback={<p>{t("loading")}</p>}>
         <EventsList params={params} searchParams={searchParams} />
       </Suspense>

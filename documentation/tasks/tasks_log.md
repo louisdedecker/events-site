@@ -61,3 +61,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Added a "Drizzle Studio" subsection to section 4 (how to start it, what it does, gotchas) and updated the database README.
 - 2026-11-28 10:40 · Store venues.categories as event_category[] (same enum as events.category)
   Migration 0001 changes the column type; the import drops unknown venue categories (knownCategories) instead of failing. Docs and tests updated.
+- 2026-11-28 10:50 · Document how to apply migrations (documentation/database/migrations.md)
+  New reference page (dev / test / prod, how Drizzle tracks applied migrations, workflow, troubleshooting); fixed stale migration notes in local-database.md, README and schema.md.

@@ -229,6 +229,8 @@ WHERE e.last_seen_at < (SELECT max(imported_at) FROM scrape_files sf WHERE sf.ve
 
 ## Changing the schema
 
+Full workflow, who applies migrations where, and troubleshooting: [`migrations.md`](migrations.md). In short:
+
 1. Edit `src/db/schema.ts`.
 2. `npm run db:generate` → a new `drizzle/000X_….sql`. **Read it.**
 3. `npm run db:migrate` → applied to the local database.

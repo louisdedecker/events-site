@@ -10,6 +10,7 @@ task documents (`../tasks/`).
 |---|---|---|
 | [`local-database.md`](local-database.md) | the dev database on the Mac (Docker): ports, daily commands, DBeaver, Drizzle Studio, reset, troubleshooting | ✅ |
 | [`schema.md`](schema.md) | table structure, based on the scraped JSON format: every table, column, key and index, why, example queries | ✅ |
+| [`migrations.md`](migrations.md) | how structure changes are made and applied (dev / test / prod), the list of migrations, troubleshooting | ✅ |
 
 ## Quick facts
 
@@ -18,7 +19,7 @@ task documents (`../tasks/`).
 | PostgreSQL | 18 (`postgres:18-alpine`), Docker | 18 (`postgres:18-alpine`), Coolify resource `bel-events-db` |
 | Address | `localhost:5434` | internal Docker network only, never public |
 | Database / user | `bel_events` / `bel_events` (tests: `bel_events_test`) | `bel_events` / `bel_events` (+ read-only `bel_events_dev_ro`) |
-| Structure changes | `npm run db:generate` → `npm run db:migrate` | migrations run by the deploy (tasks 00008, 00009) |
+| Structure changes | `npm run db:generate` → `npm run db:migrate` (see `migrations.md`) | migrations run by the deploy (tasks 00008, 00009; not set up yet) |
 | GUI | DBeaver on `localhost:5434`, Drizzle Studio (`npm run db:studio`) | DBeaver over SSH, read-only user |
 
 Code: `src/db/index.ts` (connection pool), `src/db/schema.ts` (tables), `drizzle.config.ts` (drizzle-kit),

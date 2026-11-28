@@ -153,7 +153,7 @@ docker compose down -v      # ⚠️ deletes all local data
 docker compose up -d db     # new empty database with the current settings
 ```
 
-Then recreate the tables with the migrations (`npm run db:migrate`, task 00004) and re-import events
+Then recreate the tables with the migrations (`npm run db:migrate`, see `migrations.md`) and re-import events
 (`POST /api/events/fetch`, task 00005). This is fine in dev: the local database only holds test data.
 
 ## 6. Troubleshooting
@@ -163,7 +163,7 @@ Then recreate the tables with the migrations (`npm run db:migrate`, task 00004) 
 | `Cannot connect to the Docker daemon` | Docker Desktop isn't running: open it and wait for the whale icon to stop moving |
 | `port is already allocated` / `address already in use` | something else uses 5434: `lsof -nP -iTCP:5434 -sTCP:LISTEN` shows what |
 | `password authentication failed` | wrong port (5432 = Homebrew), or the volume was created with other `POSTGRES_*` values (see §5) |
-| `relation "events" does not exist` | the tables aren't created yet: run the migrations (task 00004) |
+| `relation "events" does not exist` | the tables aren't created yet: `npm run db:migrate` (see `migrations.md`) |
 | status `unhealthy` / container restarting | `docker compose logs db` shows why |
 
 ## 7. What you see in DBeaver (the navigator tree)
@@ -189,11 +189,11 @@ table is `schema.table`, e.g. `public.events`. When you write `events` without a
 
 | Schema | What it is |
 |---|---|
-| `public` | the default schema every PostgreSQL database has. **Our tables go here** (events, likes, …). Empty for now: no migration has created a table yet (task 00004) |
-| `drizzle` | created by `npm run db:migrate` (drizzle-kit) the first time it runs. Holds one table, `__drizzle_migrations`: one row per migration `.sql` file already applied (hash + date). That's how Drizzle knows which migrations still need to run. **Never edit it by hand** |
+| `public` | the default schema every PostgreSQL database has. **Our tables go here**: `venues`, `scrape_files`, `events`, `event_translations`, `sessions` (see `schema.md`) |
+| `drizzle` | created by `npm run db:migrate` (drizzle-kit) the first time it runs. Holds one table, `__drizzle_migrations`: one row per migration `.sql` file already applied (hash + the migration's timestamp). That's how Drizzle knows which migrations still need to run (see `migrations.md`). **Never edit it by hand** |
 
-State on 2026-11-28 09:53: `drizzle.__drizzle_migrations` exists with 0 rows (`db:migrate` ran, but `drizzle/`
-has no migration file yet), `public` has no tables.
+State on 2026-11-28 10:45: `drizzle.__drizzle_migrations` has 2 rows (migrations `0000` and `0001` applied),
+`public` holds the 5 tables.
 
 To see the tables: open `public` → **Tables**. If a new table doesn't show up, right-click → **Refresh** (F5):
 DBeaver caches the tree.

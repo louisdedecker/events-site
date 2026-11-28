@@ -1,5 +1,5 @@
 "use client";
-// The ⓘ button of an event card (task 00015). It opens the details overlay above the list (task 00014).
+// The "info" button of an event card (task 00015). It opens the details overlay above the list (task 00014).
 //
 // Why a <button> + router.push() and not a <Link>: a <Link> is an <a href>. Tapped before React has hydrated
 // the page (the list is long, that can take seconds), the browser follows the href like any link: a full page
@@ -16,10 +16,10 @@ export function EventInfoButton({ href, title }: { href: string; title: string }
       type="button"
       // scroll: false → don't jump to the top of the list when the overlay opens
       onClick={() => router.push(href, { scroll: false })}
-      aria-label={`Details of ${title}`}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-lg font-semibold text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      aria-label={`Info: ${title}`}
+      className="inline-flex h-9 w-20 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
     >
-      <span aria-hidden="true">i</span>
+      info
     </button>
   );
 }

@@ -93,3 +93,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 23:53 · CLAUDE.md: About this project on top, uppercase H1 titles
   Moved "# ABOUT THIS PROJECT" to the top of CLAUDE.md and wrote every level-1 heading in capitals.
 - 2026-11-28 23:59 · Task 00015: website - compact filters and info button · [00015 - website - compact filters and info button.md](00015%20-%20website%20-%20compact%20filters%20and%20info%20button.md)
+- 2026-11-29 00:30 · Task 00016: website - live filters and card buttons · [00016 - website - live filters and card buttons.md](00016%20-%20website%20-%20live%20filters%20and%20card%20buttons.md)

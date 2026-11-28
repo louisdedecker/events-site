@@ -4,10 +4,19 @@ import { Suspense } from "react";
 import { EventCard } from "@/components/event-card";
 import { EventFilters } from "@/components/event-filters";
 import { Pagination } from "@/components/pagination";
+import { categoriesOf } from "@/lib/events/categories";
 import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
 import { paginate } from "@/lib/events/paginate";
-import { parseCategory, parseLanguage, parsePage, parsePerPage, parseSearch, sanitize } from "@/lib/events/params";
+import {
+  PER_PAGE_OPTIONS,
+  parseCategory,
+  parseLanguage,
+  parsePage,
+  parsePerPage,
+  parseSearch,
+  sanitize,
+} from "@/lib/events/params";
 import { getVenues } from "@/lib/venues/get-venues";
 
 export const metadata = { title: "Events" };
@@ -46,7 +55,14 @@ async function EventsList({ searchParams }: { searchParams: PageProps<"/events">
 
   return (
     <>
-      <EventFilters venues={venues} current={{ category, venue, q, language, perPage }} />
+      {/* categories: only those with events (in the chosen venue) → no option that shows an empty list (task 00016).
+          The lists are passed in: EventFilters is a Client Component, it doesn't import server code */}
+      <EventFilters
+        venues={venues}
+        categories={categoriesOf(all, category)}
+        perPageOptions={PER_PAGE_OPTIONS}
+        current={{ category, venue, q, language, perPage }}
+      />
       <p className="my-4 text-sm text-zinc-500">
         {total} events{pageCount > 1 && ` · showing ${from}–${to}`}
       </p>

@@ -1,9 +1,29 @@
-import { asc } from "drizzle-orm";
+import { and, asc, eq, exists, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { venues } from "@/db/schema";
+import { events, scrapeFiles, venues } from "@/db/schema";
 
-/** For the venue dropdown on /events (task 00011): code + display name, sorted by name. */
+/**
+ * For the venue dropdown on /events (task 00011): code + display name, sorted by name.
+ * Only venues with at least one current event (task 00016): a venue whose events all left its site doesn't offer
+ * an option that shows nothing. "Current" = the same rule as the list (query.ts): seen by the venue's latest import.
+ */
 export async function getVenues() {
+  const latestImport = sql`(
+    select max(${scrapeFiles.importedAt}) from ${scrapeFiles}
+    where ${scrapeFiles.venueCode} = ${venues.code}
+  )`;
   // Drizzle infers the return type: Promise<{ code: string; name: string }[]>
-  return db.select({ code: venues.code, name: venues.name }).from(venues).orderBy(asc(venues.name));
+  return db
+    .select({ code: venues.code, name: venues.name })
+    .from(venues)
+    .where(
+      // EXISTS (select 1 from events where venue_code = venues.code and last_seen_at >= <latest import>)
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(events)
+          .where(and(eq(events.venueCode, venues.code), gte(events.lastSeenAt, latestImport))),
+      ),
+    )
+    .orderBy(asc(venues.name));
 }

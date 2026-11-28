@@ -39,20 +39,23 @@ export function EventCard({ event, language }: { event: Event; language: string 
         )}
       </a>
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-zinc-500">
-          {date}
-          {first.time && ` ${first.time}`}
-          {more} · {event.category}
-        </p>
         <h2 className="font-semibold">
           <a href={event.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
             {event.title}
           </a>
         </h2>
+        <p className="text-sm text-zinc-500">
+          {date}
+          {first.time && ` ${first.time}`}
+          {more} · {event.category}
+        </p>
         {event.subtitle && <p className="text-sm">{event.subtitle}</p>}
         <p className="text-sm text-zinc-500">
           {event.location.venue}, {event.location.city}
         </p>
+      </div>
+      {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-20) so they line up */}
+      <div className="flex shrink-0 flex-col items-end gap-2">
         {/* concerts only (documentation/specs/website-specs.md): listen to the artist before buying a ticket */}
         {event.category === "concert" && (
           <a
@@ -60,15 +63,14 @@ export function EventCard({ event, language }: { event: Event; language: string 
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Play ${event.title} on YouTube`}
-            className="mt-2 inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700"
+            className="inline-flex h-9 w-20 items-center justify-center gap-1 rounded-full bg-red-600 text-sm font-medium text-white hover:bg-red-700"
           >
             <span aria-hidden="true">▶</span> Play
           </a>
         )}
+        {/* opens the details in an overlay above the list (task 00014); a client button, not a link (task 00015) */}
+        <EventInfoButton href={eventDetailHref(event.id, language)} title={event.title} />
       </div>
-      {/* ⓘ on the far right (the text column above is flex-1): opens the details in an overlay above the list
-          (task 00014). A client button, not a link: see event-info-button.tsx (task 00015) */}
-      <EventInfoButton href={eventDetailHref(event.id, language)} title={event.title} />
     </li>
   );
 }

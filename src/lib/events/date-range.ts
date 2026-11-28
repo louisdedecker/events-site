@@ -1,9 +1,9 @@
-// The date filter "this week" / "this month" (task 00021). Pure functions on "YYYY-MM-DD" strings: no Date
+// The date filter "today" / "this week" / "this month" (task 00021, "today": task 00023). Pure functions on "YYYY-MM-DD" strings: no Date
 // arithmetic in the local time zone of the server (Coolify runs in UTC, the venues are in Belgium).
 import type { Event, IsoDate } from "@/types/events-entities";
 
 /** Allowed values of `when` (empty / missing = all time). */
-export const WHEN_OPTIONS = ["week", "month"] as const;
+export const WHEN_OPTIONS = ["today", "week", "month"] as const;
 export type When = (typeof WHEN_OPTIONS)[number];
 
 /** The venues' time zone: "today" is today in Belgium, also when the server runs in UTC. */
@@ -23,11 +23,13 @@ function addDays(day: IsoDate, n: number): IsoDate {
 
 /**
  * The days covered by `when`, both included:
+ * - today: today only
  * - week: today → Sunday of this week (weeks start on Monday, as in Belgium)
  * - month: today → last day of this month
  * From today, not from Monday / the 1st: days already gone aren't interesting.
  */
 export function dateRange(when: When, today: IsoDate): { from: IsoDate; to: IsoDate } {
+  if (when === "today") return { from: today, to: today };
   if (when === "week") {
     const weekday = new Date(`${today}T00:00:00Z`).getUTCDay(); // 0 = Sunday … 6 = Saturday
     return { from: today, to: addDays(today, (7 - weekday) % 7) };

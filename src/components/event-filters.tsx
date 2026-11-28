@@ -135,7 +135,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
           </option>
         ))}
       </select>
-      {/* task 00021: all time / this week / this month */}
+      {/* task 00021: all time / today (task 00023) / this week / this month */}
       <select data-filter="when" value={values.when} onChange={onSelectChange} aria-label={t("filters.when")} className={field}>
         <option value="">{t("filters.allTime")}</option>
         {whenOptions.map((w) => (

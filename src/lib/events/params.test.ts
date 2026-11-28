@@ -63,7 +63,8 @@ describe("parseSearch", () => {
 describe("parseWhen (task 00021)", () => {
   const when = (qs: string) => parseWhen(new URLSearchParams(qs));
 
-  it("reads week or month, case-insensitive", () => {
+  it("reads today, week or month, case-insensitive", () => {
+    expect(when("when=today")).toBe("today");
     expect(when("when=week")).toBe("week");
     expect(when("when=MONTH")).toBe("month");
   });

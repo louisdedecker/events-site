@@ -14,6 +14,10 @@ describe("todayInBelgium", () => {
 });
 
 describe("dateRange", () => {
+  it("today: just today", () => {
+    expect(dateRange("today", "2026-11-25")).toEqual({ from: "2026-11-25", to: "2026-11-25" });
+  });
+
   it("week: today until Sunday", () => {
     expect(dateRange("week", "2026-11-25")).toEqual({ from: "2026-11-25", to: "2026-11-29" }); // Wednesday
     expect(dateRange("week", "2026-11-23")).toEqual({ from: "2026-11-23", to: "2026-11-29" }); // Monday

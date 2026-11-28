@@ -43,7 +43,7 @@ export function parsePage(params: URLSearchParams): number {
   return Number.isInteger(page) && page >= 1 ? page : 1;
 }
 
-/** `when`: "week" or "month" (case-insensitive); anything else → undefined (= all time). Task 00021. */
+/** `when`: "today", "week" or "month" (case-insensitive); anything else → undefined (= all time). Task 00021 ("today": task 00023). */
 export function parseWhen(params: URLSearchParams): When | undefined {
   const value = sanitize(params.get("when"));
   return (WHEN_OPTIONS as readonly string[]).includes(value ?? "") ? (value as When) : undefined;

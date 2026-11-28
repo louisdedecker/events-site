@@ -29,6 +29,7 @@
     "allVenues": "Tous les lieux",
     "when": "Date",
     "allTime": "Toutes les dates",
+    "when_today": "Aujourd’hui",
     "when_week": "Cette semaine",
     "when_month": "Ce mois-ci",
     "perPage": "Résultats par page",

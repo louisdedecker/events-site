@@ -1,7 +1,7 @@
 # Local development database (Docker)
 
 How the **dev** PostgreSQL of bel-events runs on the Mac, and how to use it day to day.
-Setup decisions and the prod database: task 00003 (`tasks/00003 - REST API - postgresql setup.md`).
+Setup decisions and the prod database: task 00003 (`../tasks/00003 - REST API - postgresql setup.md`).
 
 | | |
 |---|---|
@@ -135,3 +135,50 @@ Then recreate the tables with the migrations (`npm run db:migrate`, task 00004) 
 | `password authentication failed` | wrong port (5432 = Homebrew), or the volume was created with other `POSTGRES_*` values (see §5) |
 | `relation "events" does not exist` | the tables aren't created yet: run the migrations (task 00004) |
 | status `unhealthy` / container restarting | `docker compose logs db` shows why |
+
+## 7. What you see in DBeaver (the navigator tree)
+
+```
+bel_events PostgreSQL@localhost  localhost:5434   ← the connection (server = the Docker container)
+└─ Databases
+   └─ bel_events                                  ← our database
+      ├─ Schemas
+      │  ├─ drizzle                               ← Drizzle's bookkeeping
+      │  └─ public                                ← our tables (events, users, …)
+      ├─ Event Triggers  Publications  Subscriptions  Extensions
+      ├─ Storage  System Info  Roles
+├─ Administer   System Info                       ← server level, not per database
+DBeaver Sample Database (SQLite)                  ← demo database shipped with DBeaver, unrelated
+```
+
+Hierarchy in PostgreSQL: **server → database → schema → table**. One server (the container) can hold several
+databases; a database holds several **schemas**, which are just folders (namespaces) for tables. The full name of a
+table is `schema.table`, e.g. `public.events`. When you write `events` without a schema, PostgreSQL looks in `public`.
+
+### Schemas (the part that matters)
+
+| Schema | What it is |
+|---|---|
+| `public` | the default schema every PostgreSQL database has. **Our tables go here** (events, likes, …). Empty for now: no migration has created a table yet (task 00004) |
+| `drizzle` | created by `npm run db:migrate` (drizzle-kit) the first time it runs. Holds one table, `__drizzle_migrations`: one row per migration `.sql` file already applied (hash + date). That's how Drizzle knows which migrations still need to run. **Never edit it by hand** |
+
+State on 2026-11-28 09:53: `drizzle.__drizzle_migrations` exists with 0 rows (`db:migrate` ran, but `drizzle/`
+has no migration file yet), `public` has no tables.
+
+To see the tables: open `public` → **Tables**. If a new table doesn't show up, right-click → **Refresh** (F5):
+DBeaver caches the tree.
+
+### The other folders (you can ignore them for this project)
+
+| Folder | What it is | Used here? |
+|---|---|---|
+| Event Triggers | functions that run on **schema changes** (`CREATE TABLE`, `DROP …`), not on data changes. Not related to our "events" | no |
+| Publications / Subscriptions | logical **replication**: copy table changes from one PostgreSQL server to another | no |
+| Extensions | add-ons installed in the database (`plpgsql` is there by default; e.g. `pg_trgm` for fuzzy text search, maybe later) | not yet |
+| Storage | tablespaces = where on disk the data files live (`pg_default`) | no |
+| System Info | read-only statistics/settings of this database | no |
+| Roles | users and groups (`bel_events`, `postgres`, built-in `pg_*` roles). Roles belong to the **server**, shared by all its databases | just look |
+| Administer (server level) | DBeaver tools: Session Manager (open connections, kill a stuck query), locks, server config | for debugging |
+| System Info (server level) | server version, settings | no |
+
+`DBeaver Sample Database (SQLite)` is a demo database DBeaver installs with itself; you can delete that connection.

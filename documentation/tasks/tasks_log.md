@@ -34,6 +34,18 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Port 5432 was taken by Homebrew PostgreSQL 17, so the Docker DB is on localhost:5434; .env files and docs updated.
 - 2026-11-28 09:30 · Explain what docker-compose.yml does and how the local DB runs
   Answered in chat only (no files changed besides this log).
-- 2026-11-28 09:33 · Document the local Docker database · [local-database.md](../local-database.md)
+- 2026-11-28 09:33 · Document the local Docker database · [local-database.md](../database/local-database.md)
 - 2026-11-28 09:38 · Rename the project to the working name bel-events (PostgreSQL: bel_events), local DB recreated · [LATER - project name.md](LATER%20-%20project%20name.md)
   Eventualist dropped; name task back to LATER; Coolify/resources/package use bel-events, database/user bel_events.
+- 2026-11-28 09:45 · DBeaver connection settings for the local database
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:46 · DBeaver error "role bel_events does not exist": port 5432 (Homebrew) instead of 5434
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:47 · Connected to the local DB in DBeaver: next steps
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:49 · Can old scraped events be deleted once users like/attend them?
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:51 · Execute task 00003 part C: Drizzle connected (db pool, drizzle.config, db:* scripts, /api/health checks the DB, APP_ENV) · [00003 - REST API - postgresql setup.md](00003%20-%20REST%20API%20-%20postgresql%20setup.md)
+- 2026-11-28 09:53 · Explain the DBeaver navigator tree (schemas drizzle/public, other folders)
+  Added section 7 "What you see in DBeaver" to documentation/local-database.md.
+- 2026-11-28 09:57 · Create documentation/database/ (README index, local-database.md moved there, schema.md planned) + "# documentation" section in CLAUDE.md · [README.md](../database/README.md)

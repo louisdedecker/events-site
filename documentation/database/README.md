@@ -1,0 +1,34 @@
+# Database documentation
+
+Reference documents about the **PostgreSQL database** of bel-events: how it runs, what's in it, how to use it.
+They describe the project **as it is now** and are kept up to date. The *why* and the *how we built it* stay in the
+task documents (`../tasks/`).
+
+## Documents
+
+| Document | Content | Status |
+|---|---|---|
+| [`local-database.md`](local-database.md) | the dev database on the Mac (Docker): ports, daily commands, DBeaver, reset, troubleshooting | ✅ |
+| `schema.md` | table structure, based on the scraped JSON format: every table, column, key and index | planned, deliverable of task 00004 |
+
+## Quick facts
+
+| | Dev (Mac) | Prod (Coolify) |
+|---|---|---|
+| PostgreSQL | 18 (`postgres:18-alpine`), Docker | 18 (`postgres:18-alpine`), Coolify resource `bel-events-db` |
+| Address | `localhost:5434` | internal Docker network only, never public |
+| Database / user | `bel_events` / `bel_events` | `bel_events` / `bel_events` (+ read-only `bel_events_dev_ro`) |
+| Structure changes | `npm run db:generate` → `npm run db:migrate` | migrations run by the deploy (tasks 00008, 00009) |
+| GUI | DBeaver on `localhost:5434` | DBeaver over SSH, read-only user |
+
+Code: `src/db/index.ts` (connection pool), `src/db/schema.ts` (tables), `drizzle.config.ts` (drizzle-kit),
+`drizzle/` (generated migrations, committed).
+
+## Related tasks
+
+| Task | Topic |
+|---|---|
+| `00003 - REST API - postgresql setup.md` | dev and prod setup, Drizzle connection, dev vs prod, migrations flow |
+| `00004 - REST API - database schema.md` | table design and first migration |
+| `00010 - REST API - database GUI to browse the data.md` | DBeaver, Drizzle Studio, pgAdmin, useful queries |
+| `LATER - postgresql backups on coolify.md` | nightly backups and restore tests |

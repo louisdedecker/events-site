@@ -3,7 +3,7 @@
 ## High-level overview
 
 Turn the scraped JSON structure (`ScrapeResult` → `Event` → `Session` → …) into PostgreSQL tables, write them as a
-Drizzle schema, generate the first migration, and write `documentation/database-schema.md`, the reference document
+Drizzle schema, generate the first migration, and write `documentation/database/schema.md`, the reference document
 `CLAUDE.md` asks for. It explains each table and how it maps to the JSON.
 
 The main design problem: **the same event exists in up to 3 files** (en / fr / nl), with the **same `id`**. Some
@@ -240,7 +240,7 @@ CREATE TABLE "event_translations" (
 );
 ```
 
-## Deliverable: `documentation/database-schema.md`
+## Deliverable: `documentation/database/schema.md`
 
 Content: the diagram above, one table per database table (column, type, JSON source, notes), the reasons (why two
 tables per event, why JSONB, why we never delete events), and 3–4 example queries, e.g.:
@@ -258,4 +258,4 @@ ORDER BY e.first_start;
 
 - [ ] `src/db/schema.ts` written, migration generated, committed and applied
 - [ ] `\dt` in `psql` shows the 5 tables
-- [ ] `documentation/database-schema.md` written
+- [ ] `documentation/database/schema.md` written

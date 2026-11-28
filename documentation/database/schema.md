@@ -1,0 +1,233 @@
+# Database schema
+
+The tables that hold the scraped events, how they map to the scraped JSON, and why they look this way.
+
+- Source of truth in code: `src/db/schema.ts` (Drizzle). Generated SQL: `drizzle/0000_initial_schema.sql`.
+- JSON format they come from: `src/types/events-entities.ts` (copied from the scraper project), envelope
+  `ScrapeResult` → `Event[]` → `Session[]`.
+- Filled by `POST /api/events/fetch` (task 00005), read by `GET /api/events` (task 00006), the website and the MCP.
+- Design decisions: task 00004 (`../tasks/00004 - REST API - database schema.md`).
+
+## Overview
+
+```
+venues 1───* events 1───* event_translations   (one row per language: title, description, url, tags…)
+   │            │
+   │            └──────* sessions              (dates, status, tickets, prices, participants)
+   │
+   └──────* scrape_files                        (one row per imported JSON file: freshness, counts)
+```
+
+| Table | One row per | Primary key | ~Rows |
+|---|---|---|---|
+| `venues` | venue code (`ab`, `trix`…) | `code` | ~10 |
+| `scrape_files` | imported file (venue × language) | `(venue_code, language)` | ~25 |
+| `events` | event, language-independent part | `id` | ~1 500 |
+| `event_translations` | event × language | `(event_id, language)` | ~4 000 |
+| `sessions` | date / time / room of an event | `id` (generated) | ~2 000 |
+
+Plus two **enums** (types that only accept a fixed list of values):
+
+| Enum | Values |
+|---|---|
+| `event_category` | `concert`, `movie`, `theatre`, `comedy`, `dance`, `exhibition`, `festival`, `workshop`, `other` |
+| `session_status` | `available`, `last_tickets`, `sold_out`, `cancelled`, `postponed`, `free`, `unknown` |
+
+Later, the website adds `users`, `event_reactions` (like / dislike) and `event_attendance`, pointing to `events.id`.
+
+---
+
+## Why it looks like this
+
+### Two tables per event: `events` + `event_translations`
+
+The scrapers write **one file per venue and per language** (`scraped-events-fr-ab.json`), and the **same event has
+the same `id` in every language file**. Some fields are identical in every language (dates, venue, image), others
+are translated (title, description, url, tags). Storing the event 3 times would duplicate the shared fields and make
+"the same event" 3 rows. So:
+
+- `events`: the shared part, **one row per event**
+- `event_translations`: the translated part, **one row per event and language**
+
+`GET /api/events?language=fr` picks the French row, or falls back to `en` → `fr` → `nl` **per event**.
+
+### Events are never deleted
+
+Users will like, dislike and attend events: those rows point to `events.id`. If the import deleted an event when it
+left the venue's website, those links would break. So the import only **updates `last_seen_at`**: an event that
+wasn't in the latest scrape keeps an old `last_seen_at` and is no longer returned by the API, but stays in the table.
+
+### JSONB for `prices`, `participants`, `details`
+
+Normalising (a `prices` table, a `participants` table…) would mean more tables, joins and a more complex import, for
+data we only **display**. `jsonb` stores the JSON as-is and stays queryable (`participants @> '[{"name":"Lorde"}]'`)
+and indexable (GIN). Rule of thumb: a real table when you need to **join on it, constrain it or update parts of
+it**; JSONB for nested data read as a whole. If the website needs an "artist" page, participants move to their own
+table.
+
+### `start_raw` next to `start_at`
+
+A `timestamptz` stores an **instant** and gives it back in UTC: the `+01:00` written by the scraper is lost.
+`GET /api/events` must return the same JSON as the n8n endpoint, so it returns the **raw strings**; the typed columns
+(`start_at`, `end_at`, `date`) are for sorting and filtering. Same for `end_raw`.
+
+### Sessions from one language only
+
+Sessions are identical in every language file, so the import takes them from **one** file per event (priority
+`en` → `fr` → `nl`) instead of storing them 3 times. They have no id in the JSON: on each import an event's sessions
+are deleted and re-inserted.
+
+### "No empty fields" → `NULL`
+
+The JSON leaves unknown values **out** (never `""` or `[]`). In the database, unknown = `NULL`. On the way back out,
+`NULL` becomes a missing key again.
+
+---
+
+## Tables
+
+Types: `text` = string of any length, `char(2)` = exactly 2 characters, `text[]` = PostgreSQL array (a list in one
+column), `timestamptz` = instant with time zone, `date` = day, `time` = time of day, `jsonb` = binary JSON,
+**PK** = primary key, **FK** = foreign key (must exist in the other table).
+
+### `venues`
+
+| Column | Type | From JSON | Notes |
+|---|---|---|---|
+| `code` | `text` **PK** | `source` | `ab`, `forest-national`… |
+| `name` | `text` | `sourceName` | "Ancienne Belgique" |
+| `source_url` | `text` | `sourceUrl` | listing page that was scraped |
+| `categories` | `text[]` | `categories` | categories this venue publishes |
+| `updated_at` | `timestamptz` | – | last import that touched it |
+
+### `scrape_files`
+
+Answers "is the data fresh?" without reading the disk. Also used by `GET` to decide which events are current.
+
+| Column | Type | From JSON | Notes |
+|---|---|---|---|
+| `venue_code` | `text` FK → `venues` | file name | |
+| `language` | `char(2)` | file name | the file's language (not in the envelope) |
+| `scraped_at` | `timestamptz` | `scrapedAt` | when n8n wrote the file |
+| `event_count` | `integer` | `count` | `0` = broken scraper |
+| `schema_version` | `integer` | `schemaVersion` | always `1` for now |
+| `imported_at` | `timestamptz` | – | when the import read it |
+| **PK** `(venue_code, language)` | | | |
+
+### `events`
+
+| Column | Type | From JSON | Notes |
+|---|---|---|---|
+| `id` | `text` **PK** | `id` | `ab:some-slug`, stable across runs and languages |
+| `venue_code` | `text` FK → `venues` | `source` (envelope) | |
+| `category` | `event_category` | `category` | |
+| `location_venue` | `text` | `location.venue` | can differ from the venue name |
+| `city` | `text` | `location.city` | |
+| `address` | `text` null | `location.address` | |
+| `lat`, `lng` | `double precision` null | `location.geo` | |
+| `image`, `thumbnail` | `text` null | `image`, `thumbnail` | |
+| `performance_language` | `text` null | `language` | language **of the show**, not of the file |
+| `details` | `jsonb` null | `details` | shape depends on category (movie, stage, exhibition) |
+| `first_start` | `timestamptz` null | min of `sessions[].start` | for sorting; null when only dates are known |
+| `last_date` | `date` | max of `sessions[].end` / `date` | to hide past events cheaply |
+| `first_seen_at` | `timestamptz` | – | first import that saw it, never updated |
+| `last_seen_at` | `timestamptz` | – | last import that saw it |
+
+### `event_translations`
+
+| Column | Type | From JSON |
+|---|---|---|
+| `event_id` | `text` FK → `events` (**on delete cascade**) | `id` |
+| `language` | `char(2)` | file name |
+| `title` | `text` | `title` |
+| `subtitle` | `text` null | `subtitle` |
+| `description` | `text` null | `description` |
+| `url` | `text` | `url` |
+| `tags` | `text[]` null | `tags` |
+| **PK** `(event_id, language)` | | |
+
+`on delete cascade`: deleting an event (by hand) deletes its translations and sessions too.
+
+### `sessions`
+
+| Column | Type | From JSON | Notes |
+|---|---|---|---|
+| `id` | `bigint` identity **PK** | – | generated by PostgreSQL (1, 2, 3…) |
+| `event_id` | `text` FK → `events` (cascade) | | |
+| `position` | `integer` | array index | keeps the original order |
+| `start_raw` | `text` | `start` | original string, returned as-is |
+| `start_at` | `timestamptz` null | `start` | null when `start` is a plain date |
+| `date` | `date` | `date` | always present: filter by day on this |
+| `end_raw` | `text` null | `end` | |
+| `end_at` | `timestamptz` null | `end` | |
+| `end_date` | `date` null | `end` | |
+| `time`, `doors` | `time` null | `time`, `doors` | PostgreSQL returns `20:00:00`, the API `20:00` |
+| `room` | `text` null | `room` | |
+| `status` | `session_status` | `status` | |
+| `ticket_url` | `text` null | `ticketUrl` | |
+| `prices` | `jsonb` null | `prices` | `[{label, amount, currency}]` |
+| `attributes` | `text[]` null | `attributes` | "OV", "3D"… |
+| `participants` | `jsonb` null | `participants` | `[{name, role, time, area}]` |
+
+## Indexes
+
+| Index | Columns | Used for |
+|---|---|---|
+| `events_venue_idx` | `events (venue_code)` | `?venue=` filter |
+| `events_first_start_idx` | `events (first_start)` | sort by date |
+| `events_last_date_idx` | `events (last_date)` | "upcoming only" |
+| `sessions_event_idx` | `sessions (event_id)` | load an event's sessions |
+| `sessions_date_idx` | `sessions (date)` | filter by day |
+
+Primary keys get an index automatically (`events_pkey`, `event_translations_event_id_language_pk`…).
+
+---
+
+## Example queries
+
+```sql
+-- Upcoming concerts in Brussels, French title (only events that have a French translation)
+SELECT e.id, t.title, e.first_start
+FROM events e
+JOIN event_translations t ON t.event_id = e.id AND t.language = 'fr'
+WHERE e.category = 'concert' AND e.city = 'Brussels' AND e.last_date >= current_date
+ORDER BY e.first_start;
+
+-- Same, with the language fallback fr → en → nl: one row per event (PostgreSQL's DISTINCT ON)
+SELECT DISTINCT ON (e.id) e.id, t.language, t.title, e.first_start
+FROM events e
+JOIN event_translations t ON t.event_id = e.id
+WHERE e.last_date >= current_date
+ORDER BY e.id, array_position(ARRAY['fr','en','nl'], t.language::text);
+
+-- Freshness of every file: a file not scraped for 2 days, or with 0 events, means a broken scraper
+SELECT venue_code, language, scraped_at, event_count, imported_at
+FROM scrape_files
+ORDER BY scraped_at;
+
+-- Sold-out sessions per venue, from today
+SELECT e.venue_code, count(*) AS sold_out
+FROM sessions s JOIN events e ON e.id = s.event_id
+WHERE s.status = 'sold_out' AND s.date >= current_date
+GROUP BY e.venue_code ORDER BY sold_out DESC;
+
+-- Everyone on stage for one event (JSONB array → rows)
+SELECT s.date, p ->> 'name' AS name, p ->> 'role' AS role
+FROM sessions s, jsonb_array_elements(s.participants) AS p
+WHERE s.event_id = 'ab:some-slug';
+
+-- Events that left the venue's website (kept, but no longer returned by the API)
+SELECT e.id, e.last_seen_at
+FROM events e
+WHERE e.last_seen_at < (SELECT max(imported_at) FROM scrape_files sf WHERE sf.venue_code = e.venue_code);
+```
+
+## Changing the schema
+
+1. Edit `src/db/schema.ts`.
+2. `npm run db:generate` → a new `drizzle/000X_….sql`. **Read it.**
+3. `npm run db:migrate` → applied to the local database.
+4. Update this document, commit schema + migration + doc together. Prod gets the migration on deploy (task 00009).
+
+Never edit a migration that already ran in prod: write a new one. Details: task 00003, "How a database change goes
+from dev to prod".

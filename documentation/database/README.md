@@ -9,7 +9,7 @@ task documents (`../tasks/`).
 | Document | Content | Status |
 |---|---|---|
 | [`local-database.md`](local-database.md) | the dev database on the Mac (Docker): ports, daily commands, DBeaver, reset, troubleshooting | ✅ |
-| `schema.md` | table structure, based on the scraped JSON format: every table, column, key and index | planned, deliverable of task 00004 |
+| [`schema.md`](schema.md) | table structure, based on the scraped JSON format: every table, column, key and index, why, example queries | ✅ |
 
 ## Quick facts
 

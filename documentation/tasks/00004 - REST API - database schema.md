@@ -1,5 +1,8 @@
 # 00004 - REST API: database schema (and its documentation)
 
+> **Status: done on 2026-11-28.** Migration `drizzle/0000_initial_schema.sql`, reference doc
+> `documentation/database/schema.md`.
+
 ## High-level overview
 
 Turn the scraped JSON structure (`ScrapeResult` → `Event` → `Session` → …) into PostgreSQL tables, write them as a
@@ -256,6 +259,6 @@ ORDER BY e.first_start;
 
 ## Done when
 
-- [ ] `src/db/schema.ts` written, migration generated, committed and applied
-- [ ] `\dt` in `psql` shows the 5 tables
-- [ ] `documentation/database/schema.md` written
+- [x] `src/db/schema.ts` written, migration generated, committed and applied
+- [x] `\dt` in `psql` shows the 5 tables
+- [x] `documentation/database/schema.md` written

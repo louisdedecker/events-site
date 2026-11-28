@@ -51,15 +51,21 @@ The user never creates an account: the **first** login creates it. No password, 
 
 ### Library or hand-made?
 
-| | Hand-made | **Better Auth** (recommended) | Auth.js (NextAuth v5) |
-|---|---|---|---|
-| what it is | our own code: tokens, cookies, sessions | TypeScript auth library, works with Next.js + Drizzle + PostgreSQL | the older classic Next.js auth library; its team joined Better Auth in 2025, new projects are pointed to Better Auth |
-| magic link | write it (~150 lines) | `magicLink` plugin | "Email" provider |
-| e-mail code | write it | `emailOTP` plugin | not built in |
-| Google later | a lot of work (OAuth is easy to get wrong) | a few lines of config | a few lines |
-| MCP later | write it | has an OAuth/MCP plugin | – |
+| | Hand-made | **Better Auth** (recommended) | Auth.js (NextAuth v5) | Hosted (Clerk, Supabase Auth, Firebase Auth, Auth0) |
+|---|---|---|---|---|
+| what it is | our own code: tokens, cookies, sessions | TypeScript auth library, works with Next.js + Drizzle + PostgreSQL | the older classic Next.js auth library; its team joined Better Auth in 2025, new projects are pointed to Better Auth | a company runs the login for us |
+| magic link | write it (~150 lines) | `magicLink` plugin | "Email" provider | yes |
+| e-mail code | write it | `emailOTP` plugin | not built in | yes |
+| Google later | a lot of work (OAuth is easy to get wrong) | a few lines of config | a few lines | yes |
+| **mobile app later** | write it all again | Expo plugin + bearer tokens | weak: built around browser cookies | yes, ready-made mobile SDKs |
+| MCP later | write it | has an OAuth/MCP plugin | – | depends |
+| users stored in | our PostgreSQL | our PostgreSQL | our PostgreSQL | their servers (often US), synced to ours |
+| cost | 0 | 0 | 0 | free tier, then per user/month |
 
-**Recommendation: Better Auth.** Auth is security code where small mistakes (token not single-use, cookie
+**Recommendation: Better Auth.** (Hosted services are the easiest for mobile, but users live outside our
+database, often outside the EU, and it costs money per user once the app grows. Self-hosted login servers
+like Keycloak / Zitadel / Authentik run fine on Coolify but are a whole extra system: overkill here.)
+See also "Web first, mobile later" below: Better Auth is the choice that keeps that door open. Auth is security code where small mistakes (token not single-use, cookie
 without `HttpOnly`, timing leaks…) become real holes; a library that thousands of projects use is safer than our
 own. To still *learn* what happens, the section "How it works under the hood" below shows the mechanism in plain
 code. (Exact API names: check the Better Auth docs when we start part B; the library moves fast.)
@@ -79,6 +85,45 @@ mails land in spam.
 
 **Dev (Mac):** no real mails. We add **Mailpit** to `docker-compose.yml`: a fake mail server that catches every
 mail and shows it in a web inbox at `http://localhost:8025`. You see exactly the mail a user would get.
+
+### Web first, mobile later
+A mobile app (iOS + Android) is planned later. Nothing for it is built in this task, but the choices made now
+must not have to be undone then.
+
+#### How login differs in a mobile app
+| | Website | Mobile app |
+|---|---|---|
+| where the session lives | a cookie, sent by the browser automatically | no cookie jar: the app keeps a **token** in the phone's secure storage (iOS Keychain / Android Keystore) and sends it as `Authorization: Bearer …` |
+| magic link | opens the website: fine | opens the **browser**, not the app, unless the domain is set up for *Universal Links* (iOS) / *App Links* (Android): two JSON files on the domain (`apple-app-site-association`, `assetlinks.json`) that say "this app may open these URLs" |
+| 6-digit code | works | **works with no setup at all**, and iOS can fill in codes it finds in the Mail app |
+| Google login | redirect to Google and back | native Google sign-in on the phone, the app sends Google's *ID token* to our server, which checks it |
+| App Store rules | – | if the iOS app offers Google (or any other third-party) login, Apple also requires **Sign in with Apple** or an equivalent private option. E-mail login alone doesn't trigger that rule |
+| account deletion | GDPR: on request | Apple **requires** a "delete my account" button inside the app |
+| who calls the API | server components read the DB directly | the app can only call our **REST API** over HTTPS |
+
+Which mobile tech isn't decided; **Expo (React Native)** is the natural fit: TypeScript like this project, one
+codebase for iOS + Android, and Better Auth has an Expo plugin (`@better-auth/expo`) that stores the token in
+secure storage and handles the "open the app from a link" part.
+
+#### What that means for this task (do it now, costs nothing extra)
+1. **E-mail link + code**, not link only: the code is the login path that works on mobile from day one.
+2. **Better Auth**: the same server, the same `users` table and the same login endpoints serve the website
+   (cookie) and the app (bearer token, via its `bearer` plugin, turned on when the app arrives).
+3. **Sessions stored in the database** (`auth_sessions`), not self-contained JWTs: a lost phone can be logged
+   out from the website ("log out everywhere" = delete its rows), and one session model covers both clients.
+4. **Stable login URLs on the final domain**, e.g. `https://<domain>/auth/verify?token=…`. Later that exact URL
+   becomes a Universal Link: it opens the app when installed, the website otherwise. (Links sent from a temporary
+   domain stop working after a domain change; they only live 15 minutes, so that's harmless.)
+5. **Logic in `src/lib`, not inside pages.** For the next task (like / dislike / attend): put the code in plain
+   functions like `setReaction(userId, eventId, "like")`. The website calls them (Server Action or route), the
+   mobile app later goes through thin REST endpoints (`/api/me/reactions`), the MCP server calls the same
+   functions. Server Actions alone would be web-only: a mobile app can't call them cleanly.
+6. **Google later ⇒ Apple too** on iOS: plan both in the same later task, and only once the app is coming.
+7. **"Delete my account"** goes on the later GDPR task list, it becomes mandatory with the app.
+
+#### Not needed for mobile
+- CORS: a native app is not a browser, CORS doesn't apply (it would only for an Expo *web* build).
+- A separate auth server or a second users table: one Next.js app stays the single backend (D1).
 
 ---
 
@@ -192,16 +237,20 @@ Extra protections to check / configure:
 
 ### Out of scope (next tasks)
 - like / dislike / attend buttons + `user_event_reactions` table + the liked/disliked filter
-- Google login, passkeys
+  (logic in `src/lib`, so the mobile app and the MCP can reuse it, see "Web first, mobile later")
+- mobile app: Expo, Better Auth bearer + Expo plugins, Universal Links / App Links
+- Google login (+ Sign in with Apple once there's an iOS app), passkeys
 - MCP authentication (OAuth for MCP clients) → `LATER - MCP server.md`
 - account page / delete my account (GDPR: needed before real users, add a later task)
 
 ---
 
 ## Open decisions for you
-1. **Method:** e-mail link + code (recommended), or link only?
-2. **Library:** Better Auth (recommended), or hand-made to learn (more code, more risk)?
+1. **Method:** e-mail link + code (recommended, and the code is what makes the mobile app easy), or link only?
+2. **Library:** Better Auth (recommended: also covers the mobile app), hand-made to learn (more code, more risk,
+   redo for mobile), or a hosted service (easiest mobile SDKs, but users outside our DB + cost)?
 3. **Mail service:** Brevo (EU), Resend, or the SMTP of your current mail host? Which domain sends the mails
    (the final project name is still open, see `LATER - project name.md`)?
 4. **Session length:** 30 days (recommended for a "browse events" site), or shorter?
 5. **Google login:** add a `LATER - google login.md` task now?
+6. **Mobile app:** add a `LATER - mobile app.md` task now (Expo, auth with tokens, Universal Links)?

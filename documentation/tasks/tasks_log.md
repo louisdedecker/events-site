@@ -87,3 +87,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 16:32 · Website event card: info button on the far right of the card
   Moved the ⓘ out of the Play row into its own column at the card's right edge (text column is now flex-1), in src/components/event-card.tsx.
 - 2026-11-28 16:50 · Execute task 00014: website - event detail overlay · [00014 - website - event detail overlay.md](00014%20-%20website%20-%20event%20detail%20overlay.md)
+- 2026-11-28 23:33 · Task 00013: analyse auth for web now + mobile app later · [00013 - website - authentication.md](00013%20-%20website%20-%20authentication.md)

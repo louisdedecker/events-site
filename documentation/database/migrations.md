@@ -22,7 +22,7 @@ database**.
 |---|---|---|
 | **Dev** `bel_events` (Docker, `localhost:5434`) | **you**: `npm run db:migrate` | after a `git pull` that brings a new `drizzle/000X_….sql`, after `npm run db:generate`, after a reset |
 | **Test** `bel_events_test` | **automatic**: `test/global-setup.ts` runs `migrate()` at the start of every `npm test` | every test run |
-| **Prod** `bel_events` (Coolify `bel-events-db`) | **automatic**: the deploy runs them before starting the new app version | every deploy (⏳ not set up yet: task 008, step 4) |
+| **Prod** `bel_events` (Coolify `bel-events-db`) | **automatic**: the deploy runs them before starting the new app version | every deploy (⏳ not set up yet: task 008, part A3) |
 
 Running `db:migrate` when everything is applied is harmless: it applies nothing and says so. So when in doubt, run
 it.

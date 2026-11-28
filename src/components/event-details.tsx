@@ -1,6 +1,6 @@
 // The full detail view of one event, shown in the card's overlay (<InfoDialog>). A Server Component:
 // it only turns the Event (types/events-entities.ts) into markup; every optional field is left out when missing.
-// Task 019: the labels come from messages/<locale>.json ("details" section). The helpers below get the translate
+// Task 019: the labels come from translations/<locale>.json ("details" section). The helpers below get the translate
 // function `t` as a parameter, so the tests can pass one built from the real English strings.
 import { useTranslations } from "next-intl";
 import type { Event, Price, Session, SessionStatus } from "@/types/events-entities";

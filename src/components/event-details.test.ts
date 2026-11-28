@@ -1,7 +1,7 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import type { Event, Session } from "@/types/events-entities";
-import en from "../../messages/en.json";
+import en from "../../translations/en.json";
 import { detailRows, formatDuration, formatPrices, headerDate, statusLabel, type Translate } from "./event-details";
 
 // the real English strings (task 019), the same `t` the component gets from useTranslations("details")

@@ -37,7 +37,7 @@ And tapping the big image should open the event's page on the source site.
 - Same link as the "View on …" link at the bottom (that one stays).
 - `rel="noopener noreferrer"`: the new tab can't reach back to our page through `window.opener`.
 - The image has `alt=""` (it's decorative), so the link has no text of its own: `aria-label` gives screen readers
-  a name for it ("View on the OM website ↗"), reusing the existing translation, so no new strings in `messages/*.json`.
+  a name for it ("View on the OM website ↗"), reusing the existing translation, so no new strings in `translations/*.json`.
 - The `eslint-disable` comment for `<img>` is now inside JSX, so it's written as `{/* … */}`.
 
 ## Checks

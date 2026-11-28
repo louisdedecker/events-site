@@ -1,9 +1,9 @@
 // The three translation files must have exactly the same keys (task 019): a key missing in fr.json would show
 // "details.rows.director" on the French site instead of a label.
 import { describe, expect, it } from "vitest";
-import en from "../../messages/en.json";
-import fr from "../../messages/fr.json";
-import nl from "../../messages/nl.json";
+import en from "../../translations/en.json";
+import fr from "../../translations/fr.json";
+import nl from "../../translations/nl.json";
 
 /** { a: { b: "x", c: "y" } } → ["a.b", "a.c"] */
 function keys(obj: object, prefix = ""): string[] {

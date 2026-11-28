@@ -10,7 +10,7 @@ Implements the "Core features" of `documentation/specs/website-specs.md`:
 | footer: Created by Louis de Decker · supertoaster.be · version from `package.json` | done ✅ |
 | multilingual EN/FR/NL, default = browser language | done ✅ |
 | language button in the top bar's right container | done ✅ |
-| i18n library, strings in translation files | done ✅ (next-intl, `messages/*.json`) |
+| i18n library, strings in translation files | done ✅ (next-intl, `translations/*.json`) |
 | authentication button in the top bar | not in this task 🔲 (task 013) |
 
 ## 1. High-level overview
@@ -20,7 +20,7 @@ Implements the "Core features" of `documentation/specs/website-specs.md`:
 2. **A proxy** (`src/proxy.ts`, Next 16's new name for middleware) sends a URL without a language to the right one:
    `/events?q=jazz` → `/fr/events?q=jazz` for a French browser.
 3. **next-intl** reads the language from the URL and gives every component its strings, from
-   `messages/en.json`, `messages/fr.json`, `messages/nl.json`.
+   `translations/en.json`, `translations/fr.json`, `translations/nl.json`.
 4. **One language for everything**: the language button sets the interface language *and* the language of the event
    texts. The filter bar's own EN/FR/NL dropdown is gone.
 5. **Root layout** (`src/app/[locale]/layout.tsx`) gets a top bar (`SiteHeader`) and a footer (`SiteFooter`)
@@ -42,7 +42,7 @@ Implements the "Core features" of `documentation/specs/website-specs.md`:
 ### 3.1 Files
 
 ```
-messages/en.json, fr.json, nl.json   the strings, one file per language (same keys, checked by a test)
+translations/en.json, fr.json, nl.json   the strings, one file per language (same keys, checked by a test)
 src/i18n/routing.ts                  the 3 languages + default
 src/i18n/request.ts                  next-intl's config per request: language, strings, time zone
 src/i18n/navigation.ts               Link / useRouter that add the language in front of a path
@@ -105,7 +105,7 @@ import { locale as rootLocale } from "next/root-params";
 export default getRequestConfig(async () => {
   const requested = await rootLocale();
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
-  return { locale, messages: (await import(`../../messages/${locale}.json`)).default, timeZone: "Europe/Brussels" };
+  return { locale, messages: (await import(`../../translations/${locale}.json`)).default, timeZone: "Europe/Brussels" };
 });
 ```
 

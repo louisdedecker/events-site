@@ -12,8 +12,8 @@ export default getRequestConfig(async () => {
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
   return {
     locale,
-    // messages/<locale>.json: only the requested language is loaded
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    // translations/<locale>.json: only the requested language is loaded
+    messages: (await import(`../../translations/${locale}.json`)).default,
     // dates and times are shown in Belgian time, wherever the server runs (Coolify containers run in UTC)
     timeZone: "Europe/Brussels",
   };

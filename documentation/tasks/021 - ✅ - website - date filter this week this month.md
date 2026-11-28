@@ -67,7 +67,7 @@ return events.filter((e) => {
 - `filters-href.ts`: `when` added to `FilterValues` and its URL name
 - `event-filters.tsx`: one more `<select data-filter="when">` after the venues; the existing `onSelectChange`
   handler needed no change (it reads `data-filter`)
-- `messages/{en,fr,nl}.json`: `filters.when`, `allTime`, `when_week`, `when_month`
+- `translations/{en,fr,nl}.json`: `filters.when`, `allTime`, `when_week`, `when_month`
 
 ## Tests
 - `date-range.test.ts`: Belgian "today" around midnight UTC, week on Monday/Wednesday/Sunday, a week across the new

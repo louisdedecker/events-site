@@ -16,7 +16,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - default value based on browser value
   - put language button in right container
   - use n18n, put translation system/strings in translation files
-  - (task 00019) built with next-intl; strings in `messages/en.json`, `fr.json`, `nl.json`
+  - (task 00019) built with next-intl; strings in `translations/en.json`, `fr.json`, `nl.json`
   - (task 00019) the language is in the URL (`/fr/events`); `/events` redirects to the browser's language (or the
     one chosen before, cookie), English when the browser asks for none of the three
   - (task 00019) one language for the whole site: the language button also sets the language of the event texts,

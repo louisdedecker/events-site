@@ -108,3 +108,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Added "Today" to the date dropdown and `?when=today` (site + API); translations, tests, api-endpoints.md and spec updated.
 - 2026-11-29 01:40 · Rename task files to 3-digit numbers with a status emoji
   `00021 - x.md` → `021 - ✅ - x.md` (🔲 if a subtask is open); all links and "task 000NN" mentions updated, rule in CLAUDE.md.
+- 2026-11-29 00:47 · Add GitHub remote origin
+  `git remote add origin git@github.com:louisdedecker/bel-events.git` (not pushed yet).

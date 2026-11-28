@@ -65,3 +65,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   New reference page (dev / test / prod, how Drizzle tracks applied migrations, workflow, troubleshooting); fixed stale migration notes in local-database.md, README and schema.md.
 - 2026-11-28 10:55 · Note in migrations.md: the success line is hidden in IDE run windows
   drizzle-kit overwrites its spinner with terminal codes the IDE console doesn't render; trust the exit code instead.
+- 2026-11-28 10:36 · Create task 00011: setup website - display items (public /events page, filters on category, venue, search) · [00011 - setup website - display items.md](00011%20-%20setup%20website%20-%20display%20items.md)

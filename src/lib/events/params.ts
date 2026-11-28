@@ -25,3 +25,19 @@ export function parseSearch(params: URLSearchParams): string | undefined {
   const q = params.get("q")?.trim().slice(0, 100);
   return q || undefined;
 }
+
+/** Allowed values of `per_page` on /events (task 00012). "all" = no paging. */
+export const PER_PAGE_OPTIONS = ["100", "200", "all"] as const;
+export type PerPage = (typeof PER_PAGE_OPTIONS)[number];
+
+/** `per_page`: 100, 200 or "all"; anything else → "100" (the default). Task 00012. */
+export function parsePerPage(params: URLSearchParams): PerPage {
+  const value = params.get("per_page")?.trim().toLowerCase();
+  return (PER_PAGE_OPTIONS as readonly string[]).includes(value ?? "") ? (value as PerPage) : "100";
+}
+
+/** `page`: a whole number ≥ 1, otherwise 1. Not clamped to the last page here: paginate() does that. Task 00012. */
+export function parsePage(params: URLSearchParams): number {
+  const page = Number(params.get("page"));
+  return Number.isInteger(page) && page >= 1 ? page : 1;
+}

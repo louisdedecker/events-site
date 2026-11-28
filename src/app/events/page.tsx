@@ -3,9 +3,11 @@
 import { Suspense } from "react";
 import { EventCard } from "@/components/event-card";
 import { EventFilters } from "@/components/event-filters";
+import { Pagination } from "@/components/pagination";
 import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
-import { parseCategory, parseLanguage, parseSearch, sanitize } from "@/lib/events/params";
+import { paginate } from "@/lib/events/paginate";
+import { parseCategory, parseLanguage, parsePage, parsePerPage, parseSearch, sanitize } from "@/lib/events/params";
 import { getVenues } from "@/lib/venues/get-venues";
 
 export const metadata = { title: "Events" };
@@ -34,16 +36,21 @@ async function EventsList({ searchParams }: { searchParams: PageProps<"/events">
   const venue = sanitize(params.get("venue"));
   const category = parseCategory(params);
   const q = parseSearch(params);
+  const perPage = parsePerPage(params);
 
   // the two queries are independent: run them at the same time
   const [all, venues] = await Promise.all([getEvents({ language, venue }), getVenues()]);
-  const events = filterEvents(all, { category, q });
+  const filtered = filterEvents(all, { category, q });
+  // task 00012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
+  const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(params));
 
   return (
     <>
-      <EventFilters venues={venues} current={{ category, venue, q, language }} />
-      <p className="my-4 text-sm text-zinc-500">{events.length} events</p>
-      {events.length === 0 ? (
+      <EventFilters venues={venues} current={{ category, venue, q, language, perPage }} />
+      <p className="my-4 text-sm text-zinc-500">
+        {total} events{pageCount > 1 && ` · showing ${from}–${to}`}
+      </p>
+      {total === 0 ? (
         <p>No events match these filters.</p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -52,6 +59,7 @@ async function EventsList({ searchParams }: { searchParams: PageProps<"/events">
           ))}
         </ul>
       )}
+      <Pagination params={params} page={page} pageCount={pageCount} />
     </>
   );
 }

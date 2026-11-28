@@ -78,3 +78,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 11:20 · Execute task 00011: setup website - display items · [00011 - setup website - display items.md](00011%20-%20setup%20website%20-%20display%20items.md)
 - 2026-11-28 11:13 · Website event card: tapping the thumbnail opens the event link
   Wrapped the thumbnail in the same link as the title (src/components/event-card.tsx), hidden from keyboard/screen readers.
+- 2026-11-28 11:16 · Execute task 00012: website - results per page · [00012 - website - results per page.md](00012%20-%20website%20-%20results%20per%20page.md)

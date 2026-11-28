@@ -27,6 +27,7 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 - react native will be used for a future mobile application
 
 ## hosting
+- the code is hosted on **GitHub**: `git@github.com:louisdedecker/bel-events.git` (remote `origin`, branch `main`); use the `gh` CLI for GitHub operations
 - the VPS is managed with **Coolify v4.7.9** (self-hosted PaaS): apps, databases and n8n are Coolify resources (Docker containers)
 - Coolify's built-in reverse proxy handles domains and HTTPS (Let's Encrypt); don't plan a separate nginx
 - PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed

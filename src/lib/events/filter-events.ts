@@ -1,4 +1,4 @@
-// Category + free-text filters, applied in TypeScript AFTER getEvents() (task 00011, decision 2): the search must
+// Category + free-text filters, applied in TypeScript AFTER getEvents() (task 011, decision 2): the search must
 // look at the translation that is shown, and a few hundred events filter in microseconds. Move to SQL (full-text
 // search, pg_trgm) only if the data grows to tens of thousands of events.
 import type { Event, EventCategory, IsoDate } from "@/types/events-entities";
@@ -7,9 +7,9 @@ import { dateRange, isInRange, todayInBelgium, type When } from "./date-range";
 export interface EventFilters {
   category?: EventCategory;
   q?: string;
-  /** "this week" / "this month" (task 00021); undefined = all time. */
+  /** "this week" / "this month" (task 021); undefined = all time. */
   when?: When;
-  /** Only events with a session today or later (or still running): the website, task 00022. The API keeps all. */
+  /** Only events with a session today or later (or still running): the website, task 022. The API keeps all. */
   upcoming?: boolean;
   /** The day `when` counts from; default today in Belgium. Passed in by the tests. */
   today?: IsoDate;

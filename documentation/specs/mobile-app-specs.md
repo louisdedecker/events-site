@@ -14,7 +14,7 @@ the web choices made now don't have to be undone.
   Actions): see `api-specs.md`
 - one backend: no separate auth server or second users table (D1)
 
-## Login (from task 00013)
+## Login (from task 013)
 - the session is a **token** kept in secure storage (iOS Keychain / Android Keystore), sent as
   `Authorization: Bearer …` (Better Auth `bearer` plugin, turned on when the app arrives)
 - the **6-digit e-mail code** works in the app with no setup

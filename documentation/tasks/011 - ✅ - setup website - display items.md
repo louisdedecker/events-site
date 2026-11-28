@@ -1,7 +1,7 @@
-# 00011 - setup website: display items
+# 011 - setup website: display items
 
 > **Status: done on 2026-11-28.** See "How it went" at the bottom for what differs from the plan.
-> Depends on task 00006 (`getEvents()` exists and reads PostgreSQL) and on at least one import (task 00005), so the
+> Depends on task 006 (`getEvents()` exists and reads PostgreSQL) and on at least one import (task 005), so the
 > tables have data.
 
 > **Note on "GraphQL":** the request said "lists events from graphql". This project has **no GraphQL API**: the data
@@ -38,7 +38,7 @@ that works **without any JavaScript**.
      ▼
  src/app/events/page.tsx  (Server Component)
      │  1. read + sanitise searchParams           (params.ts: parseLanguage, parseCategory, parseSearch, sanitize)
-     │  2. getEvents({ language, venue })         (existing, task 00006)  ──▶ PostgreSQL
+     │  2. getEvents({ language, venue })         (existing, task 006)  ──▶ PostgreSQL
      │  3. filterEvents(events, { category, q })  (new, pure function, unit tested)
      │  4. getVenues()                            (new, for the venue dropdown) ──▶ PostgreSQL
      ▼
@@ -179,7 +179,7 @@ export function EventCard({ event, language }: { event: Event; language: string 
   return (
     <li className="flex gap-4 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
       {event.thumbnail ?? event.image ? (
-        // next/image would need every venue's image domain in next.config.ts (task 00011, decision 6)
+        // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
         // eslint-disable-next-line @next/next/no-img-element
         <img src={event.thumbnail ?? event.image} alt="" loading="lazy" className="h-24 w-24 rounded object-cover" />
       ) : (

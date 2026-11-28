@@ -116,7 +116,7 @@ auth:bearer {
 
 Bruno can run small assertions after a request (`assert { res.status: eq 200 }`), and run the whole collection from
 the command line (`npx @usebruno/cli run --env local`). That could later become a smoke test after a deploy
-(task 00009), but it's not part of this task.
+(task 009), but it's not part of this task.
 
 ## Open questions (when planning)
 

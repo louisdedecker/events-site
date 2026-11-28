@@ -3,7 +3,7 @@ import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
 import { parseCategory, parseLanguage, parseSearch, parseWhen, sanitize } from "@/lib/events/params";
 
-// GET /api/events?venue=ab&language=fr&category=concert&q=jazz&when=week (tasks 00006, 00011, 00021): a bare JSON
+// GET /api/events?venue=ab&language=fr&category=concert&q=jazz&when=week (tasks 006, 011, 021): a bare JSON
 // array of Event, same shape as the n8n endpoint. `category`, `q` and `when` use the same filter as the /events page.
 // No `export const dynamic` / `runtime`: Next 16 with Cache Components removed them. Reading the query string is
 // request data, so this handler runs on every request (not prerendered at build time), on Node.js (needed by `pg`).

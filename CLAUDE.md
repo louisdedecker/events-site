@@ -18,16 +18,35 @@ When a decision changes what a part must do, update its spec file in the same ta
 The purpose of this project is for me to learn and observe what you do 
 I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a document inside ./documentation/tasks in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
 
+# TECH
+
+## tech stack
+- next js
+- typescript
+- postgresql (stores the scraped events for search/filter, and the users' likes / dislikes / attendance)
+- react native will be used for a future mobile application
+
+## hosting
+- the VPS is managed with **Coolify v4.7.9** (self-hosted PaaS): apps, databases and n8n are Coolify resources (Docker containers)
+- Coolify's built-in reverse proxy handles domains and HTTPS (Let's Encrypt); don't plan a separate nginx
+- PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed
+- dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see `documentation/tasks/003 - 🔲 - REST API - postgresql setup.md`
+
+
 # TASKS
 
 ## task documents
 - stored in `documentation/tasks/`
-- planned tasks are named with an incremental 5-digit number, no dates: `00001 - [task name].md`, `00002 - [task name].md`, …
+- planned tasks are named `[number] - [status emoji] - [task name].md`, no dates:
+  `001 - ✅ - REST API - nextjs project setup.md`, `013 - 🔲 - website - authentication.md`, …
+  - number: incremental, 3 digits (`001`, `021`, `105`)
   - a new planned task takes the highest existing number + 1
-  - refer to another task by its number: "task 00003"
+  - status emoji: ✅ when **all** its subtasks are done (every checkbox / "done when" item, nothing left 🔲), 🔲 otherwise
+  - when a task's status changes, rename its file and update every link to it (`tasks_log.md`, other tasks, specs, docs)
+  - refer to another task by its number only: "task 003" (the number never changes, the emoji does)
 - tasks not planned yet (for later) do **not** use the incremental number system: `LATER - [task name].md`
   - when a later task gets planned, rename it with the next free number and drop `LATER`
-- `00001 - REST API - overview.md` lists the REST API tasks in order of work, and the later tasks
+- `001 - 🔲 - REST API - overview.md` lists the REST API tasks in order of work, and the later tasks
 
 ## task log
 - whenever I ask Claude Code to perform a task, it adds **one entry** to `documentation/tasks/tasks_log.md`
@@ -37,7 +56,7 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
   - when there is no task `.md` file: a short explanation of what was done, **2 lines max**
 - format (example entries):
   ```
-  - 2026-11-28 00:40 · Rename task files to incremental numbers · [00001 - REST API - overview.md](00001%20-%20REST%20API%20-%20overview.md)
+  - 2026-11-28 00:40 · Rename task files to incremental numbers · [001 - 🔲 - REST API - overview.md](001%20-%20🔲%20-%20REST%20API%20-%20overview.md)
   - 2026-11-28 00:45 · Add task log rule to CLAUDE.md
     Added the "# tasks" section to CLAUDE.md and created this log file.
   ```
@@ -46,18 +65,18 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
 
 ## commit after each task
 - when a task I asked for is finished (and its `tasks_log.md` entry is written), Claude Code **commits** it
-- commit message = the task title, the same text as in the log entry (e.g. `Execute task 00003 part C: Drizzle connected`)
+- commit message = the task title, the same text as in the log entry (e.g. `Execute task 003 part C: Drizzle connected`)
 - one commit per task, with only that task's changes (`git add` the task's files, not unrelated work in progress)
 - commit on the current branch; **don't push** unless I ask
 - never commit secrets: `.env.local` and other `.env*` files stay ignored (only `.env.example` is committed)
 
-# DOCUMENTATION
+# Documentation
 - `documentation/specs/`: product specs per part (API, website, mobile app), see "## Parts and specs"
 - `documentation/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# TASKS"
 - `documentation/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
   - `local-database.md`: the dev database in Docker (ports, commands, DBeaver, reset, troubleshooting)
-  - `schema.md`: table structure (deliverable of task 00004)
+  - `schema.md`: table structure (deliverable of task 004)
   - any new database-related reference doc goes in this folder and gets a line in its `README.md`
   - when the database changes (setup, ports, names, tables), update these documents in the same task
 - `documentation/api-endpoints.md`: reference of every API endpoint, describing them **as they are now**
@@ -71,16 +90,8 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
     - a `curl` example, for dev (`http://localhost:3000`) and, when relevant, with the auth header
   - when an endpoint is removed, remove it from this file too
 
-# TECH
 
-## tech stack
-- next js
-- typescript
-- postgresql (stores the scraped events for search/filter, and the users' likes / dislikes / attendance)
-- react native will be used for a future mobile application
 
-## hosting
-- the VPS is managed with **Coolify v4.7.9** (self-hosted PaaS): apps, databases and n8n are Coolify resources (Docker containers)
-- Coolify's built-in reverse proxy handles domains and HTTPS (Let's Encrypt); don't plan a separate nginx
-- PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed
-- dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see `documentation/tasks/00003 - REST API - postgresql setup.md`
+# MD styling
+## Emojis
+- Whenever you write a Markdown file with a status that is either to do or done (sent, answered, finished, checked...), show it with emojis: ✅ for done, 🔲 for to do. Example: `sent ✅ · answered 🔲`.

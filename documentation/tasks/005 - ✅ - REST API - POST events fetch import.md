@@ -1,4 +1,4 @@
-# 00005 - REST API: `POST /api/events/fetch` (import into PostgreSQL)
+# 005 - REST API: `POST /api/events/fetch` (import into PostgreSQL)
 
 > **Status: done on 2026-11-28.** Code: `src/lib/auth.ts`, `src/lib/languages.ts`, `src/lib/import/*`,
 > `src/app/api/events/fetch/route.ts`. Differences from the samples below, found while implementing:
@@ -17,9 +17,9 @@
 
 ## High-level overview
 
-A protected endpoint that reads **all** scraped JSON files and writes them into the tables from task 00004.
+A protected endpoint that reads **all** scraped JSON files and writes them into the tables from task 004.
 
-This is the **only** code that reads the files: `GET /api/events` (task 00006), the website and the
+This is the **only** code that reads the files: `GET /api/events` (task 006), the website and the
 future MCP all read the database. So the file-reading helpers live here (step 2).
 
 ```
@@ -83,7 +83,7 @@ writes (`/data/shared/scraped-events-{{ language }}-cirque-royal.json` in the `c
 |---|---|---|---|
 | Your Mac (`npm run dev`) | `./data/shared` | `.env.local` | `<repo>/data/shared/`, ignored by git (`/data` in `.gitignore`) |
 | Tests (`npm test`) | `./test/fixtures/scraped` | `.env.test` | small hand-written files, committed |
-| Prod (Coolify) | `/data/shared` (also the default when the variable is missing) | Coolify env variables | n8n's volume, mounted into the app container (task 00008) |
+| Prod (Coolify) | `/data/shared` (also the default when the variable is missing) | Coolify env variables | n8n's volume, mounted into the app container (task 008) |
 
 - A **relative** path (`./data/shared`) is relative to the folder you start the app from: the repo root with
   `npm run dev`. An **absolute** path works too, e.g. a folder you sync from the VPS:
@@ -158,7 +158,7 @@ export async function readScrapeFile(filePath: string): Promise<ScrapeResult | n
 
 The file names come from `readdir`, never from user input, so there is no path-traversal risk here.
 
-Also create the language order, used here and by `GET` (task 00006):
+Also create the language order, used here and by `GET` (task 006):
 
 ```ts
 // src/lib/languages.ts
@@ -348,7 +348,7 @@ export class ImportRunningError extends Error {}
   If it gets slow, batch the `values([...])` per file.
 - A file whose `schemaVersion` isn't `1` is skipped by `readScrapeFile` (step 2): a new format must not corrupt the
   tables.
-- `last_seen_at` and `scrape_files.imported_at` get the **same** `now`: that's how `GET` (task 00006) knows which events
+- `last_seen_at` and `scrape_files.imported_at` get the **same** `now`: that's how `GET` (task 006) knows which events
   are in the latest scrape.
 
 ### 5. The route
@@ -358,7 +358,7 @@ export class ImportRunningError extends Error {}
 import { hasValidToken } from "@/lib/auth";
 import { importEvents, ImportRunningError } from "@/lib/import/import-events";
 
-// No `dynamic` / `runtime` exports: removed with Cache Components in Next 16 (see task 00002).
+// No `dynamic` / `runtime` exports: removed with Cache Components in Next 16 (see task 002).
 // POST handlers are never prerendered, and the default runtime is already Node.js (needed by `pg` and `fs`).
 export const maxDuration = 300; // seconds
 
@@ -385,7 +385,7 @@ curl -X POST http://localhost:3000/api/events/fetch -H "Authorization: Bearer $E
 ```
 
 In n8n, at the end of `scraper - events - loop`: an **HTTP Request** node, method `POST`, URL
-`http://bel-events-app:3000/api/events/fetch` (Docker network name, see task 00008), header
+`http://bel-events-app:3000/api/events/fetch` (Docker network name, see task 008), header
 `Authorization: Bearer …` stored as an n8n **credential** (Header Auth), not typed in the node.
 
 ---
@@ -403,7 +403,7 @@ In n8n, at the end of `scraper - events - loop`: an **HTTP Request** node, metho
 | `test/fixtures/scraped/` | small files in the real format: a missing French translation, a date-only start, an exhibition, an array-wrapped file, a broken file, an event with an unknown category, a non-matching file name |
 | `vitest.config.mts` | `fileParallelism: false`: the test files share one database, so they run one after the other |
 
-In CI (task 00009) the real `DATABASE_URL` environment variable overrides `.env.test`: same tests, throwaway database.
+In CI (task 009) the real `DATABASE_URL` environment variable overrides `.env.test`: same tests, throwaway database.
 
 **What they cover:**
 

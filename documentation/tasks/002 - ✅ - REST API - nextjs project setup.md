@@ -1,4 +1,4 @@
-# 00002 - REST API: Next.js project setup
+# 002 - REST API: Next.js project setup
 
 ## High-level overview
 
@@ -45,16 +45,16 @@ src/
 │  ├─ api/
 │  │  ├─ health/route.ts          GET /api/health        (this task)
 │  │  └─ events/
-│  │     ├─ route.ts              GET /api/events        (task 00006)
-│  │     └─ fetch/route.ts        POST /api/events/fetch (task 00005)
+│  │     ├─ route.ts              GET /api/events        (task 006)
+│  │     └─ fetch/route.ts        POST /api/events/fetch (task 005)
 │  └─ page.tsx                    website (later)
 ├─ lib/
-│  ├─ events/                     querying events from PostgreSQL (task 00006)
-│  ├─ import/                     reading the JSON files + import into PostgreSQL (task 00005)
-│  ├─ languages.ts                language fallback order (tasks 00006, 00005)
+│  ├─ events/                     querying events from PostgreSQL (task 006)
+│  ├─ import/                     reading the JSON files + import into PostgreSQL (task 005)
+│  ├─ languages.ts                language fallback order (tasks 006, 005)
 │  ├─ rate-limit.ts               (LATER - abuse protection)
 │  └─ env.ts                      validated environment variables
-├─ db/                            Drizzle schema + connection (tasks 00003–00004)
+├─ db/                            Drizzle schema + connection (tasks 003–004)
 └─ types/
    └─ events-entities.ts          copied from the scraper project
 ```
@@ -78,9 +78,9 @@ copy it again whenever the scraper project changes it (`schemaVersion` changes w
 ```bash
 # folder holding scraped-events-<lang>-<venue>.json
 EVENTS_DATA_DIR=./data/shared
-# token required by POST /api/events/fetch (task 00005). Generate with: openssl rand -hex 32
+# token required by POST /api/events/fetch (task 005). Generate with: openssl rand -hex 32
 EVENTS_FETCH_TOKEN=change-me
-# PostgreSQL (task 00003)
+# PostgreSQL (task 003)
 DATABASE_URL=postgres://bel_events:bel_events@localhost:5434/bel_events
 ```
 
@@ -153,7 +153,7 @@ Scripts in `package.json`:
 | `typecheck` | `next typegen && tsc --noEmit` | Next generates global types such as `LayoutProps` into `.next/`; without `typegen`, a plain `tsc` on a fresh clone fails |
 
 `vitest.config.mts` repeats the `@/*` alias from `tsconfig.json` so tests can `import … from "@/lib/env"` (`.mts` because
-the project isn't `"type": "module"`). A first test, `src/lib/env.test.ts`, checks `env.ts` with `vi.stubEnv`. We'll write tests for the file-reading logic in task 00005 and the JSON mapping in task 00006. That logic is plain
+the project isn't `"type": "module"`). A first test, `src/lib/env.test.ts`, checks `env.ts` with `vi.stubEnv`. We'll write tests for the file-reading logic in task 005 and the JSON mapping in task 006. That logic is plain
 TypeScript and doesn't need a running server.
 
 ---
@@ -175,7 +175,7 @@ TypeScript and doesn't need a running server.
 - `create-next-app` also added `AGENTS.md`: Next.js's notes for AI agents ("read the docs bundled in
   `node_modules/next/dist/docs/`, this Next.js is newer than your training"). `next dev` re-adds it, so it's committed.
 - `.gitignore`: `.env*` already ignored everything, so `!.env.example` was added to commit the template, plus `/data`.
-- `.env.local` was created from `.env.example` (fake values; set a real token in task 00005).
+- `.env.local` was created from `.env.example` (fake values; set a real token in task 005).
 - `data/shared/` exists but is empty: step 5 (copy JSON files from the VPS) is for you to do, it needs your SSH access.
-- Because of the Next 16 change above, the route samples in task 00005 and task 00006 were updated: no more
+- Because of the Next 16 change above, the route samples in task 005 and task 006 were updated: no more
   `export const dynamic` / `export const runtime`.

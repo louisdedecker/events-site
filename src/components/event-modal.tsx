@@ -1,5 +1,5 @@
 "use client";
-// The overlay around an event's details (task 00014). A Client Component: it needs a ref, an effect and the router.
+// The overlay around an event's details (task 014). A Client Component: it needs a ref, an effect and the router.
 // The content (children) is rendered on the server and passed in.
 //
 // Native <dialog> + showModal(): backdrop, focus trap, Escape and an inert page behind it, no library.
@@ -40,10 +40,10 @@ export function EventModal({ children }: { children: ReactNode }) {
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       // m-auto: Tailwind's reset sets margin 0 on everything, which would pin the dialog to the top-left corner
       // overscroll-contain: when the details are scrolled to their end, the scroll stops there instead of "chaining"
-      // to the list behind (task 00018). The page itself is locked too, see `html:has(dialog[open])` in globals.css.
+      // to the list behind (task 018). The page itself is locked too, see `html:has(dialog[open])` in globals.css.
       className="m-auto max-h-[calc(100%-2rem)] w-[min(42rem,calc(100%-2rem))] overscroll-contain rounded-lg bg-background p-0 text-foreground shadow-xl backdrop:bg-black/60"
     >
-      {/* the × gets its own row above the content (task 00018): it no longer covers the image. sticky: the row
+      {/* the × gets its own row above the content (task 018): it no longer covers the image. sticky: the row
           stays at the top of the dialog while the details scroll under it, so × is always reachable */}
       <div className="sticky top-0 z-10 flex justify-end bg-background px-3 pt-3 pb-2">
         <button

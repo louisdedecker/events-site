@@ -19,7 +19,7 @@ task documents (`../tasks/`).
 | PostgreSQL | 18 (`postgres:18-alpine`), Docker | 18 (`postgres:18-alpine`), Coolify resource `bel-events-db` |
 | Address | `localhost:5434` | internal Docker network only, never public |
 | Database / user | `bel_events` / `bel_events` (tests: `bel_events_test`) | `bel_events` / `bel_events` (+ read-only `bel_events_dev_ro`) |
-| Structure changes | `npm run db:generate` → `npm run db:migrate` (see `migrations.md`) | migrations run by the deploy (tasks 00008, 00009; not set up yet) |
+| Structure changes | `npm run db:generate` → `npm run db:migrate` (see `migrations.md`) | migrations run by the deploy (tasks 008, 009; not set up yet) |
 | GUI | DBeaver on `localhost:5434`, Drizzle Studio (`npm run db:studio`) | DBeaver over SSH, read-only user |
 
 Code: `src/db/index.ts` (connection pool), `src/db/schema.ts` (tables), `drizzle.config.ts` (drizzle-kit),
@@ -29,7 +29,7 @@ Code: `src/db/index.ts` (connection pool), `src/db/schema.ts` (tables), `drizzle
 
 | Task | Topic |
 |---|---|
-| `00003 - REST API - postgresql setup.md` | dev and prod setup, Drizzle connection, dev vs prod, migrations flow |
-| `00004 - REST API - database schema.md` | table design and first migration |
-| `00010 - REST API - database GUI to browse the data.md` | DBeaver, Drizzle Studio, pgAdmin, useful queries |
+| `003 - 🔲 - REST API - postgresql setup.md` | dev and prod setup, Drizzle connection, dev vs prod, migrations flow |
+| `004 - ✅ - REST API - database schema.md` | table design and first migration |
+| `010 - 🔲 - REST API - database GUI to browse the data.md` | DBeaver, Drizzle Studio, pgAdmin, useful queries |
 | `LATER - postgresql backups on coolify.md` | nightly backups and restore tests |

@@ -1,4 +1,4 @@
-// The bottom bar of every page (task 00019): when the events were last imported, credits and the app version.
+// The bottom bar of every page (task 019): when the events were last imported, credits and the app version.
 import { getFormatter, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { Suspense } from "react";

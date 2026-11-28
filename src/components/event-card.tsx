@@ -1,4 +1,4 @@
-// One event in the /events list (task 00011). A Server Component (no "use client"): just markup.
+// One event in the /events list (task 011). A Server Component (no "use client"): just markup.
 // Only the ⓘ button inside it is a Client Component (event-info-button.tsx).
 import { useTranslations } from "next-intl";
 import { EventInfoButton } from "@/components/event-info-button";
@@ -9,7 +9,7 @@ export function youtubeSearchUrl(title: string): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
 }
 
-/** "ab:123" → "/events/ab%3A123". No language: the i18n router puts it in front ("/fr/events/…", task 00019). */
+/** "ab:123" → "/events/ab%3A123". No language: the i18n router puts it in front ("/fr/events/…", task 019). */
 export function eventDetailHref(id: string): string {
   return `/events/${encodeURIComponent(id)}`;
 }
@@ -33,7 +33,7 @@ export function EventCard({ event, language }: { event: Event; language: string 
           screen-reader users already have the title link, so this one doesn't add a duplicate stop */}
       <a href={event.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="shrink-0">
         {image ? (
-          // next/image would need every venue's image domain in next.config.ts (task 00011, decision 6)
+          // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" loading="lazy" className="h-24 w-24 rounded object-cover hover:opacity-80" />
         ) : (
@@ -70,7 +70,7 @@ export function EventCard({ event, language }: { event: Event; language: string 
             <span aria-hidden="true">▶</span> {t("card.play")}
           </a>
         )}
-        {/* opens the details in an overlay above the list (task 00014); a client button, not a link (task 00015) */}
+        {/* opens the details in an overlay above the list (task 014); a client button, not a link (task 015) */}
         <EventInfoButton href={eventDetailHref(event.id)} title={event.title} />
       </div>
     </li>

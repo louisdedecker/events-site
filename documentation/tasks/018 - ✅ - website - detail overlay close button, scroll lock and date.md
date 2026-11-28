@@ -1,7 +1,7 @@
-# 00018 - website - detail overlay: close button, scroll lock and date
+# 018 - website - detail overlay: close button, scroll lock and date
 
 ## Why
-Three issues with the detail overlay (task 00014):
+Three issues with the detail overlay (task 014):
 1. The **×** close button covered the top-right corner of the event image.
 2. Scrolling the details **also scrolled the list behind** the overlay.
 3. The date was only at the bottom ("Date" section): it should be **under the title**.

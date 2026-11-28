@@ -1,4 +1,4 @@
-// GET /<locale>/events (task 00011; language in the URL since task 00019): the public list of current events,
+// GET /<locale>/events (task 011; language in the URL since task 019): the public list of current events,
 // filters in the query string. Calls getEvents() directly (same app, no HTTP round trip to /api/events).
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -35,7 +35,7 @@ export default function EventsPage({ params, searchParams }: PageProps<"/[locale
 }
 
 async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/events">, "params" | "searchParams">) {
-  // the site's language is also the language of the event texts (task 00019; the API keeps its ?language=)
+  // the site's language is also the language of the event texts (task 019; the API keeps its ?language=)
   const [{ locale: language }, t] = await Promise.all([params, getTranslations("events")]);
   // searchParams is a Promise (Next 15+); a value can be string | string[] → copy into URLSearchParams,
   // so the page uses exactly the same parse* functions as the API
@@ -51,15 +51,15 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
 
   // the two queries are independent: run them at the same time
   const [current, venues] = await Promise.all([getEvents({ language, venue }), getVenues()]);
-  // task 00022: the site never shows events whose dates are all before today (the API still returns them)
+  // task 022: the site never shows events whose dates are all before today (the API still returns them)
   const all = filterEvents(current, { upcoming: true });
   const filtered = filterEvents(all, { category, q, when });
-  // task 00012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
+  // task 012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
   const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
 
   return (
     <>
-      {/* categories: only those with events (in the chosen venue) → no option that shows an empty list (task 00016).
+      {/* categories: only those with events (in the chosen venue) → no option that shows an empty list (task 016).
           The lists are passed in: EventFilters is a Client Component, it doesn't import server code */}
       <EventFilters
         venues={venues}

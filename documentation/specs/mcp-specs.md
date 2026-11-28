@@ -27,7 +27,7 @@ Brussels this weekend?"* and the assistant calls our tools to answer, with our d
 
 ## Auth (to decide)
 - read-only tools (search, details): open, or a bearer token `MCP_TOKEN` (separate from `EVENTS_FETCH_TOKEN`)
-- user tools (like, will attend, my events): the **same users** as the website (task 00013); for other people's
+- user tools (like, will attend, my events): the **same users** as the website (task 013); for other people's
   clients the MCP spec uses **OAuth**, which is more work
 
 ## Done when

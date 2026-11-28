@@ -1,8 +1,8 @@
-# 00017 - website - fix 404 instead of the detail overlay
+# 017 - ✅ - website - fix 404 instead of the detail overlay
 
 ## Why
 Tapping **info** on a card (e.g. `http://10.0.0.31:3000/events/botanique%3A50508?language=en`) showed a
-**404 "could not be found"** instead of the overlay of task 00014.
+**404 "could not be found"** instead of the overlay of task 014.
 
 ## Diagnosis (how we found it)
 1. A **direct load** of the URL worked: the server rendered the event as a full page (`[id]/page.tsx`).

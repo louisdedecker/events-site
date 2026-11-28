@@ -1,4 +1,4 @@
-// Pure functions (no database, no files): one JSON event → the rows of task 00004's tables. Unit tested.
+// Pure functions (no database, no files): one JSON event → the rows of task 004's tables. Unit tested.
 import { eventCategory, sessionStatus } from "@/db/schema";
 import type { Event, EventCategory } from "@/types/events-entities";
 

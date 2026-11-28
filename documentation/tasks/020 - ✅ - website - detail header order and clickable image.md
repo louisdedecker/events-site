@@ -1,7 +1,7 @@
-# 00020 - website - detail header order and clickable image
+# 020 - ✅ - website - detail header order and clickable image
 
 ## Why
-In the detail overlay (task 00014), the category sat **above** the title and the location had its own line.
+In the detail overlay (task 014), the category sat **above** the title and the location had its own line.
 Wanted order:
 1. title
 2. date

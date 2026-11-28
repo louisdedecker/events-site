@@ -4,7 +4,7 @@ import type { Event, Session } from "@/types/events-entities";
 import en from "../../messages/en.json";
 import { detailRows, formatDuration, formatPrices, headerDate, statusLabel, type Translate } from "./event-details";
 
-// the real English strings (task 00019), the same `t` the component gets from useTranslations("details")
+// the real English strings (task 019), the same `t` the component gets from useTranslations("details")
 const translate = createTranslator({ locale: "en", messages: en, namespace: "details" });
 // createTranslator's types know every key and its {placeholders}; the helpers take a plain (key, values) function
 const t: Translate = (key, values) => translate(key as never, values as never);

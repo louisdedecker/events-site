@@ -1,4 +1,4 @@
-// The two SQL queries behind GET /api/events (task 00006). The SQL they produce is explained in the task document.
+// The two SQL queries behind GET /api/events (task 006). The SQL they produce is explained in the task document.
 import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { events, eventTranslations, scrapeFiles, sessions } from "@/db/schema";
@@ -7,7 +7,7 @@ import { languageOrder } from "@/lib/languages";
 export interface EventQueryOptions {
   language: string;
   venue?: string;
-  /** One event only (the detail page / overlay, task 00014). */
+  /** One event only (the detail page / overlay, task 014). */
   id?: string;
 }
 

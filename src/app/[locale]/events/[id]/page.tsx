@@ -1,4 +1,4 @@
-// GET /<locale>/events/<id> on a direct visit or refresh (task 00014): the event's details as a normal page.
+// GET /<locale>/events/<id> on a direct visit or refresh (task 014): the event's details as a normal page.
 // From the list, the same URL is intercepted and shown as an overlay instead (@modal/(.)[id]/page.tsx).
 import { useTranslations } from "next-intl";
 import { notFound } from "next/navigation";

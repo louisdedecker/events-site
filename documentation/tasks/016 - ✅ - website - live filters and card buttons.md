@@ -1,4 +1,4 @@
-# 00016 - website - live filters and card buttons
+# 016 - ✅ - website - live filters and card buttons
 
 ## Why
 - Filter bar: one line, no "Filter" button. The filters apply by themselves.
@@ -70,7 +70,7 @@ The dev server log said:
 The site was opened via the Mac's LAN address (`http://10.0.0.31:3000`, e.g. from a phone). Since Next.js 15,
 `next dev` only serves its dev scripts to `localhost` unless the address is allowed. Without them **React never
 hydrates**: no JavaScript runs. So ⓘ used to act as a plain link (full page, Back reloads the list: the bug of
-task 00015), and as a `<button>` it did nothing at all. Fix in `next.config.ts`:
+task 015), and as a `<button>` it did nothing at all. Fix in `next.config.ts`:
 ```ts
 allowedDevOrigins: ["10.0.0.31"],   // dev only; restart `npm run dev` after changing it
 ```

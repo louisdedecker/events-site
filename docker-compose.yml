@@ -1,4 +1,4 @@
-# Dev only: local PostgreSQL for `npm run dev` (task 00003, part B).
+# Dev only: local PostgreSQL for `npm run dev` (task 003, part B).
 # Coolify does not use this file: prod runs the Coolify resource `bel-events-db`.
 services:
   db:

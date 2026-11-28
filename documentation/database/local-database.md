@@ -1,7 +1,7 @@
 # Local development database (Docker)
 
 How the **dev** PostgreSQL of bel-events runs on the Mac, and how to use it day to day.
-Setup decisions and the prod database: task 00003 (`../tasks/00003 - REST API - postgresql setup.md`).
+Setup decisions and the prod database: task 003 (`../tasks/003 - 🔲 - REST API - postgresql setup.md`).
 
 | | |
 |---|---|
@@ -66,7 +66,7 @@ Container vs image vs volume:
 
 ```
 localhost:5432 → Homebrew PostgreSQL 17   (installed before this project, not ours)
-localhost:5433 → kept free for the SSH tunnel to the prod database (task 00003 A4)
+localhost:5433 → kept free for the SSH tunnel to the prod database (task 003 A4)
 localhost:5434 → Docker PostgreSQL 18      ← bel-events dev database
 ```
 
@@ -79,7 +79,7 @@ Thanks to `restart: unless-stopped` there is almost nothing to do:
 1. Docker Desktop is running (whale icon in the menu bar).
 2. The database starts by itself. Work as usual: `npm run dev`, DBeaver.
 
-You only edit `docker-compose.yml` to change the setup itself (e.g. adding pgAdmin, task 00010).
+You only edit `docker-compose.yml` to change the setup itself (e.g. adding pgAdmin, task 010).
 
 ### Is it running?
 
@@ -114,7 +114,7 @@ You only edit `docker-compose.yml` to change the setup itself (e.g. adding pgAdm
 | Username / Password | `bel_events` / `bel_events` |
 
 **Test Connection** (download the driver the first time) → **Finish**. Name it `bel-events (local)`.
-Why DBeaver and not Drizzle Studio or pgAdmin: task 00003, section "Which tool to look at the data".
+Why DBeaver and not Drizzle Studio or pgAdmin: task 003, section "Which tool to look at the data".
 
 ### Drizzle Studio (quick look, nothing to install)
 
@@ -142,7 +142,7 @@ What you can do:
 | connection refused | the Docker database isn't running: `npm run db:up` |
 
 ⚠️ **Local database only.** Studio connects to whatever `DATABASE_URL` points at, and it can edit rows. For prod,
-use the read-only user over the SSH tunnel with DBeaver. Comparison with pgAdmin / DBeaver: task 00010, step 1.
+use the read-only user over the SSH tunnel with DBeaver. Comparison with pgAdmin / DBeaver: task 010, step 1.
 
 ## 5. Starting from scratch
 
@@ -154,7 +154,7 @@ docker compose up -d db     # new empty database with the current settings
 ```
 
 Then recreate the tables with the migrations (`npm run db:migrate`, see `migrations.md`) and re-import events
-(`POST /api/events/fetch`, task 00005). This is fine in dev: the local database only holds test data.
+(`POST /api/events/fetch`, task 005). This is fine in dev: the local database only holds test data.
 
 ## 6. Troubleshooting
 

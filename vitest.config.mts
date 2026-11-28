@@ -12,7 +12,7 @@ export default defineConfig({
     setupFiles: ["./test/setup-env.ts"], // every worker: load .env.test
     // Integration tests share ONE test database and empty it: run test files one after the other, not in parallel.
     fileParallelism: false,
-    // next-intl imports "next/navigation" without ".js", which Node's own ESM loader can't resolve (task 00019).
+    // next-intl imports "next/navigation" without ".js", which Node's own ESM loader can't resolve (task 019).
     // "inline" lets Vite load next-intl instead, and Vite's resolver finds the file.
     server: { deps: { inline: ["next-intl"] } },
   },

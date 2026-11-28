@@ -1,7 +1,7 @@
-# 00009 - REST API: CI/CD, push to `main` → GitHub Actions → Coolify
+# 009 - REST API: CI/CD, push to `main` → GitHub Actions → Coolify
 
 > Branch: the repo's default branch is **`main`** (not `master`), so everything here uses `main`.
-> Prerequisite: the app already exists as a Coolify application and deploys by hand (task 00008).
+> Prerequisite: the app already exists as a Coolify application and deploys by hand (task 008).
 > The repo has no GitHub remote yet: step 1 creates it.
 
 ## High-level overview
@@ -60,13 +60,13 @@ git remote add origin git@github.com:<you>/bel-events.git
 git push -u origin main
 ```
 
-Check first that no secret is committed: `.env*.local` must be in `.gitignore` (task 00003).
+Check first that no secret is committed: `.env*.local` must be in `.gitignore` (task 003).
 
 ### 2. Connect Coolify to the repo, with auto-deploy OFF
 
 1. Coolify → **Sources** → add a **GitHub App** (Coolify walks you through creating it). It lets Coolify clone the
    private repo. Give it access to this repository only.
-2. In the application (task 00008): source = that GitHub App, branch `main`.
+2. In the application (task 008): source = that GitHub App, branch `main`.
 3. Application → **Advanced** → **Auto Deploy: OFF**. Otherwise Coolify deploys on every push **and** Actions
    triggers a second deploy, and the checks are skipped.
 
@@ -127,7 +127,7 @@ jobs:
 
     services:
       postgres:                         # throwaway DB for integration tests, deleted after the job
-        image: postgres:18-alpine       # same major version as dev and prod (task 00003)
+        image: postgres:18-alpine       # same major version as dev and prod (task 003)
         env:
           POSTGRES_USER: bel_events
           POSTGRES_PASSWORD: bel_events
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/checkout@v5       # use the latest major versions when you write it
       - uses: actions/setup-node@v5
         with:
-          node-version: 24              # same as the Dockerfile (task 00008); Map.groupBy needs 21+
+          node-version: 24              # same as the Dockerfile (task 008); Map.groupBy needs 21+
           cache: npm
 
       - run: npm ci                     # exact versions from package-lock.json
@@ -188,7 +188,7 @@ Things to notice:
 
 ### 6. Migrations on deploy (reminder)
 
-Migrations run **on the VPS**, as part of the Coolify deploy (task 00008), not from GitHub: GitHub has no access to
+Migrations run **on the VPS**, as part of the Coolify deploy (task 008), not from GitHub: GitHub has no access to
 the prod database, and shouldn't. The order matters: **migrate, then start the new version**. If the migration fails,
 the old container keeps running.
 

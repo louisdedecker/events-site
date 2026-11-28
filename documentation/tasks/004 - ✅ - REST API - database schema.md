@@ -1,4 +1,4 @@
-# 00004 - REST API: database schema (and its documentation)
+# 004 - REST API: database schema (and its documentation)
 
 > **Status: done on 2026-11-28.** Migration `drizzle/0000_initial_schema.sql`, reference doc
 > `documentation/database/schema.md`.
@@ -109,7 +109,7 @@ Sessions are taken from **one** language file per event (priority `en` → `fr` 
 times.
 
 Why keep `start_raw` / `end_raw` next to `start_at` / `end_at`? A `timestamptz` stores an instant and returns it in
-UTC: the `+01:00` written by the scraper is lost. `GET /api/events` (task 00006) must return the same JSON as the n8n
+UTC: the `+01:00` written by the scraper is lost. `GET /api/events` (task 006) must return the same JSON as the n8n
 endpoint, so it returns the raw strings; the typed columns are for sorting and filtering.
 
 ### Why JSONB for `prices`, `participants`, `details`?

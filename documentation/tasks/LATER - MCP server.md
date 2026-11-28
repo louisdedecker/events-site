@@ -1,6 +1,6 @@
 # LATER: MCP server (in the same Next.js app)
 
-> **Status: later.** Not planned yet. Start it once `GET /api/events` (task 00006) works, because the MCP
+> **Status: later.** Not planned yet. Start it once `GET /api/events` (task 006) works, because the MCP
 > tools reuse its query code. Check the current versions of the packages below before starting: the MCP ecosystem
 > changes quickly, and the sample code here shows the idea, not the exact final API.
 
@@ -12,8 +12,8 @@ Handler, and calls the same functions as the REST API and the website:
 
 ```
 src/app/api/
-├─ events/route.ts          GET  /api/events        (REST, task 00006)
-├─ events/fetch/route.ts    POST /api/events/fetch  (import, task 00005)
+├─ events/route.ts          GET  /api/events        (REST, task 006)
+├─ events/fetch/route.ts    POST /api/events/fetch  (import, task 005)
 └─ mcp/route.ts             MCP endpoint            (this task)
         │
         └─ calls getEvents() from src/lib/events/  ← same code as the REST API and the website
@@ -87,7 +87,7 @@ Things to notice:
 
 - `limit` and the short result shape matter: the scraper docs already cap descriptions at ~500 chars "when sent to the
   MCP". A tool that returns 1500 full events fills the AI's context.
-- The filters (`category`, `dateFrom`…) are the "extra filters" of task 00006. Add them to `getEvents()` once, and the
+- The filters (`category`, `dateFrom`…) are the "extra filters" of task 006. Add them to `getEvents()` once, and the
   REST API, the website and the MCP get them all.
 
 ---
@@ -95,7 +95,7 @@ Things to notice:
 ## Decisions to make when we start
 
 1. **Who can call it?**
-   - Only you → a bearer token (`MCP_TOKEN`, separate from `EVENTS_FETCH_TOKEN`), checked like in task 00005.
+   - Only you → a bearer token (`MCP_TOKEN`, separate from `EVENTS_FETCH_TOKEN`), checked like in task 005.
    - Other people's clients → the MCP spec uses **OAuth**. Much more work: later still.
 2. **User-specific tools** ("events I liked", "mark as will attend") need to know the user, so they depend on the
    website's authentication. Read-only search doesn't.

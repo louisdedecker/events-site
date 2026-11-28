@@ -1,13 +1,13 @@
 "use client";
-// The filter bar on /events (tasks 00011, 00015, 00016). A Client Component: it applies the filters as you go,
+// The filter bar on /events (tasks 011, 015, 016). A Client Component: it applies the filters as you go,
 // without a "Filter" button:
 // - a dropdown applies its new value at once
 // - the search applies 1 second after the last key press (a "debounce"), or at once on Enter
 // - the (x) in the search clears it, the (x) at the far right resets every filter
 // Applying = router.push() to the new /events?… URL (filtersHref): a client-side navigation, so this component
 // stays mounted (the search keeps its focus while you type) and only the list below is rendered again.
-// Task 00021: the date filter (all time / this week / this month) after the venues.
-// Task 00019: no language dropdown any more (the language button in the top bar sets it), translated strings,
+// Task 021: the date filter (all time / this week / this month) after the venues.
+// Task 019: no language dropdown any more (the language button in the top bar sets it), translated strings,
 // and the i18n router, which keeps the URL's language: "/events?q=jazz" → "/fr/events?q=jazz".
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -135,7 +135,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
           </option>
         ))}
       </select>
-      {/* task 00021: all time / today (task 00023) / this week / this month */}
+      {/* task 021: all time / today (task 023) / this week / this month */}
       <select data-filter="when" value={values.when} onChange={onSelectChange} aria-label={t("filters.when")} className={field}>
         <option value="">{t("filters.allTime")}</option>
         {whenOptions.map((w) => (

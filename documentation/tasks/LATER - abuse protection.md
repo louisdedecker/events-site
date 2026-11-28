@@ -1,7 +1,7 @@
 # LATER: protecting the API against abuse (REST API)
 
-> **Status: later** (was task 00007 until 2026-11-28). Not planned yet. Until then `GET /api/events` already sends
-> `Cache-Control: public, max-age=300` (task 00006); there is no rate limiting.
+> **Status: later** (was task 007 until 2026-11-28). Not planned yet. Until then `GET /api/events` already sends
+> `Cache-Control: public, max-age=300` (task 006); there is no rate limiting.
 
 
 > **Update (Coolify):** the VPS runs Coolify, whose built-in proxy (Traefik by default) sits in front of the app, so the nginx example below doesn't apply. The proxy-level limit becomes a Traefik `ratelimit` middleware added as custom labels on the Coolify app. The in-app limiter is unchanged. The client IP comes from `X-Forwarded-For` / `X-Real-IP` set by Traefik. To be rewritten.
@@ -16,7 +16,7 @@ which **n8n also needs**. We protect it with four layers, cheapest first:
 | 1. HTTP caching | browsers and CDNs reuse responses, so fewer requests reach us | `Cache-Control` header |
 | 2. Reverse proxy rate limit | rejects floods per IP **before** Node.js does any work | nginx / Caddy |
 | 3. In-app rate limit | safety net + clean JSON `429` errors | `src/lib/rate-limit.ts` |
-| 4. Small, bounded responses | no single request can be expensive | `limit` param, mtime cache (task 00006) |
+| 4. Small, bounded responses | no single request can be expensive | `limit` param, mtime cache (task 006) |
 
 Recommended limits: **60 requests / minute per IP** for `GET /api/events`, with a small burst allowance. A normal
 website visitor makes 1–5 calls per page view, so a real user never gets near it.
@@ -124,16 +124,16 @@ export async function GET(request: NextRequest) {
       { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } },
     );
   }
-  // … existing code from task 00006
+  // … existing code from task 006
 }
 ```
 
 > **Security note:** the `X-Real-IP` header is only trustworthy if port 3000 is **not** reachable from the internet
-> (only nginx may reach it). In task 00008, bind the app to `127.0.0.1` or keep it inside a Docker network.
+> (only nginx may reach it). In task 008, bind the app to `127.0.0.1` or keep it inside a Docker network.
 
 ## 4. Bounded responses
 
-- A request costs 2 indexed SQL queries (task 00006), and with `Cache-Control: max-age=300` repeat visitors don't even
+- A request costs 2 indexed SQL queries (task 006), and with `Cache-Control: max-age=300` repeat visitors don't even
   reach us. If the database ever becomes the bottleneck, add a small in-memory cache per `(language, venue)` that the
   import clears when it finishes.
 - Optional `limit` / `offset` query params (default: everything, to stay compatible with the n8n endpoint), with a
@@ -153,5 +153,5 @@ per key instead of per IP. That's not needed now.
 - [ ] Responses carry `Cache-Control`
 - [ ] The 61st request within a minute from the same IP returns `429` with `Retry-After`
       (test: `for i in $(seq 70); do curl -s -o /dev/null -w "%{http_code}\n" localhost:3000/api/events; done | sort | uniq -c`)
-- [ ] The proxy rate limit is configured on the VPS (task 00008)
+- [ ] The proxy rate limit is configured on the VPS (task 008)
 - [ ] Unit test for `createRateLimiter` (use `vi.useFakeTimers()` to move time forward)

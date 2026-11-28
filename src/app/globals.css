@@ -25,7 +25,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* While the event overlay is open (an open modal <dialog>), the page behind it doesn't scroll (task 00018).
+/* While the event overlay is open (an open modal <dialog>), the page behind it doesn't scroll (task 018).
    Without this, scrolling inside the details also scrolled the list behind (scroll chaining, mostly on phones).
    overflow: hidden on <html> keeps the list's scroll position; it comes back by itself when the dialog closes. */
 html:has(dialog[open]) {

@@ -1,4 +1,4 @@
-// When was the data last imported? Shown in the site's footer (task 00019).
+// When was the data last imported? Shown in the site's footer (task 019).
 import { max } from "drizzle-orm";
 import { db } from "@/db";
 import { scrapeFiles } from "@/db/schema";

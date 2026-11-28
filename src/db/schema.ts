@@ -1,4 +1,4 @@
-// Drizzle schema: one `pgTable(...)` per database table (task 00004, reference: documentation/database/schema.md).
+// Drizzle schema: one `pgTable(...)` per database table (task 004, reference: documentation/database/schema.md).
 // `npm run db:generate` compares this file with the previous migrations and writes the difference as SQL in ./drizzle.
 import {
   bigint,

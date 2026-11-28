@@ -1,4 +1,4 @@
-// The three translation files must have exactly the same keys (task 00019): a key missing in fr.json would show
+// The three translation files must have exactly the same keys (task 019): a key missing in fr.json would show
 // "details.rows.director" on the French site instead of a label.
 import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";

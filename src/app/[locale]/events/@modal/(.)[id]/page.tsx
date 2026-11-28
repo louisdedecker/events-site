@@ -1,4 +1,4 @@
-// /<locale>/events/<id> reached by tapping ⓘ in the list (task 00014): "(.)" intercepts the [id] route of the same
+// /<locale>/events/<id> reached by tapping ⓘ in the list (task 014): "(.)" intercepts the [id] route of the same
 // level and shows it in the @modal slot, above the list. The overlay opens at once; the details stream in from PostgreSQL.
 import { useTranslations } from "next-intl";
 import { notFound } from "next/navigation";

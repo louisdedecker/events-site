@@ -1,4 +1,4 @@
-// The category dropdown on /events (task 00016): only the categories that have events, not the whole enum.
+// The category dropdown on /events (task 016): only the categories that have events, not the whole enum.
 import { eventCategory } from "@/db/schema";
 import type { Event } from "@/types/events-entities";
 

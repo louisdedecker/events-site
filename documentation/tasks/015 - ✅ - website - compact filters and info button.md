@@ -1,4 +1,4 @@
-# 00015 - website - compact filters and info button
+# 015 - ✅ - website - compact filters and info button
 
 ## Why
 - The filter bar had a label above every field ("Search", "Category", …): too much vertical space.
@@ -22,7 +22,7 @@ Without a visible `<label>`, each field gets an `aria-label` so screen readers s
 ## The bug: a link tapped before hydration
 The page arrives as HTML first; React then **hydrates** it (attaches the event handlers). Until that is done, a
 `<Link>` is just an `<a href="/events/<id>">`, and the browser does what it always does with a link: a **full page
-load**. A full load is not intercepted by the `@modal/(.)[id]` route (task 00014), so you get the standalone
+load**. A full load is not intercepted by the `@modal/(.)[id]` route (task 014), so you get the standalone
 detail page, and Back loads `/events` again from scratch.
 With ~900 events on the page, hydration takes a few seconds in dev, so this was easy to hit.
 

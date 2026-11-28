@@ -60,7 +60,7 @@ describe("parseSearch", () => {
   });
 });
 
-describe("parseWhen (task 00021)", () => {
+describe("parseWhen (task 021)", () => {
   const when = (qs: string) => parseWhen(new URLSearchParams(qs));
 
   it("reads today, week or month, case-insensitive", () => {

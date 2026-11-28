@@ -1,20 +1,20 @@
-# 00022 - website - hide past events
+# 022 - ✅ - website - hide past events
 
 Status: done ✅
 
 ## Overview
 The website only shows events with a date **today or later**. An event whose dates are all before today is hidden,
-whatever filter is chosen ("All time" of task 00021 now means "from today on").
+whatever filter is chosen ("All time" of task 021 now means "from today on").
 `GET /api/events` is **unchanged**: it still returns every current event, past dates included (other clients may
 want them).
 
 ## Why events are still "past" in the database
-An event is "current" when the latest import of its venue saw it (task 00006). A venue's site often keeps showing
+An event is "current" when the latest import of its venue saw it (task 006). A venue's site often keeps showing
 last week's concert, so on 2026-11-29 the list held 888 current events, 14 of them with only past dates.
 None had both past and future dates, so hiding whole events is enough (no need to drop past sessions from a card).
 
 ## Implementation
-One more option in `filterEvents()` (`src/lib/events/filter-events.ts`), reusing the overlap check of task 00021:
+One more option in `filterEvents()` (`src/lib/events/filter-events.ts`), reusing the overlap check of task 021:
 
 ```ts
 const day = today ?? todayInBelgium();

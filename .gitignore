@@ -43,7 +43,7 @@ next-env.d.ts
 !.env.example
 !.env.test
 
-# local copies of the scraped json files (see task 00002, step 5)
+# local copies of the scraped json files (see task 002, step 5)
 /data
 
 # local helper script (may hold personal host/credentials)

@@ -1,4 +1,4 @@
-# 00012 - website - results per page
+# 012 - ✅ - website - results per page
 
 ## Why
 `/events` rendered all ~888 events at once: ~2.1 MB of HTML and ~1.15 s per request in dev. The database was not
@@ -41,7 +41,7 @@ Order matters: paginating before filtering would give pages with fewer than 100 
 it clamps `?page=99` to the last page and always returns `pageCount ≥ 1`, even for an empty list.
 
 Why slice in TypeScript and not `LIMIT/OFFSET` in SQL? Category and search filtering already run in TypeScript
-(task 00011, decision 2: the search must look at the translation that is shown), and SQL can only page
+(task 011, decision 2: the search must look at the translation that is shown), and SQL can only page
 correctly if it also filters. The query (~40 ms) was never the slow part; rendering was. Moving filters + paging to
 SQL becomes worth it if the data grows to many thousands of events.
 

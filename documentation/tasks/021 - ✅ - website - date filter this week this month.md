@@ -1,6 +1,6 @@
-# 00021 - website - date filter: all time / this week / this month
+# 021 - website - date filter: all time / this week / this month
 
-Status: done ✅ (since task 00022 the site hides past events, so "All time" = from today on)
+Status: done ✅ (since task 022 the site hides past events, so "All time" = from today on)
 
 ## Overview
 A new dropdown in the filter bar, **after the venues**: *All time* · *This week* · *This month*.
@@ -15,7 +15,7 @@ the reset (x). `GET /api/events` accepts the same `?when=` (same filter function
 | Whose "today"? | **Belgium** (`Europe/Brussels`) | the server (Coolify) runs in UTC: at 00:30 in Brussels it is still "yesterday" in UTC |
 | When does an event match? | **one of its sessions** falls in the period | an event with 12 dates matches if one is this week |
 | Exhibitions (`session.end`) | match **while they run** | an exhibition that opened in October and runs until January is "on this week" |
-| Where is it filtered? | in TypeScript, in `filterEvents()` | same place as category/search (task 00011, decision 2); a few hundred events |
+| Where is it filtered? | in TypeScript, in `filterEvents()` | same place as category/search (task 011, decision 2); a few hundred events |
 | URL parameter | `when=week` / `when=month`, absent = all time | short; unknown values are ignored like the other filters |
 
 ## Implementation

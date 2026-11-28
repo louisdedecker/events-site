@@ -8,7 +8,7 @@ describe("decodeId", () => {
     expect(decodeId("ab%zz")).toBe("ab%zz");
   });
 
-  it("drops the \"(.)\" prefixes a Next.js dev bug leaves on the id (task 00017)", () => {
+  it("drops the \"(.)\" prefixes a Next.js dev bug leaves on the id (task 017)", () => {
     expect(decodeId("(.)ab%3A123")).toBe("ab:123");
     expect(decodeId("(.)(.)ab:123")).toBe("ab:123");
     expect(decodeId("%28.%29ab%3A123")).toBe("ab:123");

@@ -1,7 +1,7 @@
 "use client";
 // Shown by Next instead of /events when rendering throws (e.g. PostgreSQL is down). Error boundaries are React
 // class components under the hood, so this file must be a Client Component. Details stay in the server log.
-// The strings come from NextIntlClientProvider in the [locale] layout (task 00019).
+// The strings come from NextIntlClientProvider in the [locale] layout (task 019).
 import { useTranslations } from "next-intl";
 
 export default function EventsError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {

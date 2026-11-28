@@ -1,12 +1,12 @@
-// The /events URL for a set of filters (task 00016). Used by the filter bar when a filter changes.
+// The /events URL for a set of filters (task 016). Used by the filter bar when a filter changes.
 // Empty values are left out (= all), and so is the default per_page "100": shorter URLs.
-// No language (task 00019): it's the URL's /<locale>/ prefix, added by the i18n router (src/i18n/navigation.ts).
-// `page` is never kept: new filters always start at page 1 (task 00012).
+// No language (task 019): it's the URL's /<locale>/ prefix, added by the i18n router (src/i18n/navigation.ts).
+// `page` is never kept: new filters always start at page 1 (task 012).
 export interface FilterValues {
   q: string;
   category: string;
   venue: string;
-  /** "", "week" or "month" (task 00021) */
+  /** "", "week" or "month" (task 021) */
   when: string;
   perPage: string;
 }

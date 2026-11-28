@@ -1,4 +1,4 @@
-# 00014 - website - event detail overlay
+# 014 - ✅ - website - event detail overlay
 
 ## Why
 The ⓘ button on a card (added just before this task) opened a `<dialog>` whose content was already inside the list's

@@ -1,4 +1,4 @@
-# 00003 - REST API: PostgreSQL setup (dev on the Mac, prod on Coolify)
+# 003 - REST API: PostgreSQL setup (dev on the Mac, prod on Coolify)
 
 ## High-level overview
 
@@ -31,7 +31,7 @@ PROD (VPS)    Coolify app ──DATABASE_URL=<internal host>:5432──▶ Cooli
 | Coolify PostgreSQL resource | `bel-events-db` |
 | Database / user (dev and prod) | `bel_events` / `bel_events` |
 | Read-only user (A4) | `bel_events_dev_ro` |
-| Coolify app resource (task 00008) | `bel-events-app` |
+| Coolify app resource (task 008) | `bel-events-app` |
 
 PostgreSQL names use an **underscore** (`bel_events`), the rest a dash (`bel-events`): in SQL a dash in a name
 needs double quotes every time (`CREATE ROLE "bel-events"`), an underscore doesn't.
@@ -81,7 +81,7 @@ phpMyAdmin only works with MySQL. For PostgreSQL there are several GUIs, and the
 2. **Drizzle Studio as a bonus**: costs nothing, handy for a 10-second check right after a migration or an import.
 3. **pgAdmin optional**: only if you want the phpMyAdmin-style web page. The desktop app covers the rest.
 
-Installing and configuring each one, step by step: **task 00010**.
+Installing and configuring each one, step by step: **task 010**.
 
 ---
 
@@ -177,7 +177,7 @@ off-site copy, scheduled `pg_dump` in Coolify, restore tests). Do it before the 
 
 Never use "make it publicly available" just for convenience.
 
-Step by step (apps, settings, pgAdmin for dev): **task 00010**.
+Step by step (apps, settings, pgAdmin for dev): **task 010**.
 
 ### A4. Running `npm run dev` against the hosted database (read-only)
 
@@ -230,7 +230,7 @@ Rules:
 
 - `dev:remote` is for **reading** (website, `GET /api/events`). Everything that writes (migrations, the import,
   likes, logins) uses `npm run dev` and the local database.
-- Migrations reach prod **only** through the deploy pipeline (task 00009), never from the Mac.
+- Migrations reach prod **only** through the deploy pipeline (task 009), never from the Mac.
 - Pages are a bit slower: every query makes a round trip to the VPS.
 
 ---
@@ -239,7 +239,7 @@ Rules:
 
 ### B1. `docker-compose.yml` (repo root, **dev only**)
 
-This file is only for your Mac. Coolify doesn't use it: it builds the app from its own settings (task 00008).
+This file is only for your Mac. Coolify doesn't use it: it builds the app from its own settings (task 008).
 
 ```yaml
 services:
@@ -295,7 +295,7 @@ GUI: your JetBrains IDE's **Database** tool window → host `localhost`, port `5
 
 ## Part C: connecting the app (Drizzle)
 
-> **Status: done on 2026-11-28.** The real files are `src/db/index.ts`, `src/db/schema.ts` (empty until task 00004),
+> **Status: done on 2026-11-28.** The real files are `src/db/index.ts`, `src/db/schema.ts` (empty until task 004),
 > `drizzle.config.ts` and `src/app/api/health/route.ts`. The samples below match them.
 
 ```bash
@@ -399,11 +399,11 @@ database up       → 200 {"ok":true,"env":"development","time":"…","db":{"ok"
 database stopped  → 503 {"ok":false,"env":"development","time":"…","db":{"ok":false}}
 ```
 
-**503** ("service unavailable") means "the app runs but can't do its job". Coolify's health check (task 00008) and
+**503** ("service unavailable") means "the app runs but can't do its job". Coolify's health check (task 008) and
 monitoring can react to it. The error details stay in the server log: they can contain host names.
 
 `src/db/schema.ts` is an empty module for now (`export {};`): `npm run db:generate` says "No schema changes" until
-task 00004 adds the tables. `npm run db:migrate` already works: it creates a `drizzle` schema in the database with a
+task 004 adds the tables. `npm run db:migrate` already works: it creates a `drizzle` schema in the database with a
 table `__drizzle_migrations`, where Drizzle records which migration files have run. You'll see it in DBeaver.
 
 ---
@@ -420,7 +420,7 @@ The code never contains `if (prod) connect to X`. Everything that differs betwee
 |---|---|---|
 | `APP_ENV` | `development` | `production` |
 | `DATABASE_URL` | `postgres://bel_events:bel_events@localhost:5434/bel_events` | the **internal** URL from step A1 |
-| `EVENTS_DATA_DIR` | `./data/shared` (copied sample files) | `/data/shared` (n8n's volume, task 00008) |
+| `EVENTS_DATA_DIR` | `./data/shared` (copied sample files) | `/data/shared` (n8n's volume, task 008) |
 | `EVENTS_FETCH_TOKEN` | any value | long random value (`openssl rand -hex 32`) |
 | `NODE_ENV` | set automatically to `development` by `next dev` | set automatically to `production` by `next build` / `next start` |
 
@@ -450,7 +450,7 @@ So in practice:
 > **Watch out for `NEXT_PUBLIC_`:** a variable starting with `NEXT_PUBLIC_` is **copied into the JavaScript sent to
 > browsers**, and its value is fixed at build time. Never give a secret that prefix.
 
-`src/lib/env.ts` (from task 00002) fails at startup when a variable is missing. A misconfigured prod deploy then crashes
+`src/lib/env.ts` (from task 002) fails at startup when a variable is missing. A misconfigured prod deploy then crashes
 straight away with a clear message, instead of half-working.
 
 ### How a database change goes from dev to prod
@@ -458,7 +458,7 @@ straight away with a clear message, instead of half-working.
 ```
 Mac:     edit src/db/schema.ts → npm run db:generate → read drizzle/00xx.sql → npm run db:migrate (dev DB)
          → test → git commit (schema + migration file) → git push
-Coolify: deploys the push → runs the migration on the prod DB (task 00008) → starts the new app version
+Coolify: deploys the push → runs the migration on the prod DB (task 008) → starts the new app version
 ```
 
 Rules:

@@ -1,5 +1,5 @@
-// The top bar of every page (task 00019): the site's title on the left, a container on the right
-// (language now; the log-in button of task 00013 later). Same centred width as the page content.
+// The top bar of every page (task 019): the site's title on the left, a container on the right
+// (language now; the log-in button of task 013 later). Same centred width as the page content.
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Link } from "@/i18n/navigation";

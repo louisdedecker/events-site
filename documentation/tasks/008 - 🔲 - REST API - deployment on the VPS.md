@@ -1,7 +1,7 @@
-# 00008 - REST API: deployment on the VPS (next to n8n)
+# 008 - REST API: deployment on the VPS (next to n8n)
 
 
-> **Update (Coolify):** the VPS runs Coolify, so most of this document will be rewritten. The app becomes a Coolify application deployed from the git repo (Dockerfile or Nixpacks build), domains and HTTPS are handled by Coolify, env variables are set in the Coolify UI, migrations run as a Coolify *pre/post-deployment command*, and `/data/shared` is mounted as *Persistent Storage* pointing to n8n's volume. The PostgreSQL part is already covered in task 00003.
+> **Update (Coolify):** the VPS runs Coolify, so most of this document will be rewritten. The app becomes a Coolify application deployed from the git repo (Dockerfile or Nixpacks build), domains and HTTPS are handled by Coolify, env variables are set in the Coolify UI, migrations run as a Coolify *pre/post-deployment command*, and `/data/shared` is mounted as *Persistent Storage* pointing to n8n's volume. The PostgreSQL part is already covered in task 003.
 
 ## High-level overview
 
@@ -68,7 +68,7 @@ CMD ["node", "server.js"]
 
 ### 3. Production `docker-compose.yml`
 
-Extends the one from task 00003:
+Extends the one from task 003:
 
 ```yaml
 services:
@@ -86,7 +86,7 @@ services:
     networks: [default, n8n]
 
   db:
-    # … same as task 00003, WITHOUT the "ports" section in production (only the app needs it)
+    # … same as task 003, WITHOUT the "ports" section in production (only the app needs it)
 
 networks:
   n8n:
@@ -131,7 +131,7 @@ Later this can become a GitHub Action.
 
 ### 7. Hook into n8n
 
-Add the HTTP Request node at the end of `scraper - events - loop` (task 00005). That change belongs to the **scraper
+Add the HTTP Request node at the end of `scraper - events - loop` (task 005). That change belongs to the **scraper
 project** (its skill `n8n-create-scraper-events-loop`), so it is done there, not here.
 
 ---
@@ -142,4 +142,4 @@ project** (its skill `n8n-create-scraper-events-loop`), so it is done there, not
 - [ ] Port 3000 and 5432 are **not** reachable from outside (`nmap` or `curl` from your Mac → refused)
 - [ ] Rate limiting answers `429` through the proxy
 - [ ] The n8n loop triggers the import after scraping, and `scrape_files.imported_at` updates every day
-- [ ] The nightly `pg_dump` backup (task 00003) runs
+- [ ] The nightly `pg_dump` backup (task 003) runs

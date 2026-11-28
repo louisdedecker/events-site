@@ -1,4 +1,4 @@
-# Task 00019: website - layout, footer and multilingual EN/FR/NL
+# Task 019: website - layout, footer and multilingual EN/FR/NL
 
 Implements the "Core features" of `documentation/specs/website-specs.md`:
 
@@ -11,7 +11,7 @@ Implements the "Core features" of `documentation/specs/website-specs.md`:
 | multilingual EN/FR/NL, default = browser language | done ✅ |
 | language button in the top bar's right container | done ✅ |
 | i18n library, strings in translation files | done ✅ (next-intl, `messages/*.json`) |
-| authentication button in the top bar | not in this task 🔲 (task 00013) |
+| authentication button in the top bar | not in this task 🔲 (task 013) |
 
 ## 1. High-level overview
 
@@ -35,7 +35,7 @@ Implements the "Core features" of `documentation/specs/website-specs.md`:
 | 3 | Default = **browser language**, then English | The proxy reads the `Accept-Language` header (and the `NEXT_LOCALE` cookie once the user picked a language). |
 | 4 | **Site language = event language** | Before, the filter bar had a language dropdown for the event texts. Having both (French buttons, Dutch descriptions) was confusing, so the button in the top bar now does both. `GET /api/events?language=` is unchanged. |
 | 5 | Version from `package.json` | `package.json` says `0.1.0` today, so the footer shows `v0.1.0`. The spec's `v1.4.0` is an example. To change it, run `npm version minor` (or edit the file). |
-| 6 | Last refresh = `max(scrape_files.imported_at)` | That column is set by every `POST /api/events/fetch` (task 00005): it's exactly "when the data was last imported". Shown in Brussels time. |
+| 6 | Last refresh = `max(scrape_files.imported_at)` | That column is set by every `POST /api/events/fetch` (task 005): it's exactly "when the data was last imported". Shown in Brussels time. |
 
 ## 3. How it's built
 

@@ -1,4 +1,4 @@
-// next-intl's per-request configuration (task 00019): which language, which strings. The plugin in next.config.ts
+// next-intl's per-request configuration (task 019): which language, which strings. The plugin in next.config.ts
 // points next-intl to this file. Every useTranslations() / getTranslations() ends up here.
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";

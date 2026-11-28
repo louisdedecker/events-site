@@ -57,7 +57,7 @@ describe("filterEvents", () => {
   });
 });
 
-describe("filterEvents with when (task 00021)", () => {
+describe("filterEvents with when (task 021)", () => {
   const dated = [
     make("now", "concert", "Tonight", { sessions: [{ start: "2026-11-29", date: "2026-11-29", status: "available" }] }),
     make("later", "concert", "Next month", { sessions: [{ start: "2026-12-15", date: "2026-12-15", status: "available" }] }),
@@ -73,7 +73,7 @@ describe("filterEvents with when (task 00021)", () => {
   });
 });
 
-describe("filterEvents with upcoming (task 00022)", () => {
+describe("filterEvents with upcoming (task 022)", () => {
   const dated = [
     make("past", "concert", "Yesterday", { sessions: [{ start: "2026-11-28", date: "2026-11-28", status: "available" }] }),
     make("today", "concert", "Today", { sessions: [{ start: "2026-11-29", date: "2026-11-29", status: "available" }] }),

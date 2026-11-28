@@ -1,5 +1,5 @@
-// Previous / next links under the /events list (task 00012). Each one is the current URL with only `page` changed,
-// so the filters (q, category, venue, per_page) are kept. Task 00019: the i18n Link (an <a> that also works without
+// Previous / next links under the /events list (task 012). Each one is the current URL with only `page` changed,
+// so the filters (q, category, venue, per_page) are kept. Task 019: the i18n Link (an <a> that also works without
 // JavaScript) adds the language in front: "/events?page=2" → "/fr/events?page=2".
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";

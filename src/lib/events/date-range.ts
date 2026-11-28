@@ -1,4 +1,4 @@
-// The date filter "today" / "this week" / "this month" (task 00021, "today": task 00023). Pure functions on "YYYY-MM-DD" strings: no Date
+// The date filter "today" / "this week" / "this month" (task 021, "today": task 023). Pure functions on "YYYY-MM-DD" strings: no Date
 // arithmetic in the local time zone of the server (Coolify runs in UTC, the venues are in Belgium).
 import type { Event, IsoDate } from "@/types/events-entities";
 

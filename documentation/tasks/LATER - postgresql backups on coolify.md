@@ -5,7 +5,7 @@
 
 ## High-level overview
 
-Set up automatic nightly backups of the production database `bel-events-db` (created in task 00003), with a copy
+Set up automatic nightly backups of the production database `bel-events-db` (created in task 003), with a copy
 **off the VPS**, and prove that a backup can actually be restored.
 
 ```

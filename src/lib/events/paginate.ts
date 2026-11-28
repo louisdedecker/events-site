@@ -1,4 +1,4 @@
-// Slices the filtered list into one page (task 00012). Done in TypeScript, like filterEvents(): the filters run
+// Slices the filtered list into one page (task 012). Done in TypeScript, like filterEvents(): the filters run
 // on the full list first, so the page and the total count always match what the filters selected.
 import type { PerPage } from "./params";
 

@@ -1,4 +1,4 @@
-# 00013 - website - authentication
+# 013 - 🔲 - website - authentication
 
 Status: **planned, not started**. Part A (analysis) is done; the open decisions at the bottom must be answered
 before part B starts.
@@ -155,7 +155,7 @@ secure storage and handles the "open the app from a link" part.
 | `auth_accounts` | login method of a user | needed by Better Auth for Google later |
 
 Two naming traps, both handled by renaming the library's default tables:
-- **`sessions` already exists**: it holds the dates of an event (task 00004). The login sessions become
+- **`sessions` already exists**: it holds the dates of an event (task 004). The login sessions become
   `auth_sessions`.
 - **`user` is a reserved word in PostgreSQL** (`SELECT * FROM user` returns *the current DB user*, not the table).
   Libraries' default table name `user` then needs quotes everywhere; we use `users`.

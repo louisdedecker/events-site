@@ -1,7 +1,7 @@
-# 00006 - REST API: `GET /api/events`
+# 006 - REST API: `GET /api/events`
 
 > **Rewritten on 2026-11-28 (the API reads the database, see `CLAUDE.md`):** this endpoint reads **PostgreSQL**, not the JSON files. Do it **after**
-> task 00005: the tables must have been filled by at least one import.
+> task 005: the tables must have been filled by at least one import.
 
 > **Status: done on 2026-11-28** (except the comparison with the n8n endpoint, which needs real scraped files).
 > Code: `src/lib/events/*` (`query.ts`, `to-api-event.ts`, `get-events.ts`, `params.ts`), `src/app/api/events/route.ts`.
@@ -18,7 +18,7 @@
 
 ## High-level overview
 
-An endpoint that queries the tables from task 00004, picks **one translation per event** for the requested language,
+An endpoint that queries the tables from task 004, picks **one translation per event** for the requested language,
 attaches the sessions, and returns the events sorted by date.
 
 ```
@@ -49,7 +49,7 @@ The logic is in `src/lib/events/` (plain TypeScript). The route file is a thin l
 
 1. **One translation per event**: requested language first, then `en`, `fr`, `nl`. With the database this is per
    **event** (not per venue file as before): if one event has no French text, it still shows in English.
-2. **Only current events**: the same events as the latest scrape files contain. The import (task 00005) sets
+2. **Only current events**: the same events as the latest scrape files contain. The import (task 005) sets
    `last_seen_at = now` on every event it sees, and `scrape_files.imported_at = now` on every file. So an event is
    current when `last_seen_at` ≥ the latest `imported_at` of its venue. Events that left the site stay in the table
    (users may have liked them) but aren't returned.
@@ -95,7 +95,7 @@ Query 2: `SELECT * FROM sessions WHERE event_id = ANY($1) ORDER BY event_id, pos
 
 ## Implementation
 
-`languageOrder()` comes from `src/lib/languages.ts`, created in task 00005.
+`languageOrder()` comes from `src/lib/languages.ts`, created in task 005.
 
 ### `src/lib/events/query.ts`: the two queries
 
@@ -145,7 +145,7 @@ export async function queryEvents(opts: { language: string; venue?: string }) {
 }
 ```
 
-> Tip: in dev, `drizzle(pool, { logger: true })` (task 00003) prints every SQL query Drizzle sends. Compare it with the
+> Tip: in dev, `drizzle(pool, { logger: true })` (task 003) prints every SQL query Drizzle sends. Compare it with the
 > SQL above.
 
 ### `src/lib/events/to-api-event.ts`: rows → `Event` JSON (pure function)
@@ -208,7 +208,7 @@ export function toApiEvent(e: EventRow, text: TextRow, sessionRows: SessionRow[]
 
 > Why `start_raw` / `end_raw`: a `timestamptz` column stores an **instant** and gives it back in UTC
 > (`2026-12-01T19:00:00.000Z`). The original `+01:00` offset is lost. To return exactly what the scraper wrote, the
-> import keeps the original string too (task 00004 / 00005). `start_at` / `end_at` are for sorting and filtering.
+> import keeps the original string too (task 004 / 005). `start_at` / `end_at` are for sorting and filtering.
 
 ### `src/lib/events/get-events.ts`: putting it together
 
@@ -248,7 +248,7 @@ import { getEvents } from "@/lib/events/get-events";
 import { sanitize } from "@/lib/events/params";
 
 // No `export const dynamic` / `export const runtime` here: Next 16 with Cache Components (on by default)
-// removed them and fails the build if they're present (see task 00002). Reading `request.nextUrl.searchParams`
+// removed them and fails the build if they're present (see task 002). Reading `request.nextUrl.searchParams`
 // is request data, which already makes this handler run on every request, on Node.js (needed by `pg`).
 
 export async function GET(request: NextRequest) {
@@ -270,13 +270,13 @@ export async function GET(request: NextRequest) {
 > Why this matters: Next.js **prerenders** a GET route at build time when it doesn't read any request data, and serves
 > that frozen result (and at build time there is no database). This handler reads the query string, so it is dynamic.
 > A GET handler that reads nothing from the request must call `await connection()` (from `next/server`) first, like
-> `/api/health` in task 00002. (Older Next.js versions used `export const dynamic = "force-dynamic"` for this.)
+> `/api/health` in task 002. (Older Next.js versions used `export const dynamic = "force-dynamic"` for this.)
 
 ### Tests
 
 - **Unit** (`to-api-event.test.ts`, no database): `NULL` columns → keys left out; `"20:00:00"` → `"20:00"`;
   `lat`/`lng` null → no `geo`; `start` is the raw string.
-- **Integration** (local Docker database): import the sample files with task 00005, then
+- **Integration** (local Docker database): import the sample files with task 005, then
   - `language=fr` returns French titles, and an event that only exists in `en` still appears;
   - run the import again **without** one event in the file → that event disappears from `GET` but is still in
     `select * from events`.
@@ -286,7 +286,7 @@ export async function GET(request: NextRequest) {
 ## Extra filters (later, and reused by the website + MCP)
 
 The docs suggest `category`, `city`, `dateFrom` / `dateTo`, `status`, `q`. With the database they're extra
-conditions in the `and(…)`, using the indexes from task 00004:
+conditions in the `and(…)`, using the indexes from task 004:
 
 ```ts
 opts.category ? eq(events.category, opts.category) : undefined,

@@ -1,5 +1,5 @@
 "use client";
-// The language button in the top bar (task 00019): EN / FR / NL. Switching keeps the page and its filters:
+// The language button in the top bar (task 019): EN / FR / NL. Switching keeps the page and its filters:
 // /fr/events?q=jazz → /nl/events?q=jazz. The event texts follow, since the URL's language is also the language
 // the events are shown in.
 import { useLocale, useTranslations } from "next-intl";

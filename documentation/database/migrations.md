@@ -11,7 +11,7 @@ database**.
 
 | File | What it does |
 |---|---|
-| `drizzle/0000_initial_schema.sql` | creates the enums and the 5 tables (task 00004) |
+| `drizzle/0000_initial_schema.sql` | creates the enums and the 5 tables (task 004) |
 | `drizzle/0001_venues_categories_enum.sql` | `venues.categories`: `text[]` → `event_category[]` |
 | `drizzle/meta/_journal.json` | the list of migrations, in order (generated, don't edit) |
 | `drizzle/meta/000X_snapshot.json` | the schema as it was after each migration; `db:generate` diffs against the last one (generated, don't edit) |
@@ -22,7 +22,7 @@ database**.
 |---|---|---|
 | **Dev** `bel_events` (Docker, `localhost:5434`) | **you**: `npm run db:migrate` | after a `git pull` that brings a new `drizzle/000X_….sql`, after `npm run db:generate`, after a reset |
 | **Test** `bel_events_test` | **automatic**: `test/global-setup.ts` runs `migrate()` at the start of every `npm test` | every test run |
-| **Prod** `bel_events` (Coolify `bel-events-db`) | **automatic**: the deploy runs them before starting the new app version | every deploy (⏳ not set up yet: task 00008, step 4) |
+| **Prod** `bel_events` (Coolify `bel-events-db`) | **automatic**: the deploy runs them before starting the new app version | every deploy (⏳ not set up yet: task 008, step 4) |
 
 Running `db:migrate` when everything is applied is harmless: it applies nothing and says so. So when in doubt, run
 it.
@@ -68,7 +68,7 @@ later timestamp, in order, inside one transaction. If one fails, none of that ru
 5. npm test                                            → the test database gets it automatically
 6. update documentation/database/schema.md (+ this file's table of migrations)
 7. git commit: schema.ts + drizzle/ (sql + meta) + docs, together
-8. deploy                                              → prod gets it (task 00008 / 00009)
+8. deploy                                              → prod gets it (task 008 / 009)
 ```
 
 Example (migration `0001`): changing `text("categories").array()` into `eventCategory("categories").array()`
@@ -104,4 +104,4 @@ the enum doesn't know: then fix the data first, in the same migration.
 | no `[✓] migrations applied successfully!` line (IDE run window) | drizzle-kit draws a spinner and overwrites it with terminal codes the IDE console doesn't render. Trust the exit code (`0` = OK, an error is printed and the code is `1` on failure), or run it in a real terminal, or check `drizzle.__drizzle_migrations` |
 | dev database in a weird state | it only holds test data: reset it (`local-database.md` §5) and migrate again |
 
-More background (why migrations, dev → prod flow): task 00003, "How a database change goes from dev to prod".
+More background (why migrations, dev → prod flow): task 003, "How a database change goes from dev to prod".

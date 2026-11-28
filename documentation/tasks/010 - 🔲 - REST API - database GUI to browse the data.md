@@ -1,7 +1,7 @@
-# 00010 - REST API: a database GUI to browse the data (the "phpMyAdmin" of PostgreSQL)
+# 010 - REST API: a database GUI to browse the data (the "phpMyAdmin" of PostgreSQL)
 
-> Depends on task 00003 (PostgreSQL running locally and on Coolify) and task 00004 (the tables exist).
-> Task 00003 sections A3, A4 and B2 already mention GUIs in a few lines; this task explains them properly.
+> Depends on task 003 (PostgreSQL running locally and on Coolify) and task 004 (the tables exist).
+> Task 003 sections A3, A4 and B2 already mention GUIs in a few lines; this task explains them properly.
 
 ## High-level overview
 
@@ -27,7 +27,7 @@ Mac                                                          VPS (Coolify)
 
 **The one rule:** the prod database is **never** published on the internet just to make a GUI work, and **no pgAdmin
 or Adminer runs publicly on the VPS**. phpMyAdmin pages on public servers are among the most attacked URLs on the
-web, and pgAdmin pages are too. Prod is reached only over SSH (already set up in task 00003 A3/A4).
+web, and pgAdmin pages are too. Prod is reached only over SSH (already set up in task 003 A3/A4).
 
 ---
 
@@ -52,7 +52,7 @@ Good for: "did the import fill `events`?", "what does a `sessions.prices` JSONB 
 
 ## Step 2. pgAdmin 4 in Docker, next to the dev database (the phpMyAdmin equivalent)
 
-You **don't install pgAdmin on the Mac** with an installer: add it to the existing `docker-compose.yml` (task 00003
+You **don't install pgAdmin on the Mac** with an installer: add it to the existing `docker-compose.yml` (task 003
 B1) as a second service. Docker starts it, and it can reach the database by its service name `db`.
 
 ### 2a. `docker-compose.yml`: add the `pgadmin` service
@@ -60,7 +60,7 @@ B1) as a second service. Docker starts it, and it can reach the database by its 
 ```yaml
 services:
   db:
-    # … unchanged (task 00003 B1) …
+    # … unchanged (task 003 B1) …
 
   pgadmin:
     image: dpage/pgadmin4:latest          # official image
@@ -93,7 +93,7 @@ New things here:
 | `127.0.0.1:5050:80` | pgAdmin listens on port 80 **inside** the container; we publish it on the Mac's port 5050, local only |
 | `SERVER_MODE: False` | pgAdmin has two modes: server (multi-user, login) and desktop (just you). Dev = desktop |
 | `servers.json` | without it you'd add the connection by hand in the UI the first time |
-| `depends_on … service_healthy` | waits for the `db` healthcheck from task 00003 before starting |
+| `depends_on … service_healthy` | waits for the `db` healthcheck from task 003 before starting |
 
 ### 2b. `docker/pgadmin/servers.json` (committed: it contains no password)
 
@@ -133,7 +133,7 @@ npm run db:admin
 2. Left panel: **Servers → bel-events (local Docker)** → password `bel_events` (tick "Save password").
 3. **Databases → events → Schemas → public → Tables**: right-click a table → **View/Edit Data → First 100 Rows**.
 4. **Tools → Query Tool** (or the toolbar icon): the SQL editor. `F5` runs the query, `F7` shows the query plan
-   (`EXPLAIN`), useful later for task 00006 and the indexes from task 00004.
+   (`EXPLAIN`), useful later for task 006 and the indexes from task 004.
 
 > pgAdmin reads `servers.json` **only the first time** (empty `pgadmin-data` volume). If you change it later:
 > `docker compose rm -sf pgadmin && docker volume rm <project>_pgadmin-data`, then `npm run db:admin` again.
@@ -143,7 +143,7 @@ npm run db:admin
 ## Step 3. A desktop GUI for the prod database (through the SSH tunnel)
 
 For prod we don't run pgAdmin on the VPS (see "the one rule"). A desktop app on the Mac connects **over SSH**,
-with the **read-only user** `bel_events_dev_ro` created in task 00003 A4, so a wrong click can't change real data.
+with the **read-only user** `bel_events_dev_ro` created in task 003 A4, so a wrong click can't change real data.
 
 ### 3a. Pick one app
 
@@ -162,7 +162,7 @@ the same way below. (Check the current pricing on their websites: it changes.)
 | Setting | `bel-events (local)` | `bel-events (PROD, read-only)` |
 |---|---|---|
 | Host | `localhost` | the container IP on the VPS (see below) |
-| Port | `5434` (Docker, see task 00003 B1) | `5432` (inside the VPS) |
+| Port | `5434` (Docker, see task 003 B1) | `5432` (inside the VPS) |
 | Database | `bel_events` | `bel_events` |
 | User | `bel_events` | `bel_events_dev_ro` |
 | Password | `bel_events` | from your password manager |
@@ -176,10 +176,10 @@ ssh vps "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{
 ```
 
 How the SSH tab works: the app opens an SSH connection to the VPS, and from there connects to `<container-ip>:5432`,
-an address that only exists inside the VPS. It's the same as the manual tunnel of task 00003 A4
+an address that only exists inside the VPS. It's the same as the manual tunnel of task 003 A4
 (`ssh -N -L 5433:<container-ip>:5432 vps`), done by the app for you.
 
-> Alternative without the SSH tab: start the manual tunnel from task 00003 A4, then connect the app to
+> Alternative without the SSH tab: start the manual tunnel from task 003 A4, then connect the app to
 > `localhost:5433`. Port **5433** so it doesn't clash with Homebrew PostgreSQL (5432) or the local Docker DB (5434).
 
 **Why a red colour:** sooner or later you'll have both connections open. TablePlus, DBeaver and JetBrains can colour
@@ -189,7 +189,7 @@ a connection; red = prod is a common habit.
 
 ## Step 4. Useful queries to try (in pgAdmin's Query Tool or the desktop app)
 
-Based on the tables of task 00004.
+Based on the tables of task 004.
 
 ```sql
 -- How many events per venue, and when was each file last scraped?
@@ -244,7 +244,7 @@ New SQL here:
 |---|---|
 | pgAdmin / Adminer as a public Coolify service | an admin page on the internet with full DB access: a top target for bots. If one day you really need a web GUI on the VPS, keep it **without a domain**, reach it through an SSH tunnel, and stop it when you're done |
 | "Make it publicly available" on the Coolify database | opens port 5432 to the internet; the SSH tunnel gives the same access without that risk |
-| Logging into prod as `bel_events` (the owner) from a GUI | one wrong click in an editable grid changes real data. Use `bel_events_dev_ro`; writes go through migrations (task 00009) |
+| Logging into prod as `bel_events` (the owner) from a GUI | one wrong click in an editable grid changes real data. Use `bel_events_dev_ro`; writes go through migrations (task 009) |
 | phpMyAdmin | MySQL / MariaDB only, it can't talk to PostgreSQL |
 
 ---

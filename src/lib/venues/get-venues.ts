@@ -3,8 +3,8 @@ import { db } from "@/db";
 import { events, scrapeFiles, venues } from "@/db/schema";
 
 /**
- * For the venue dropdown on /events (task 00011): code + display name, sorted by name.
- * Only venues with at least one current event (task 00016): a venue whose events all left its site doesn't offer
+ * For the venue dropdown on /events (task 011): code + display name, sorted by name.
+ * Only venues with at least one current event (task 016): a venue whose events all left its site doesn't offer
  * an option that shows nothing. "Current" = the same rule as the list (query.ts): seen by the venue's latest import.
  */
 export async function getVenues() {

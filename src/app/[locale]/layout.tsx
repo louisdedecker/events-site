@@ -1,4 +1,4 @@
-// The root layout (task 00019: moved into [locale]). Every website URL starts with the language (/en/…, /fr/…),
+// The root layout (task 019: moved into [locale]). Every website URL starts with the language (/en/…, /fr/…),
 // so this layout knows it and puts it in <html lang>. The API (src/app/api) is outside [locale]: route handlers
 // need no layout, and /api/events keeps its ?language= parameter.
 import type { Metadata } from "next";

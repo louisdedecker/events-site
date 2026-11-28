@@ -2,7 +2,7 @@
 
 > **Status: later.** Final name not chosen yet. **Working name: `bel-events`** (2026-11-28), used for every
 > infrastructure name for now: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`,
-> PostgreSQL database / user `bel_events`, `package.json` name (see task 00003, section "Names").
+> PostgreSQL database / user `bel_events`, `package.json` name (see task 003, section "Names").
 > "Eventualist" was picked first, then dropped (not convinced). Name ideas from the 2026-11-28 brainstorm below;
 > nothing has been checked yet (no trademark search, no domain lookup).
 
@@ -133,7 +133,7 @@ Scout, Usher, Concierge
 6. **Handles:** GitHub org / repo name, social handles if needed.
 7. **Apply the name** (that part becomes a numbered task):
    - `package.json` `name`, README, the `<title>` and metadata of the website
-   - Coolify resource names and domains (task 00008), GitHub repo name (task 00009)
+   - Coolify resource names and domains (task 008), GitHub repo name (task 009)
    - MCP server name (`LATER - MCP server.md`), e.g. `name: "bel-events"` in the server info
    - this project's `CLAUDE.md`
 

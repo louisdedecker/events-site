@@ -1,7 +1,7 @@
 import { hasValidToken } from "@/lib/auth";
 import { importEvents, ImportRunningError } from "@/lib/import/import-events";
 
-// POST /api/events/fetch: called by n8n at the end of the scrape loop (task 00005).
+// POST /api/events/fetch: called by n8n at the end of the scrape loop (task 005).
 // No `dynamic` / `runtime` exports: removed with Cache Components in Next 16. POST handlers are never prerendered,
 // and the default runtime is already Node.js (needed by `pg` and `fs`).
 

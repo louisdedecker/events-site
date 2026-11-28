@@ -21,7 +21,7 @@ of only what it learned during training. It works in two steps:
 
 The "search by meaning" is done with **embeddings**: a model turns a text into a list of numbers (a vector), and texts
 with a similar meaning get vectors that are close to each other. "Jazz evening" and "live saxophone quartet" end up
-close, even with no word in common. This is what the current free-text search (`q`, task 00011) can't do.
+close, even with no word in common. This is what the current free-text search (`q`, task 011) can't do.
 
 ## Features (ideas)
 - ask a question in natural language, in EN / FR / NL, and get an answer with links to the matching events

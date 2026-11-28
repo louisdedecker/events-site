@@ -1,6 +1,6 @@
 // The full detail view of one event, shown in the card's overlay (<InfoDialog>). A Server Component:
 // it only turns the Event (types/events-entities.ts) into markup; every optional field is left out when missing.
-// Task 00019: the labels come from messages/<locale>.json ("details" section). The helpers below get the translate
+// Task 019: the labels come from messages/<locale>.json ("details" section). The helpers below get the translate
 // function `t` as a parameter, so the tests can pass one built from the real English strings.
 import { useTranslations } from "next-intl";
 import type { Event, Price, Session, SessionStatus } from "@/types/events-entities";
@@ -30,7 +30,7 @@ export function formatDuration(minutes: number): string {
 const utcNoon = (date: string) => new Date(`${date}T12:00:00Z`);
 
 /**
- * The date line under the title (task 00018).
+ * The date line under the title (task 018).
  * One session → "Saturday, 28 November 2026 · 20:00". Several → "28 November – 3 December 2026 · 3 dates"
  * (first to last day; Intl's formatRange() writes the shared month/year only once).
  */
@@ -105,13 +105,13 @@ export function EventDetails({ event, language }: { event: Event; language: stri
   return (
     <article className="flex flex-col gap-4">
       {image && (
-        // task 00020: the big image opens the event's page on the source site (same link as "View on …")
+        // task 020: the big image opens the event's page on the source site (same link as "View on …")
         <a href={event.url} target="_blank" rel="noopener noreferrer" aria-label={t("viewOn", { venue })}>
           {/* eslint-disable-next-line @next/next/no-img-element -- same reason as in event-card.tsx */}
           <img src={image} alt="" loading="lazy" className="max-h-72 w-full rounded object-cover hover:opacity-90" />
         </a>
       )}
-      {/* task 00020: title, then date, then "type – location" */}
+      {/* task 020: title, then date, then "type – location" */}
       <header>
         <h2 className="text-xl font-semibold">{event.title}</h2>
         <p className="font-medium">{headerDate(event.sessions, language, t)}</p>

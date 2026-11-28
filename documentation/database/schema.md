@@ -6,8 +6,8 @@ The tables that hold the scraped events, how they map to the scraped JSON, and w
   (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`).
 - JSON format they come from: `src/types/events-entities.ts` (copied from the scraper project), envelope
   `ScrapeResult` → `Event[]` → `Session[]`.
-- Filled by `POST /api/events/fetch` (task 00005), read by `GET /api/events` (task 00006), the website and the MCP.
-- Design decisions: task 00004 (`../tasks/00004 - REST API - database schema.md`).
+- Filled by `POST /api/events/fetch` (task 005), read by `GET /api/events` (task 006), the website and the MCP.
+- Design decisions: task 004 (`../tasks/004 - ✅ - REST API - database schema.md`).
 
 ## Overview
 
@@ -234,7 +234,7 @@ Full workflow, who applies migrations where, and troubleshooting: [`migrations.m
 1. Edit `src/db/schema.ts`.
 2. `npm run db:generate` → a new `drizzle/000X_….sql`. **Read it.**
 3. `npm run db:migrate` → applied to the local database.
-4. Update this document, commit schema + migration + doc together. Prod gets the migration on deploy (task 00009).
+4. Update this document, commit schema + migration + doc together. Prod gets the migration on deploy (task 009).
 
-Never edit a migration that already ran in prod: write a new one. Details: task 00003, "How a database change goes
+Never edit a migration that already ran in prod: write a new one. Details: task 003, "How a database change goes
 from dev to prod".

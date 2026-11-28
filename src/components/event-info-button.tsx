@@ -1,5 +1,5 @@
 "use client";
-// The "info" button of an event card (task 00015). It opens the details overlay above the list (task 00014).
+// The "info" button of an event card (task 015). It opens the details overlay above the list (task 014).
 //
 // Why a <button> + router.push() and not a <Link>: a <Link> is an <a href>. Tapped before React has hydrated
 // the page (the list is long, that can take seconds), the browser follows the href like any link: a full page
@@ -8,7 +8,7 @@
 // hydration and replays it once this button is hydrated, and only then router.push() runs (a client-side
 // navigation, which the @modal slot intercepts → overlay).
 import { useTranslations } from "next-intl";
-// the i18n router adds the language in front of href: "/events/ab%3A1" → "/fr/events/ab%3A1" (task 00019)
+// the i18n router adds the language in front of href: "/events/ab%3A1" → "/fr/events/ab%3A1" (task 019)
 import { useRouter } from "@/i18n/navigation";
 
 export function EventInfoButton({ href, title }: { href: string; title: string }) {

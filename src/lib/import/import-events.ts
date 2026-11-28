@@ -1,4 +1,4 @@
-// POST /api/events/fetch: reads every scrape file and upserts it into PostgreSQL, in ONE transaction (task 00005).
+// POST /api/events/fetch: reads every scrape file and upserts it into PostgreSQL, in ONE transaction (task 005).
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { events, eventTranslations, scrapeFiles, sessions, venues } from "@/db/schema";

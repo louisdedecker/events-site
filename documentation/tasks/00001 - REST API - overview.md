@@ -1,6 +1,6 @@
 # REST API: overview
 
-This is the entry point for the **REST API part** of the project (see `CLAUDE.md`, section "REST api part").
+This is the entry point for the **REST API part** of the project (see `documentation/specs/api-specs.md`).
 Every task below has its own document in this folder. Do them in order: each one builds on the previous ones.
 `GET` comes after the import because it reads the database, which the import fills.
 

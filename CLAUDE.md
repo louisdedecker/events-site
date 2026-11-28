@@ -36,6 +36,7 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
 - never commit secrets: `.env.local` and other `.env*` files stay ignored (only `.env.example` is committed)
 
 # documentation
+- `documentation/specs/`: product specs per part (API, website, mobile app), see "## Parts and specs"
 - `documentation/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# tasks"
 - `documentation/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
@@ -62,50 +63,13 @@ Infrastructure names: Coolify project `bel-events`, resources `bel-events-db` / 
 `bel-events`; PostgreSQL database and user `bel_events` (underscore: a dash would need quotes in SQL).
 Table names, `/api/events` and `EVENTS_*` variables keep their names.
 
-This project has multiple parts
+## Parts and specs
+What each part must do is in `documentation/specs/` (the product requirements; read the relevant file before a task):
+- `api-specs.md`: REST API (decisions D1–D6, endpoints), database, MCP server
+- `website-specs.md`: the user-facing website (features, status)
+- `mobile-app-specs.md`: the future mobile app (React Native / Expo, login constraints)
 
-## REST api
-Decisions D1–D6 agreed on 2026-11-28; task order in `documentation/tasks/00001 - REST API - overview.md`.
-
-- tech (D1): **one Next.js app** for both the API (Route Handlers in `src/app/api/`) and the website
-- this project will be hosted on the same VPS as the n8N that scraped data
-- create api (D2: every endpoint is under `/api`, because `/events` is the website page):
-  - `GET /api/events`
-    - params:
-      - venue
-      - language (fallback en → fr → nl per event)
-    - (D5) reads **PostgreSQL**, never the json files: the DB is the single source of truth for the API, the website
-      and the MCP server planned later
-    - returns the same JSON shape as the n8n endpoint `GET /webhook/scraper/events` (bare array of `Event`)
-    - abuse protection (D6): rate limit per IP in Coolify's proxy (Traefik) + in-app limiter (JSON `429`) + `Cache-Control`
-  - `POST /api/events/fetch` (D3: POST, it's a command, not "store this resource")
-    - auth token (`EVENTS_FETCH_TOKEN` in `.env`, sent as `Authorization: Bearer …`)
-    - reads the scraped json files and upserts them all into the postgresql database, in one transaction
-    - the **only** code that reads the json files; called by n8n at the end of the scrape loop
-- postgresql database, accessed with **Drizzle ORM** on top of `pg` (D4); migrations are generated `.sql` files, committed
-  - explain how to setup it
-  - create documentation file explaining the table structure based on the scraped json file structure
-  
-
-## user-facing website
-consumes the data
-features
-- list of events with filters
-- if unauthenticated users: consult the list
-  - thumbnail, title of event..
-  - if concert event type: play button that opens youtube with as search term the even title
-- authentication process
-  - when user is authenticated
-  - consult events but has extra options:
-    - like button
-    - dislike button > will hide items from the list (but theres a filter to see liked/disliked)
-    - will attend button
-other feats
-- last refresh timestqp
-- suggestion feat so user suggest venue
-
-## MCP
-- an mcp that will let users perform similar actions as the user-facing website
+When a decision changes what a part must do, update its spec file in the same task.
 
 # Tech
 

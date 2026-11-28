@@ -52,7 +52,7 @@ export function EventCard({ event, language }: { event: Event; language: string 
         <p className="text-sm text-zinc-500">
           {event.location.venue}, {event.location.city}
         </p>
-        {/* concerts only (CLAUDE.md "user-facing website"): listen to the artist before buying a ticket */}
+        {/* concerts only (documentation/specs/website-specs.md): listen to the artist before buying a ticket */}
         {event.category === "concert" && (
           <a
             href={youtubeSearchUrl(event.title)}

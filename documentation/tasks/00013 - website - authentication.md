@@ -4,7 +4,7 @@ Status: **planned, not started**. Part A (analysis) is done; the open decisions 
 before part B starts.
 
 ## Why
-`CLAUDE.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
+`documentation/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
 filter to see them again) and **will attend**. To store those per person we need to know who the visitor is:
 a `users` table and a way to log in. The MCP server (`LATER - MCP server.md`) will need the same users later.
 

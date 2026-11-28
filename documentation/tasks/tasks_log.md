@@ -59,3 +59,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 10:21 · Rename task 00007 (abuse protection) to LATER and update references · [LATER - abuse protection.md](LATER%20-%20abuse%20protection.md)
 - 2026-11-28 10:27 · Document Drizzle Studio in local-database.md
   Added a "Drizzle Studio" subsection to section 4 (how to start it, what it does, gotchas) and updated the database README.
+- 2026-11-28 10:40 · Store venues.categories as event_category[] (same enum as events.category)
+  Migration 0001 changes the column type; the import drops unknown venue categories (knownCategories) instead of failing. Docs and tests updated.

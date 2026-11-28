@@ -30,7 +30,7 @@ export const venues = pgTable("venues", {
   code: text("code").primaryKey(),
   name: text("name").notNull(),
   sourceUrl: text("source_url").notNull(),
-  categories: text("categories").array().notNull(),
+  categories: eventCategory("categories").array().notNull(), // same enum as events.category
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

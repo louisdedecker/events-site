@@ -1,6 +1,6 @@
 // Pure functions (no database, no files): one JSON event → the rows of task 00004's tables. Unit tested.
 import { eventCategory, sessionStatus } from "@/db/schema";
-import type { Event } from "@/types/events-entities";
+import type { Event, EventCategory } from "@/types/events-entities";
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}/;
@@ -14,6 +14,14 @@ export function toTimestamp(value?: string): Date | null {
 
 const CATEGORIES: readonly string[] = eventCategory.enumValues;
 const STATUSES: readonly string[] = sessionStatus.enumValues;
+
+/**
+ * A venue's categories (file envelope), without the values the event_category enum doesn't know: the database
+ * would refuse them and roll back the whole import. Unknown values are dropped, like unknown events are skipped.
+ */
+export function knownCategories(categories?: readonly string[]): EventCategory[] {
+  return (categories ?? []).filter((c): c is EventCategory => CATEGORIES.includes(c));
+}
 
 /**
  * Why an event can't be stored, or null when it's fine. One bad event is skipped instead of failing the whole

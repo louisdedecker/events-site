@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Event } from "@/types/events-entities";
-import { invalidReason, mapEvent, toTimestamp } from "./map-event";
+import { invalidReason, knownCategories, mapEvent, toTimestamp } from "./map-event";
 
 const NOW = new Date("2026-11-28T10:00:00Z");
 
@@ -79,5 +79,12 @@ describe("invalidReason", () => {
     expect(
       invalidReason({ ...concert, sessions: [{ start: "2027-01-01", date: "2027-01-01", status: "maybe" as never }] }),
     ).toMatch(/unknown session status/);
+  });
+});
+
+describe("knownCategories", () => {
+  it("keeps the values of the event_category enum and drops the others (the database would refuse them)", () => {
+    expect(knownCategories(["concert", "opera", "exhibition"])).toEqual(["concert", "exhibition"]);
+    expect(knownCategories(undefined)).toEqual([]);
   });
 });

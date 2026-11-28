@@ -2,7 +2,8 @@
 
 The tables that hold the scraped events, how they map to the scraped JSON, and why they look this way.
 
-- Source of truth in code: `src/db/schema.ts` (Drizzle). Generated SQL: `drizzle/0000_initial_schema.sql`.
+- Source of truth in code: `src/db/schema.ts` (Drizzle). Generated SQL: the migrations in `drizzle/`
+  (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`).
 - JSON format they come from: `src/types/events-entities.ts` (copied from the scraper project), envelope
   `ScrapeResult` → `Event[]` → `Session[]`.
 - Filled by `POST /api/events/fetch` (task 00005), read by `GET /api/events` (task 00006), the website and the MCP.
@@ -87,7 +88,7 @@ The JSON leaves unknown values **out** (never `""` or `[]`). In the database, un
 ## Tables
 
 Types: `text` = string of any length, `char(2)` = exactly 2 characters, `text[]` = PostgreSQL array (a list in one
-column), `timestamptz` = instant with time zone, `date` = day, `time` = time of day, `jsonb` = binary JSON,
+column; `event_category[]` = an array whose items must be values of the enum), `timestamptz` = instant with time zone, `date` = day, `time` = time of day, `jsonb` = binary JSON,
 **PK** = primary key, **FK** = foreign key (must exist in the other table).
 
 ### `venues`
@@ -97,8 +98,12 @@ column), `timestamptz` = instant with time zone, `date` = day, `time` = time of 
 | `code` | `text` **PK** | `source` | `ab`, `forest-national`… |
 | `name` | `text` | `sourceName` | "Ancienne Belgique" |
 | `source_url` | `text` | `sourceUrl` | listing page that was scraped |
-| `categories` | `text[]` | `categories` | categories this venue publishes |
+| `categories` | `event_category[]` | `categories` | categories this venue publishes; unknown values are dropped by the import |
 | `updated_at` | `timestamptz` | – | last import that touched it |
+
+`categories` uses the same enum as `events.category`, so a typo (`{concrt}`) is refused by the database. Shown as
+`{concert,exhibition}` in `psql`, as `["concert","exhibition"]` in Drizzle Studio. Query it with
+`WHERE 'concert' = ANY(categories)` or `WHERE categories @> ARRAY['concert']::event_category[]`.
 
 ### `scrape_files`
 

@@ -5,7 +5,7 @@ import { events, eventTranslations, scrapeFiles, sessions, venues } from "@/db/s
 import { env } from "@/lib/env";
 import { FALLBACK_LANGUAGES } from "@/lib/languages";
 import type { Event } from "@/types/events-entities";
-import { invalidReason, mapEvent } from "./map-event";
+import { invalidReason, knownCategories, mapEvent } from "./map-event";
 import { listScrapeFiles, readScrapeFile } from "./scrape-files";
 
 /** Thrown when another import holds the lock: the route answers 409. */
@@ -54,13 +54,15 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
         continue;
       }
 
+      const categories = knownCategories(data.categories); // venues.categories is an event_category[]
+
       // UPSERT = INSERT … ON CONFLICT (key) DO UPDATE SET …: insert the row, or update it if it already exists.
       await tx
         .insert(venues)
-        .values({ code: file.venue, name: data.sourceName, sourceUrl: data.sourceUrl, categories: data.categories ?? [] })
+        .values({ code: file.venue, name: data.sourceName, sourceUrl: data.sourceUrl, categories })
         .onConflictDoUpdate({
           target: venues.code,
-          set: { name: data.sourceName, sourceUrl: data.sourceUrl, categories: data.categories ?? [], updatedAt: now },
+          set: { name: data.sourceName, sourceUrl: data.sourceUrl, categories, updatedAt: now },
         });
 
       for (const e of data.events as Event[]) {

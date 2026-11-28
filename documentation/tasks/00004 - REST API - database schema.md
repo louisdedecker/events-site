@@ -36,7 +36,7 @@ gone (see `last_seen_at`).
 | `code` | `text` **PK** | `source` | `ab`, `forest-national`… |
 | `name` | `text` | `sourceName` | |
 | `source_url` | `text` | `sourceUrl` | |
-| `categories` | `text[]` | `categories` | PostgreSQL arrays: one column holding a list |
+| `categories` | `text[]` | `categories` | PostgreSQL arrays: one column holding a list. **Changed afterwards to `event_category[]`** (migration `0001`, see `documentation/database/schema.md`) |
 | `updated_at` | `timestamptz` | – | |
 
 ### `scrape_files`: one row per (venue, language) file

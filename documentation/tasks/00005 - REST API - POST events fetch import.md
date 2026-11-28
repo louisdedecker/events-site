@@ -277,6 +277,8 @@ export async function importEvents() {
           target: venues.code,
           set: { name: data.sourceName, sourceUrl: data.sourceUrl, categories: data.categories, updatedAt: now },
         });
+      // (later: venues.categories became an event_category[]; the import now passes knownCategories(data.categories),
+      //  which drops values the enum doesn't know instead of letting PostgreSQL roll back the whole import)
 
       for (const e of data.events) {
         const row = mapEvent(e, file.venue, file.language, now);

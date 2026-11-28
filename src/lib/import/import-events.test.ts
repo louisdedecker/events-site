@@ -30,6 +30,15 @@ describe("importEvents (database)", () => {
       event_translations: 5, // ab:lorde has en + fr
       sessions: 5, // two-nights has 2 sessions, taken once (not once per language)
     });
+    // venues.categories is an event_category[]: the unknown "opera" of the botanique envelope is left out
+    const venueRows = await db.execute<{ code: string; categories: string }>(
+      sql`select code, categories::text from venues order by code`,
+    );
+    expect(venueRows.rows).toEqual([
+      { code: "ab", categories: "{concert}" },
+      { code: "botanique", categories: "{concert}" },
+      { code: "trix", categories: "{concert,exhibition}" },
+    ]);
   });
 
   it("is idempotent: a second import gives the same rows and keeps first_seen_at", async () => {

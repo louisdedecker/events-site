@@ -4,7 +4,7 @@
     "source": "botanique",
     "sourceName": "Botanique",
     "sourceUrl": "https://botanique.be/en/concerts",
-    "categories": ["concert"],
+    "categories": ["concert", "opera"],
     "scrapedAt": "2026-11-27T08:40:00.000Z",
     "count": 2,
     "events": [

@@ -1,0 +1,1 @@
+ALTER TABLE "venues" ALTER COLUMN "categories" SET DATA TYPE "public"."event_category"[] USING "categories"::"public"."event_category"[];

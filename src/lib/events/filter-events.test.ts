@@ -56,3 +56,19 @@ describe("filterEvents", () => {
     expect(ids(filterEvents(events, { category: "theatre", q: "jazz" }))).toEqual([]);
   });
 });
+
+describe("filterEvents with when (task 00021)", () => {
+  const dated = [
+    make("now", "concert", "Tonight", { sessions: [{ start: "2026-11-29", date: "2026-11-29", status: "available" }] }),
+    make("later", "concert", "Next month", { sessions: [{ start: "2026-12-15", date: "2026-12-15", status: "available" }] }),
+  ];
+
+  it("keeps the events in this week / this month", () => {
+    expect(ids(filterEvents(dated, { when: "week", today: "2026-11-25" }))).toEqual(["now"]);
+    expect(ids(filterEvents(dated, { when: "month", today: "2026-12-01" }))).toEqual(["later"]);
+  });
+
+  it("combines with category", () => {
+    expect(ids(filterEvents(dated, { when: "week", category: "theatre", today: "2026-11-25" }))).toEqual([]);
+  });
+});

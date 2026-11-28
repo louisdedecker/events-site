@@ -6,6 +6,8 @@ export interface FilterValues {
   q: string;
   category: string;
   venue: string;
+  /** "", "week" or "month" (task 00021) */
+  when: string;
   perPage: string;
 }
 
@@ -14,6 +16,7 @@ const PARAM: Record<keyof FilterValues, string> = {
   q: "q",
   category: "category",
   venue: "venue",
+  when: "when",
   perPage: "per_page",
 };
 

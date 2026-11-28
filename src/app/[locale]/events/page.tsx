@@ -10,7 +10,8 @@ import { categoriesOf } from "@/lib/events/categories";
 import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
 import { paginate } from "@/lib/events/paginate";
-import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, sanitize } from "@/lib/events/params";
+import { WHEN_OPTIONS } from "@/lib/events/date-range";
+import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, parseWhen, sanitize } from "@/lib/events/params";
 import { getVenues } from "@/lib/venues/get-venues";
 
 export async function generateMetadata() {
@@ -45,11 +46,12 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const venue = sanitize(query.get("venue"));
   const category = parseCategory(query);
   const q = parseSearch(query);
+  const when = parseWhen(query);
   const perPage = parsePerPage(query);
 
   // the two queries are independent: run them at the same time
   const [all, venues] = await Promise.all([getEvents({ language, venue }), getVenues()]);
-  const filtered = filterEvents(all, { category, q });
+  const filtered = filterEvents(all, { category, q, when });
   // task 00012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
   const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
 
@@ -60,8 +62,9 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
       <EventFilters
         venues={venues}
         categories={categoriesOf(all, category)}
+        whenOptions={WHEN_OPTIONS}
         perPageOptions={PER_PAGE_OPTIONS}
-        current={{ category, venue, q, perPage }}
+        current={{ category, venue, q, when, perPage }}
       />
       <p className="my-4 text-sm text-zinc-500">
         {t("count", { total })}

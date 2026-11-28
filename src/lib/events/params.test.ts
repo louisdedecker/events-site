@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCategory, parseLanguage, parseSearch, sanitize } from "./params";
+import { parseCategory, parseLanguage, parseSearch, parseWhen, sanitize } from "./params";
 
 describe("sanitize", () => {
   it("lowercases and keeps only [a-z0-9-]", () => {
@@ -57,5 +57,19 @@ describe("parseSearch", () => {
 
   it("cuts long values to 100 characters", () => {
     expect(search(`q=${"a".repeat(500)}`)).toHaveLength(100);
+  });
+});
+
+describe("parseWhen (task 00021)", () => {
+  const when = (qs: string) => parseWhen(new URLSearchParams(qs));
+
+  it("reads week or month, case-insensitive", () => {
+    expect(when("when=week")).toBe("week");
+    expect(when("when=MONTH")).toBe("month");
+  });
+
+  it("anything else → undefined (all time)", () => {
+    expect(when("")).toBeUndefined();
+    expect(when("when=year")).toBeUndefined();
   });
 });

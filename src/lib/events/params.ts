@@ -1,5 +1,6 @@
 import { eventCategory } from "@/db/schema";
 import type { EventCategory } from "@/types/events-entities";
+import { WHEN_OPTIONS, type When } from "./date-range";
 
 /** Lowercase + keep [a-z0-9-] only (the venue-code alphabet). Empty → undefined. "AB" → "ab", "../x" → "x". */
 export function sanitize(value: string | null): string | undefined {
@@ -40,4 +41,10 @@ export function parsePerPage(params: URLSearchParams): PerPage {
 export function parsePage(params: URLSearchParams): number {
   const page = Number(params.get("page"));
   return Number.isInteger(page) && page >= 1 ? page : 1;
+}
+
+/** `when`: "week" or "month" (case-insensitive); anything else → undefined (= all time). Task 00021. */
+export function parseWhen(params: URLSearchParams): When | undefined {
+  const value = sanitize(params.get("when"));
+  return (WHEN_OPTIONS as readonly string[]).includes(value ?? "") ? (value as When) : undefined;
 }

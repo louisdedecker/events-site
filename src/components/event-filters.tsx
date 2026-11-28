@@ -6,6 +6,7 @@
 // - the (x) in the search clears it, the (x) at the far right resets every filter
 // Applying = router.push() to the new /events?… URL (filtersHref): a client-side navigation, so this component
 // stays mounted (the search keeps its focus while you type) and only the list below is rendered again.
+// Task 00021: the date filter (all time / this week / this month) after the venues.
 // Task 00019: no language dropdown any more (the language button in the top bar sets it), translated strings,
 // and the i18n router, which keeps the URL's language: "/events?q=jazz" → "/fr/events?q=jazz".
 import { useTranslations } from "next-intl";
@@ -16,8 +17,9 @@ import { filtersHref, type FilterValues } from "@/lib/events/filters-href";
 interface Props {
   venues: { code: string; name: string }[];
   categories: readonly string[];
+  whenOptions: readonly string[];
   perPageOptions: readonly string[];
-  current: { category?: string; venue?: string; q?: string; perPage: string };
+  current: { category?: string; venue?: string; q?: string; when?: string; perPage: string };
 }
 
 const SEARCH_DELAY_MS = 1000;
@@ -30,6 +32,7 @@ function fromProps(current: Props["current"]): FilterValues {
     q: current.q ?? "",
     category: current.category ?? "",
     venue: current.venue ?? "",
+    when: current.when ?? "",
     perPage: current.perPage,
   };
 }
@@ -42,7 +45,7 @@ function XIcon({ className }: { className: string }) {
   );
 }
 
-export function EventFilters({ venues, categories, perPageOptions, current }: Props) {
+export function EventFilters({ venues, categories, whenOptions, perPageOptions, current }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [values, setValues] = useState(() => fromProps(current));
@@ -73,7 +76,7 @@ export function EventFilters({ venues, categories, perPageOptions, current }: Pr
     timer.current = setTimeout(() => apply(next), SEARCH_DELAY_MS);
   }
 
-  // one handler for the 3 dropdowns: the <select>'s data-filter attribute says which value it changes
+  // one handler for the 4 dropdowns: the <select>'s data-filter attribute says which value it changes
   function onSelectChange(e: React.ChangeEvent<HTMLSelectElement>) {
     apply({ ...values, [e.target.dataset.filter as keyof FilterValues]: e.target.value });
   }
@@ -129,6 +132,15 @@ export function EventFilters({ venues, categories, perPageOptions, current }: Pr
         {venues.map((v) => (
           <option key={v.code} value={v.code}>
             {v.name}
+          </option>
+        ))}
+      </select>
+      {/* task 00021: all time / this week / this month */}
+      <select data-filter="when" value={values.when} onChange={onSelectChange} aria-label={t("filters.when")} className={field}>
+        <option value="">{t("filters.allTime")}</option>
+        {whenOptions.map((w) => (
+          <option key={w} value={w}>
+            {t(`filters.when_${w}`)}
           </option>
         ))}
       </select>

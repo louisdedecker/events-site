@@ -51,6 +51,7 @@ these actions are stored in the DB
 |---|---|---|
 | list of events + filters (venue, category, search) | done ✅ | 00011 |
 | results per page | done ✅ | 00012 |
+| date filter: all time / this week / this month (after the venues) | done ✅ | 00021 |
 | event detail overlay | done ✅ | 00014 |
 | detail: header title / date / type – location, image opens the source page | done ✅ | 00020 |
 | YouTube play button on concerts | done ✅ | – |

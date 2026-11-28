@@ -102,3 +102,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 00:45 · Task 00020: website - detail header order and clickable image · [00020 - website - detail header order and clickable image.md](00020%20-%20website%20-%20detail%20header%20order%20and%20clickable%20image.md)
 - 2026-11-29 01:00 · Website - remove the "Events" page title
   Removed the `<h1>` from `/[locale]/events` (the top bar names the site); the browser tab title stays.
+- 2026-11-29 01:10 · Task 00021: website - date filter this week this month · [00021 - website - date filter this week this month.md](00021%20-%20website%20-%20date%20filter%20this%20week%20this%20month.md)

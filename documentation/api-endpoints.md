@@ -50,7 +50,7 @@ curl -i http://localhost:3000/api/health
 ## `GET /api/events`
 
 - route file: `src/app/api/events/route.ts` (logic in `src/lib/events/get-events.ts`, task 00006; `category` / `q`
-  filters in `src/lib/events/filter-events.ts`, task 00011, shared with the `/events` page)
+  filters in `src/lib/events/filter-events.ts`, task 00011, `when` in `src/lib/events/date-range.ts`, task 00021, shared with the `/events` page)
 - returns the **current** events from PostgreSQL: the events seen by the latest import of their venue. Events that
   left the venue's site stay in the database but aren't returned.
 - same JSON shape as the n8n endpoint `GET /webhook/scraper/events`: a **bare array** of `Event`
@@ -66,6 +66,7 @@ curl -i http://localhost:3000/api/health
 | `language`  | string | no       | `en`       | 2-letter code (`en`, `fr`, `nl`). Anything else → `en`. Alias: `languages` (like the n8n endpoint)              |
 | `category`  | string | no       | all        | `concert`, `movie`, `theatre`, `comedy`, `dance`, `exhibition`, `festival`, `workshop`, `other` (case-insensitive). Unknown value → ignored (all categories) |
 | `q`         | string | no       | no search  | free text, trimmed, max 100 characters. **Every** word must appear (any order) in title, subtitle, description or tags of the returned translation. Ignores case and accents (`theatre` finds `Théâtre`) |
+| `when`      | string | no       | all time   | `week` = today → Sunday, `month` = today → last day of the month (today in Belgium, `Europe/Brussels`). An event matches when one of its sessions falls in that period; a session with an `end` (exhibition) matches while it runs. Anything else → ignored (all time). Task 00021 |
 
 Language fallback, **per event**: the requested language first, then `en` → `fr` → `nl`. Example: `language=fr` uses
 the French text when the event has one, otherwise English, otherwise Dutch. Only title, subtitle, description, url
@@ -110,6 +111,9 @@ curl "http://localhost:3000/api/events?venue=ab&language=fr"
 
 # only concerts with "jazz" in the text
 curl "http://localhost:3000/api/events?category=concert&q=jazz"
+
+# concerts this week
+curl "http://localhost:3000/api/events?category=concert&when=week"
 
 # pretty-print and count (needs jq)
 curl -s "http://localhost:3000/api/events?venue=botanique" | jq length

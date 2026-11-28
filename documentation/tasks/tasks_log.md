@@ -70,3 +70,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   rsync ubuntu@<vps-host>:/opt/data/shared/ into ./data/shared (gitignored); host can be overridden with VPS_HOST.
 - 2026-11-28 11:15 · Gitignore vps-download-shared-json.sh
   Added /vps-download-shared-json.sh (renamed from download-shared.sh) to .gitignore and untracked it (git rm --cached); the file stays on disk.
+- 2026-11-28 11:00 · Add API endpoint documentation rule to CLAUDE.md
+  Every new or changed API endpoint must be documented in documentation/api-endpoints.md (path, params, response, curl example).

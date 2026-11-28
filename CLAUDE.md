@@ -43,6 +43,16 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
   - `schema.md`: table structure (deliverable of task 00004)
   - any new database-related reference doc goes in this folder and gets a line in its `README.md`
   - when the database changes (setup, ports, names, tables), update these documents in the same task
+- `documentation/api-endpoints.md`: reference of every API endpoint, describing them **as they are now**
+  - every time Claude Code creates or changes an API endpoint, it documents it in this file **in the same task**
+  - per endpoint:
+    - method + path (e.g. `GET /api/events`) and the route file (`src/app/api/.../route.ts`)
+    - short description of what it does
+    - auth (none, or `Authorization: Bearer …` with the env variable it checks)
+    - params: query / path / body parameters, with type, required or optional, default and allowed values
+    - response: status codes and the JSON shape (with a short example)
+    - a `curl` example, for dev (`http://localhost:3000`) and, when relevant, with the auth header
+  - when an endpoint is removed, remove it from this file too
 
 # About this project
 

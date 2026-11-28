@@ -94,3 +94,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Moved "# ABOUT THIS PROJECT" to the top of CLAUDE.md and wrote every level-1 heading in capitals.
 - 2026-11-28 23:59 · Task 00015: website - compact filters and info button · [00015 - website - compact filters and info button.md](00015%20-%20website%20-%20compact%20filters%20and%20info%20button.md)
 - 2026-11-29 00:30 · Task 00016: website - live filters and card buttons · [00016 - website - live filters and card buttons.md](00016%20-%20website%20-%20live%20filters%20and%20card%20buttons.md)
+- 2026-11-29 00:15 · Task 00017: website - fix 404 instead of the detail overlay · [00017 - website - fix 404 instead of the detail overlay.md](00017%20-%20website%20-%20fix%20404%20instead%20of%20the%20detail%20overlay.md)

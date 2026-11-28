@@ -12,11 +12,20 @@ export async function detailParams(params: Promise<{ id: string }>, searchParams
   return { id: decodeId(id), language: parseLanguage(query) };
 }
 
-/** "ab%3A123" → "ab:123". Safe on an already-decoded id; a malformed escape ("%zz") is kept as it is. */
+/**
+ * "ab%3A123" → "ab:123". Safe on an already-decoded id; a malformed escape ("%zz") is kept as it is.
+ *
+ * Also drops leading "(.)" (task 00017). Next.js 16.4 dev bug: each time `npm run dev` re-scans src/app after a file
+ * change, it adds the interception rewrite /events/:id → /events/(.):id once more instead of replacing it. With two
+ * copies the overlay is requested as /events/(.)(.)<id>, our page receives id "(.)<id>" and getEvent() finds nothing
+ * → 404. No event id starts with "(.)", so removing it is safe. Production builds have one copy (not affected).
+ */
 export function decodeId(id: string): string {
+  let decoded = id;
   try {
-    return decodeURIComponent(id);
+    decoded = decodeURIComponent(id);
   } catch {
-    return id;
+    // malformed escape: keep it as it is
   }
+  return decoded.replace(/^(?:\(\.\))+/, "");
 }

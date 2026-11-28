@@ -63,3 +63,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Migration 0001 changes the column type; the import drops unknown venue categories (knownCategories) instead of failing. Docs and tests updated.
 - 2026-11-28 10:50 · Document how to apply migrations (documentation/database/migrations.md)
   New reference page (dev / test / prod, how Drizzle tracks applied migrations, workflow, troubleshooting); fixed stale migration notes in local-database.md, README and schema.md.
+- 2026-11-28 10:55 · Note in migrations.md: the success line is hidden in IDE run windows
+  drizzle-kit overwrites its spinner with terminal codes the IDE console doesn't render; trust the exit code instead.

@@ -101,6 +101,7 @@ the enum doesn't know: then fix the data first, in the same migration.
 | `Missing environment variable DATABASE_URL` | no `.env.local`: copy `.env.example` |
 | `ECONNREFUSED 127.0.0.1:5434` | database container not running: `npm run db:up` |
 | `invalid input value for enum …` while migrating | existing rows hold a value the new type refuses: fix the data (in the migration) first |
+| no `[✓] migrations applied successfully!` line (IDE run window) | drizzle-kit draws a spinner and overwrites it with terminal codes the IDE console doesn't render. Trust the exit code (`0` = OK, an error is printed and the code is `1` on failure), or run it in a real terminal, or check `drizzle.__drizzle_migrations` |
 | dev database in a weird state | it only holds test data: reset it (`local-database.md` §5) and migrate again |
 
 More background (why migrations, dev → prod flow): task 00003, "How a database change goes from dev to prod".

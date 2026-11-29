@@ -232,6 +232,37 @@ Tab **Environment Variables** (production values, never in git):
 | `EVENTS_FETCH_TOKEN` | new: `openssl rand -hex 32` (keep a copy in your password manager, n8n needs it) | no |
 | `EVENTS_DATA_DIR` | `/data/shared` | no |
 
+#### How to create `EVENTS_FETCH_TOKEN`
+
+**New** means you generate a fresh value for production and don't reuse the one in your `.env.local`. Dev and prod
+never share a secret, so a leaked `.env.local` doesn't put production at risk.
+
+On your Mac:
+```bash
+openssl rand -hex 32
+# → 9f3c1a7e5b…  (64 characters)
+```
+- `rand 32`: 32 random bytes (256 bits) from a cryptographically secure source, which is impossible to guess
+  (task 005 requires at least 32 bytes)
+- `-hex`: written as hexadecimal (0–9, a–f), 2 characters per byte, so **64 characters**. There are no spaces, quotes
+  or `/`, so you can paste it safely into an env variable or an HTTP header
+
+**Keep a copy in your password manager**, because the same value has to go in two places:
+
+| Where | Why |
+|---|---|
+| Coolify → `bel-events-app` → env variable `EVENTS_FETCH_TOKEN` | the app compares incoming requests with it |
+| n8n → the workflow that calls `POST /api/events/fetch` | n8n sends it as `Authorization: Bearer <token>` |
+
+```
+n8n ──POST /api/events/fetch──▶ bel-events-app
+     Authorization: Bearer 9f3c…   compares with process.env.EVENTS_FETCH_TOKEN
+                                   match → import · no match → 401
+```
+
+If you lose it, generate a new one and update **both** places. Until you do, n8n's imports fail with
+`401 Unauthorized`.
+
 ### D5. Storage: the scraped files
 
 Tab **Persistent Storage → + Add → Directory Mount**:

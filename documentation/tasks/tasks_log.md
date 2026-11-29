@@ -117,3 +117,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 01:05 · Task 009: list the npm scripts the CI workflow runs · [009 - 🔲 - REST API - CI CD github actions to coolify.md](009%20-%20🔲%20-%20REST%20API%20-%20CI%20CD%20github%20actions%20to%20coolify.md)
 - 2026-11-29 00:57 · Plan task 008: deploy on Coolify at bel-events.supertoaster.be · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-29 01:15 · Create task 023: implement tests · [023 - 🔲 - tests - implement tests.md](023%20-%20🔲%20-%20tests%20-%20implement%20tests.md)
+- 2026-11-29 01:01 · Require a "# Status" section at the end of every spec file
+  Added the rule (emoji status per item, task number) to "## Parts and specs" in CLAUDE.md.

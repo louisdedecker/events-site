@@ -14,6 +14,15 @@ What each part must do is in `documentation/specs/` (the product requirements; r
 
 When a decision changes what a part must do, update its spec file in the same task.
 
+Every spec file ends with a `# Status` section that lists its items (features, endpoints, decisions…) with an emoji
+status (✅ done, 🔲 to do) and, when there is one, the task number:
+```
+# Status
+- list of events + filters · done ✅ · task 011
+- authentication · analysed, not built 🔲 · task 013
+```
+When an item's status changes, update this section in the same task.
+
 # FOREWORD
 The purpose of this project is for me to learn and observe what you do 
 I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a document inside ./documentation/tasks in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process

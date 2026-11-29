@@ -54,7 +54,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 09:59 · Execute task 004: database schema (5 tables, first migration, documentation/database/schema.md) · [004 - ✅ - REST API - database schema.md](004%20-%20✅%20-%20REST%20API%20-%20database%20schema.md)
 - 2026-11-28 10:04 · Execute task 005: POST /api/events/fetch (import JSON files into PostgreSQL, tests on a separate test database) · [005 - ✅ - REST API - POST events fetch import.md](005%20-%20✅%20-%20REST%20API%20-%20POST%20events%20fetch%20import.md)
   Also fixed: db pool crashed the app when an idle connection died (missing "error" listener).
-- 2026-11-28 10:05 · Execute task 006: GET /api/events (reads PostgreSQL, language fallback per event, current events only) · [006 - 🔲 - REST API - GET events endpoint.md](006%20-%20🔲%20-%20REST%20API%20-%20GET%20events%20endpoint.md)
+- 2026-11-28 10:05 · Execute task 006: GET /api/events (reads PostgreSQL, language fallback per event, current events only) · [006 - ✅ - REST API - GET events endpoint.md](006%20-%20✅%20-%20REST%20API%20-%20GET%20events%20endpoint.md)
 - 2026-11-28 10:06 · Document EVENTS_DATA_DIR (where the import reads the JSON files, locally and on the server) in task 005 · [005 - ✅ - REST API - POST events fetch import.md](005%20-%20✅%20-%20REST%20API%20-%20POST%20events%20fetch%20import.md)
 - 2026-11-28 10:21 · Rename task 007 (abuse protection) to LATER and update references · [LATER - abuse protection.md](LATER%20-%20abuse%20protection.md)
 - 2026-11-28 10:27 · Document Drizzle Studio in local-database.md
@@ -119,3 +119,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 01:15 · Create task 023: implement tests · [023 - 🔲 - tests - implement tests.md](023%20-%20🔲%20-%20tests%20-%20implement%20tests.md)
 - 2026-11-29 01:01 · Require a "# Status" section at the end of every spec file
   Added the rule (emoji status per item, task number) to "## Parts and specs" in CLAUDE.md.
+- 2026-11-29 01:20 · Tick task 006: same events as the n8n endpoint · [006 - ✅ - REST API - GET events endpoint.md](006%20-%20✅%20-%20REST%20API%20-%20GET%20events%20endpoint.md)

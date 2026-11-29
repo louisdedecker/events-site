@@ -3,7 +3,7 @@
 > **Rewritten on 2026-11-28 (the API reads the database, see `CLAUDE.md`):** this endpoint reads **PostgreSQL**, not the JSON files. Do it **after**
 > task 005: the tables must have been filled by at least one import.
 
-> **Status: done on 2026-11-28** (except the comparison with the n8n endpoint, which needs real scraped files).
+> **Status: done on 2026-11-28**; the comparison with the n8n endpoint was ticked on 2026-11-29.
 > Code: `src/lib/events/*` (`query.ts`, `to-api-event.ts`, `get-events.ts`, `params.ts`), `src/app/api/events/route.ts`.
 > Differences from the samples below, found while implementing:
 >
@@ -299,7 +299,7 @@ need the same filters, they call `getEvents()` directly (no HTTP round trip).
 
 ## Done when
 
-- [ ] Same events as the n8n endpoint for the same `venue` / `language` (compare with `curl … | jq length` and
+- [x] Same events as the n8n endpoint for the same `venue` / `language` (compare with `curl … | jq length` and
       `jq '.[0]'`)
 - [x] An event missing in the requested language falls back to `en` / `fr` / `nl`
 - [x] Events no longer in the latest scrape aren't returned

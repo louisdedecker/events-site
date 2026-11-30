@@ -29,6 +29,10 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 
 ## Authentication
 - have an authenticate button in top bar on the right
+  - (task 013) order `[EN ▾] [Log in]`: Log in on the far right; once logged in it becomes **"Profile"**
+  - (task 013) pages: `/[locale]/login` (e-mail field, separate page, no modal), `/[locale]/login/verify` (the
+    mail link's "Log in" button), `/[locale]/profile` (the user's e-mail + "Log out")
+  - (task 013) after logging in, the user lands back where they were (filters and page included)
 - login process: see task 00013 (analysis done: passwordless e-mail login with a **magic link**, Better Auth;
   a 6-digit code can be added later, needed before the mobile app)
 

@@ -67,7 +67,7 @@ This task only covers **logging in and out**. The like / dislike / attend button
   </div>
   ```
 
-## Open questions 🔲
+## Decisions on the layout ✅ (2026-11-30)
 1. ~~**Order in the right container:** `[EN] [Log in]` or `[Log in] [EN]`?~~ → decided (2026-11-30): `[EN ▾] [Log in]`,
    Log in last (far right, the usual place) ✅
 2. ~~**Logged in, on mobile:** the bar is 56 px high, a full e-mail + "Log out" + language doesn't fit on a phone.~~
@@ -96,8 +96,10 @@ This task only covers **logging in and out**. The like / dislike / attend button
    ```
 4. ~~**Separate page or modal?**~~ → decided (2026-11-30): a **separate page** (`/[locale]/login`), no modal over the
    list (simpler: one page, no intercepting route like the event details) ✅
-5. **After logging in:** back to the page the user was on (filters included), or always `/events`? Proposal: back to
-   where they were. 🔲
+5. ~~**After logging in:** back to the page the user was on, or always `/events`?~~ → decided (2026-11-30): **back
+   where they were**, filters and page included. The "Log in" button passes the current URL to `/[locale]/login`
+   (e.g. `?redirect=/en/events?venue=ab&page=3`), it travels in the mail link as Better Auth's `callbackURL`; only
+   paths on our own site are accepted (starting with `/`, not `//`), so the link can't send anyone to another site ✅
 
 ---
 
@@ -335,8 +337,10 @@ Extra protections to check / configure:
 1. Mailpit in `docker-compose.yml` + `src/lib/mail.ts` (`sendLoginMail`, SMTP via `nodemailer`; dev → Mailpit)
 2. install Better Auth, config, generate the Drizzle schema for its tables (renamed), migration
 3. `src/app/api/auth/[...all]/route.ts`
-4. `/login` page: e-mail field → "check your mail" + code field; the link's confirm page
-5. header on the website: "Log in" or "you@mail.be · Log out"
+4. `/[locale]/login` page: e-mail field → "check your mail" (the code field comes later); `/[locale]/login/verify`:
+   the link's confirm page with the "Log in" button; after login, back to the `redirect` URL
+5. header on the website: `[EN ▾] [Log in]`, or `[EN ▾] [Profile]` once logged in (own component in `<Suspense>`);
+   `/[locale]/profile` page: e-mail + "Log out"
 6. env variables in `.env.example` + Coolify: `BETTER_AUTH_SECRET` (`openssl rand -hex 32`), `BETTER_AUTH_URL`,
    `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`
 7. tests: mail content (link + code), login page states; manual test of the full flow with Mailpit

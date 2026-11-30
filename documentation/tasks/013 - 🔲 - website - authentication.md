@@ -1,7 +1,7 @@
 # 013 - 🔲 - website - authentication
 
-Status: **planned, not started**. Part A (analysis) is done; the open decisions at the bottom must be answered
-before part B starts.
+Status: **planned, not started**. Part A (analysis) is done ✅; all decisions are made (see "# Decisions") ✅;
+part B (implementation) is next 🔲.
 
 ## Why
 `documentation/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
@@ -40,6 +40,9 @@ This task only covers **logging in and out**. The like / dislike / attend button
     - easy to change once the final project domain exists (`LATER - project name.md`)
   - to do at deploy (step 9): Resend account, add the sending domain, SPF + DKIM (+ DMARC) DNS records, `SMTP_*`
     variables in Coolify
+- **Session length: 30 days** (2026-11-30), stored in the database (`auth_sessions`)
+- **Google login: later** (2026-11-30), with Sign in with Apple once there's an iOS app → `LATER - google login.md`
+- **Mobile app: later** (2026-11-30) → `LATER - mobile app.md` (adds the 6-digit code first)
 
 ---
 
@@ -297,10 +300,9 @@ Extra protections to check / configure:
 
 ## Open decisions for you
 1. ~~**Method:** e-mail link + code, or link only?~~ → decided: magic link only, see "# Decisions" ✅
-2. **Library:** Better Auth (recommended: also covers the mobile app), hand-made to learn (more code, more risk,
-   redo for mobile), or a hosted service (easiest mobile SDKs, but users outside our DB + cost)?
+2. ~~**Library:** Better Auth, hand-made, or a hosted service?~~ → decided: Better Auth ✅
 3. ~~**Mail service:** Brevo, Resend, or the SMTP of your current mail host?~~ → decided: Resend ✅
    Sender: `login@mail.supertoaster.be` ✅
-4. **Session length:** 30 days (recommended for a "browse events" site), or shorter?
-5. **Google login:** add a `LATER - google login.md` task now?
-6. **Mobile app:** add a `LATER - mobile app.md` task now (Expo, auth with tokens, Universal Links)?
+4. ~~**Session length:** 30 days, or shorter?~~ → decided: 30 days ✅
+5. ~~**Google login:** add a `LATER - google login.md` task now?~~ → yes, later stage ✅
+6. ~~**Mobile app:** add a `LATER - mobile app.md` task now?~~ → yes, later stage ✅

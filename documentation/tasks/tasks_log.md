@@ -136,3 +136,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 12:40 · Task 013: decision, start with magic link only · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-11-30 12:55 · Task 013: e-mail providers compared, decision Resend · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-11-30 13:05 · Task 013: decision, send from login@mail.supertoaster.be · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 13:15 · Task 013: decisions 30-day sessions, Google login and mobile app later · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)

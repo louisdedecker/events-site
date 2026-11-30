@@ -77,10 +77,14 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 
 read documentation /Users/louisdedecker/Documents/development/projects/20260611 scraper - events - api/documentation/events-documentation
 
-## commit after each task
-- when a task I asked for is finished (and its `tasks_log.md` entry is written), Claude Code **commits** it
-- commit message = the task title, the same text as in the log entry (e.g. `Execute task 003 part C: Drizzle connected`)
-- one commit per task, with only that task's changes (`git add` the task's files, not unrelated work in progress)
+## commit after a series of decisions / tasks
+- Claude Code **commits** when a series of decisions or task updates is finished (and its `tasks_log.md` entry is
+  written), **not** after every single question answered or small edit
+  - e.g. a round of open questions answered and written into the task document = one commit, not one per answer
+  - a task I asked to execute = one commit when it is finished
+- commit message = the title of that series, the same text as in the log entry
+  (e.g. `Execute task 003 part C: Drizzle connected`, `Task 024: MCP decisions (…)`)
+- one commit per series, with only its changes (`git add` those files, not unrelated work in progress)
 - commit on the current branch; **don't push** unless I ask
 - never commit secrets: `.env.local` and other `.env*` files stay ignored (only `.env.example` is committed)
 

@@ -21,6 +21,13 @@ This task only covers **logging in and out**. The like / dislike / attend button
   - known limits of link only: the user is logged in on the device where the mail is opened, and a mail scanner
     could use up the link (mitigated by the "Log in" button on the confirm page, see part B)
   - wherever part B below mentions the code / `emailOTP`, that part is postponed
+- **Mail service (prod): Resend** (2026-11-30), free tier 3 000 mails/month, max 100/day (see "E-mail sending")
+  - sent through Resend's **SMTP** with `nodemailer`, so the provider stays swappable via env variables
+  - dev keeps using **Mailpit** (no real mails)
+  - trade-off accepted: US company, so the e-mail addresses we send to pass through the US (mention it in the
+    privacy policy later)
+  - to do at deploy (step 9): Resend account, add the sending domain, SPF + DKIM (+ DMARC) DNS records, `SMTP_*`
+    variables in Coolify
 
 ---
 
@@ -85,12 +92,31 @@ code. (Exact API names: check the Better Auth docs when we start part B; the lib
 ### E-mail sending
 We need a service that sends the mails (sending directly from the VPS ends up in spam).
 
-| Service | Free tier | Note |
-|---|---|---|
-| **Brevo** (ex-Sendinblue) | 300 mails/day | French company, data in the EU (GDPR, users are in Belgium) |
-| Resend | 3 000/month, 100/day | very simple API, US company |
-| Postmark | 100/month | best deliverability, paid after that |
-| SMTP of the existing mail host | depends | fine to start, often low limits |
+Free tiers as found on 2026-11-30 (from 2026 comparison articles, not the official pricing pages: check before
+relying on them):
+
+| Service | Free tier | Company / data | Note |
+|---|---|---|---|
+| Brevo (ex-Sendinblue) | 300 mails/day (~9 000/month), no end date | France (EU) | simple SMTP, biggest daily limit |
+| Mailjet | 6 000/month, max 200/day | France (EU), owned by Sinch | biggest monthly allowance |
+| Mailtrap | 4 000/month, max 150/day | EU-based company | also known for its mail-testing tools |
+| **Resend** ✅ chosen | 3 000/month, max 100/day, 3 domains | US | simplest API, very popular with Next.js; SMTP available too |
+| SMTP2GO | 1 000/month, max 200/day | New Zealand | reliable, small allowance |
+| Postmark | 100/month | US | best deliverability, free tier only good for testing |
+| SMTP of the existing mail host | depends | – | fine to start, often low limits |
+
+How many mails we need: **one per login**. With long sessions, even a few hundred active users send a handful
+of mails a day: every free tier above is enough for a long time.
+
+We send through **SMTP** (`nodemailer`), so switching provider later = changing the `SMTP_*` env variables in
+Coolify, no code change.
+
+Sources: [unspam.email](https://unspam.email/articles/transactional-email-services),
+[Meta Box](https://metabox.io/free-transactional-email-services/),
+[Sequenzy](https://www.sequenzy.com/blog/best-free-email-apis),
+[SuprSend](https://www.suprsend.com/post/best-transactional-email-services),
+[Lettr](https://lettr.com/blog/best-transactional-email-services/),
+[Brevo blog](https://www.brevo.com/blog/best-transactional-email-api/)
 
 Whatever we pick: a domain with **SPF + DKIM** DNS records (the provider shows which ones to add), otherwise
 mails land in spam.
@@ -261,8 +287,8 @@ Extra protections to check / configure:
 1. ~~**Method:** e-mail link + code, or link only?~~ → decided: magic link only, see "# Decisions" ✅
 2. **Library:** Better Auth (recommended: also covers the mobile app), hand-made to learn (more code, more risk,
    redo for mobile), or a hosted service (easiest mobile SDKs, but users outside our DB + cost)?
-3. **Mail service:** Brevo (EU), Resend, or the SMTP of your current mail host? Which domain sends the mails
-   (the final project name is still open, see `LATER - project name.md`)?
+3. ~~**Mail service:** Brevo, Resend, or the SMTP of your current mail host?~~ → decided: Resend ✅
+   Still open: which domain sends the mails (the final project name is still open, see `LATER - project name.md`)?
 4. **Session length:** 30 days (recommended for a "browse events" site), or shorter?
 5. **Google login:** add a `LATER - google login.md` task now?
 6. **Mobile app:** add a `LATER - mobile app.md` task now (Expo, auth with tokens, Universal Links)?

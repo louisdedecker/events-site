@@ -134,3 +134,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 12:10 · Task 010: Drizzle Studio on the prod database through the SSH tunnel · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
 - 2026-11-30 12:25 · Task 010: Drizzle Studio on prod, easy way and better way · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
 - 2026-11-30 12:40 · Task 013: decision, start with magic link only · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 12:55 · Task 013: e-mail providers compared, decision Resend · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)

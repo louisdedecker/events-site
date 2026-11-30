@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCategory, parseLanguage, parseSearch, parseWhen, sanitize } from "./params";
+import { parseCategory, parseDate, parseLanguage, parseSearch, parseWhen, sanitize } from "./params";
 
 describe("sanitize", () => {
   it("lowercases and keeps only [a-z0-9-]", () => {
@@ -72,5 +72,22 @@ describe("parseWhen (task 021)", () => {
   it("anything else → undefined (all time)", () => {
     expect(when("")).toBeUndefined();
     expect(when("when=year")).toBeUndefined();
+  });
+});
+
+describe("parseDate", () => {
+  const date = (qs: string) => parseDate(new URLSearchParams(qs), "from");
+
+  it("accepts a real YYYY-MM-DD day", () => {
+    expect(date("from=2026-12-24")).toBe("2026-12-24");
+    expect(date("from=2028-02-29")).toBe("2028-02-29");
+  });
+
+  it("ignores other formats and days that don't exist", () => {
+    expect(date("")).toBeUndefined();
+    expect(date("from=24-12-2026")).toBeUndefined();
+    expect(date("from=2026-12-24T20:00")).toBeUndefined();
+    expect(date("from=2026-02-30")).toBeUndefined();
+    expect(date("from=2026-13-01")).toBeUndefined();
   });
 });

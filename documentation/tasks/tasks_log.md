@@ -150,3 +150,6 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Added to CLAUDE.md "## task documents": ask open questions at task creation, store answers as decisions,
   delete replaced assumptions (no strikethrough).
 - 2026-11-30 21:00 · Task 013: remove old assumptions and struck-through questions · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 21:07 · GET /api/events: add from / to date filter
+  New query params `from` / `to` (`YYYY-MM-DD`, both included, invalid → ignored, replace `when`); tests and
+  `api-endpoints.md` / `api-specs.md` updated.

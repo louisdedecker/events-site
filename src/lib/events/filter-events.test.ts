@@ -86,3 +86,28 @@ describe("filterEvents with upcoming (task 022)", () => {
     expect(ids(filterEvents(dated, { upcoming: true, today: "2026-11-29" }))).toEqual(["today", "expo"]);
   });
 });
+
+describe("filterEvents with from / to", () => {
+  const dated = [
+    make("nov", "concert", "November", { sessions: [{ start: "2026-11-29", date: "2026-11-29", status: "available" }] }),
+    make("dec", "concert", "December", { sessions: [{ start: "2026-12-15", date: "2026-12-15", status: "available" }] }),
+    make("expo", "exhibition", "Long run", {
+      sessions: [{ start: "2026-10-01", end: "2027-01-10", date: "2026-10-01", status: "available" }],
+    }),
+  ];
+
+  it("keeps sessions between from and to, both included; running exhibitions match", () => {
+    expect(ids(filterEvents(dated, { from: "2026-12-01", to: "2026-12-15" }))).toEqual(["dec", "expo"]);
+    expect(ids(filterEvents(dated, { from: "2026-11-29", to: "2026-11-29" }))).toEqual(["nov", "expo"]);
+  });
+
+  it("one side only = open on the other side", () => {
+    expect(ids(filterEvents(dated, { from: "2026-12-01" }))).toEqual(["dec", "expo"]);
+    expect(ids(filterEvents(dated, { to: "2026-11-30" }))).toEqual(["nov", "expo"]);
+  });
+
+  it("replaces when; from after to gives nothing", () => {
+    expect(ids(filterEvents(dated, { when: "week", today: "2026-11-25", from: "2026-12-15" }))).toEqual(["dec", "expo"]);
+    expect(ids(filterEvents(dated, { from: "2026-12-31", to: "2026-12-01" }))).toEqual([]);
+  });
+});

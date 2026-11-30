@@ -27,6 +27,8 @@ endpoint lives in `documentation/api-endpoints.md`.
   - `venue`
   - `language`, with a fallback **en → fr → nl** per event
   - (added in task 011) `category`, `q` (free-text search)
+  - (added in task 021) `when` (`today` / `week` / `month`)
+  - (added 2026-11-30) `from` / `to`: a date range, `YYYY-MM-DD`, both days included; they replace `when`
 - reads **PostgreSQL**, never the JSON files (D5)
 - returns the same JSON shape as the n8n endpoint `GET /webhook/scraper/events` (bare array of `Event`)
 - abuse protection (D6): Traefik rate limit + in-app limiter (JSON `429`) + `Cache-Control`

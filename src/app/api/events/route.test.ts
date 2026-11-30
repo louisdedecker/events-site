@@ -43,4 +43,9 @@ describe("GET /api/events", () => {
     const body = await (await get("?q=JAZZ")).json();
     expect(body.map((e: { title: string }) => e.title)).toEqual(["Jazz Night"]);
   });
+
+  it("?from= / ?to= filter on the days, invalid dates are ignored", async () => {
+    expect(await (await get("?from=2999-01-01&to=2999-01-31")).json()).toEqual([]);
+    expect(await (await get("?from=2999-02-30&to=nope")).json()).toHaveLength(4);
+  });
 });

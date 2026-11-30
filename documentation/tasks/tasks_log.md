@@ -159,3 +159,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 23:05 · Task 024: MCP decisions (open server, hosts, no past events, 10/50 results, language, Connect your AI page, Node 22.23) · [024 - 🔲 - MCP - introduction and plan.md](024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
 - 2026-11-30 22:56 · Update CLAUDE.md: commit after a series of decisions / tasks
   Commit rule changed: one commit per finished series of decisions or task updates, not after every question.
+- 2026-11-30 22:59 · Add the login / mail prod values to .env.prod
+  New BETTER_AUTH_SECRET, Resend SMTP settings, prod URL in the git-ignored .env.prod; the Resend API key is still a placeholder.

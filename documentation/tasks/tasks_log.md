@@ -146,3 +146,6 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 20:55 · Task 013: decision, login page URLs · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-11-30 20:56 · Task 013: decision, login on a separate page · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-11-30 20:57 · Task 013: decision, back to the same page after login · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:59 · Add rule: ask questions when a task is created, remove assumptions once decided
+  Added to CLAUDE.md "## task documents": ask open questions at task creation, store answers as decisions,
+  delete replaced assumptions (no strikethrough).

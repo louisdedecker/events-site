@@ -163,3 +163,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   New BETTER_AUTH_SECRET, Resend SMTP settings, prod URL in the git-ignored .env.prod; the Resend API key is still a placeholder.
 - 2026-11-30 23:02 · Add DEV_LOGIN_EMAIL: pre-filled e-mail on the login form in dev
   Server-only env variable (env.ts, ignored unless APP_ENV=development), passed by the login page to the form as a prop.
+- 2026-11-30 23:04 · Fix "Invalid origin" when logging in from the phone (dev)
+  Better Auth trustedOrigins accepts the Mac's LAN address in dev; the list moved to src/lib/dev-hosts.ts (also used by next.config.ts).

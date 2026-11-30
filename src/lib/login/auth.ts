@@ -7,6 +7,7 @@ import { magicLink } from "better-auth/plugins";
 import { getDb } from "@/db";
 import { authAccounts, authSessions, authVerifications, users } from "@/db/schema";
 import { routing, type Locale } from "@/i18n/routing";
+import { DEV_LAN_HOSTS, DEV_PORT } from "@/lib/dev-hosts";
 import { env } from "@/lib/env";
 import { sendLoginMail, verifyPageUrl } from "@/lib/login/mail";
 import { safeRedirect } from "@/lib/login/redirect";
@@ -19,6 +20,10 @@ function createAuth() {
     secret: env.betterAuthSecret,
     baseURL: env.betterAuthUrl,
     basePath: "/api/auth", // every Better Auth URL: /api/auth/… (src/app/api/auth/[...all]/route.ts)
+    // Better Auth refuses a POST whose Origin isn't baseURL ("Invalid origin", 403: CSRF protection). In dev, also
+    // accept the Mac's LAN address, to log in from a phone. Prod: only baseURL.
+    trustedOrigins:
+      env.appEnv === "development" ? DEV_LAN_HOSTS.map((host) => `http://${host}:${DEV_PORT}`) : [],
     database: drizzleAdapter(getDb(), {
       provider: "pg",
       // Better Auth's names → our tables (see src/db/schema.ts for why they're renamed)

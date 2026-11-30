@@ -68,8 +68,8 @@ This task only covers **logging in and out**. The like / dislike / attend button
   ```
 
 ## Open questions 🔲
-1. **Order in the right container:** `[EN] [Log in]` or `[Log in] [EN]`? Proposal: Log in last (far right, the usual
-   place). 🔲
+1. ~~**Order in the right container:** `[EN] [Log in]` or `[Log in] [EN]`?~~ → decided (2026-11-30): `[EN ▾] [Log in]`,
+   Log in last (far right, the usual place) ✅
 2. **Logged in, on mobile:** the bar is 56 px high, a full e-mail + "Log out" + language doesn't fit on a phone.
    (a) account icon / first letter of the e-mail, opening a menu with the e-mail + "Log out" (proposal), or
    (b) "Log out" only on mobile, e-mail + "Log out" on larger screens. 🔲

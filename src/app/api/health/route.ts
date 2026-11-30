@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { sql } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { env } from "@/lib/env";
 
 // GET /api/health: tells n8n / Coolify / you that the app is up AND can reach the database.
@@ -15,7 +15,7 @@ export async function GET() {
   try {
     // The smallest possible query: proves the connection, the user and the password work.
     // Drizzle's node-postgres driver returns timestamps as text ("2026-11-28 08:50:19.54+00"), not as Date.
-    const { rows } = await db.execute<{ now: string }>(sql`select now() as now`);
+    const { rows } = await getDb().execute<{ now: string }>(sql`select now() as now`);
     return Response.json({ ok: true, env: appEnv, time, db: { ok: true, time: rows[0].now } });
   } catch (error) {
     // 503 = "service unavailable": the app runs but can't do its job. Coolify's health check sees it.

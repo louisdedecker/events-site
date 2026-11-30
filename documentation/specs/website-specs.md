@@ -73,3 +73,4 @@ these actions are stored in the DB
 | like / dislike / will attend | not started 🔲 | after 00013 |
 | venue suggestion | not started 🔲 | – |
 | dark mode theme | brainstorm 🔲 | – |
+| production deploy at https://bel-events.supertoaster.be (Coolify, Dockerfile) | image ready ✅ · live in Coolify 🔲 | 008 |

@@ -5,7 +5,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // .next/standalone = server.js + only the node_modules it uses → small Docker image (task 008)
+  output: "standalone",
   cacheComponents: true,
   // `npm run dev` only serves its scripts to http://localhost. Opening the site via the Mac's LAN address (e.g. on a
   // phone) needs that address here, otherwise no JavaScript runs on the page (task 016). Dev only; restart

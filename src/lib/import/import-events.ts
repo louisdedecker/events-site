@@ -1,6 +1,6 @@
 // POST /api/events/fetch: reads every scrape file and upserts it into PostgreSQL, in ONE transaction (task 005).
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { events, eventTranslations, scrapeFiles, sessions, venues } from "@/db/schema";
 import { env } from "@/lib/env";
 import { FALLBACK_LANGUAGES } from "@/lib/languages";
@@ -41,7 +41,7 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
   let skippedEvents = 0;
 
   // Everything inside: BEGIN … COMMIT. If anything throws, Drizzle runs ROLLBACK and the database is unchanged.
-  await db.transaction(async (tx) => {
+  await getDb().transaction(async (tx) => {
     // Advisory lock: a lock on a number we choose, released automatically at the end of the transaction.
     // A second import started meanwhile (n8n + a manual call) gets `false` and stops right away.
     const lock = await tx.execute<{ ok: boolean }>(sql`select pg_try_advisory_xact_lock(${IMPORT_LOCK_ID}) as ok`);

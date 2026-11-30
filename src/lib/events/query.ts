@@ -1,6 +1,6 @@
 // The two SQL queries behind GET /api/events (task 006). The SQL they produce is explained in the task document.
 import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { events, eventTranslations, scrapeFiles, sessions } from "@/db/schema";
 import { languageOrder } from "@/lib/languages";
 
@@ -24,7 +24,7 @@ export async function queryEvents(opts: EventQueryOptions) {
   )`;
 
   // Query 1: one row per event (DISTINCT ON), with the best translation: the first in `order` that exists.
-  const rows = await db
+  const rows = await getDb()
     .selectDistinctOn([events.id], {
       event: events,
       text: {
@@ -49,7 +49,7 @@ export async function queryEvents(opts: EventQueryOptions) {
   // Query 2: the sessions of those events, in their original order.
   const ids = rows.map((r) => r.event.id);
   const sessionRows = ids.length
-    ? await db
+    ? await getDb()
         .select()
         .from(sessions)
         .where(inArray(sessions.eventId, ids))

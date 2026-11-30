@@ -169,7 +169,7 @@ jobs:
       - uses: actions/checkout@v5       # use the latest major versions when you write it
       - uses: actions/setup-node@v5
         with:
-          node-version: 24              # same as the Dockerfile (task 008); Map.groupBy needs 21+
+          node-version: 22              # same as the Dockerfile (task 008: node:22-alpine); Map.groupBy needs 21+
           cache: npm
 
       - run: npm ci                     # exact versions from package-lock.json

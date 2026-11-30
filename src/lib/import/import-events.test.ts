@@ -1,7 +1,7 @@
 // Integration tests: they use the real test database (bel_events_test, see .env.test and test/global-setup.ts).
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { countRows, resetDatabase } from "../../../test/db";
 import { IMPORT_LOCK_ID, importEvents, ImportRunningError } from "./import-events";
 
@@ -31,7 +31,7 @@ describe("importEvents (database)", () => {
       sessions: 5, // two-nights has 2 sessions, taken once (not once per language)
     });
     // venues.categories is an event_category[]: the unknown "opera" of the botanique envelope is left out
-    const venueRows = await db.execute<{ code: string; categories: string }>(
+    const venueRows = await getDb().execute<{ code: string; categories: string }>(
       sql`select code, categories::text from venues order by code`,
     );
     expect(venueRows.rows).toEqual([
@@ -44,12 +44,12 @@ describe("importEvents (database)", () => {
   it("is idempotent: a second import gives the same rows and keeps first_seen_at", async () => {
     await importEvents({ dir: FIXTURES });
     const before = await countRows();
-    const first = await db.execute<{ first_seen_at: string; last_seen_at: string }>(
+    const first = await getDb().execute<{ first_seen_at: string; last_seen_at: string }>(
       sql`select first_seen_at::text, last_seen_at::text from events where id = 'ab:lorde'`,
     );
 
     await importEvents({ dir: FIXTURES });
-    const second = await db.execute<{ first_seen_at: string; last_seen_at: string }>(
+    const second = await getDb().execute<{ first_seen_at: string; last_seen_at: string }>(
       sql`select first_seen_at::text, last_seen_at::text from events where id = 'ab:lorde'`,
     );
 
@@ -60,7 +60,7 @@ describe("importEvents (database)", () => {
 
   it("stores the raw start next to the typed one, and the JSONB columns as JSON", async () => {
     await importEvents({ dir: FIXTURES });
-    const { rows } = await db.execute<{ start_raw: string; start_at: string; time: string; participants: unknown }>(
+    const { rows } = await getDb().execute<{ start_raw: string; start_at: string; time: string; participants: unknown }>(
       sql`select start_raw, start_at::text, time::text, participants from sessions where event_id = 'ab:lorde'`,
     );
     expect(rows[0].start_raw).toBe("2027-03-10T20:00:00+01:00");
@@ -74,7 +74,7 @@ describe("importEvents (database)", () => {
 
   it("refuses to run while another import holds the lock", async () => {
     // Simulate a running import: hold the same advisory lock in another transaction.
-    await db.transaction(async (tx) => {
+    await getDb().transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${IMPORT_LOCK_ID})`);
       await expect(importEvents({ dir: FIXTURES })).rejects.toBeInstanceOf(ImportRunningError);
     });

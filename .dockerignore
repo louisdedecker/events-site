@@ -1,0 +1,9 @@
+# never send these into the image (task 008)
+node_modules
+.next
+.git
+.idea
+.env*
+data
+coverage
+*.tsbuildinfo

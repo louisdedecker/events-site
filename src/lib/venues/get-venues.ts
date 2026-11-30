@@ -1,5 +1,5 @@
 import { and, asc, eq, exists, gte, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { events, scrapeFiles, venues } from "@/db/schema";
 
 /**
@@ -13,13 +13,13 @@ export async function getVenues() {
     where ${scrapeFiles.venueCode} = ${venues.code}
   )`;
   // Drizzle infers the return type: Promise<{ code: string; name: string }[]>
-  return db
+  return getDb()
     .select({ code: venues.code, name: venues.name })
     .from(venues)
     .where(
       // EXISTS (select 1 from events where venue_code = venues.code and last_seen_at >= <latest import>)
       exists(
-        db
+        getDb()
           .select({ one: sql`1` })
           .from(events)
           .where(and(eq(events.venueCode, venues.code), gte(events.lastSeenAt, latestImport))),

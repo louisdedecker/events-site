@@ -1,17 +1,17 @@
 // Helpers for integration tests (tests that use the real test database).
 import { sql } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 
 /** Empties every table: each test starts from a known state. RESTART IDENTITY resets sessions.id to 1. */
 export async function resetDatabase() {
-  await db.execute(
+  await getDb().execute(
     sql`truncate table sessions, event_translations, events, scrape_files, venues restart identity cascade`,
   );
 }
 
 /** Row count of each table, to compare before / after. */
 export async function countRows() {
-  const { rows } = await db.execute<Record<string, number>>(sql`
+  const { rows } = await getDb().execute<Record<string, number>>(sql`
     select (select count(*) from venues)::int as venues,
            (select count(*) from scrape_files)::int as scrape_files,
            (select count(*) from events)::int as events,

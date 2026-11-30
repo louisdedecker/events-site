@@ -51,6 +51,12 @@ Coolify → **Sources → + Add → GitHub App** → follow the steps, give it a
 Project `bel-events` → `production` → **+ New → Private Repository (with GitHub App)** → repo `bel-events`,
 branch `main`, **Build Pack: Dockerfile**.
 
+> ⚠️ 2026-11-30: the first try created the resource with **Build Pack: Docker Compose**. Coolify then read the repo's
+> `docker-compose.yml`, which is the **dev database only** (service `db`), and showed *"No non-database services
+> found in the Docker Compose file. Domains can only be assigned to application services."* The build pack can't be
+> changed afterwards: **delete that resource and create it again** with **Dockerfile**. (Coolify never uses
+> `docker-compose.yml`; it stays a dev-only file.)
+
 Tab **General**:
 
 | Field | Value |
@@ -109,11 +115,11 @@ Daily imports (n8n HTTP Request node calling the URL above with the token) are s
 
 | File | Why |
 |---|---|
-| `Dockerfile` | 2 stages: build with all dependencies, run with only `.next/standalone` + `drizzle/` + `scripts/` |
-| `.dockerignore` | keeps `node_modules`, `.next`, `.git`, `.env*`, `data` out of the image |
+| `Dockerfile` | 2 stages: build with all dependencies, run with only `.next/standalone` + `drizzle/` + `scripts/` (+ `node_modules/drizzle-orm` and `pg` for the migrator, which standalone doesn't include) |
+| `.dockerignore` | keeps `node_modules`, `.next`, `.git`, `.idea`, `.env*`, `data`, `coverage` out of the image |
 | `next.config.ts` | `output: "standalone"`: `server.js` + only the needed `node_modules` → small image |
 | `scripts/migrate.mjs` | applies new `drizzle/*.sql` migrations, run before `node server.js` |
-| `src/db/index.ts` | `getDb()` creates the pool on first use, so `next build` works without `DATABASE_URL` |
+| `src/db/index.ts` | `getDb()` creates the pool on first use, so `next build` works without `DATABASE_URL` (callers: `getDb().select(…)` instead of `db.select(…)`) |
 
 Test the image on the Mac (local database running):
 ```bash
@@ -125,16 +131,23 @@ docker run --rm -p 3001:3000 \
 curl -s http://localhost:3001/api/health      # {"ok":true,"env":"docker-test",…}
 ```
 
+Right after `docker run`, Docker accepts the connection before Next.js listens: curl gets `Connection reset by peer`.
+Wait a second, or `curl -s --retry 15 --retry-all-errors --retry-delay 1 http://localhost:3001/api/health`.
+
+Tested 2026-11-30 ✅: build passes without any `.env` file (image 352 MB); logs `[migrate] database up to date` then
+Next.js ready; `/api/health` ok + db ok; `POST /api/events/fetch` imported 888 events; `/` → `/en/events` 200,
+`/fr/events` and `/nl/events` 200; `npm run typecheck`, `lint`, `test` (105 tests) pass.
+
 ---
 
 ## Done when
 
-- [ ] code: build works without `DATABASE_URL`, `Dockerfile` + `.dockerignore` + `scripts/migrate.mjs`, image tested on the Mac 🔲
+- [x] code: build works without `DATABASE_URL`, `Dockerfile` + `.dockerignore` + `scripts/migrate.mjs`, image tested on the Mac ✅ (2026-11-30)
 - [ ] `main` pushed to GitHub 🔲
-- [ ] DNS: `dig bel-events.supertoaster.be` → `51.83.77.100` 🔲
+- [x] DNS: `dig bel-events.supertoaster.be` → `51.83.77.100` ✅ (2026-11-30)
 - [ ] Coolify: `bel-events-db` running, not public; `bel-events-app` configured (steps 4–7) 🔲
 - [ ] `/api/health` OK over HTTPS, port 3000 closed from outside, first import done, site shows events 🔲
-- [ ] docs updated: `documentation/database/migrations.md` (prod row), `README.md` (prod URL), `website-specs.md` (status) 🔲
+- [x] docs updated: `documentation/database/migrations.md` (prod row), `README.md` (prod URL), `website-specs.md` (status) ✅ (the spec row turns ✅ once the site is live)
 
 ## Not in this task
 

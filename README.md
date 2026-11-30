@@ -1,3 +1,13 @@
+# bel-events
+
+Belgian events (scraped by n8n), searchable in EN / FR / NL.
+
+- **Production**: https://bel-events.supertoaster.be (Coolify on the VPS, built from the `Dockerfile`, task 008)
+- **Dev**: `npm run db:up` (local PostgreSQL in Docker) then `npm run dev` → http://localhost:3000
+- Docs: `documentation/` (specs, tasks, database, API endpoints)
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

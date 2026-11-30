@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { importEvents } from "@/lib/import/import-events";
 import { resetDatabase } from "../../../test/db";
 import { getEvents } from "./get-events";
@@ -70,7 +70,7 @@ describe("getEvents (database)", () => {
     it("is no longer returned, but stays in the events table", async () => {
       await importEvents({ dir });
       expect(ids(await getEvents({ language: "en" }))).not.toContain("ab:jazz-night");
-      const { rows } = await db.execute(sql`select id from events where id = 'ab:jazz-night'`);
+      const { rows } = await getDb().execute(sql`select id from events where id = 'ab:jazz-night'`);
       expect(rows).toHaveLength(1);
     });
   });

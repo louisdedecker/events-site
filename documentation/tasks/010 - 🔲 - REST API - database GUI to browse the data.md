@@ -10,7 +10,7 @@ of tools. You'll use **three**, each for a different job:
 
 | Tool | What it is | Use it for | Where |
 |---|---|---|---|
-| **Drizzle Studio** | web page started by `drizzle-kit`, already in our `package.json` (`db:studio`) | quick look at the **local** tables, nothing to install | dev |
+| **Drizzle Studio** | web page started by `drizzle-kit`, already in our `package.json` (`db:studio`) | quick look at the tables, nothing to install (prod: through the SSH tunnel, step 1b) | dev (+ prod, read-only) |
 | **pgAdmin 4** | the official PostgreSQL web admin: the closest thing to phpMyAdmin | browsing, SQL editor, query plans, users / rights | dev (Docker, next to the DB) |
 | **A desktop GUI** (DBeaver, TablePlus, JetBrains Database tool…) | an app on the Mac | the **prod** database, through an SSH tunnel, with the read-only user | dev + prod |
 
@@ -22,6 +22,7 @@ Mac                                                          VPS (Coolify)
 │                 │   (docker compose) │
 │ Desktop GUI ────┘                    │
 │      └────────────── SSH tunnel ═════╪═══▶ sshd ──▶ bel-events-db container :5432
+│ Drizzle Studio (prod, step 1b) ─┘    │
 └──────────────────────────────────────┘          (never exposed to the internet)
 ```
 
@@ -44,9 +45,68 @@ It prints a URL (`https://local.drizzle.studio`). The page runs in your browser 
 your Mac: your data doesn't leave the machine.
 
 - ✅ zero install, knows the tables and relations from `src/db/schema.ts`, can edit rows
-- ❌ only a basic SQL console (no autocomplete, no query plans), no users / rights management, local DB only (on purpose here)
+- ❌ only a basic SQL console (no autocomplete, no query plans), no users / rights management
 
 Good for: "did the import fill `events`?", "what does a `sessions.prices` JSONB value look like?".
+
+### 1b. Drizzle Studio on the prod database (through the SSH tunnel)
+
+Drizzle Studio has no "SSH" setting: it connects to whatever `DATABASE_URL` it gets. So we give it a URL that points
+at the **manual SSH tunnel** of task 003 A4, with the **read-only user**.
+
+```
+Mac                                                          VPS
+drizzle-kit studio ──▶ localhost:5433 ══SSH══▶ sshd ──▶ bel-events-db container :5432
+```
+
+**Prerequisite:** the read-only user `bel_events_dev_ro` exists (task 003 A4, point 1). Studio is an editor (rows
+can be changed in its grid): with SELECT rights only, a wrong click fails instead of changing real data.
+
+**1. Open the tunnel** (leave it running in its own terminal):
+
+```bash
+# find the container's internal IP (it can change when the database restarts)
+ssh vps "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' <resource-uuid>"
+
+# Mac port 5433 → that IP, port 5432 (only reachable from inside the VPS)
+ssh -N -L 5433:<container-ip>:5432 vps
+```
+
+`<resource-uuid>` = the container name shown on the `bel-events-db` page in Coolify.
+
+**2. Put the prod URL in its own file**, `.env.remote.local` (never committed: `.env*.local` is in `.gitignore`):
+
+```bash
+DATABASE_URL=postgres://bel_events_dev_ro:<password>@localhost:5433/bel_events
+```
+
+**3. Start Studio with that file:**
+
+```bash
+npm i -D dotenv-cli      # once (also used by `dev:remote`, task 003 A4)
+npx dotenv -e .env.remote.local -- drizzle-kit studio --port 4984
+```
+
+Then open <https://local.drizzle.studio?port=4984>. Optionally, as a `package.json` script:
+
+```json
+"db:studio:remote": "dotenv -e .env.remote.local -- drizzle-kit studio --port 4984"
+```
+
+Why this works, and the details:
+
+| Point | Explanation |
+|---|---|
+| `dotenv -e .env.remote.local --` | sets `DATABASE_URL` **before** `drizzle-kit` starts |
+| `loadEnvConfig` in `drizzle.config.ts` | loads `.env.local` too, but **never overwrites** a variable that is already set: the prod URL wins |
+| `--port 4984` | `npm run db:studio` uses the default port 4983: local and prod Studio can be open side by side without mixing them up |
+| `localhost:5433` | the Mac end of the tunnel (5432 = Homebrew PostgreSQL, 5434 = local Docker DB) |
+
+Rules:
+
+- **read only**: an edit in the grid must fail with `permission denied`; if it succeeds, you're not using `bel_events_dev_ro`
+- **never** run `db:migrate` or `drizzle-kit push` with this URL: migrations reach prod only through the deploy (task 009)
+- Studio can't connect? The container IP probably changed: look it up again (point 1) and restart the tunnel
 
 ---
 
@@ -252,6 +312,7 @@ New SQL here:
 ## Done when
 
 - [ ] `npm run db:studio` shows the local tables
+- [ ] Drizzle Studio on prod (step 1b) shows the prod tables through the tunnel, and editing a row fails with `permission denied`
 - [ ] `npm run db:admin` opens pgAdmin at <http://localhost:5050> with "bel-events (local Docker)" already listed, and
       `SELECT count(*) FROM events;` runs in the Query Tool
 - [ ] a plain `npm run db:up` does **not** start pgAdmin (profile `tools`)

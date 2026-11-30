@@ -77,7 +77,16 @@ This task only covers **logging in and out**. The like / dislike / attend button
    logged out:  bel-events          [EN ▾]  [Log in]
    logged in:   bel-events          [EN ▾]  [Profile]  → e-mail + [Log out]
    ```
-   2b. **Profile: dropdown menu or page?** (a) a dropdown under the button, or (b) a page `/[locale]/profile`. 🔲
+   2b. ~~**Profile: dropdown menu or page?**~~ → decided (2026-11-30): the "Profile" button opens its **own page**,
+   `/[locale]/profile` (`/en/profile`, …), showing the e-mail and a "Log out" button; room there later for liked
+   events, delete my account… ✅
+   ```
+   bel-events          [EN ▾]  [Profile]
+   ─────────────────────────────────────
+   Profile
+   E-mail: louis@example.be
+   [Log out]
+   ```
 3. **Login page URL:** every page carries the language (task 019), so `/login` becomes `/[locale]/login`
    (`/en/login`, `/fr/login`, `/nl/login`, texts in `translations/*.json`); the page opened by the mail link (with
    the "Log in" button against mail scanners) becomes `/[locale]/login/verify`. 🔲

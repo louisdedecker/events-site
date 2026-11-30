@@ -61,8 +61,33 @@ that the model really calls `list_venues` when the user names a venue.
 - `get-event.test.ts`: existing id → details; unknown id → `null`; description cut at 500 chars
 - `list-venues.test.ts`: only venues with current events (same rule as `getVenues()`)
 
+## How we built it (2026-11-30)
+Built together with task 025, same patterns (`ToolInputError`, `today` parameter, the `run()` helper in the route).
+
+**`get_event`** (`src/lib/mcp/get-event.ts`): unknown id and past event both throw `ToolInputError` ("No upcoming event
+with the id 'x'. Use search_events…"), so the route answers `isError: true`. The result also has `tags`, `language`
+(of the performance) and `details` (director, cast, duration… per category), keys without a value left out. The
+description is cut by `shorten()`: at 500 characters, on the last space, with "…":
+
+```ts
+export function shorten(text: string, max = 500): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);              // keep room for "…"
+  const lastSpace = cut.lastIndexOf(" ");
+  // cut on a word boundary, unless the only space is very early (one huge word)
+  return `${(lastSpace > max / 2 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+```
+
+**`list_venues`** (`src/lib/mcp/list-venues.ts`): `getVenues()` (venues with current events) + the category enum
+from the database schema. The tool has no `inputSchema`: the SDK lists it with an empty object schema.
+
+**Descriptions:** `search_events` says "When the user names a venue, call list_venues first to get its code";
+`list_venues` says it too, from its side. With Claude Code (task 025's test) the model called `list_venues` first,
+without being asked.
+
 ## Done when
-- 🔲 `get_event` + tests
-- 🔲 `list_venues` + tests
-- 🔲 in Claude Code, a question naming a venue and asking for details chains the 3 tools
-- 🔲 `api-endpoints.md` and `mcp-specs.md` status updated
+- ✅ `get_event` + tests
+- ✅ `list_venues` + tests
+- ✅ in Claude Code, a question naming a venue and asking for details chains the 3 tools
+- ✅ `api-endpoints.md` and `mcp-specs.md` status updated

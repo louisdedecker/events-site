@@ -1,7 +1,9 @@
-// The bottom bar of every page (task 019): when the events were last imported, credits and the app version.
+// The bottom bar of every page (task 019): when the events were last imported, "Connect your AI" (task 027),
+// credits and the app version.
 import { getFormatter, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Link } from "@/i18n/navigation";
 import { getLastImport } from "@/lib/import/last-import";
 import { APP_VERSION } from "@/lib/version";
 
@@ -16,6 +18,11 @@ export async function SiteFooter() {
         <Suspense fallback={<p>&nbsp;</p>}>
           <LastRefresh />
         </Suspense>
+        <p>
+          <Link href="/connect-ai" className={link}>
+            {t("connectAi")}
+          </Link>
+        </p>
         <p>
           {t("createdBy")}{" "}
           <a href="https://www.linkedin.com/in/louis-de-decker-5b59444/" target="_blank" rel="noopener noreferrer" className={link}>

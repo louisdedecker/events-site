@@ -453,6 +453,6 @@ arguments (= the descriptions are good). Debug bottom-up: tests → Inspector �
 ## Done when
 - ✅ introduction written (this document)
 - ✅ open questions answered and written as decisions
-- 🔲 task 025 done
-- 🔲 task 026 done
+- ✅ task 025 done
+- ✅ task 026 done
 - 🔲 task 027 done

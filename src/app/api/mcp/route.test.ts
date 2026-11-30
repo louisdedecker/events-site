@@ -1,0 +1,98 @@
+// The MCP endpoint over its real protocol: JSON-RPC messages POSTed to the handler (no HTTP server), the way an
+// MCP client (Claude, the MCP Inspector) talks to it. The tools' logic is tested in src/lib/mcp/.
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { importEvents } from "@/lib/import/import-events";
+import { resetDatabase } from "../../../../test/db";
+import { POST } from "./route";
+
+let nextId = 1;
+
+/** Sends one JSON-RPC request; the answer comes as a Server-Sent Event: `event: message` + `data: {json}`. */
+async function rpc(method: string, params?: unknown) {
+  const res = await POST(
+    new Request("http://localhost/api/mcp", {
+      method: "POST",
+      // a client must accept both: the server may answer with plain JSON or with an event stream
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, params }),
+    }),
+  );
+  expect(res.status).toBe(200);
+  const text = await res.text();
+  const data = text.split("\n").find((l) => l.startsWith("data: "));
+  return JSON.parse(data ? data.slice(6) : text);
+}
+
+/** tools/call → the tool's result, its JSON text parsed. */
+async function call(name: string, args: Record<string, unknown> = {}) {
+  const { result } = await rpc("tools/call", { name, arguments: args });
+  return { isError: result.isError ?? false, text: result.content[0].text as string };
+}
+
+describe("POST /api/mcp", () => {
+  beforeAll(async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "log").mockImplementation(() => {}); // the route logs every call
+    await resetDatabase();
+    await importEvents({ dir: "test/fixtures/scraped" });
+  });
+  afterAll(() => vi.restoreAllMocks());
+
+  it("initialize: the server's name, and instructions for the model", async () => {
+    const { result } = await rpc("initialize", {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "test", version: "1" },
+    });
+    expect(result.serverInfo.name).toBe("bel-events");
+    expect(result.instructions).toContain("search_events");
+  });
+
+  it("tools/list: the 3 read-only tools, with a JSON Schema made from zod", async () => {
+    const { result } = await rpc("tools/list");
+    const tools = result.tools as { name: string; inputSchema: { properties?: object }; annotations: object }[];
+    expect(tools.map((t) => t.name)).toEqual(["search_events", "get_event", "list_venues"]);
+    for (const t of tools) expect(t.annotations).toMatchObject({ readOnlyHint: true });
+    expect(Object.keys(tools[0].inputSchema.properties ?? {})).toEqual(
+      expect.arrayContaining(["q", "category", "venue", "from", "to", "language", "limit"]),
+    );
+  });
+
+  it("search_events → get_event: the chain a model follows", async () => {
+    const venues = JSON.parse((await call("list_venues")).text);
+    expect(venues.venues.map((v: { code: string }) => v.code)).toContain("ab");
+    const found = JSON.parse((await call("search_events", { venue: "ab", q: "lorde" })).text);
+    expect(found.total).toBe(1);
+    const one = JSON.parse((await call("get_event", { id: found.events[0].id })).text);
+    expect(one.title).toBe("Lorde");
+  });
+
+  it("an unknown venue or id: a result with isError and a hint, not a crash", async () => {
+    expect(await call("search_events", { venue: "nope" })).toMatchObject({ isError: true });
+    const r = await call("get_event", { id: "nope" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("search_events");
+  });
+
+  it("rate limit: the 61st request in a minute from one IP gets 429 + Retry-After", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const ping = () =>
+      POST(
+        new Request("http://localhost/api/mcp", {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "x-real-ip": "203.0.113.7" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+        }),
+      );
+    for (let i = 0; i < 60; i++) expect((await ping()).status).toBe(200);
+    const res = await ping();
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
+  });
+
+  it("invalid arguments are rejected before our code runs", async () => {
+    const r = await rpc("tools/call", { name: "search_events", arguments: { from: "tomorrow" } });
+    // depending on the SDK, an error result or a JSON-RPC error: either way, not a success
+    expect(r.error ?? r.result?.isError).toBeTruthy();
+  });
+});

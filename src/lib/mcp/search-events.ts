@@ -1,0 +1,72 @@
+// The `search_events` MCP tool's logic (task 025): a plain function, tested without HTTP. The route
+// (src/app/api/mcp/route.ts) only registers it.
+import { z } from "zod";
+import { eventCategory } from "@/db/schema";
+import { filterEvents } from "@/lib/events/filter-events";
+import { getEvents } from "@/lib/events/get-events";
+import { getVenues } from "@/lib/venues/get-venues";
+import type { IsoDate } from "@/types/events-entities";
+import { dayOf, languageInput, ToolInputError, upcomingSessions } from "./common";
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use the format YYYY-MM-DD, e.g. 2026-12-05");
+
+export const searchEventsInput = z.object({
+  q: z
+    .string()
+    .max(200)
+    .optional()
+    .describe(
+      "Free-text words, ALL must appear in the title, subtitle, description or tags (any order, case and accents " +
+        "ignored), e.g. 'jazz' or 'stand-up'. Write them in the `language` you chose. Leave empty to list everything.",
+    ),
+  category: z.enum(eventCategory.enumValues).optional().describe("Only events of this category."),
+  venue: z
+    .string()
+    .max(50)
+    .optional()
+    .describe("Venue code from list_venues, e.g. 'ab' for Ancienne Belgique. Not the venue's name."),
+  from: isoDate
+    .optional()
+    .describe("First day, YYYY-MM-DD, included. Days before today are ignored (only upcoming events)."),
+  to: isoDate.optional().describe("Last day, YYYY-MM-DD, included. For one day, give the same date in from and to."),
+  language: languageInput,
+  limit: z.number().int().min(1).max(50).default(10).describe("How many events to return, 1–50 (default 10)."),
+});
+
+/** The arguments after zod: `language` and `limit` are filled in with their defaults. */
+export type SearchEventsArgs = z.output<typeof searchEventsInput>;
+
+/** How many dates one result shows: enough for a list, get_event has all of them. */
+const MAX_DATES = 3;
+
+export async function searchEvents(args: SearchEventsArgs, today?: IsoDate) {
+  const day = dayOf(today);
+  const venue = args.venue?.trim().toLowerCase() || undefined; // "AB" → "ab", like GET /api/events
+  if (venue && !(await getVenues()).some((v) => v.code === venue)) {
+    throw new ToolInputError(`No venue with the code '${args.venue}'. Call list_venues for the valid codes.`);
+  }
+  const all = await getEvents({ language: args.language, venue });
+  // Two passes, like the website (task 022): first "from today on", THEN the model's filters. In one call `from` /
+  // `to` would replace `upcoming` (filterEvents: from/to win), and from: "2026-01-01" would bring back the past.
+  const upcoming = filterEvents(all, { upcoming: true, today: day });
+  const found = filterEvents(upcoming, { category: args.category, q: args.q, from: args.from, to: args.to, today: day });
+
+  return {
+    total: found.length, // all matches: the model knows when there are more than it got
+    events: found.slice(0, args.limit).map((e) => {
+      const sessions = upcomingSessions(e.sessions, day);
+      return {
+        id: e.id,
+        title: e.title,
+        ...(e.subtitle && { subtitle: e.subtitle }),
+        category: e.category,
+        venue: e.location.venue,
+        city: e.location.city,
+        // the scraper's `start`: "2027-03-10T20:00:00+01:00", or just "2027-03-10" when the time is unknown
+        dates: sessions.slice(0, MAX_DATES).map((s) => (s.end ? `${s.start} → ${s.end}` : s.start)),
+        ...(sessions.length > MAX_DATES && { moreDates: sessions.length - MAX_DATES }),
+        url: e.url,
+      };
+    }),
+  };
+}

@@ -11,7 +11,8 @@
   "footer": {
     "lastRefresh": "Événements mis à jour le {date}",
     "noRefresh": "Aucun événement importé pour l'instant",
-    "createdBy": "Créé par"
+    "createdBy": "Créé par",
+    "connectAi": "Connectez votre IA"
   },
   "events": {
     "title": "Événements",
@@ -128,5 +129,39 @@
     "intro": "Cliquez sur le bouton ci-dessous pour vous connecter à bel-events.",
     "button": "Se connecter à bel-events",
     "validity": "Ce lien est valable 15 minutes et ne fonctionne qu'une fois. Si vous ne l'avez pas demandé, ignorez cet e-mail."
+  },
+  "connectAi": {
+    "title": "Connectez votre IA",
+    "intro": "Demandez à votre assistant IA (Claude, ChatGPT…) quels concerts, films, pièces de théâtre et expositions ont lieu en Belgique : il répond avec les événements de bel-events, avec les dates, les lieux et les liens.",
+    "urlTitle": "L’adresse à ajouter",
+    "copy": "Copier",
+    "copied": "Copié",
+    "hosts": {
+      "claude": {
+        "title": "claude.ai et Claude Desktop",
+        "step1": "Ouvrez <code>Paramètres → Connecteurs</code>.",
+        "step2": "Cliquez sur <code>Ajouter un connecteur personnalisé</code>, nommez-le bel-events et collez l’adresse ci-dessus.",
+        "step3": "Dans une nouvelle conversation, vérifiez que bel-events est activé dans le menu des outils, puis posez votre question."
+      },
+      "chatgpt": {
+        "title": "ChatGPT (abonnements payants)",
+        "step1": "Ouvrez <code>Paramètres → Apps et connecteurs</code> et activez le mode développeur dans les paramètres avancés.",
+        "step2": "Créez un connecteur, collez l’adresse ci-dessus et choisissez <code>Aucune authentification</code>.",
+        "step3": "Dans une nouvelle conversation, ajoutez bel-events depuis le menu des outils, puis posez votre question."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "step1": "Dans un terminal, lancez <code>claude mcp add --transport http bel-events {url}</code>",
+        "step2": "Démarrez Claude Code (<code>claude</code>) ; <code>/mcp</code> affiche bel-events comme connecté.",
+        "step3": "Posez votre question."
+      }
+    },
+    "examplesTitle": "Questions à essayer",
+    "examples": {
+      "jazz": "Y a-t-il des concerts de jazz à Bruxelles le week-end prochain ?",
+      "weekend": "Quelles expositions ont lieu ce mois-ci ?",
+      "venue": "Qu’est-ce qui se passe au Botanique samedi ? Dis-m’en plus sur le premier."
+    },
+    "note": "Gratuit, sans compte. Uniquement les événements à venir. C’est votre assistant IA qui réfléchit : bel-events lui envoie seulement les événements."
   }
 }

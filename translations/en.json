@@ -11,7 +11,8 @@
   "footer": {
     "lastRefresh": "Events updated on {date}",
     "noRefresh": "No events imported yet",
-    "createdBy": "Created by"
+    "createdBy": "Created by",
+    "connectAi": "Connect your AI"
   },
   "events": {
     "title": "Events",
@@ -128,5 +129,39 @@
     "intro": "Click the button below to log in to bel-events.",
     "button": "Log in to bel-events",
     "validity": "This link is valid for 15 minutes and works once. If you didn't ask for it, ignore this e-mail."
+  },
+  "connectAi": {
+    "title": "Connect your AI",
+    "intro": "Ask your AI assistant (Claude, ChatGPT…) about concerts, films, theatre and exhibitions in Belgium: it answers with the events on bel-events, with dates, venues and links.",
+    "urlTitle": "The address to add",
+    "copy": "Copy",
+    "copied": "Copied",
+    "hosts": {
+      "claude": {
+        "title": "claude.ai and Claude Desktop",
+        "step1": "Open <code>Settings → Connectors</code>.",
+        "step2": "Click <code>Add custom connector</code>, name it bel-events and paste the address above.",
+        "step3": "In a new chat, check that bel-events is turned on in the tools menu, then ask your question."
+      },
+      "chatgpt": {
+        "title": "ChatGPT (paid plans)",
+        "step1": "Open <code>Settings → Apps & Connectors</code> and turn on developer mode in the advanced settings.",
+        "step2": "Create a connector, paste the address above, and choose <code>No authentication</code>.",
+        "step3": "In a new chat, add bel-events from the tools menu, then ask your question."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "step1": "In a terminal, run <code>claude mcp add --transport http bel-events {url}</code>",
+        "step2": "Start Claude Code (<code>claude</code>); <code>/mcp</code> shows bel-events as connected.",
+        "step3": "Ask your question."
+      }
+    },
+    "examplesTitle": "Questions to try",
+    "examples": {
+      "jazz": "Any jazz concerts in Brussels next weekend?",
+      "weekend": "What exhibitions are on this month?",
+      "venue": "What's on at the Botanique on Saturday? Tell me more about the first one."
+    },
+    "note": "Free, no account needed. Only upcoming events. Your AI assistant does the thinking: bel-events only sends it the events."
   }
 }

@@ -11,6 +11,7 @@ Base URL in the examples: dev = `http://localhost:3000` (`npm run dev`). In prod
 | GET    | `/api/events`       | none         | the current events, as a bare array of `Event`  |
 | POST   | `/api/events/fetch` | Bearer token | import the scraped json files into PostgreSQL   |
 | *      | `/api/auth/*`       | session cookie | login (Better Auth): send login mail, verify, session, log out |
+| POST   | `/api/mcp`          | none (rate limited) | the MCP server: tools `search_events`, `get_event`, `list_venues` for AI assistants |
 
 Errors are JSON `{ "error": "<short message>" }`. The details go to the server log only, never to the caller.
 
@@ -266,4 +267,109 @@ Deletes the session row and the cookie. `200` `{ "success": true }`.
 ```bash
 curl -i -X POST http://localhost:3000/api/auth/sign-out \
   -H "Origin: http://localhost:3000" -H "Cookie: better-auth.session_token=<value>"
+```
+
+---
+
+## `POST /api/mcp` (MCP server, tasks 024–027)
+
+- route file: `src/app/api/mcp/route.ts`; the tools' logic in `src/lib/mcp/` (`search-events.ts`, `get-event.ts`,
+  `list-venues.ts`), which reads PostgreSQL through the same `src/lib/events` code as `GET /api/events`
+- an **MCP server** (Model Context Protocol): AI assistants (Claude, ChatGPT…) connect to it and call its tools. Not
+  a REST endpoint: every request is a **JSON-RPC 2.0** message, and the answer comes as JSON-RPC too. Built with
+  `mcp-handler` 2.x + `@modelcontextprotocol/server` 2.x (SDK v2)
+- transport **Streamable HTTP**, **stateless** (MCP 2026-07-28, 2025-era clients served too): no session, no
+  `Mcp-Session-Id`, each POST stands alone
+- auth: **none** (task 024: public data, read-only tools)
+- rate limit: **60 requests / minute per IP** (in memory, `src/lib/rate-limit.ts`; IP from `X-Real-IP`, else the last
+  `X-Forwarded-For` entry), then `429` + `Retry-After` (seconds) + `{ "error": "Too many requests, try again later." }`
+- never returns past events: only events with a session from today (Belgian time) on
+- `GET /api/mcp` answers `405` (stateless: no event stream to open)
+
+### Request headers
+- `Content-Type: application/json`
+- `Accept: application/json, text/event-stream` (both, required by the spec; without it: `406`)
+
+### Methods (JSON-RPC `method`)
+
+| Method | What |
+|---|---|
+| `initialize` | handshake of 2025-era clients: protocol version, `serverInfo` (`bel-events`, app version), `instructions` for the model |
+| `tools/list` | the 3 tools, with their description and input JSON Schema (made from the zod schemas) |
+| `tools/call` | runs one tool: `params: { name, arguments }` |
+| `ping` | `{}` |
+
+### Tools
+
+**`search_events`**: upcoming events matching all the given filters, sorted by date.
+
+| Argument | Type | Required | Default | Allowed values |
+|---|---|---|---|---|
+| `q` | string (≤ 200) | no | – | free-text words, all must be in title / subtitle / description / tags (case and accents ignored) |
+| `category` | string | no | – | `concert`, `movie`, `theatre`, `comedy`, `dance`, `exhibition`, `festival`, `workshop`, `other` |
+| `venue` | string (≤ 50) | no | – | a venue code from `list_venues` (`ab`; case ignored). Unknown code → `isError` |
+| `from` / `to` | string | no | – | `YYYY-MM-DD`, both days included; days before today are ignored |
+| `language` | string | no | `en` | `en`, `fr`, `nl`: the texts' language, with fallback per event (en → fr → nl) |
+| `limit` | integer | no | `10` | 1–50 |
+
+Result (the `text` of the result's first `content` item, as JSON): `total` = all matches; `events` = at most `limit`;
+`dates` = the first 3 sessions not over yet (the scraper's `start`, `"start → end"` when there is an end),
+`moreDates` when there are more.
+```json
+{ "total": 63, "events": [ { "id": "botanique:50058", "title": "Imperial Triumphant + Knoll",
+  "subtitle": "The New York avant-garde jazz metal trio…", "category": "concert", "venue": "Botanique",
+  "city": "Brussels", "dates": ["2026-12-03T18:30:00+01:00"], "url": "https://botanique.be/en/concert/…" } ] }
+```
+
+**`get_event`**: one upcoming event, in detail.
+
+| Argument | Type | Required | Default | Allowed values |
+|---|---|---|---|---|
+| `id` | string (≤ 200) | yes | – | an id from `search_events`, e.g. `ab:12345`. Unknown or past → `isError` |
+| `language` | string | no | `en` | `en`, `fr`, `nl` |
+
+Result: `id`, `title`, `subtitle`, `category`, `description` (cut to 500 characters), `tags`, `language`, `venue`,
+`address`, `city`, `sessions` (every session not over yet, the scraper's JSON: status, prices, ticketUrl,
+participants…), `details` (category-specific), `url`. Keys without a value are left out.
+
+**`list_venues`**: no arguments. `{ "venues": [{ "code": "ab", "name": "Ancienne Belgique" }, …], "categories": [ … ] }`;
+only venues with current events, sorted by name.
+
+### Errors
+
+| Where | When | What the client gets |
+|---|---|---|
+| tool result, `isError: true` | invalid arguments (zod), unknown venue, unknown / past event id | a sentence the model can act on: `"No venue with the code 'x'. Call list_venues for the valid codes."` |
+| tool result, `isError: true` | database down, unexpected error | `"The events service is unavailable, try again later."` (details in the server log) |
+| JSON-RPC `error` | unknown method / tool | e.g. `{ "code": -32601, "message": "Method not found" }` |
+| HTTP `429` | over the rate limit | see above |
+
+Every tool call is logged: `[mcp] search_events {"q":"jazz",…} ok 12ms`.
+
+### curl
+
+The answer comes as a Server-Sent Event: `event: message` + `data: {json}`.
+
+```bash
+# list the tools
+curl -s http://localhost:3000/api/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+# call search_events
+curl -s http://localhost:3000/api/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_events","arguments":{"q":"jazz","limit":3}}}'
+
+# prod
+curl -s https://bel-events.supertoaster.be/api/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Easier: the MCP Inspector (task 024, Part 4):
+```bash
+npx @modelcontextprotocol/inspector --cli http://localhost:3000/api/mcp --transport http --method tools/list
+npx @modelcontextprotocol/inspector --cli http://localhost:3000/api/mcp --transport http \
+  --method tools/call --tool-name search_events --tool-arg q=jazz limit=3
 ```

@@ -128,9 +128,62 @@ Check that the model calls `search_events` with sensible arguments. If it doesn'
   - the result has only the short fields
 - the route itself is checked by hand with the Inspector (the protocol is the library's job)
 
+## How we built it (2026-11-30)
+What changed compared to the sketches above, and why.
+
+**Packages:** `npm install mcp-handler@^2 @modelcontextprotocol/server@^2 zod@^4`. `zod` was only in
+`node_modules` as a dependency of another package (better-auth), not in our `package.json`: now it is, since our code
+imports it. npm didn't ask for the `@vercel/otel` peer dependencies and the build works without them.
+
+**Errors the model can fix: `ToolInputError`** (`src/lib/mcp/common.ts`). The lib functions *throw* it ("No venue
+with the code 'x'. Call list_venues…"); the route catches it and returns a result with `isError: true`. Any other
+error (database down) also becomes `isError: true`, but with a generic sentence; the details go to the log only, like
+`GET /api/events`. One helper in the route does this for every tool:
+
+```ts
+// src/app/api/mcp/route.ts (simplified)
+async function run(tool: string, args: unknown, fn: () => Promise<unknown>) {
+  try {
+    const data = await fn();
+    console.log(`[mcp] ${tool} ${JSON.stringify(args)} ok`);
+    return { content: [{ type: "text", text: JSON.stringify(data) }] };
+  } catch (err) {
+    if (err instanceof ToolInputError) return { content: [{ type: "text", text: err.message }], isError: true };
+    console.error(`[mcp] ${tool} failed`, err);
+    return { content: [{ type: "text", text: "The events service is unavailable, try again later." }], isError: true };
+  }
+}
+```
+
+**Unknown venue:** the sketch would return `total: 0`, and the model would tell the user "nothing on". Now
+`searchEvents()` checks the code against `getVenues()` and answers "call list_venues". Codes are lowercased first
+(`AB` → `ab`), like `GET /api/events`: the model sent `AB` once in the Inspector.
+
+**`today` parameter:** `searchEvents(args, today?)` takes the day to count from, like `filterEvents()`. The fixtures
+are in 2027, so the tests pass `today: "2027-02-15"` to check that the 1 February jazz night is left out, also with
+`from: "2027-01-01"` (the two-pass trap).
+
+**Result shape:** `subtitle` added when there is one (often the most useful line: "Punkalicious ear candy"); an
+exhibition's date shows its last day (`"2027-01-15 → 2027-04-30"`); `moreDates` says how many dates were cut after
+the first 3.
+
+**Server `instructions`:** a sentence `mcp-handler` sends at `initialize`, read by the model once: what the server is,
+the usual flow (list_venues → search_events → get_event), "give the user the event's url".
+
+**Route test** (`src/app/api/mcp/route.test.ts`): the sketch said "checked by hand only", but the handler is a plain
+`(Request) => Response`, so Vitest can POST JSON-RPC to it, like `GET /api/events`'s test. It checks `initialize`,
+`tools/list` (3 tools, read-only, JSON Schema), a 3-tool chain, `isError` results and zod rejecting bad input. The
+answer comes as one Server-Sent Event (`event: message` / `data: {…}`): the test reads the `data:` line.
+
+**Checked by hand:** Inspector CLI `tools/list --strict` (no schema warnings), `tools/call` with good and bad
+arguments, against the dev database. Then **Claude Code** headless, with the server passed inline (`--mcp-config`, the
+user's Claude config untouched): *"What's on at the AB this week? Then tell me more about the first one."* → the
+model called `list_venues`, `search_events(venue: "ab", from: "2026-11-30", to: "2026-12-06", limit: 50)`,
+`get_event(…)` and answered with 19 events and VOILÀ's details (support acts, prices, ticket link).
+
 ## Done when
-- 🔲 packages installed, `npm run build` and `npm run typecheck` pass
-- 🔲 `searchEvents()` + tests
-- 🔲 `/api/mcp` with `search_events`, works in the MCP Inspector
-- 🔲 Claude Code answers a question with our events on `localhost`
-- 🔲 `api-endpoints.md` (`/api/mcp`) and `mcp-specs.md` status updated
+- ✅ packages installed, `npm run build` and `npm run typecheck` pass
+- ✅ `searchEvents()` + tests
+- ✅ `/api/mcp` with `search_events`, works in the MCP Inspector
+- ✅ Claude Code answers a question with our events on `localhost`
+- ✅ `api-endpoints.md` (`/api/mcp`) and `mcp-specs.md` status updated

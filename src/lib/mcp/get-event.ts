@@ -1,0 +1,49 @@
+// The `get_event` MCP tool's logic (task 026): all the details of ONE event, for the event the user picked.
+import { z } from "zod";
+import { filterEvents } from "@/lib/events/filter-events";
+import { getEvent } from "@/lib/events/get-events";
+import type { IsoDate } from "@/types/events-entities";
+import { dayOf, languageInput, ToolInputError, upcomingSessions } from "./common";
+
+export const getEventInput = z.object({
+  id: z.string().max(200).describe("Event id from search_events, e.g. 'ab:12345'."),
+  language: languageInput,
+});
+
+export type GetEventArgs = z.output<typeof getEventInput>;
+
+/** The scraper docs: descriptions are cut to ~500 characters for the MCP (short context, less prompt injection). */
+export const MAX_DESCRIPTION = 500;
+
+/** "A long text…" cut at `max` characters, on a word boundary when there is one. */
+export function shorten(text: string, max = MAX_DESCRIPTION): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > max / 2 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
+export async function getEventDetails({ id, language }: GetEventArgs, today?: IsoDate) {
+  const day = dayOf(today);
+  const e = await getEvent(id, language);
+  // never past events (task 024): an event that is over is "not found", like an unknown id
+  if (!e || filterEvents([e], { upcoming: true, today: day }).length === 0) {
+    throw new ToolInputError(`No upcoming event with the id '${id}'. Use search_events to find events and their ids.`);
+  }
+  return {
+    id: e.id,
+    title: e.title,
+    ...(e.subtitle && { subtitle: e.subtitle }),
+    category: e.category,
+    ...(e.description && { description: shorten(e.description) }),
+    ...(e.tags && { tags: e.tags }),
+    ...(e.language && { language: e.language }), // language of the performance / film itself
+    venue: e.location.venue,
+    ...(e.location.address && { address: e.location.address }),
+    city: e.location.city,
+    // all the sessions not over yet, with status, prices, ticket link, performers… (the scraper's JSON as is)
+    sessions: upcomingSessions(e.sessions, day),
+    ...(e.details && { details: e.details }),
+    url: e.url,
+  };
+}

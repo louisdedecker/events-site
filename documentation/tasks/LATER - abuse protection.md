@@ -3,6 +3,10 @@
 > **Status: later** (was task 007 until 2026-11-28). Not planned yet. Until then `GET /api/events` already sends
 > `Cache-Control: public, max-age=300` (task 006); there is no rate limiting.
 
+> **Update (task 027, 2026-11-30):** layer 3 exists for the MCP server only: `src/lib/rate-limit.ts`
+> (`createRateLimiter`, fixed window, in memory; `clientIp` reads `X-Real-IP`, else the last `X-Forwarded-For`
+> entry), used by `/api/mcp` at 60 requests / minute per IP. Reuse it for `GET /api/events` when this task is done.
+
 
 > **Update (Coolify):** the VPS runs Coolify, whose built-in proxy (Traefik by default) sits in front of the app, so the nginx example below doesn't apply. The proxy-level limit becomes a Traefik `ratelimit` middleware added as custom labels on the Coolify app. The in-app limiter is unchanged. The client IP comes from `X-Forwarded-For` / `X-Real-IP` set by Traefik. To be rewritten.
 

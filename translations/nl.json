@@ -11,7 +11,8 @@
   "footer": {
     "lastRefresh": "Evenementen bijgewerkt op {date}",
     "noRefresh": "Nog geen evenementen geïmporteerd",
-    "createdBy": "Gemaakt door"
+    "createdBy": "Gemaakt door",
+    "connectAi": "Verbind je AI"
   },
   "events": {
     "title": "Evenementen",
@@ -128,5 +129,39 @@
     "intro": "Klik op de knop hieronder om in te loggen op bel-events.",
     "button": "Inloggen op bel-events",
     "validity": "Deze link is 15 minuten geldig en werkt één keer. Heb je hem niet aangevraagd? Negeer deze e-mail dan."
+  },
+  "connectAi": {
+    "title": "Verbind je AI",
+    "intro": "Vraag je AI-assistent (Claude, ChatGPT…) naar concerten, films, theater en tentoonstellingen in België: hij antwoordt met de evenementen van bel-events, met data, zalen en links.",
+    "urlTitle": "Het adres om toe te voegen",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "hosts": {
+      "claude": {
+        "title": "claude.ai en Claude Desktop",
+        "step1": "Open <code>Instellingen → Connectors</code>.",
+        "step2": "Klik op <code>Aangepaste connector toevoegen</code>, noem hem bel-events en plak het adres hierboven.",
+        "step3": "Controleer in een nieuw gesprek dat bel-events aanstaat in het menu met tools en stel dan je vraag."
+      },
+      "chatgpt": {
+        "title": "ChatGPT (betaalde abonnementen)",
+        "step1": "Open <code>Instellingen → Apps en connectors</code> en zet de ontwikkelaarsmodus aan in de geavanceerde instellingen.",
+        "step2": "Maak een connector aan, plak het adres hierboven en kies <code>Geen authenticatie</code>.",
+        "step3": "Voeg in een nieuw gesprek bel-events toe via het menu met tools en stel dan je vraag."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "step1": "Voer in een terminal <code>claude mcp add --transport http bel-events {url}</code> uit",
+        "step2": "Start Claude Code (<code>claude</code>); <code>/mcp</code> toont bel-events als verbonden.",
+        "step3": "Stel je vraag."
+      }
+    },
+    "examplesTitle": "Vragen om te proberen",
+    "examples": {
+      "jazz": "Zijn er jazzconcerten in Brussel volgend weekend?",
+      "weekend": "Welke tentoonstellingen lopen er deze maand?",
+      "venue": "Wat is er zaterdag in de Botanique? Vertel me meer over het eerste."
+    },
+    "note": "Gratis, geen account nodig. Alleen komende evenementen. Je AI-assistent doet het denkwerk: bel-events stuurt hem alleen de evenementen."
   }
 }

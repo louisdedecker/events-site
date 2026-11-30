@@ -55,5 +55,5 @@ endpoint lives in `documentation/api-endpoints.md`.
 - full spec: `mcp-specs.md`
 - an MCP server that lets users perform the same actions as the user-facing website (consult events, like,
   dislike, will attend)
-- planned in the same Next.js app at `/api/mcp`: task 024 (plan), tasks 025–027 (build)
+- in the same Next.js app at `/api/mcp`: task 024 (plan), tasks 025–027 (build); v1 is read-only, open, rate limited
 - uses the same users as the website (task 013)

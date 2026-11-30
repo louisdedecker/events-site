@@ -62,10 +62,50 @@ export default async function ConnectAiPage() {
 }
 ```
 
+## How we built it (2026-11-30)
+
+**Rate limit** (`src/lib/rate-limit.ts`): there was no rate limiter yet (`LATER - abuse protection.md` is not done),
+so this task adds layer 3 of that document, for `/api/mcp` only: **60 requests / minute per IP**, fixed window, in a
+`Map` in memory (enough for one container). The route wraps `mcp-handler`'s handler:
+
+```ts
+const limiter = createRateLimiter({ max: 60, windowMs: 60_000 });
+
+async function limited(request: Request): Promise<Response> {
+  const verdict = limiter.take(clientIp(request.headers));
+  if (!verdict.ok) return Response.json({ error: "Too many requests, try again later." },
+    { status: 429, headers: { "Retry-After": String(verdict.retryAfter) } });
+  return handler(request);
+}
+export { limited as GET, limited as POST };
+```
+
+`clientIp()` reads `X-Real-IP` (set by Traefik), else the **last** `X-Forwarded-For` entry: the first ones are sent by
+the client and can be faked, the last one is added by our proxy. Tested in `rate-limit.test.ts` and in the route
+test (the 61st request gets `429`). The Traefik limit (layer 2) stays in the LATER task.
+
+**"Connect your AI" page** (`src/app/[locale]/connect-ai/page.tsx`): built before the claude.ai test, with the steps
+from the hosts' current menus; to re-check once claude.ai is connected for real. Static (prerendered per language).
+- texts under `connectAi` in the 3 translation files; each host has `step1`–`step3`, with `<code>…</code>` tags
+  rendered by `t.rich()` and the URL as a `{url}` value (only one place to change it)
+- `src/components/copy-button.tsx`: a Client Component (the clipboard is a browser API), "Copy" → "Copied" for 2 s
+- footer: a "Connect your AI" link above the credits
+
+**Docs:** developer docs (code map, how to connect each host, test and debug) in `mcp-specs.md`; the endpoint's
+reference in `api-endpoints.md`.
+
+## Still to do (needs the deploy, and you)
+1. push `main` → Coolify deploys (task 008)
+2. Inspector against prod:
+   `npx @modelcontextprotocol/inspector --cli https://bel-events.supertoaster.be/api/mcp --transport http --method tools/list`
+3. claude.ai → Settings → Connectors → Add custom connector → the prod URL; ask *"Any jazz concerts in Brussels next
+   weekend?"*; compare the steps with the page and fix the texts if the menus differ
+4. ChatGPT once (nice to have), write the result here
+
 ## Done when
 - 🔲 `/api/mcp` answers in prod (MCP Inspector against the prod URL)
-- 🔲 protection in place, as decided in task 024
+- ✅ protection in place, as decided in task 024 (60 requests / minute per IP)
 - 🔲 claude.ai answers a question with prod data
 - 🔲 ChatGPT tried once (nice to have): result written down here, works or not
-- 🔲 how to connect documented in `mcp-specs.md`; `api-endpoints.md` updated
-- 🔲 "Connect your AI" page live in EN / FR / NL, linked from the footer; `website-specs.md` status updated
+- ✅ how to connect documented in `mcp-specs.md`; `api-endpoints.md` updated
+- 🔲 "Connect your AI" page live in EN / FR / NL, linked from the footer (built ✅, live in prod 🔲); `website-specs.md` status updated ✅

@@ -149,3 +149,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 20:59 · Add rule: ask questions when a task is created, remove assumptions once decided
   Added to CLAUDE.md "## task documents": ask open questions at task creation, store answers as decisions,
   delete replaced assumptions (no strikethrough).
+- 2026-11-30 21:00 · Task 013: remove old assumptions and struck-through questions · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)

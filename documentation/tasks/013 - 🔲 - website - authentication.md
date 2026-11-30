@@ -26,6 +26,18 @@ This task only covers **logging in and out**. The like / dislike / attend button
   - dev keeps using **Mailpit** (no real mails)
   - trade-off accepted: US company, so the e-mail addresses we send to pass through the US (mention it in the
     privacy policy later)
+  - sender: **`login@mail.supertoaster.be`**, a subdomain used only for sending (Resend recommends a subdomain):
+    - no website, mailbox or VPS needed: it only exists through the DNS records Resend asks for
+    - the records stay away from the normal `supertoaster.be` mailbox; roughly (Resend shows the exact ones):
+
+      | Type | Name | Purpose |
+      |---|---|---|
+      | TXT | `resend._domainkey.mail` | DKIM: proves the mail really comes from us |
+      | MX | `send.mail` | bounces (invalid addresses) go back to Resend |
+      | TXT | `send.mail` | SPF: Resend may send for this domain |
+      | TXT | `_dmarc.mail` (optional) | DMARC: what inboxes do with mail that fails the checks |
+    - it can't receive mail (no-reply); add a `Reply-To` with a real address if replies are wanted
+    - easy to change once the final project domain exists (`LATER - project name.md`)
   - to do at deploy (step 9): Resend account, add the sending domain, SPF + DKIM (+ DMARC) DNS records, `SMTP_*`
     variables in Coolify
 
@@ -288,7 +300,7 @@ Extra protections to check / configure:
 2. **Library:** Better Auth (recommended: also covers the mobile app), hand-made to learn (more code, more risk,
    redo for mobile), or a hosted service (easiest mobile SDKs, but users outside our DB + cost)?
 3. ~~**Mail service:** Brevo, Resend, or the SMTP of your current mail host?~~ → decided: Resend ✅
-   Still open: which domain sends the mails (the final project name is still open, see `LATER - project name.md`)?
+   Sender: `login@mail.supertoaster.be` ✅
 4. **Session length:** 30 days (recommended for a "browse events" site), or shorter?
 5. **Google login:** add a `LATER - google login.md` task now?
 6. **Mobile app:** add a `LATER - mobile app.md` task now (Expo, auth with tokens, Universal Links)?

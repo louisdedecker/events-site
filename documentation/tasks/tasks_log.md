@@ -123,3 +123,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 01:30 · Task 008: explain how to create EVENTS_FETCH_TOKEN · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-30 11:08 · Task 008: rewrite as a clear deploy guide · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-30 11:09 · Execute task 008: Dockerfile, build without DATABASE_URL · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:10 · Task 008: document the Coolify "Git Repository with GitHub App" settings · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)

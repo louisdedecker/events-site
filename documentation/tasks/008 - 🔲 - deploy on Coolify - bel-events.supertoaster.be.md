@@ -48,8 +48,34 @@ Coolify → **Sources → + Add → GitHub App** → follow the steps, give it a
 
 ### 4. The application
 
-Project `bel-events` → `production` → **+ New → Private Repository (with GitHub App)** → repo `bel-events`,
-branch `main`, **Build Pack: Dockerfile**.
+**Before you start: push.** Coolify reads the repo **on GitHub**: if the `Dockerfile` isn't pushed yet, Coolify
+can't see it. Check: `git status -sb` must not say `ahead`.
+
+Project `bel-events` → `production` → **+ New → Git Repository (with GitHub App)** (the private repository option).
+
+**Screen "Choose repository"**
+
+| Field | Value |
+|---|---|
+| Repository | `louisdedecker/bel-events` → **Load Repository** |
+
+(Repo missing from the list? **+ Add GitHub App**, or on GitHub → Settings → Applications → the Coolify app →
+Configure → give it access to `bel-events`.)
+
+**Screen "Build configuration"**
+
+| Field | Value | Why |
+|---|---|---|
+| Branch | `main` | Coolify deploys this branch |
+| Build pack | **Dockerfile** (change it!) | the *Smart scan* picks **Docker Compose** because it finds `docker-compose.yml`: wrong, that file is the dev database only |
+| Base directory | `/` | the `Dockerfile` is at the root of the repo |
+| Dockerfile location | `/Dockerfile` | appears once Build pack = Dockerfile |
+| `.env.example` → Review | optional | Coolify offers the 4 variable **names** from `.env.example`; the values come in step 5 |
+
+Not Railpack / Nixpacks: they guess how to build a Next.js app and wouldn't run the migrations before the server.
+Not Static: the app needs a Node.js server (API, database).
+
+Then **Continue**.
 
 > ⚠️ 2026-11-30: the first try created the resource with **Build Pack: Docker Compose**. Coolify then read the repo's
 > `docker-compose.yml`, which is the **dev database only** (service `db`), and showed *"No non-database services
@@ -57,7 +83,7 @@ branch `main`, **Build Pack: Dockerfile**.
 > changed afterwards: **delete that resource and create it again** with **Dockerfile**. (Coolify never uses
 > `docker-compose.yml`; it stays a dev-only file.)
 
-Tab **General**:
+Then, in the new application, tab **General**:
 
 | Field | Value |
 |---|---|

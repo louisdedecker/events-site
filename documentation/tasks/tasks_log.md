@@ -132,3 +132,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 11:56 · Task 008 done: site live at https://bel-events.supertoaster.be · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-30 11:59 · Task 009: keep only the deploy-if-checks-pass part · [009 - 🔲 - deploy on push only if checks pass.md](009%20-%20🔲%20-%20deploy%20on%20push%20only%20if%20checks%20pass.md)
 - 2026-11-30 12:10 · Task 010: Drizzle Studio on the prod database through the SSH tunnel · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
+- 2026-11-30 12:25 · Task 010: Drizzle Studio on prod, easy way and better way · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)

@@ -52,15 +52,72 @@ Good for: "did the import fill `events`?", "what does a `sessions.prices` JSONB 
 ### 1b. Drizzle Studio on the prod database (through the SSH tunnel)
 
 Drizzle Studio has no "SSH" setting: it connects to whatever `DATABASE_URL` it gets. So we give it a URL that points
-at the **manual SSH tunnel** of task 003 A4, with the **read-only user**.
+at an **SSH tunnel** (the Mac's port 5433 forwarded to the database on the VPS), with the **read-only user**.
 
 ```
 Mac                                                          VPS
-drizzle-kit studio ──▶ localhost:5433 ══SSH══▶ sshd ──▶ bel-events-db container :5432
+drizzle-kit studio ──▶ localhost:5433 ══SSH══▶ sshd ──▶ bel-events-db :5432
 ```
 
-**Prerequisite:** the read-only user `bel_events_dev_ro` exists (task 003 A4, point 1). Studio is an editor (rows
-can be changed in its grid): with SELECT rights only, a wrong click fails instead of changing real data.
+**Prerequisite (both ways):** the read-only user `bel_events_dev_ro` exists (task 003 A4, point 1). Studio is an
+editor (rows can be changed in its grid): with SELECT rights only, a wrong click fails instead of changing real data.
+
+Two ways to set it up:
+
+| | Easy way | Better way |
+|---|---|---|
+| Daily use | 2 commands | 2 commands + an IP lookup when the DB restarted |
+| Change on the VPS | the DB gets a port on the VPS's `localhost` | none |
+| Install on the Mac | nothing | `dotenv-cli` |
+| Password | typed in the command (ends up in the shell history) | in `.env.remote.local`, never typed |
+
+#### Easy way: a fixed port on the VPS, one command
+
+**1. Give the database a fixed address on the VPS (once).** Coolify → `bel-events-db` → **General** →
+**Ports Mappings**: `127.0.0.1:5433:5432`, then restart the database.
+
+| Part | Meaning |
+|---|---|
+| `127.0.0.1` | published on the VPS's own `localhost` **only**, not on the internet |
+| `5433` | the port on the VPS |
+| `5432` | the port PostgreSQL listens on inside the container |
+
+⚠️ The `127.0.0.1:` prefix is essential: without it Docker publishes the port on every address of the VPS (open to the
+internet), and Docker ports **bypass the `ufw` firewall**. Check it on the VPS:
+
+```bash
+docker ps --format '{{.Names}} {{.Ports}}' | grep 5433
+# must show 127.0.0.1:5433->5432/tcp, never 0.0.0.0:5433->5432/tcp
+```
+
+**2. A one-word tunnel (once).** In `~/.ssh/config` on the Mac:
+
+```
+Host vps-db
+  HostName <your VPS>
+  User <your ssh user>
+  LocalForward 5433 127.0.0.1:5433
+```
+
+`LocalForward 5433 127.0.0.1:5433` = "Mac port 5433 → port 5433 of the VPS's `localhost`", the address from point 1.
+
+**3. Daily use:**
+
+```bash
+ssh -N vps-db        # terminal 1: the tunnel (-N = no remote shell, just the forward)
+
+# terminal 2:
+DATABASE_URL=postgres://bel_events_dev_ro:<password>@localhost:5433/bel_events npx drizzle-kit studio --port 4984
+```
+
+Open <https://local.drizzle.studio?port=4984>. A variable set in front of a command (`VAR=value command`) only
+exists for that command, and `loadEnvConfig` in `drizzle.config.ts` never overwrites a variable that is already set:
+the prod URL wins over `.env.local`.
+
+#### Better way: nothing published on the VPS, the URL in a file
+
+Nothing changes on the VPS: the tunnel goes straight to the container's internal IP (an address that only exists
+inside the VPS), and the password stays in a file instead of your shell history.
 
 **1. Open the tunnel** (leave it running in its own terminal):
 
@@ -68,7 +125,7 @@ can be changed in its grid): with SELECT rights only, a wrong click fails instea
 # find the container's internal IP (it can change when the database restarts)
 ssh vps "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' <resource-uuid>"
 
-# Mac port 5433 → that IP, port 5432 (only reachable from inside the VPS)
+# Mac port 5433 → that IP, port 5432
 ssh -N -L 5433:<container-ip>:5432 vps
 ```
 
@@ -93,12 +150,15 @@ Then open <https://local.drizzle.studio?port=4984>. Optionally, as a `package.js
 "db:studio:remote": "dotenv -e .env.remote.local -- drizzle-kit studio --port 4984"
 ```
 
-Why this works, and the details:
-
 | Point | Explanation |
 |---|---|
 | `dotenv -e .env.remote.local --` | sets `DATABASE_URL` **before** `drizzle-kit` starts |
 | `loadEnvConfig` in `drizzle.config.ts` | loads `.env.local` too, but **never overwrites** a variable that is already set: the prod URL wins |
+
+#### Both ways
+
+| Point | Explanation |
+|---|---|
 | `--port 4984` | `npm run db:studio` uses the default port 4983: local and prod Studio can be open side by side without mixing them up |
 | `localhost:5433` | the Mac end of the tunnel (5432 = Homebrew PostgreSQL, 5434 = local Docker DB) |
 
@@ -106,7 +166,8 @@ Rules:
 
 - **read only**: an edit in the grid must fail with `permission denied`; if it succeeds, you're not using `bel_events_dev_ro`
 - **never** run `db:migrate` or `drizzle-kit push` with this URL: migrations reach prod only through the deploy (task 009)
-- Studio can't connect? The container IP probably changed: look it up again (point 1) and restart the tunnel
+- **never** "Make it publicly available" on the Coolify database to skip the tunnel
+- Studio can't connect? Is the tunnel still running? (better way: the container IP may have changed, look it up again)
 
 ---
 

@@ -10,6 +10,25 @@ a `users` table and a way to log in. The MCP server (task 024) will need the sam
 
 This task only covers **logging in and out**. The like / dislike / attend buttons and their table are the next task.
 
+## How to log in locally (dev)
+In dev **no real mail is sent**: every mail goes to **Mailpit**, a fake mail server in the local Docker, which shows
+it in a web inbox. Nothing arrives in your Gmail, whatever address you type.
+
+1. `docker compose up -d` (starts PostgreSQL **and** Mailpit), then `npm run dev`
+2. open **`http://localhost:3000`** → Log in → type any e-mail (even made up, e.g. `a@b.be`) → Send
+   (tip: set `DEV_LOGIN_EMAIL` in `.env.local` to have it pre-filled)
+3. open the Mailpit inbox: **`http://localhost:8025`** → the mail "Your bel-events login" → click **Log in**
+4. you're back on the site, logged in (valid 30 days; log out on the Profile page)
+
+Gotchas:
+- **use `localhost:3000`, not `10.0.0.31:3000`**: the link in the mail is built from `BETTER_AUTH_URL`
+  (`http://localhost:3000`), and the browser keeps one login cookie per address. Log in via `10.0.0.31` and the link
+  logs you in on `localhost`: on `10.0.0.31` you stay logged out
+- "Invalid origin" (403) when sending the form from an address other than `localhost`: that address must be in
+  `src/lib/dev-hosts.ts` (`10.0.0.31` is), then restart `npm run dev`
+- no mail in Mailpit: check that its container runs (`docker ps` → `…-mailpit-1`) and that `.env.local` has
+  `SMTP_HOST=localhost`, `SMTP_PORT=1025`
+
 ---
 
 # Decisions

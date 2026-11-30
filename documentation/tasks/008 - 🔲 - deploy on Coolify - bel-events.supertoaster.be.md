@@ -149,6 +149,28 @@ Daily imports (n8n HTTP Request node calling the URL above with the token) are s
 
 ---
 
+## Troubleshooting
+
+### `no available server` (HTTPS 503)
+
+That's the Coolify proxy (Traefik) saying: "I know this domain, but no healthy container answers it". The app
+container is crashing, starting, or failing its health check. Look at its logs: Coolify → app → **Logs**, or on the
+VPS:
+
+```bash
+ssh ubuntu@<vps-host>
+sudo docker ps -a | grep -v Up                     # the app container: "Restarting (1)" = it crashes on start
+sudo docker logs --tail 30 <container name>
+sudo docker inspect <container name> --format '{{range .Config.Env}}{{println .}}{{end}}' | cut -d= -f1
+                                                   # names only: which env variables does the container have?
+```
+
+Seen on 2026-11-30, the first deploy: `[migrate] Missing environment variable DATABASE_URL` in a loop. Steps 5–6
+weren't done yet (no `APP_ENV` / `DATABASE_URL` / `EVENTS_FETCH_TOKEN` / `EVENTS_DATA_DIR`, no mount). Fix: add
+them, then **Redeploy** (a new env variable only reaches a **new** container).
+
+---
+
 ## What in the code makes this work
 
 | File | Why |

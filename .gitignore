@@ -48,3 +48,6 @@ next-env.d.ts
 
 # local helper script (may hold personal host/credentials)
 /vps-download-shared-json.sh
+
+# local secrets (keys, credentials), never committed
+/secrets

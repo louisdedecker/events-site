@@ -46,6 +46,43 @@ This task only covers **logging in and out**. The like / dislike / attend button
 
 ---
 
+# Where things go on the site
+
+## Already decided ✅
+- **"Log in" button: top bar, right container**, next to the language button (`website-specs.md` → Authentication).
+  The container exists: `src/components/site-header.tsx`, it only holds `<LanguageSwitcher />` for now.
+- **Logged in:** the same spot shows the user and a "Log out" (part B, step 5).
+- **Like / dislike / will attend:** on each event card (`src/components/event-card.tsx`), but that's the next task,
+  not this one.
+- **Technical constraint (Cache Components):** the header is part of the static page shell built at `npm run build`.
+  Reading the session needs the cookie (dynamic), so the login / account part is its **own small component wrapped
+  in `<Suspense>`**. Otherwise every page loses its static shell.
+  ```tsx
+  // src/components/site-header.tsx (sketch)
+  <div className="flex items-center gap-2">
+    <LanguageSwitcher />
+    <Suspense fallback={<LoginButton />}>
+      <AccountMenu />   {/* server component: auth.api.getSession(...) → "Log in" or the account menu */}
+    </Suspense>
+  </div>
+  ```
+
+## Open questions 🔲
+1. **Order in the right container:** `[EN] [Log in]` or `[Log in] [EN]`? Proposal: Log in last (far right, the usual
+   place). 🔲
+2. **Logged in, on mobile:** the bar is 56 px high, a full e-mail + "Log out" + language doesn't fit on a phone.
+   (a) account icon / first letter of the e-mail, opening a menu with the e-mail + "Log out" (proposal), or
+   (b) "Log out" only on mobile, e-mail + "Log out" on larger screens. 🔲
+3. **Login page URL:** every page carries the language (task 019), so `/login` becomes `/[locale]/login`
+   (`/en/login`, `/fr/login`, `/nl/login`, texts in `translations/*.json`); the page opened by the mail link (with
+   the "Log in" button against mail scanners) becomes `/[locale]/login/verify`. 🔲
+4. **Separate page or modal?** The event details open as a modal over the list (intercepting route); the login form
+   could too. Proposal: a separate page (simpler). 🔲
+5. **After logging in:** back to the page the user was on (filters included), or always `/events`? Proposal: back to
+   where they were. 🔲
+
+---
+
 ## Part A: analysis, which login method?
 
 Goal: the **simplest for the user** (no password to invent, few steps, works on phone and laptop), while staying

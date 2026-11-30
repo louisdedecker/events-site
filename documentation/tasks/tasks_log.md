@@ -139,3 +139,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 13:15 · Task 013: decisions 30-day sessions, Google login and mobile app later · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-11-30 20:48 · Add /secrets to .gitignore
   Added the /secrets folder to .gitignore so local keys and credentials are never committed.
+- 2026-11-30 20:51 · Task 013: where things go on the site, facts and open questions · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)

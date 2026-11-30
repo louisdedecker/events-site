@@ -87,9 +87,13 @@ This task only covers **logging in and out**. The like / dislike / attend button
    E-mail: louis@example.be
    [Log out]
    ```
-3. **Login page URL:** every page carries the language (task 019), so `/login` becomes `/[locale]/login`
-   (`/en/login`, `/fr/login`, `/nl/login`, texts in `translations/*.json`); the page opened by the mail link (with
-   the "Log in" button against mail scanners) becomes `/[locale]/login/verify`. 🔲
+3. ~~**Login page URL**~~ → decided (2026-11-30): every page carries the language (task 019), texts in
+   `translations/*.json` ✅
+   ```
+   /[locale]/login           e-mail field + [Send login mail], then "Check your mail"
+   /[locale]/login/verify    page opened by the mail link: [Log in] button (against mail scanners)
+   /[locale]/profile         e-mail + [Log out]
+   ```
 4. **Separate page or modal?** The event details open as a modal over the list (intercepting route); the login form
    could too. Proposal: a separate page (simpler). 🔲
 5. **After logging in:** back to the page the user was on (filters included), or always `/events`? Proposal: back to

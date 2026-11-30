@@ -3,8 +3,8 @@
 > **Goal:** a simple MCP server. You talk to your AI assistant (Claude, ChatGPT…) and it answers with **our events**:
 > *"Any jazz concerts in Brussels next weekend?"* → a short list with dates, venues and links.
 >
-> This document is the **learning part**: what MCP is, how it works, its building blocks, what to know for an
-> interview. Then it lists the tasks that build it (025 → 027).
+> This document is the **learning part**: what MCP is, how it works, its building blocks, how to test and debug a
+> server with an external tool, what to know for an interview. Then it lists the tasks that build it (025 → 027).
 >
 > Package versions were checked on 2026-11-30: `mcp-handler` 2.4.0, `@modelcontextprotocol/server` 2.4.0 (SDK v2),
 > `zod` 4.6.7 (already installed). The newest MCP spec revision is **2026-07-28**.
@@ -188,7 +188,7 @@ Rarely needed for a simple server, but asked in interviews:
 | `@modelcontextprotocol/server` | the official TypeScript SDK (v2), server part: `McpServer`, `registerTool`, the protocol |
 | `mcp-handler` | Vercel's adapter: turns an MCP server into a `(Request) => Response` handler = a Next.js Route Handler |
 | `zod` | input schemas (already in the project, v4) |
-| MCP Inspector (`npx @modelcontextprotocol/inspector`) | a web UI to connect to a server, list tools and call them by hand: our "Bruno for MCP" |
+| MCP Inspector (`npx @modelcontextprotocol/inspector`) | the official test tool (web UI, CLI, TUI): connect to a server, list tools and call them by hand. Our "Bruno for MCP", see Part 4 |
 
 ## How it fits in our app
 
@@ -205,7 +205,144 @@ src/lib/events/              getEvents(), filterEvents(), parse… ← same code
 
 ---
 
-# Part 4 · Interview cheat sheet
+# Part 4 · Testing and debugging with an external tool
+
+## Why you need a tool that is not an AI
+When Claude answers "I found no concerts", you can't tell what went wrong:
+- did the **model** pick the wrong tool, or fill in the wrong arguments (`from: "05/12/2026"`)?
+- did **our server** crash, reject the arguments, or return nothing?
+- did the **connection** fail (wrong URL, server not running, protocol version)?
+
+The model hides all of this behind a friendly sentence. So you debug with an **MCP client that has no AI**: *you*
+play the model. You choose the tool and type the arguments, and you see the exact JSON going in and out. If the
+tool works by hand, the server is fine and the problem is the model (= your descriptions). If it fails by hand, the
+problem is your code.
+
+That tool is the **MCP Inspector**, the official one from the MCP project. It's to MCP what Bruno / Postman is to
+a REST API (a plain HTTP client would need to speak JSON-RPC and the MCP handshake by hand).
+
+## Three layers, three tools
+
+| Layer | Tool | Answers the question | Task |
+|---|---|---|---|
+| 1 · the tool's logic | **unit tests** (Vitest) on `src/lib/mcp/` | does `searchEvents({ q: "jazz" })` return the right events? | 025 |
+| 2 · the protocol | **MCP Inspector** (web UI or CLI) | is the tool listed, is its schema right, does a call over HTTP work? | 025 |
+| 3 · the model | **a real host** (Claude Code, claude.ai) | does the model pick the right tool with the right arguments? | 025, 027 |
+
+Debug from the bottom up: don't open Claude before the Inspector works, and don't open the Inspector before the
+unit tests pass.
+
+## Before you start: Node version ⚠️
+The Inspector **v2** (2.17.0 on 2026-11-30) needs Node `^22.23.4`, `^24.22.1` or `>=26.12.1`. This Mac has
+**22.15.0**, too old (npm prints `EBADENGINE`). Update Node first (e.g. `nvm install 22 && nvm use 22`, or the
+installer from nodejs.org). The old v1 still exists (`npx @modelcontextprotocol/inspector@v1-latest`), security fixes
+only; we use v2.
+
+## The Inspector web UI (to explore)
+
+```bash
+npm run dev                                   # terminal 1: our app on http://localhost:3000
+npx @modelcontextprotocol/inspector           # terminal 2: opens the UI on http://localhost:6274
+
+# or pre-filled, so you only click "Connect":
+npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:3000/api/mcp
+```
+
+How it works: the page in your browser talks to a small **Node backend** started by the Inspector, and that backend
+is the MCP client that connects to our server. (That's why there are no CORS problems: the browser never calls
+`/api/mcp` directly.)
+
+What to do in the UI:
+1. **transport** `Streamable HTTP` (`http`), **URL** `http://localhost:3000/api/mcp` → **Connect**
+   - fails? read the error: `ECONNREFUSED` = `npm run dev` not running; `404` = wrong path
+2. **Tools** → **List tools**: `search_events` must appear
+   - click it: check the **description** and the **input schema** (the JSON Schema made from our zod schema).
+     This is exactly what the model will read. Is every argument described? Are the enums right?
+3. fill in the arguments in the form → **Run tool**
+   - check the result: the `content` text (our events as JSON), `isError`, the size (10 short events, not 1500)
+   - try **bad input** on purpose: `from: "tomorrow"`, `category: "foo"` → you should get a clear error the model
+     could act on, not a crash
+4. **History** panel: every JSON-RPC request and response, raw. This is the format from Part 2, for real
+5. **Server notifications / logs** panel: messages the server sends while it works (if we send any)
+
+Change the code, save (Next.js reloads), call the tool again: no need to reconnect for a stateless server; if the
+tool list changed, click **List tools** again.
+
+**Auth (later, task 027):** if the endpoint needs a token, add it in the UI's auth / headers section, or on the
+command line: `--header "Authorization: Bearer $MCP_TOKEN"`.
+
+**Protocol version:** the Inspector has a `--protocol-era` option (`legacy`, the default, `auto` or `modern`). If a
+connection fails with a version or "not initialized" error, try `--protocol-era auto` to let it negotiate with our
+2026-07-28 server. Testing both eras is useful: real hosts don't all speak the newest revision yet.
+
+## The Inspector CLI (to script and repeat)
+The same Inspector without a browser: one command = one MCP call, the result as JSON on stdout. Faster than clicking
+once you know what to test, and usable in a script or in CI.
+
+```bash
+URL=http://localhost:3000/api/mcp
+
+# list the tools (+ --strict: report JSON Schema problems that some hosts would reject)
+npx @modelcontextprotocol/inspector --cli $URL --transport http --method tools/list --strict
+
+# call a tool: one --tool-arg key=value per argument
+npx @modelcontextprotocol/inspector --cli $URL --transport http \
+  --method tools/call --tool-name search_events \
+  --tool-arg q=jazz category=concert from=2026-12-05 to=2026-12-06
+
+# with a token (task 027)
+npx @modelcontextprotocol/inspector --cli $URL --transport http \
+  --header "Authorization: Bearer $MCP_TOKEN" --method tools/list
+```
+
+Pipe it into `jq` to check one thing quickly:
+`... --method tools/list | jq '.tools[].name'`.
+
+There is also a **TUI** (`--tui`), an interactive version in the terminal, if you prefer that to a browser.
+
+## The host's own debug tools (layer 3)
+When the Inspector works but the AI answers badly, look at what the model did:
+- **Claude Code**: `claude mcp add --transport http bel-events-local http://localhost:3000/api/mcp`, then inside
+  Claude Code `/mcp` shows the server's status (connected / failed) and its tools. Each tool call is shown in the
+  conversation with its arguments: you see what the model sent. `claude --debug` prints the MCP connection logs
+- **claude.ai / Claude Desktop**: expand the tool call in the chat to see the arguments and the result
+
+Wrong tool or wrong arguments here, while the Inspector call works = improve the **descriptions** (the tool's and
+each `.describe()`), not the code.
+
+## Our own server logs
+`console.log` / `console.error` in the route or the tools print in the `npm run dev` terminal (in prod: the
+container's logs in Coolify). Log the tool name, the arguments and the number of results: that's often enough to
+see what the model asked for.
+
+⚠️ Good to know for interviews: with a **stdio** server, **never `console.log`**: stdout *is* the protocol channel,
+a stray log line corrupts the JSON-RPC stream. Log to **stderr** (`console.error`) instead. Our HTTP server doesn't
+have that problem.
+
+## Common problems
+
+| Symptom | Likely cause | Where to look |
+|---|---|---|
+| Inspector can't connect, `ECONNREFUSED` | `npm run dev` not running, or another port | terminal 1 |
+| `404` | wrong path (`/api/mcp`, not `/mcp`), or the route file isn't at `src/app/api/mcp/route.ts` | URL, file tree |
+| `406 Not Acceptable` | a hand-written client (curl) forgot `Accept: application/json, text/event-stream` | the request headers |
+| version / "not initialized" error | the client and server don't agree on a revision | try `--protocol-era auto` |
+| the tool is missing from `tools/list` | not registered, or the module threw at import | `npm run dev` terminal |
+| error `-32602` "Invalid params" | zod rejected the arguments (wrong format, unknown enum value) | the Inspector's History: the error message |
+| result with `isError: true` | our handler caught an error and returned it (on purpose) | its text: is it useful to the model? |
+| works in the Inspector, wrong answer in Claude | the model misunderstood the tool | the descriptions; the call's arguments in Claude |
+| huge, slow answers | too many / too long results | limit and shorten what the tool returns |
+
+## Security of the Inspector itself
+The Inspector is a local proxy that can **start programs** on your Mac (to test stdio servers). In 2025, v1 had a
+serious bug (CVE-2025-49596: a malicious website could reach the local proxy and run commands). So:
+- always run a **recent** version (`npx` with no version takes the latest)
+- run it only while you test, don't expose its ports (6274…) outside your Mac
+- it stores tokens in the macOS **keychain**, not in a plain file
+
+---
+
+# Part 5 · Interview cheat sheet
 
 **What is MCP?**
 An open protocol (Anthropic, Nov 2024, now Linux Foundation) that standardizes how AI applications connect to
@@ -266,11 +403,11 @@ scale horizontally, works on serverless.
 **How do you test an MCP server?**
 Unit-test the tool functions directly (no HTTP); call it by hand with the MCP Inspector; connect a real host (Claude
 Code: `claude mcp add --transport http …`) and ask questions to check the model picks the right tool with the right
-arguments (= the descriptions are good).
+arguments (= the descriptions are good). Debug bottom-up: tests → Inspector → host (Part 4).
 
 ---
 
-# Part 5 · Plan
+# Part 6 · Plan
 
 ## Scope: simple
 - **read-only**: search events, get one event's details, list venues and categories

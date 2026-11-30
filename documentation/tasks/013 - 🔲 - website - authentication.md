@@ -70,9 +70,14 @@ This task only covers **logging in and out**. The like / dislike / attend button
 ## Open questions 🔲
 1. ~~**Order in the right container:** `[EN] [Log in]` or `[Log in] [EN]`?~~ → decided (2026-11-30): `[EN ▾] [Log in]`,
    Log in last (far right, the usual place) ✅
-2. **Logged in, on mobile:** the bar is 56 px high, a full e-mail + "Log out" + language doesn't fit on a phone.
-   (a) account icon / first letter of the e-mail, opening a menu with the e-mail + "Log out" (proposal), or
-   (b) "Log out" only on mobile, e-mail + "Log out" on larger screens. 🔲
+2. ~~**Logged in, on mobile:** the bar is 56 px high, a full e-mail + "Log out" + language doesn't fit on a phone.~~
+   → decided (2026-11-30): once logged in, "Log in" becomes a **"Profile" button** (same on every screen size);
+   the profile shows the user's **e-mail** and a **"Log out"** button ✅
+   ```
+   logged out:  bel-events          [EN ▾]  [Log in]
+   logged in:   bel-events          [EN ▾]  [Profile]  → e-mail + [Log out]
+   ```
+   2b. **Profile: dropdown menu or page?** (a) a dropdown under the button, or (b) a page `/[locale]/profile`. 🔲
 3. **Login page URL:** every page carries the language (task 019), so `/login` becomes `/[locale]/login`
    (`/en/login`, `/fr/login`, `/nl/login`, texts in `translations/*.json`); the page opened by the mail link (with
    the "Log in" button against mail scanners) becomes `/[locale]/login/verify`. 🔲

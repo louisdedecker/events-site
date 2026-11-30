@@ -19,7 +19,7 @@ task documents (`../tasks/`).
 | PostgreSQL | 18 (`postgres:18-alpine`), Docker | 18 (`postgres:18-alpine`), Coolify resource `bel-events-db` |
 | Address | `localhost:5434` | internal Docker network only, never public |
 | Database / user | `bel_events` / `bel_events` (tests: `bel_events_test`) | `bel_events` / `bel_events` (+ read-only `bel_events_dev_ro`) |
-| Structure changes | `npm run db:generate` → `npm run db:migrate` (see `migrations.md`) | migrations run by the deploy (tasks 008, 009; not set up yet) |
+| Structure changes | `npm run db:generate` → `npm run db:migrate` (see `migrations.md`) | migrations run automatically at each deploy, before the app starts (task 008); deploy on push: task 009 |
 | GUI | DBeaver on `localhost:5434`, Drizzle Studio (`npm run db:studio`) | DBeaver over SSH, read-only user |
 
 Code: `src/db/index.ts` (connection pool), `src/db/schema.ts` (tables), `drizzle.config.ts` (drizzle-kit),

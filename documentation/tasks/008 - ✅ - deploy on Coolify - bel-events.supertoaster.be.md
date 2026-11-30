@@ -226,12 +226,16 @@ Next.js ready; `/api/health` ok + db ok; `POST /api/events/fetch` imported 888 e
 
 ## Done when
 
+Live 2026-11-30 ✅: `/api/health` → `ok` + db `ok` (`env: production`); `http://` redirects to `https://`;
+`http://51.83.77.100:3000` doesn't answer; `/api/events` returns events; `/en/events`, `/fr/events`, `/nl/events` 200.
+
+
 - [x] code: build works without `DATABASE_URL`, `Dockerfile` + `.dockerignore` + `scripts/migrate.mjs`, image tested on the Mac ✅ (2026-11-30)
-- [ ] `main` pushed to GitHub 🔲
+- [x] `main` pushed to GitHub ✅ (2026-11-30)
 - [x] DNS: `dig bel-events.supertoaster.be` → `51.83.77.100` ✅ (2026-11-30)
-- [ ] Coolify: `bel-events-db` running, not public; `bel-events-app` configured (steps 4–7) 🔲
-- [ ] `/api/health` OK over HTTPS, port 3000 closed from outside, first import done, site shows events 🔲
-- [x] docs updated: `documentation/database/migrations.md` (prod row), `README.md` (prod URL), `website-specs.md` (status) ✅ (the spec row turns ✅ once the site is live)
+- [x] Coolify: `bel-events-db` running, not public; `bel-events-app` configured (steps 4–7) ✅ (2026-11-30)
+- [x] `/api/health` OK over HTTPS, port 3000 closed from outside, first import done, site shows events ✅ (2026-11-30)
+- [x] docs updated: `documentation/database/migrations.md` (prod row), `README.md` (prod URL), `website-specs.md` (status) ✅ (2026-11-30)
 
 ## Not in this task
 

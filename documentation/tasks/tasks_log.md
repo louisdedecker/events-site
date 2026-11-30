@@ -115,17 +115,18 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 00:51 · Note GitHub hosting in CLAUDE.md
   Added the GitHub repo (`origin`, `main`) to the "## hosting" section.
 - 2026-11-29 01:05 · Task 009: list the npm scripts the CI workflow runs · [009 - 🔲 - REST API - CI CD github actions to coolify.md](009%20-%20🔲%20-%20REST%20API%20-%20CI%20CD%20github%20actions%20to%20coolify.md)
-- 2026-11-29 00:57 · Plan task 008: deploy on Coolify at bel-events.supertoaster.be · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-29 00:57 · Plan task 008: deploy on Coolify at bel-events.supertoaster.be · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-29 01:15 · Create task 023: implement tests · [023 - 🔲 - tests - implement tests.md](023%20-%20🔲%20-%20tests%20-%20implement%20tests.md)
 - 2026-11-29 01:01 · Require a "# Status" section at the end of every spec file
   Added the rule (emoji status per item, task number) to "## Parts and specs" in CLAUDE.md.
 - 2026-11-29 01:20 · Tick task 006: same events as the n8n endpoint · [006 - ✅ - REST API - GET events endpoint.md](006%20-%20✅%20-%20REST%20API%20-%20GET%20events%20endpoint.md)
-- 2026-11-29 01:30 · Task 008: explain how to create EVENTS_FETCH_TOKEN · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
-- 2026-11-30 11:08 · Task 008: rewrite as a clear deploy guide · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
-- 2026-11-30 11:09 · Execute task 008: Dockerfile, build without DATABASE_URL · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
-- 2026-11-30 11:10 · Task 008: document the Coolify "Git Repository with GitHub App" settings · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
-- 2026-11-30 11:12 · Task 008: explain dev compose file vs prod Coolify database · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
-- 2026-11-30 11:19 · Task 008: debug "no available server" (missing env variables) · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
-- 2026-11-30 11:19 · Task 008: say the Coolify env variables must be set before deploying · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
-- 2026-11-30 11:23 · Task 008: where to find DATABASE_URL (Postgres URL internal) · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
-- 2026-11-30 11:51 · Task 008: explain why the health check matters · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-29 01:30 · Task 008: explain how to create EVENTS_FETCH_TOKEN · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:08 · Task 008: rewrite as a clear deploy guide · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:09 · Execute task 008: Dockerfile, build without DATABASE_URL · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:10 · Task 008: document the Coolify "Git Repository with GitHub App" settings · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:12 · Task 008: explain dev compose file vs prod Coolify database · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:19 · Task 008: debug "no available server" (missing env variables) · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:19 · Task 008: say the Coolify env variables must be set before deploying · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:23 · Task 008: where to find DATABASE_URL (Postgres URL internal) · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:51 · Task 008: explain why the health check matters · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:56 · Task 008 done: site live at https://bel-events.supertoaster.be · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)

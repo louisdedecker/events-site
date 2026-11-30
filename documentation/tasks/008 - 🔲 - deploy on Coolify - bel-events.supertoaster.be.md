@@ -149,6 +149,8 @@ The container runs as user `node` (uid 1000), so the files must be readable: `ls
 
 Tab **Healthcheck**: enabled, path `/api/health`, port `3000`.
 
+Why: on each deploy Coolify switches traffic to the new container only once `/api/health` answers 200 (app up **and** database reachable); if it never does, the deploy fails and the old container keeps serving the site.
+
 ### 8. First deploy
 
 Before clicking: the 4 env variables of step 5 are set ✅, the mount of step 6 ✅, the health check of step 7 ✅.

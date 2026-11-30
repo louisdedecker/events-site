@@ -128,3 +128,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 11:19 · Task 008: debug "no available server" (missing env variables) · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-30 11:19 · Task 008: say the Coolify env variables must be set before deploying · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-30 11:23 · Task 008: where to find DATABASE_URL (Postgres URL internal) · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:51 · Task 008: explain why the health check matters · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)

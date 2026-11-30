@@ -121,3 +121,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Added the rule (emoji status per item, task number) to "## Parts and specs" in CLAUDE.md.
 - 2026-11-29 01:20 · Tick task 006: same events as the n8n endpoint · [006 - ✅ - REST API - GET events endpoint.md](006%20-%20✅%20-%20REST%20API%20-%20GET%20events%20endpoint.md)
 - 2026-11-29 01:30 · Task 008: explain how to create EVENTS_FETCH_TOKEN · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:08 · Task 008: rewrite as a clear deploy guide · [008 - 🔲 - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20🔲%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)

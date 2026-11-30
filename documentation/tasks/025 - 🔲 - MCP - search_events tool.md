@@ -32,13 +32,16 @@ export const searchEventsInput = z.object({
   venue: z.string().optional().describe("Venue code from list_venues, e.g. 'ab'"),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("First day, YYYY-MM-DD, included"),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Last day, YYYY-MM-DD, included"),
-  language: z.enum(["en", "fr", "nl"]).default("en").describe("Language of the texts: the user's language"),
+  language: z.enum(["en", "fr", "nl"]).default("en").describe("Language of the texts: the user's language. Write q in this language too: the search runs on this translation"),
   limit: z.number().int().min(1).max(50).default(10),
 });
 
 export async function searchEvents(args: z.infer<typeof searchEventsInput>) {
   const all = await getEvents({ language: args.language, venue: args.venue });
-  const found = filterEvents(all, { category: args.category, q: args.q, from: args.from, to: args.to, upcoming: true });
+  // two passes, like the website (task 022): first "from today on", THEN the model's filters. In one call,
+  // `from` / `to` would replace `upcoming` (filterEvents: from/to win), and from:"2026-01-01" would bring back the past
+  const upcoming = filterEvents(all, { upcoming: true });
+  const found = filterEvents(upcoming, { category: args.category, q: args.q, from: args.from, to: args.to });
   return {
     total: found.length,  // the model knows if there are more than it got
     events: found.slice(0, args.limit).map((e) => ({
@@ -59,6 +62,12 @@ database, like `get-events.test.ts` does. No HTTP, no MCP protocol in the test.
 
 The model knows today's date (the host tells it), so it converts "this weekend" into `from` / `to` itself. That's why
 there is no `when` argument: `from` / `to` cover everything, with less to explain.
+
+**Never past events** (decision in task 024): the tool only returns events with a session **today or later**
+(Belgian time, `todayInBelgium()`), whatever the arguments. An exhibition that opened in October and is still on
+counts as today. There is no `include_past` argument: a `from` before today simply finds nothing older than today.
+The `dates` in the result also skip the sessions already over. The description says it, so the model doesn't
+promise the user last month's concerts.
 
 ## 3 · The route: `src/app/api/mcp/route.ts`
 ```ts
@@ -113,7 +122,8 @@ Check that the model calls `search_events` with sensible arguments. If it doesn'
 ## 5 · Tests
 - `src/lib/mcp/search-events.test.ts`: fixtures in the test DB (same setup as `get-events.test.ts`):
   - filters by category / q / venue / from-to, like `GET /api/events`
-  - past events are left out
+  - past events are left out, **also** with a `from` before today (the two-pass trap above); today's events and a
+    still-running exhibition are kept
   - `limit` is respected, `total` counts all matches
   - the result has only the short fields
 - the route itself is checked by hand with the Inspector (the protocol is the library's job)

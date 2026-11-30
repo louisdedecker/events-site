@@ -5,9 +5,11 @@
 ## High-level overview
 1. deploy: nothing special, `/api/mcp` is a route of the same Next.js app, so pushing `main` deploys it on Coolify
    (task 008). Check that Traefik doesn't buffer or cut the response (MCP answers are short JSON, it should be fine)
-2. protection: depends on the decision "who can call it?" (task 024)
+2. protection: the server is **open, no login** (decision in task 024), so rate limiting only
 3. connect a real AI host to `https://bel-events.supertoaster.be/api/mcp` and ask questions
-4. docs: how to connect, in `mcp-specs.md` (and later on the website?)
+4. docs, both (decision in task 024):
+   - for developers: how to connect and test, in `mcp-specs.md`
+   - for users: a **"Connect your AI" page on the website**, in EN / FR / NL
 
 ## Connecting clients
 
@@ -15,19 +17,55 @@
 |---|---|
 | **Claude Code** | `claude mcp add --transport http bel-events https://bel-events.supertoaster.be/api/mcp` |
 | **claude.ai / Claude Desktop** | Settings → Connectors → Add custom connector → the URL |
+| **ChatGPT** (nice to have, task 024) | paid plan; Settings → Apps / Connectors → create a custom connector → the URL, auth "No authentication". OpenAI changes this often: check their docs on the day |
 | **clients that only speak stdio** | through the `mcp-remote` bridge: `npx -y mcp-remote https://…/api/mcp` |
 
-Note: claude.ai's custom connectors expect either **no auth** or **OAuth**; a static `Authorization: Bearer` token
-is easy in Claude Code but not in claude.ai. That's why the auth decision in task 024 matters.
+No auth is needed to connect: claude.ai's custom connectors accept a server with no auth (or OAuth, which comes in
+MCP v2: `LATER - MCP v2 - authenticated.md`).
 
 ## Protection
-- with no auth: the in-app rate limiter and the Traefik limit from `LATER - abuse protection.md` should cover
+- no auth (task 024): the in-app rate limiter and the Traefik limit from `LATER - abuse protection.md` should cover
   `/api/mcp` too; results are capped by `limit` (max 50)
-- with a token: check `Authorization: Bearer $MCP_TOKEN` like `POST /api/events/fetch` does (`src/lib/auth.ts`);
-  `mcp-handler`'s `withMcpAuth` does it and answers a correct `401`
+
+## The "Connect your AI" page
+A public page on the website, written for users who are not developers:
+
+- route `src/app/[locale]/connect-ai/page.tsx` (`/en/connect-ai`, `/fr/connect-ai`, `/nl/connect-ai`), linked from the
+  footer (`src/components/site-footer.tsx`)
+- texts in `translations/en.json`, `fr.json`, `nl.json` under a `connectAi` key, like the other pages (task 019)
+- content:
+  1. one sentence: "ask your AI assistant about events in Belgium, it answers with bel-events data"
+  2. the URL `https://bel-events.supertoaster.be/api/mcp` with a **Copy** button
+  3. how to add it, 3 short steps each: **claude.ai / Claude Desktop**, **ChatGPT** (paid plan), **Claude Code** (one
+     command)
+  4. 2–3 example questions: "Any jazz concerts in Brussels next weekend?", …
+  5. a note: free, no account needed, upcoming events only
+- built **after** claude.ai answered well with prod data (the steps on the page are the ones we really followed)
+
+```tsx
+// src/app/[locale]/connect-ai/page.tsx (sketch)
+import { getTranslations } from "next-intl/server";
+import { CopyButton } from "@/components/copy-button"; // a small client component: navigator.clipboard.writeText
+
+const MCP_URL = "https://bel-events.supertoaster.be/api/mcp";
+
+export default async function ConnectAiPage() {
+  const t = await getTranslations("connectAi");
+  return (
+    <main className="mx-auto max-w-2xl p-6 space-y-6">
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <p>{t("intro")}</p>
+      <div className="flex gap-2"><code>{MCP_URL}</code><CopyButton text={MCP_URL} /></div>
+      {/* sections: claude.ai, ChatGPT, Claude Code, example questions */}
+    </main>
+  );
+}
+```
 
 ## Done when
 - 🔲 `/api/mcp` answers in prod (MCP Inspector against the prod URL)
 - 🔲 protection in place, as decided in task 024
-- 🔲 claude.ai (or the chosen host) answers a question with prod data
+- 🔲 claude.ai answers a question with prod data
+- 🔲 ChatGPT tried once (nice to have): result written down here, works or not
 - 🔲 how to connect documented in `mcp-specs.md`; `api-endpoints.md` updated
+- 🔲 "Connect your AI" page live in EN / FR / NL, linked from the footer; `website-specs.md` status updated

@@ -28,11 +28,13 @@ export const getEventInput = z.object({
 export async function getEventDetails({ id, language }: z.infer<typeof getEventInput>) {
   const e = await getEvent(id, language);
   if (!e) return null; // the route turns this into isError: "no event with this id, use search_events"
+  // never past events (task 024): an event that is over is treated like "not found"
+  if (filterEvents([e], { upcoming: true }).length === 0) return null;
   return {
     id: e.id, title: e.title, subtitle: e.subtitle, category: e.category,
     description: e.description?.slice(0, 500),   // the scraper docs: ~500 chars max for the MCP
     venue: e.location.venue, address: e.location.address, city: e.location.city,
-    sessions: e.sessions,                         // all of them here: the user asked about this event
+    sessions: e.sessions,                         // all of them here, minus the ones already over (task 024)
     url: e.url,
   };
 }

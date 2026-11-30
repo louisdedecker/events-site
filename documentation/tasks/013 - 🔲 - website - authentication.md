@@ -412,5 +412,5 @@ Mailpit values back.
 - 6-digit code (`emailOTP`), before the mobile app → `LATER - mobile app.md`
 - mobile app: Expo, Better Auth bearer + Expo plugins, Universal Links / App Links
 - Google login (+ Sign in with Apple once there's an iOS app) → `LATER - google login.md`; passkeys
-- MCP authentication (OAuth for MCP clients) → `LATER - MCP user tools.md`
+- MCP authentication (OAuth for MCP clients) → `LATER - MCP v2 - authenticated.md`
 - delete my account (GDPR: needed before real users, add a later task)

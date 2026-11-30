@@ -14,9 +14,10 @@ model is in the user's client.
   - `search_events`: search events with the website's filters (free text, category, venue, date range, language)
   - `get_event`: the full details of one event
   - `list_venues`: the venue codes and categories, so the model uses valid values
+- **never past events**: only events with a session from the day of the request on (decision in task 024)
 - results stay **small** (short fields, a `limit`): an AI's context is limited; descriptions are capped at
   ~500 chars for the MCP (scraper docs)
-- later: like / dislike / will attend and "my" events for a logged-in user (`LATER - MCP user tools.md`, needs OAuth)
+- later: like / dislike / will attend and "my" events for a logged-in user (`LATER - MCP v2 - authenticated.md`, needs OAuth)
 
 ## Tech
 - lives in the **same Next.js app** (D1), as a Route Handler at `/api/mcp`
@@ -27,12 +28,13 @@ model is in the user's client.
 - same abuse protection as the API (D6, `LATER - abuse protection.md`)
 
 ## Auth
-- read-only tools: to decide in task 024 (open, or a bearer token `MCP_TOKEN`)
-- user tools: OAuth, later (`LATER - MCP user tools.md`)
+- v1, read-only tools: **open, no login** (decision in task 024), protected by rate limiting
+- v2: **OAuth 2.1** login + user tools, later (`LATER - MCP v2 - authenticated.md`)
 
 # Status
-- introduction and plan · written, questions open 🔲 · task 024
+- introduction and plan · written, decisions taken ✅ · task 024
 - `/api/mcp` + `search_events` · to do 🔲 · task 025
 - `get_event` + `list_venues` · to do 🔲 · task 026
 - deploy + connect a client (claude.ai / Claude Code) · to do 🔲 · task 027
-- user tools (like, dislike, will attend), OAuth · later 🔲 · `LATER - MCP user tools.md`
+- auth v1: open, no login · decided ✅ · task 024
+- MCP v2: OAuth 2.1 + user tools (like, dislike, will attend) · later 🔲 · `LATER - MCP v2 - authenticated.md`

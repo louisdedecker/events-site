@@ -232,10 +232,10 @@ a REST API (a plain HTTP client would need to speak JSON-RPC and the MCP handsha
 Debug from the bottom up: don't open Claude before the Inspector works, and don't open the Inspector before the
 unit tests pass.
 
-## Before you start: Node version ⚠️
-The Inspector **v2** (2.17.0 on 2026-11-30) needs Node `^22.23.4`, `^24.22.1` or `>=26.12.1`. This Mac has
-**22.15.0**, too old (npm prints `EBADENGINE`). Update Node first (e.g. `nvm install 22 && nvm use 22`, or the
-installer from nodejs.org). The old v1 still exists (`npx @modelcontextprotocol/inspector@v1-latest`), security fixes
+## Before you start: Node version
+The Inspector **v2** (2.17.0 on 2026-11-30) needs Node `^22.23.4`, `^24.22.1` or `>=26.12.1`; an older Node prints
+`EBADENGINE` and may fail. This Mac runs **22.23.5** (nvm default since 2026-11-30), and the repo's `.nvmrc` says
+`22`: run `nvm use` in the project folder, or `nvm install 22` to get the latest 22. The old v1 still exists (`npx @modelcontextprotocol/inspector@v1-latest`), security fixes
 only; we use v2.
 
 ## The Inspector web UI (to explore)
@@ -268,8 +268,9 @@ What to do in the UI:
 Change the code, save (Next.js reloads), call the tool again: no need to reconnect for a stateless server; if the
 tool list changed, click **List tools** again.
 
-**Auth (later, task 027):** if the endpoint needs a token, add it in the UI's auth / headers section, or on the
-command line: `--header "Authorization: Bearer $MCP_TOKEN"`.
+**Auth (MCP v2):** v1 is open, so there's nothing to add. With OAuth (`LATER - MCP v2 - authenticated.md`), the
+Inspector runs the OAuth login flow for you (its auth section), or you pass a token by hand:
+`--header "Authorization: Bearer <access token>"`.
 
 **Protocol version:** the Inspector has a `--protocol-era` option (`legacy`, the default, `auto` or `modern`). If a
 connection fails with a version or "not initialized" error, try `--protocol-era auto` to let it negotiate with our
@@ -290,9 +291,9 @@ npx @modelcontextprotocol/inspector --cli $URL --transport http \
   --method tools/call --tool-name search_events \
   --tool-arg q=jazz category=concert from=2026-12-05 to=2026-12-06
 
-# with a token (task 027)
+# with an OAuth access token (MCP v2)
 npx @modelcontextprotocol/inspector --cli $URL --transport http \
-  --header "Authorization: Bearer $MCP_TOKEN" --method tools/list
+  --header "Authorization: Bearer $ACCESS_TOKEN" --method tools/list
 ```
 
 Pipe it into `jq` to check one thing quickly:
@@ -411,7 +412,7 @@ arguments (= the descriptions are good). Debug bottom-up: tests → Inspector �
 
 ## Scope: simple
 - **read-only**: search events, get one event's details, list venues and categories
-- no login, no like / dislike / will attend through MCP: that's `LATER - MCP user tools.md` (needs OAuth)
+- no login, no like / dislike / will attend through MCP: that's MCP v2, `LATER - MCP v2 - authenticated.md` (OAuth 2.1)
 
 ## Tasks
 
@@ -419,19 +420,39 @@ arguments (= the descriptions are good). Debug bottom-up: tests → Inspector �
 |---|---|---|
 | **025** · `search_events` tool | packages, `/api/mcp`, the first tool, tests, MCP Inspector + Claude Code locally | Claude Code answers "concerts this week?" with our data on `localhost` |
 | **026** · `get_event` + `list_venues` tools | full details of one event; venues and categories so the model knows valid values | the model chains `list_venues` → `search_events` → `get_event` |
-| **027** · deploy and connect | on Coolify, abuse protection, connect claude.ai / Claude Desktop, docs | a question in claude.ai answered with prod data |
+| **027** · deploy and connect | on Coolify, abuse protection, connect claude.ai / Claude Desktop, docs + "Connect your AI" page | a question in claude.ai answered with prod data |
 
 ## Decisions
-_(to fill in with Louis's answers)_
+- **Who can call it: open, no login** (2026-11-30). Anyone with the URL can connect: the data is public and the tools
+  are read-only. Abuse is handled by rate limiting per IP (`LATER - abuse protection.md`). No static token: claude.ai
+  custom connectors expect no auth or OAuth. Login comes in **MCP v2** with **OAuth 2.1**, together with the user
+  tools: `LATER - MCP v2 - authenticated.md`
+- **Which AI hosts first** (2026-11-30): **Claude Code** for local development (tasks 025–026), **claude.ai / Claude
+  Desktop** as the prod target (task 027). **ChatGPT** is tested once in task 027 as a "nice to have", no promise.
+  It should work, since MCP is a standard and ChatGPT accepts remote servers with no auth, but only on paid plans and
+  through its connector settings (not checked by us yet)
 
-## Open questions
-1. **Who can call it?** open (no auth) vs a static token (`MCP_TOKEN`)
-2. **Which clients to support first?** Claude Code, claude.ai / Claude Desktop (custom connector), ChatGPT, Cursor…
-3. **Past events:** hidden by default, like on the website (task 022)?
+- **Past events: never** (2026-11-30). The tools only return events with a session from **the day of the request**
+  (Belgian time) on, like the website (task 022): a still-running exhibition counts. No `include_past` argument;
+  `get_event` on an event that is over answers "not found". Tasks 025 and 026
+
+- **Results per call** (2026-11-30): `search_events` returns **10** events by default, **50** at most (`limit`),
+  plus `total` (all matches) so the model knows when there are more. Task 025
+
+- **Language** (2026-11-30): the tools take a `language` argument (`en` / `fr` / `nl`, default `en`), filled in by
+  the model with the user's language. `getEvents()` returns that translation, or the best other one; the model
+  translates in its answer. The `search_events` description tells the model to write `q` in the same language
+  (the search runs on the chosen translation). Tasks 025 and 026
+
+- **Public docs: both** (2026-11-30). Developer docs (how to connect and test) in `mcp-specs.md`, and a public
+  **"Connect your AI" page** on the website (EN / FR / NL, linked from the footer). Both in task 027, the page once
+  claude.ai works with prod data
+- **Node for the Inspector** (2026-11-30): the Mac's Node 22 updated to **22.23.5** (nvm default), same major as
+  prod (`node:22-alpine`); `.nvmrc` with `22` added to the repo
 
 ## Done when
 - ✅ introduction written (this document)
-- 🔲 open questions answered and written as decisions
+- ✅ open questions answered and written as decisions
 - 🔲 task 025 done
 - 🔲 task 026 done
 - 🔲 task 027 done

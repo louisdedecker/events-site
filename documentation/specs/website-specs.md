@@ -76,6 +76,7 @@ these actions are stored in the DB
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
 | authentication: Log in / Profile button, login, verify and profile pages | done ✅ · prod mail (Resend) 🔲 | 00013 |
 | like / dislike / will attend | not started 🔲 | after 00013 |
+| "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | not started 🔲 | 027 |
 | venue suggestion | not started 🔲 | – |
 | dark mode theme | brainstorm 🔲 | – |
 | production deploy at https://bel-events.supertoaster.be (Coolify, Dockerfile) | image ready ✅ · live in Coolify ✅ | 008 |

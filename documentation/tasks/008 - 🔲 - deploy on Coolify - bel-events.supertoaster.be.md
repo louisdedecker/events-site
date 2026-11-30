@@ -57,7 +57,7 @@ Do this **before** the first deploy, otherwise Let's Encrypt can't issue the cer
 ### 2. Database
 
 Coolify → project `bel-events` → `production` → **+ New → PostgreSQL** → name `bel-events-db`, **not public**
-(details: task 003 part A). Copy its **Postgres URL (internal)**.
+(details: task 003 part A). Its page, tab **General**, shows the **Postgres URL (internal)**: you need it in step 5.
 
 ### 3. GitHub access
 
@@ -123,9 +123,18 @@ Then, in the new application, tab **General**:
 | Name | Value |
 |---|---|
 | `APP_ENV` | `production` |
-| `DATABASE_URL` | the internal URL from step 2 |
+| `DATABASE_URL` | Coolify → project `bel-events` → `production` → the **PostgreSQL resource `bel-events-db`** → **General** tab → copy **Postgres URL (internal)** (see below) |
 | `EVENTS_FETCH_TOKEN` | a new value: `openssl rand -hex 32` (don't reuse the dev one) |
 | `EVENTS_DATA_DIR` | `/data/shared` |
+
+**`DATABASE_URL`: internal, not public.** The database page shows two URLs:
+
+| Field on the `bel-events-db` page | Looks like | Use it? |
+|---|---|---|
+| **Postgres URL (internal)** | `postgres://bel_events:<password>@euca4e9yyzpqgjslcmncfej5:5432/bel_events` | ✅ yes: the host is the database **container name**, reachable only from containers on Coolify's Docker network (like our app) |
+| Postgres URL (public) | `postgres://…@51.83.77.100:<port>/…` | ❌ no: only exists if the database is made public, which it must not be |
+
+Paste it as is (it contains the password: never in git or chat).
 
 Save `EVENTS_FETCH_TOKEN` in the password manager: n8n needs the same value (`Authorization: Bearer <token>` on
 `POST /api/events/fetch`). Lost it? Generate a new one and update Coolify **and** n8n, otherwise imports get `401`.

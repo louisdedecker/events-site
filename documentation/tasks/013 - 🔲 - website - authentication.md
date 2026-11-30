@@ -94,8 +94,8 @@ This task only covers **logging in and out**. The like / dislike / attend button
    /[locale]/login/verify    page opened by the mail link: [Log in] button (against mail scanners)
    /[locale]/profile         e-mail + [Log out]
    ```
-4. **Separate page or modal?** The event details open as a modal over the list (intercepting route); the login form
-   could too. Proposal: a separate page (simpler). 🔲
+4. ~~**Separate page or modal?**~~ → decided (2026-11-30): a **separate page** (`/[locale]/login`), no modal over the
+   list (simpler: one page, no intercepting route like the event details) ✅
 5. **After logging in:** back to the page the user was on (filters included), or always `/events`? Proposal: back to
    where they were. 🔲
 

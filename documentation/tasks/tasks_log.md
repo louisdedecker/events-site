@@ -144,3 +144,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 20:53 · Task 013: decision, Profile button with e-mail and Log out · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-11-30 20:54 · Task 013: decision, Profile button opens a profile page · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-11-30 20:55 · Task 013: decision, login page URLs · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:56 · Task 013: decision, login on a separate page · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)

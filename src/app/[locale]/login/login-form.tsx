@@ -12,11 +12,12 @@ export const input =
 export const primaryButton =
   "inline-flex h-10 items-center justify-center rounded bg-zinc-900 px-4 text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
 
-export function LoginForm() {
+/** defaultEmail: pre-filled address, dev only (DEV_LOGIN_EMAIL, read on the server by the page). */
+export function LoginForm({ defaultEmail = "" }: { defaultEmail?: string }) {
   const t = useTranslations("login");
   const locale = useLocale();
   const redirect = safeRedirect(useSearchParams().get("redirect"), `/${locale}/events`);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(defaultEmail);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   async function onSubmit(e: React.FormEvent) {

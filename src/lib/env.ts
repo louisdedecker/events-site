@@ -47,4 +47,9 @@ export const env = {
   get mailFrom(): string {
     return required("MAIL_FROM");
   },
+  /** Dev only: e-mail pre-filled in the /login form. Always undefined outside APP_ENV=development. */
+  get devLoginEmail(): string | undefined {
+    if (this.appEnv !== "development") return undefined;
+    return process.env.DEV_LOGIN_EMAIL || undefined;
+  },
 };

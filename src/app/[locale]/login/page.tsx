@@ -2,6 +2,7 @@
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { env } from "@/lib/env";
 import { LoginForm } from "./login-form";
 
 export async function generateMetadata() {
@@ -17,7 +18,7 @@ export default function LoginPage() {
       <p className="mb-6 text-sm text-zinc-600 dark:text-zinc-400">{t("intro")}</p>
       {/* the form reads ?redirect= (request data): inside <Suspense>, the title above stays static */}
       <Suspense>
-        <LoginForm />
+        <LoginForm defaultEmail={env.devLoginEmail} />
       </Suspense>
     </main>
   );

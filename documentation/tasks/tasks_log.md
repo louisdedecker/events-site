@@ -161,3 +161,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Commit rule changed: one commit per finished series of decisions or task updates, not after every question.
 - 2026-11-30 22:59 · Add the login / mail prod values to .env.prod
   New BETTER_AUTH_SECRET, Resend SMTP settings, prod URL in the git-ignored .env.prod; the Resend API key is still a placeholder.
+- 2026-11-30 23:02 · Add DEV_LOGIN_EMAIL: pre-filled e-mail on the login form in dev
+  Server-only env variable (env.ts, ignored unless APP_ENV=development), passed by the login page to the form as a prop.

@@ -29,6 +29,18 @@ doesn't start, the health check fails and Coolify keeps the old container runnin
 
 ## First-time setup (once)
 
+**Dev vs prod: which file does what.** `docker-compose.yml` is **dev only**: `npm run db:up` starts the Mac's
+PostgreSQL (port 5434). Coolify never reads it (build pack = **Dockerfile**, which builds only the app). In prod the
+database is its own Coolify resource (`bel-events-db`, step 2), and the app finds it through `DATABASE_URL`, set in
+the Coolify UI (step 5). Same code everywhere (`getDb()` reads `DATABASE_URL`), only the value changes:
+
+| | `DATABASE_URL` comes from | points to |
+|---|---|---|
+| dev (Mac) | `.env.local` (never committed) | `localhost:5434` → the compose container |
+| prod (Coolify) | Coolify → app → Environment Variables | `<bel-events-db container>:5432` |
+
+`.env*` files never reach Coolify: they're in `.gitignore` (not on GitHub) and `.dockerignore` (not in the image).
+
 ### 1. DNS at OVH
 
 OVH → **Web Cloud → Domain names → supertoaster.be → DNS zone → Add an entry**:

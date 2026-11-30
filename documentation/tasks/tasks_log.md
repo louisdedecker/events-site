@@ -5,7 +5,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 00:29 · Add "# tasks" section and task log rule to CLAUDE.md
   Moved the task document rules under a new "# tasks" heading in CLAUDE.md, added the log rule, created this file.
 - 2026-11-28 00:34 · Dev against the hosted database (read-only, SSH tunnel) · [003 - 🔲 - REST API - postgresql setup.md](003%20-%20🔲%20-%20REST%20API%20-%20postgresql%20setup.md) (section A4)
-- 2026-11-28 00:34 · CI/CD: push to main → GitHub Actions → Coolify · [009 - 🔲 - REST API - CI CD github actions to coolify.md](009%20-%20🔲%20-%20REST%20API%20-%20CI%20CD%20github%20actions%20to%20coolify.md)
+- 2026-11-28 00:34 · CI/CD: push to main → GitHub Actions → Coolify · [009 - 🔲 - deploy on push only if checks pass.md](009%20-%20🔲%20-%20deploy%20on%20push%20only%20if%20checks%20pass.md)
 - 2026-11-28 00:37 · Summarise what the site does + suggest project names
   Answered in chat only (no files changed besides this log).
 - 2026-11-28 00:39 · Project names that also fit movies / culture events
@@ -114,7 +114,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Translation files moved to `translations/{en,fr,nl}.json`; imports in `src/i18n/request.ts` and tests, spec and task docs updated.
 - 2026-11-29 00:51 · Note GitHub hosting in CLAUDE.md
   Added the GitHub repo (`origin`, `main`) to the "## hosting" section.
-- 2026-11-29 01:05 · Task 009: list the npm scripts the CI workflow runs · [009 - 🔲 - REST API - CI CD github actions to coolify.md](009%20-%20🔲%20-%20REST%20API%20-%20CI%20CD%20github%20actions%20to%20coolify.md)
+- 2026-11-29 01:05 · Task 009: list the npm scripts the CI workflow runs · [009 - 🔲 - deploy on push only if checks pass.md](009%20-%20🔲%20-%20deploy%20on%20push%20only%20if%20checks%20pass.md)
 - 2026-11-29 00:57 · Plan task 008: deploy on Coolify at bel-events.supertoaster.be · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-29 01:15 · Create task 023: implement tests · [023 - 🔲 - tests - implement tests.md](023%20-%20🔲%20-%20tests%20-%20implement%20tests.md)
 - 2026-11-29 01:01 · Require a "# Status" section at the end of every spec file
@@ -130,3 +130,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 11:23 · Task 008: where to find DATABASE_URL (Postgres URL internal) · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-30 11:51 · Task 008: explain why the health check matters · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - 2026-11-30 11:56 · Task 008 done: site live at https://bel-events.supertoaster.be · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:59 · Task 009: keep only the deploy-if-checks-pass part · [009 - 🔲 - deploy on push only if checks pass.md](009%20-%20🔲%20-%20deploy%20on%20push%20only%20if%20checks%20pass.md)

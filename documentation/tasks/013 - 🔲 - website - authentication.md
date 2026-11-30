@@ -12,6 +12,18 @@ This task only covers **logging in and out**. The like / dislike / attend button
 
 ---
 
+# Decisions
+- **Method: magic link only** (2026-11-30). The login mail contains a link, no 6-digit code yet.
+  - library: **Better Auth**, `magicLink` plugin only
+  - the 6-digit code (`emailOTP` plugin) can be added later: a few lines of config, the code in the mail and a code
+    field on `/login`; users and sessions stay as they are. It's **needed before the mobile app** (see
+    `mobile-app-specs.md`)
+  - known limits of link only: the user is logged in on the device where the mail is opened, and a mail scanner
+    could use up the link (mitigated by the "Log in" button on the confirm page, see part B)
+  - wherever part B below mentions the code / `emailOTP`, that part is postponed
+
+---
+
 ## Part A: analysis, which login method?
 
 Goal: the **simplest for the user** (no password to invent, few steps, works on phone and laptop), while staying
@@ -246,7 +258,7 @@ Extra protections to check / configure:
 ---
 
 ## Open decisions for you
-1. **Method:** e-mail link + code (recommended, and the code is what makes the mobile app easy), or link only?
+1. ~~**Method:** e-mail link + code, or link only?~~ → decided: magic link only, see "# Decisions" ✅
 2. **Library:** Better Auth (recommended: also covers the mobile app), hand-made to learn (more code, more risk,
    redo for mobile), or a hosted service (easiest mobile SDKs, but users outside our DB + cost)?
 3. **Mail service:** Brevo (EU), Resend, or the SMTP of your current mail host? Which domain sends the mails

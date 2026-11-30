@@ -29,7 +29,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 
 ## Authentication
 - have an authenticate button in top bar on the right
-- login process: see task 00013 (analysis done: passwordless e-mail login, link + 6-digit code, with Better Auth)
+- login process: see task 00013 (analysis done: passwordless e-mail login with a **magic link**, Better Auth;
+  a 6-digit code can be added later, needed before the mobile app)
 
 ## Authenticated users
 Same list as unauthenticated users, with extra options per event:

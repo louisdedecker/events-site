@@ -17,7 +17,8 @@ the web choices made now don't have to be undone.
 ## Login (from task 013)
 - the session is a **token** kept in secure storage (iOS Keychain / Android Keystore), sent as
   `Authorization: Bearer …` (Better Auth `bearer` plugin, turned on when the app arrives)
-- the **6-digit e-mail code** works in the app with no setup
+- the **6-digit e-mail code** works in the app with no setup; the website starts with the magic link only
+  (task 013 decision), so the code (Better Auth `emailOTP` plugin) must be **added before the app**
 - the magic link opens the app only once the domain is set up for Universal Links (iOS) / App Links (Android)
   (`apple-app-site-association`, `assetlinks.json`); login URLs stay stable on the final domain for this
 - sessions are stored in the database, so a lost phone can be logged out from the website

@@ -15,6 +15,13 @@
       "when": 1795858233458,
       "tag": "0001_venues_categories_enum",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796069005553,
+      "tag": "0002_auth_tables",
+      "breakpoints": true
     }
   ]
 }

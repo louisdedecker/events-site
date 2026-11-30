@@ -4,7 +4,9 @@
   },
   "header": {
     "home": "Tous les événements",
-    "language": "Langue"
+    "language": "Langue",
+    "login": "Se connecter",
+    "profile": "Profil"
   },
   "footer": {
     "lastRefresh": "Événements mis à jour le {date}",
@@ -96,5 +98,35 @@
       "postponed": "Reporté",
       "free": "Gratuit"
     }
+  },
+  "login": {
+    "title": "Se connecter",
+    "intro": "Indiquez votre adresse e-mail : nous vous envoyons un lien pour vous connecter. Pas de mot de passe, et votre première connexion crée votre compte.",
+    "email": "Adresse e-mail",
+    "send": "Envoyer le lien",
+    "sending": "Envoi…",
+    "sent": "Consultez vos e-mails : nous avons envoyé un lien de connexion à {email}. Il est valable 15 minutes.",
+    "otherEmail": "Utiliser une autre adresse",
+    "error": "L'e-mail n'a pas pu être envoyé. Réessayez dans une minute.",
+    "verifyTitle": "Se connecter",
+    "verifyIntro": "Cliquez sur le bouton pour terminer la connexion.",
+    "verifyButton": "Se connecter",
+    "verifying": "Connexion…",
+    "invalid": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
+    "newLink": "Recevoir un nouveau lien",
+    "missingToken": "Ce lien est incomplet. Demandez-en un nouveau."
+  },
+  "profile": {
+    "title": "Profil",
+    "email": "E-mail",
+    "logout": "Se déconnecter",
+    "loggingOut": "Déconnexion…",
+    "loading": "Chargement…"
+  },
+  "loginMail": {
+    "subject": "Votre connexion à bel-events",
+    "intro": "Cliquez sur le bouton ci-dessous pour vous connecter à bel-events.",
+    "button": "Se connecter à bel-events",
+    "validity": "Ce lien est valable 15 minutes et ne fonctionne qu'une fois. Si vous ne l'avez pas demandé, ignorez cet e-mail."
   }
 }

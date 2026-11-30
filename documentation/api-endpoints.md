@@ -10,6 +10,7 @@ Base URL in the examples: dev = `http://localhost:3000` (`npm run dev`). In prod
 | GET    | `/api/health`       | none         | is the app up, and can it reach the database?   |
 | GET    | `/api/events`       | none         | the current events, as a bare array of `Event`  |
 | POST   | `/api/events/fetch` | Bearer token | import the scraped json files into PostgreSQL   |
+| *      | `/api/auth/*`       | session cookie | login (Better Auth): send login mail, verify, session, log out |
 
 Errors are JSON `{ "error": "<short message>" }`. The details go to the server log only, never to the caller.
 
@@ -181,4 +182,88 @@ curl -i -X POST http://localhost:3000/api/events/fetch \
 
 # without the token → 401
 curl -i -X POST http://localhost:3000/api/events/fetch
+```
+
+---
+
+## `/api/auth/*` (login, task 013)
+
+- route file: `src/app/api/auth/[...all]/route.ts` (one catch-all file, **Better Auth** routes the URLs itself;
+  config in `src/lib/login/auth.ts`)
+- used by the website's login, verify and profile pages; the mobile app will use the same endpoints later
+- env variables: `BETTER_AUTH_SECRET` (signs the cookie), `BETTER_AUTH_URL` (address in the mail link), `SMTP_*`,
+  `MAIL_FROM` (sending the mail)
+- the session lives in the cookie `better-auth.session_token` (`HttpOnly`, `SameSite=Lax`, `Secure` in prod),
+  30 days
+- rate limit (prod only, per IP): 5 requests a minute on `sign-in/magic-link` and `magic-link/verify`, 100 per
+  10 seconds on the others → `429`
+- a `POST` sent with a cookie must come from our own site: Better Auth checks the `Origin` header against
+  `BETTER_AUTH_URL` (protection against other sites posting forms with the user's cookie, CSRF) → `403`
+  `{ "message": "Invalid origin", "code": "INVALID_ORIGIN" }`. Without a cookie (curl, the mobile app) no check.
+
+Only the endpoints the site uses are listed; Better Auth has a few more (`/api/auth/list-sessions`,
+`/api/auth/revoke-sessions`, `/api/auth/ok`…).
+
+### `POST /api/auth/sign-in/magic-link`
+
+Sends the login mail. Same answer whether the e-mail has an account or not (the first login creates it).
+
+| Body field | Type | Required | Notes |
+|---|---|---|---|
+| `email` | string | yes | |
+| `metadata.locale` | `en` / `fr` / `nl` | no, default `en` | language of the mail and of the verify page |
+| `metadata.redirect` | string | no, default `/<locale>/events` | where to go after logging in; only a path on our site (`/…`), anything else falls back to the default |
+
+The mail links to **our page** `/<locale>/login/verify?token=…&redirect=…` (not to an API URL), valid 15 minutes,
+once.
+
+| Status | When | Body |
+|---|---|---|
+| `200` | mail sent | `{ "status": true }` |
+| `400` | invalid e-mail | `{ "message": "[body.email] Invalid email address", "code": "VALIDATION_ERROR" }` |
+| `403` | sent with a cookie from another site | `{ "message": "Invalid origin", "code": "INVALID_ORIGIN" }` |
+| `429` | too many requests | `{ "message": "Too many requests. Please try again later." }` |
+
+```bash
+curl -i -X POST http://localhost:3000/api/auth/sign-in/magic-link \
+  -H "Content-Type: application/json" -H "Origin: http://localhost:3000" \
+  -d '{"email":"you@example.be","metadata":{"locale":"fr","redirect":"/fr/events?venue=ab"}}'
+# then read the mail in Mailpit: http://localhost:8025
+```
+
+### `GET /api/auth/magic-link/verify?token=…`
+
+Checks the token, deletes it (single use), finds or creates the user, creates the session and sets the cookie.
+**The website doesn't call this URL**: the "Log in" button of `/<locale>/login/verify` calls the same function on
+the server (Server Action `src/app/[locale]/login/verify/actions.ts`), so a mail scanner opening the link can't use
+it up.
+
+| Status | When | Body |
+|---|---|---|
+| `200` | logged in (no `callbackURL`) | `{ "token": "…", "user": { "id", "email", … }, "session": { … } }` + `Set-Cookie` |
+| `302` | token unknown, expired or used | redirect to `/?error=INVALID_TOKEN` (`Location: http://localhost:3000/?error=INVALID_TOKEN`) |
+
+### `GET /api/auth/get-session`
+
+Who is logged in? `null` for an anonymous visitor. (Server components use `getSession()` from
+`src/lib/login/session.ts` instead, no HTTP round trip.)
+
+```json
+{ "session": { "id": "…", "userId": "…", "expiresAt": "2026-12-30T20:05:00.000Z", … },
+  "user": { "id": "…", "email": "you@example.be", "emailVerified": true, "name": "", … } }
+```
+
+```bash
+# with the cookie copied from the browser (DevTools → Application → Cookies)
+curl -s http://localhost:3000/api/auth/get-session \
+  -H "Cookie: better-auth.session_token=<value>"
+```
+
+### `POST /api/auth/sign-out`
+
+Deletes the session row and the cookie. `200` `{ "success": true }`.
+
+```bash
+curl -i -X POST http://localhost:3000/api/auth/sign-out \
+  -H "Origin: http://localhost:3000" -H "Cookie: better-auth.session_token=<value>"
 ```

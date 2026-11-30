@@ -17,5 +17,14 @@ services:
       test: ["CMD-SHELL", "pg_isready -U bel_events -d bel_events"]
       interval: 10s
 
+  # Fake mail server (task 013): catches every mail the app sends, nothing reaches a real inbox.
+  # Read them at http://localhost:8025. The app sends to SMTP port 1025.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"          # SMTP (the app sends here)
+      - "127.0.0.1:8025:8025"          # web inbox
+
 volumes:
   db-data:

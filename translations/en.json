@@ -4,7 +4,9 @@
   },
   "header": {
     "home": "All events",
-    "language": "Language"
+    "language": "Language",
+    "login": "Log in",
+    "profile": "Profile"
   },
   "footer": {
     "lastRefresh": "Events updated on {date}",
@@ -96,5 +98,35 @@
       "postponed": "Postponed",
       "free": "Free"
     }
+  },
+  "login": {
+    "title": "Log in",
+    "intro": "Type your e-mail address: we send you a link to log in. No password, and your first login creates your account.",
+    "email": "E-mail address",
+    "send": "Send login mail",
+    "sending": "Sending…",
+    "sent": "Check your mail: we sent a login link to {email}. It's valid for 15 minutes.",
+    "otherEmail": "Use another address",
+    "error": "The mail couldn't be sent. Try again in a minute.",
+    "verifyTitle": "Log in",
+    "verifyIntro": "Click the button to finish logging in.",
+    "verifyButton": "Log in",
+    "verifying": "Logging in…",
+    "invalid": "This link has expired or was already used. Ask for a new one.",
+    "newLink": "Send a new login mail",
+    "missingToken": "This link is incomplete. Ask for a new one."
+  },
+  "profile": {
+    "title": "Profile",
+    "email": "E-mail",
+    "logout": "Log out",
+    "loggingOut": "Logging out…",
+    "loading": "Loading…"
+  },
+  "loginMail": {
+    "subject": "Your bel-events login",
+    "intro": "Click the button below to log in to bel-events.",
+    "button": "Log in to bel-events",
+    "validity": "This link is valid for 15 minutes and works once. If you didn't ask for it, ignore this e-mail."
   }
 }

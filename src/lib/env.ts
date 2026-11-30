@@ -23,4 +23,28 @@ export const env = {
   get databaseUrl(): string {
     return required("DATABASE_URL");
   },
+
+  // ── login (task 013) ──
+  /** Signs the session cookies. Generate with: openssl rand -hex 32 */
+  get betterAuthSecret(): string {
+    return required("BETTER_AUTH_SECRET");
+  },
+  /** The site's public address, used in the login mail link: http://localhost:3000 / https://bel-events.supertoaster.be */
+  get betterAuthUrl(): string {
+    return required("BETTER_AUTH_URL");
+  },
+  /** Mail server. Dev: Mailpit (localhost:1025, no user/password). Prod: smtp.resend.com:465, user "resend". */
+  get smtp() {
+    const port = Number(process.env.SMTP_PORT ?? 1025);
+    return {
+      host: required("SMTP_HOST"),
+      port,
+      user: process.env.SMTP_USER || undefined,
+      password: process.env.SMTP_PASSWORD || undefined,
+    };
+  },
+  /** Sender of the login mails, e.g. "bel-events <login@mail.supertoaster.be>" */
+  get mailFrom(): string {
+    return required("MAIL_FROM");
+  },
 };

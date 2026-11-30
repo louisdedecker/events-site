@@ -153,3 +153,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 21:07 · GET /api/events: add from / to date filter
   New query params `from` / `to` (`YYYY-MM-DD`, both included, invalid → ignored, replace `when`); tests and
   `api-endpoints.md` / `api-specs.md` updated.
+- 2026-11-30 21:09 · Execute task 013: magic link login, Profile page, Mailpit · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)

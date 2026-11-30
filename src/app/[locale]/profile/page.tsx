@@ -1,0 +1,41 @@
+// /<locale>/profile (task 013): the logged-in user's e-mail and "Log out". Later: liked events, delete my account…
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { redirect } from "@/i18n/navigation";
+import { getSession } from "@/lib/login/session";
+import { LogoutButton } from "./logout-button";
+
+export async function generateMetadata() {
+  const t = await getTranslations("profile");
+  return { title: t("title") };
+}
+
+export default function ProfilePage({ params }: PageProps<"/[locale]/profile">) {
+  const t = useTranslations("profile");
+  return (
+    <main className="mx-auto w-full max-w-md px-4 py-10 sm:px-6">
+      <h1 className="mb-6 text-2xl font-semibold">{t("title")}</h1>
+      <Suspense fallback={<p>{t("loading")}</p>}>
+        <Profile params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Profile({ params }: Pick<PageProps<"/[locale]/profile">, "params">) {
+  const [{ locale }, session, t] = await Promise.all([params, getSession(), getTranslations("profile")]);
+  // not logged in: to the login page, coming back here afterwards
+  if (!session) redirect({ href: `/login?redirect=${encodeURIComponent(`/${locale}/profile`)}`, locale });
+
+  return (
+    <div className="space-y-6">
+      <p>
+        <span className="text-sm text-zinc-500">{t("email")}</span>
+        <br />
+        <span className="font-medium">{session!.user.email}</span>
+      </p>
+      <LogoutButton />
+    </div>
+  );
+}

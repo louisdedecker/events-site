@@ -16,9 +16,11 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "next-intl": "^4.16.2",
+    "nodemailer": "^10.6.2",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -27,6 +29,7 @@
     "@next/env": "^16.4.6",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",

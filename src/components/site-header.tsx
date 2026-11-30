@@ -1,7 +1,10 @@
 // The top bar of every page (task 019): the site's title on the left, a container on the right
-// (language now; the log-in button of task 013 later). Same centred width as the page content.
+// (language, then "Log in" / "Profile" from task 013). Same centred width as the page content.
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
+import { AccountButton } from "@/components/account-button";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { LoginButton } from "@/components/login-button";
 import { Link } from "@/i18n/navigation";
 
 export function SiteHeader() {
@@ -15,6 +18,10 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
+          {/* the session is per request: "Log in" shows in the static shell, replaced by "Profile" if logged in */}
+          <Suspense fallback={<LoginButton />}>
+            <AccountButton />
+          </Suspense>
         </div>
       </div>
     </header>

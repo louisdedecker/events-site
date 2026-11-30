@@ -4,7 +4,9 @@
   },
   "header": {
     "home": "Alle evenementen",
-    "language": "Taal"
+    "language": "Taal",
+    "login": "Inloggen",
+    "profile": "Profiel"
   },
   "footer": {
     "lastRefresh": "Evenementen bijgewerkt op {date}",
@@ -96,5 +98,35 @@
       "postponed": "Uitgesteld",
       "free": "Gratis"
     }
+  },
+  "login": {
+    "title": "Inloggen",
+    "intro": "Vul je e-mailadres in: we sturen je een link om in te loggen. Geen wachtwoord, en je eerste login maakt je account aan.",
+    "email": "E-mailadres",
+    "send": "Stuur inloglink",
+    "sending": "Versturen…",
+    "sent": "Kijk in je mailbox: we stuurden een inloglink naar {email}. Hij is 15 minuten geldig.",
+    "otherEmail": "Een ander adres gebruiken",
+    "error": "De e-mail kon niet verstuurd worden. Probeer het over een minuut opnieuw.",
+    "verifyTitle": "Inloggen",
+    "verifyIntro": "Klik op de knop om het inloggen af te ronden.",
+    "verifyButton": "Inloggen",
+    "verifying": "Inloggen…",
+    "invalid": "Deze link is verlopen of werd al gebruikt. Vraag een nieuwe aan.",
+    "newLink": "Stuur een nieuwe inloglink",
+    "missingToken": "Deze link is onvolledig. Vraag een nieuwe aan."
+  },
+  "profile": {
+    "title": "Profiel",
+    "email": "E-mail",
+    "logout": "Uitloggen",
+    "loggingOut": "Uitloggen…",
+    "loading": "Laden…"
+  },
+  "loginMail": {
+    "subject": "Je login voor bel-events",
+    "intro": "Klik op de knop hieronder om in te loggen op bel-events.",
+    "button": "Inloggen op bel-events",
+    "validity": "Deze link is 15 minuten geldig en werkt één keer. Heb je hem niet aangevraagd? Negeer deze e-mail dan."
   }
 }

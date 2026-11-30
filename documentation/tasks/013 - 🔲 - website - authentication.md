@@ -1,7 +1,7 @@
 # 013 - 🔲 - website - authentication
 
-Status: **planned, not started**. Part A (analysis) is done ✅; all decisions are made (see "# Decisions") ✅;
-part B (implementation) is next 🔲.
+Status: **built and tested on the Mac** ✅ (2026-11-30). Left: step 9, sending real mails in prod (Resend account,
+DNS records, Coolify variables) 🔲.
 
 ## Why
 `documentation/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
@@ -205,115 +205,206 @@ and handles the "open the app from a link" part.
 
 ---
 
-## Part B: implementation plan
+## Part B: implementation (built 2026-11-30)
 
 ### Flow
 ```
- /[locale]/login                  POST /api/auth/...                 mailbox
+ /[locale]/login                  POST /api/auth/sign-in/magic-link   mailbox
  ┌──────────────────┐  e-mail   ┌──────────────────────────┐  mail  ┌───────────┐
  │ [ you@mail.be ]  │ ────────▶ │ create token             │ ─────▶ │   link    │
  │ [Send login mail]│           │ store HASH, 15 min, 1×   │        └─────┬─────┘
  └──────────────────┘           └──────────────────────────┘              │ click
         │ "check your mail"                                               ▼
         │                                              /[locale]/login/verify: [Log in]
-        ▼                                                                 │ POST
+        ▼                                                                 │ POST (Server Action)
  ┌──────────────────────────────────────────────────────────────────────────────┐
- │ verify: hash matches? not expired? not used? → mark used                     │
+ │ verify: hash matches? not expired? not used? → delete it                     │
  │ find or CREATE user by e-mail → create session row → Set-Cookie (HttpOnly)   │
  └──────────────────────────────────────────────────────────────────────────────┘
         ▼
  back to the page the user was on, header now shows [Profile]
 ```
 
-### New tables (via Drizzle migration, documented in `documentation/database/schema.md`)
+### Files
+| File | What it does |
+|---|---|
+| `src/db/schema.ts`, `drizzle/0002_auth_tables.sql` | the 4 login tables (see `documentation/database/schema.md`) |
+| `src/lib/login/auth.ts` | Better Auth config: tables, 30-day sessions, `magicLink` plugin, `nextCookies` plugin; `getAuth()` |
+| `src/lib/login/mail.ts` | the login mail (EN / FR / NL, text + HTML) and the link to our verify page |
+| `src/lib/login/redirect.ts` | `safeRedirect()`: only paths on our own site |
+| `src/lib/login/session.ts` | `getSession()` for server components |
+| `src/lib/login/auth-client.ts` | Better Auth in the browser (`authClient.signIn.magicLink`, `authClient.signOut`) |
+| `src/lib/mail.ts` | `sendMail()` over SMTP with `nodemailer` (dev: Mailpit, prod: Resend) |
+| `src/app/api/auth/[...all]/route.ts` | every `/api/auth/*` URL (see `documentation/api-endpoints.md`) |
+| `src/app/[locale]/login/` | `page.tsx` + `login-form.tsx`: e-mail field → "Check your mail" |
+| `src/app/[locale]/login/verify/` | `page.tsx` + `verify-form.tsx` + `actions.ts`: the "Log in" button and its Server Action |
+| `src/app/[locale]/profile/` | `page.tsx` + `logout-button.tsx`: e-mail + "Log out"; logged out → login page |
+| `src/components/login-button.tsx`, `account-button.tsx`, `site-header.tsx` | `[EN ▾] [Log in]` / `[EN ▾] [Profile]` |
+| `translations/*.json` | `header.login`, `header.profile`, `login.*`, `profile.*`, `loginMail.*` |
+| `docker-compose.yml` | `mailpit` service: fake mail server, inbox at http://localhost:8025 |
+
+The folder is `src/lib/login/`, not `src/lib/auth/`: `src/lib/auth.ts` already exists (the Bearer token check of
+`POST /api/events/fetch`), and a file and a folder with the same name make `@/lib/auth` ambiguous.
+
+### Tables (via Drizzle migration `0002_auth_tables`)
 | table | one row per | main columns |
 |---|---|---|
-| `users` | person | `id`, `email` (unique), `name` (optional), `email_verified`, `created_at` |
-| `auth_sessions` | logged-in browser | `id`, `user_id`, `token` (stored hashed), `expires_at`, `user_agent`, `ip` |
-| `auth_verifications` | pending login mail | `identifier` (e-mail), `value` (hashed token), `expires_at` |
-| `auth_accounts` | login method of a user | needed by Better Auth for Google later |
+| `users` | person | `id`, `email` (unique), `name` (`""` for now), `email_verified`, `created_at` |
+| `auth_sessions` | logged-in browser | `id`, `user_id`, `token` (the cookie's value), `expires_at`, `user_agent`, `ip_address` |
+| `auth_verifications` | pending login mail | `identifier` (`magic-link:` + hash of the token), `value` (JSON with the e-mail), `expires_at` |
+| `auth_accounts` | login method of a user | needed by Better Auth, used for Google later |
 
-Two naming traps, both handled by renaming the library's default tables:
-- **`sessions` already exists**: it holds the dates of an event (task 004). The login sessions become
-  `auth_sessions`.
+Two naming traps, both handled by giving Better Auth our own tables:
+- **`sessions` already exists**: it holds the dates of an event (task 004). The login sessions are `auth_sessions`.
 - **`user` is a reserved word in PostgreSQL** (`SELECT * FROM user` returns *the current DB user*, not the table).
-  Libraries' default table name `user` then needs quotes everywhere; we use `users`.
+  We use `users`.
 
-### Sample code (Better Auth, to verify against its docs)
+Better Auth calls its tables `user`, `session`, `account`, `verification`. With Drizzle, we simply hand it our
+table objects under those names, and the JS property names (`emailVerified`, `expiresAt`…) are the field names it
+expects; the columns themselves are snake_case like the rest of the database:
 ```ts
-// src/lib/auth/server.ts: the auth config, server side only
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { magicLink } from "better-auth/plugins";
-import { db } from "@/db";
-import { sendLoginMail } from "@/lib/mail";
+// src/lib/login/auth.ts
+database: drizzleAdapter(getDb(), {
+  provider: "pg",
+  schema: { user: users, session: authSessions, account: authAccounts, verification: authVerifications },
+}),
+```
 
-export const auth = betterAuth({
-  database: drizzleAdapter(db, { provider: "pg" }),
-  user: { modelName: "users" },
-  session: { modelName: "auth_sessions", expiresIn: 60 * 60 * 24 * 30 }, // 30 days
-  plugins: [
-    magicLink({ expiresIn: 15 * 60, sendMagicLink: ({ email, url }) => sendLoginMail(email, { url }) }),
-  ],
-});
-```
+### The config
 ```ts
-// src/app/api/auth/[...all]/route.ts: ONE route file handles every /api/auth/* URL
-import { auth } from "@/lib/auth/server";
-import { toNextJsHandler } from "better-auth/next-js";
-export const { GET, POST } = toNextJsHandler(auth);
+// src/lib/login/auth.ts (shortened)
+function createAuth() {
+  return betterAuth({
+    secret: env.betterAuthSecret,
+    baseURL: env.betterAuthUrl,
+    basePath: "/api/auth",
+    database: drizzleAdapter(getDb(), { provider: "pg", schema: { /* see above */ } }),
+    session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
+    plugins: [
+      magicLink({
+        expiresIn: 15 * 60,
+        storeToken: "hashed",
+        sendMagicLink: async ({ email, token, metadata }) => {
+          // our own verify page, not Better Auth's /api/auth/magic-link/verify (see "mail scanners" below)
+          await sendLoginMail(email, locale, verifyPageUrl(env.betterAuthUrl, locale, token, redirect));
+        },
+      }),
+      nextCookies(), // lets a Server Action set the session cookie
+    ],
+  });
+}
+
+export function getAuth() {
+  instance ??= createAuth(); // created on the first call: `next build` needs no secret or database
+  return instance;
+}
 ```
+- `updateAge: 1 day`: when a logged-in user comes back after more than a day, the 30 days start again. Someone who
+  visits once a month stays logged in.
+- `storeToken: "hashed"`: the database only has a SHA-256 of the link's token. Reading the database (a backup, a
+  leak) doesn't let anyone log in. (The session `token` itself is stored as is: the cookie is also signed with
+  `BETTER_AUTH_SECRET`, so a token alone isn't enough to forge a cookie.)
+- `getAuth()` instead of `export const auth = betterAuth(…)`: same lesson as `getDb()` in task 008. `next build`
+  loads every route file; creating the auth at import would read the secret and open the database during the build,
+  which fails on Coolify.
+
+### Mail scanners: why our own verify page
+Better Auth's link is `GET /api/auth/magic-link/verify?token=…`: **opening** it logs in. Some company mail filters
+open every link of a mail to check it, which would use up the one-time token before the user clicks. So the mail
+links to our page `/[locale]/login/verify?token=…&redirect=…`, which only shows a **"Log in" button**. The button
+runs a **Server Action** (a POST, which scanners don't do):
+```ts
+// src/app/[locale]/login/verify/actions.ts
+"use server";
+export async function verifyLogin(token: string, redirectTo: string, locale: string) {
+  try {
+    await getAuth().api.magicLinkVerify({ query: { token }, headers: await headers() });
+  } catch {
+    return { error: "invalid" }; // unknown, expired or already used
+  }
+  redirect(safeRedirect(redirectTo, `/${locale}/events`)); // outside the try: redirect() works by throwing
+}
+```
+A **Server Action** is a function marked `"use server"` that a client component can call like a normal function;
+Next.js turns the call into a POST to the server. `nextCookies()` copies the `Set-Cookie` that Better Auth produces
+into the response.
+
+### Back where the user was
+1. the "Log in" button reads `window.location` at click time → `/en/login?redirect=/en/events?venue=ab&page=3`
+2. the login form sends it as `metadata.redirect` with the e-mail; `sendMagicLink` puts it in the mail link
+3. after "Log in", the Server Action redirects there
+
+At every step `safeRedirect()` only accepts a path on our site: `/…` but not `//evil.example`, `/\evil.example` or
+control characters (`/\t/evil.example` becomes `//evil.example` in a browser). Otherwise a crafted link
+`/login?redirect=https://evil.example` would send the user to a fake site right after a real login.
+
+Known limit: clicking "Log in" **before the page's JavaScript has loaded** follows the plain link `/login` (no
+`redirect`), so the user lands on `/events` after logging in.
+
+### The header: static shell + one dynamic button
 ```tsx
-// a server component: who is logged in?
-const session = await auth.api.getSession({ headers: await headers() });
-// session === null → anonymous visitor: show the list as today
-// session.user.email → show "Profile" and (next task) the like / dislike / attend buttons
+// src/components/site-header.tsx
+<LanguageSwitcher />
+<Suspense fallback={<LoginButton />}>
+  <AccountButton />  {/* server component: getSession() → <LoginButton /> or a "Profile" link */}
+</Suspense>
 ```
-`[...all]` is a Next.js *catch-all* segment: `/api/auth/sign-in/magic-link`, `/api/auth/sign-out`, … all land in
-that one file, and the library routes them internally. It fits D2 (everything API-ish under `/api`).
+With Cache Components, the header is built once at `npm run build`. The session depends on the request's cookie,
+so `AccountButton` runs per request inside `<Suspense>`: the page shows "Log in" immediately and swaps it for
+"Profile" when the session is known. If the database is down, `AccountButton` logs the error and shows "Log in":
+the event list keeps working.
 
-### How it works under the hood (what the library does for us)
-```ts
-import { randomBytes, createHash } from "node:crypto";
+### Env variables: where each value goes
+| Variable | `.env.local` (Mac, ignored by git) | `.env.test` (committed) | Coolify (prod) | `.env.example` (committed) |
+|---|---|---|---|---|
+| `BETTER_AUTH_SECRET` | random (`openssl rand -hex 32`) | fixed test value | **new** random value | `change-me` |
+| `BETTER_AUTH_URL` | `http://localhost:3000` | `http://localhost:3000` | `https://bel-events.supertoaster.be` | `http://localhost:3000` |
+| `SMTP_HOST` | `localhost` (Mailpit) | `localhost` | `smtp.resend.com` | `localhost` |
+| `SMTP_PORT` | `1025` | `1025` | `465` | `1025` |
+| `SMTP_USER` | empty | – | `resend` | empty |
+| `SMTP_PASSWORD` | empty | – | **the Resend API key** `re_…` | empty |
+| `MAIL_FROM` | `bel-events <login@mail.supertoaster.be>` | same | same | same |
 
-// 1. user asks for a login mail
-const token = randomBytes(32).toString("base64url");   // unguessable, goes in the link
-const hash  = (s: string) => createHash("sha256").update(s).digest("hex");
-await db.insert(authVerifications).values({
-  identifier: email, value: hash(token), expiresAt: in15Minutes(),
-});
-// we store only the HASH: someone who reads the database can't log in with it (same idea as passwords)
+The Resend API key **only** goes in Coolify: never in `.env.test` or `.env.example` (both committed, so it would
+end up on GitHub). To test real sending from the Mac, put the Resend values in `.env.local` only, then put the
+Mailpit values back.
 
-// 2. user clicks the link, then "Log in" on the verify page
-//    → look up hash(token); reject if missing or expired; DELETE it (single use)
-//    → find user by e-mail, or insert one (first login = sign-up)
-//    → insert an auth_sessions row with a new random session token
-//    → Set-Cookie: session=<token>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000
-```
-Why each cookie flag: `HttpOnly` = JavaScript in the page can't read it (protects against XSS), `Secure` = only
-sent over HTTPS, `SameSite=Lax` = not sent by forms posted from other sites (protects against CSRF).
+### Protections
+- **rate limit** (Better Auth, prod only, per IP, in memory): 5 login mails / verifications a minute. Per e-mail
+  limits and a limit that survives a restart: `LATER - abuse protection.md`
+- the same answer "Check your mail" whether the e-mail is known or not
+- the link token: 32 random characters, stored hashed, 15 minutes, single use (deleted on first use)
+- cookie `better-auth.session_token`: `HttpOnly` (JavaScript can't read it: XSS), `SameSite=Lax` (not sent by
+  forms posted from other sites: CSRF), `Secure` in prod (HTTPS only)
+- Better Auth refuses a `POST` carrying a cookie from another site (`Origin` check)
 
-Extra protections to check / configure:
-- **rate limit** the "send mail" endpoint (per e-mail and per IP), otherwise anyone can make us spam an inbox
-  (see `LATER - abuse protection.md`)
-- the same answer "Check your mail" whether the e-mail is known or not (don't reveal who has an account)
-- mail scanners: the link opens a page with a **"Log in" button** (the GET only shows it; the POST logs in), so a
-  scanner that only *opens* links doesn't use up the token
-- the `redirect` URL: only paths on our own site (starting with `/`, not `//`)
+### Tests
+- `src/lib/login/redirect.test.ts`: `safeRedirect` keeps our paths, refuses other sites and the tricks above
+- `src/lib/login/mail.test.ts`: the link to the verify page, the mail contains it, in 3 languages
+- `src/lib/login/auth.test.ts` (test database, the mail is caught by a fake `sendMail`): the mail is sent in the
+  user's language; only a hash is stored; a foreign `redirect` never reaches the link; the first login creates the
+  user and a 30-day session; a link works only once; an unknown token is refused; a second login reuses the user
+- manual, in a real (headless) browser against `npm run dev` + Mailpit: events with filters → Log in → mail →
+  link → Log in → back on the filtered page, header shows Profile; the same link again → "expired or already used";
+  Profile → e-mail + Log out → header shows Log in; `/en/profile` logged out → login page
 
 ### Steps
-1. Mailpit in `docker-compose.yml` + `src/lib/mail.ts` (`sendLoginMail`, SMTP via `nodemailer`; dev → Mailpit)
-2. install Better Auth, config, generate the Drizzle schema for its tables (renamed), migration
-3. `src/app/api/auth/[...all]/route.ts`
-4. `/[locale]/login` page: e-mail field → "check your mail"; `/[locale]/login/verify`: the link's confirm page with
-   the "Log in" button; after login, back to the `redirect` URL
-5. header on the website: `[EN ▾] [Log in]`, or `[EN ▾] [Profile]` once logged in (own component in `<Suspense>`);
-   `/[locale]/profile` page: e-mail + "Log out"
-6. env variables in `.env.example` + Coolify: `BETTER_AUTH_SECRET` (`openssl rand -hex 32`), `BETTER_AUTH_URL`,
-   `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`
-7. tests: mail content (link), login page states, `redirect` validation; manual test of the full flow with Mailpit
-8. docs: `documentation/database/schema.md` (new tables), `documentation/api-endpoints.md` (`/api/auth/*`)
-9. prod: Resend account + DNS (SPF, DKIM) for `mail.supertoaster.be`, Coolify env variables, test with a real inbox
+1. Mailpit in `docker-compose.yml` + `src/lib/mail.ts` ✅
+2. Better Auth installed, config, Drizzle tables, migration `0002_auth_tables` ✅
+3. `src/app/api/auth/[...all]/route.ts` ✅
+4. `/[locale]/login` and `/[locale]/login/verify` pages, back to the `redirect` URL after login ✅
+5. header `[EN ▾] [Log in]` / `[EN ▾] [Profile]`, `/[locale]/profile` page with "Log out" ✅
+6. env variables in `.env.example`, `.env.test`, `.env.local` ✅ · Coolify 🔲 (step 9)
+7. tests + manual test of the full flow with Mailpit ✅
+8. docs: `documentation/database/schema.md`, `migrations.md`, `documentation/api-endpoints.md`, `website-specs.md` ✅
+9. prod 🔲:
+   - Resend account, add the domain `mail.supertoaster.be`, add the DNS records it shows (DKIM, SPF, MX, DMARC)
+     and wait for "Verified"
+   - Resend → API keys → create one with "Sending access" only
+   - Coolify → `bel-events-app` → Environment variables: `BETTER_AUTH_SECRET` (new `openssl rand -hex 32`),
+     `BETTER_AUTH_URL=https://bel-events.supertoaster.be`, `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=465`,
+     `SMTP_USER=resend`, `SMTP_PASSWORD=<API key>`, `MAIL_FROM=bel-events <login@mail.supertoaster.be>`
+   - deploy (the migration `0002` runs before the app starts), log in with a real inbox
 
 ### Out of scope (next tasks)
 - like / dislike / attend buttons + `user_event_reactions` table + the liked/disliked filter

@@ -33,8 +33,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - (task 013) pages: `/[locale]/login` (e-mail field, separate page, no modal), `/[locale]/login/verify` (the
     mail link's "Log in" button), `/[locale]/profile` (the user's e-mail + "Log out")
   - (task 013) after logging in, the user lands back where they were (filters and page included)
-- login process: see task 00013 (analysis done: passwordless e-mail login with a **magic link**, Better Auth;
-  a 6-digit code can be added later, needed before the mobile app)
+- login process: passwordless e-mail login with a **magic link** (Better Auth), sessions of 30 days, see task 013;
+  a 6-digit code can be added later, needed before the mobile app
 
 ## Authenticated users
 Same list as unauthenticated users, with extra options per event:
@@ -74,7 +74,7 @@ these actions are stored in the DB
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
-| authentication (button in the top bar) | analysed, not built 🔲 | 00013 |
+| authentication: Log in / Profile button, login, verify and profile pages | done ✅ · prod mail (Resend) 🔲 | 00013 |
 | like / dislike / will attend | not started 🔲 | after 00013 |
 | venue suggestion | not started 🔲 | – |
 | dark mode theme | brainstorm 🔲 | – |

@@ -13,6 +13,7 @@ database**.
 |---|---|
 | `drizzle/0000_initial_schema.sql` | creates the enums and the 5 tables (task 004) |
 | `drizzle/0001_venues_categories_enum.sql` | `venues.categories`: `text[]` → `event_category[]` |
+| `drizzle/0002_auth_tables.sql` | login tables `users`, `auth_sessions`, `auth_accounts`, `auth_verifications` (task 013) |
 | `drizzle/meta/_journal.json` | the list of migrations, in order (generated, don't edit) |
 | `drizzle/meta/000X_snapshot.json` | the schema as it was after each migration; `db:generate` diffs against the last one (generated, don't edit) |
 
@@ -44,7 +45,7 @@ docker compose exec db psql -U bel_events -d bel_events \
   -c "select id, hash, created_at from drizzle.__drizzle_migrations order by id"
 ```
 
-One row per applied migration. Compare the row count with the files in `drizzle/`: 2 rows = `0000` and `0001`
+One row per applied migration. Compare the row count with the files in `drizzle/`: 3 rows = `0000`, `0001` and `0002`
 applied. Or in DBeaver: schema `drizzle` → table `__drizzle_migrations`.
 
 ## How Drizzle knows what's left to apply

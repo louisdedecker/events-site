@@ -25,6 +25,11 @@ browser ──https──▶ DNS A record → 51.83.77.100 (VPS)
 New database migrations are applied automatically when the container starts. If a migration fails, the server
 doesn't start, the health check fails and Coolify keeps the old container running.
 
+**Env variables are not in git.** The production values live **only** in Coolify → `bel-events-app` →
+**Environment Variables** (`APP_ENV`, `DATABASE_URL`, `EVENTS_FETCH_TOKEN`, `EVENTS_DATA_DIR`, see step 5). Your
+`.env.local` never reaches Coolify. When the code needs a **new** variable, add it in Coolify (and to
+`.env.example`) **before** deploying that code, otherwise the new container can crash on start.
+
 ---
 
 ## First-time setup (once)
@@ -89,6 +94,11 @@ Not Static: the app needs a Node.js server (API, database).
 
 Then **Continue**.
 
+> ⚠️ **Don't click Deploy yet.** Do steps 5–7 first (env variables, storage, health check). Without
+> `DATABASE_URL` the container crashes on start in a loop (`[migrate] Missing environment variable DATABASE_URL`)
+> and the site shows `no available server`. The `.env.local` from the Mac is **not** used: Coolify only knows the
+> variables set in its UI.
+
 > ⚠️ 2026-11-30: the first try created the resource with **Build Pack: Docker Compose**. Coolify then read the repo's
 > `docker-compose.yml`, which is the **dev database only** (service `db`), and showed *"No non-database services
 > found in the Docker Compose file. Domains can only be assigned to application services."* The build pack can't be
@@ -108,7 +118,7 @@ Then, in the new application, tab **General**:
 
 ### 5. Environment variables
 
-Tab **Environment Variables** (none of them "build time"):
+**Required**: the app doesn't start without them. Tab **Environment Variables** (none of them "build time"):
 
 | Name | Value |
 |---|---|
@@ -131,6 +141,9 @@ The container runs as user `node` (uid 1000), so the files must be readable: `ls
 Tab **Healthcheck**: enabled, path `/api/health`, port `3000`.
 
 ### 8. First deploy
+
+Before clicking: the 4 env variables of step 5 are set ✅, the mount of step 6 ✅, the health check of step 7 ✅.
+(Added or changed one after a deploy? **Redeploy**: a variable only reaches a **new** container.)
 
 1. **Deploy**, then check:
    ```bash

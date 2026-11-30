@@ -6,7 +6,7 @@ DNS records, Coolify variables) 🔲.
 ## Why
 `documentation/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
 filter to see them again) and **will attend**. To store those per person we need to know who the visitor is:
-a `users` table and a way to log in. The MCP server (`LATER - MCP server.md`) will need the same users later.
+a `users` table and a way to log in. The MCP server (task 024) will need the same users later.
 
 This task only covers **logging in and out**. The like / dislike / attend buttons and their table are the next task.
 
@@ -412,5 +412,5 @@ Mailpit values back.
 - 6-digit code (`emailOTP`), before the mobile app → `LATER - mobile app.md`
 - mobile app: Expo, Better Auth bearer + Expo plugins, Universal Links / App Links
 - Google login (+ Sign in with Apple once there's an iOS app) → `LATER - google login.md`; passkeys
-- MCP authentication (OAuth for MCP clients) → `LATER - MCP server.md`
+- MCP authentication (OAuth for MCP clients) → `LATER - MCP user tools.md`
 - delete my account (GDPR: needed before real users, add a later task)

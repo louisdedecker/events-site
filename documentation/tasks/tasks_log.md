@@ -154,3 +154,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   New query params `from` / `to` (`YYYY-MM-DD`, both included, invalid → ignored, replace `when`); tests and
   `api-endpoints.md` / `api-specs.md` updated.
 - 2026-11-30 21:09 · Execute task 013: magic link login, Profile page, Mailpit · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 21:39 · Create MCP tasks: introduction and plan, then build tasks 025–027 · [024 - 🔲 - MCP - introduction and plan.md](024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)

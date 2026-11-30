@@ -18,7 +18,7 @@ came up, and the steps to make a final choice, so the brainstorm doesn't have to
   over time.
 - Event types: concerts, theatre, comedy, dance, festivals, and **later movies, exhibitions, culture in general**.
   The data format already has `movie`, `exhibition` and `workshop` categories.
-- One name for **three parts**: the website, the REST API (`/api/events`) and the MCP server (`LATER - MCP server.md`).
+- One name for **three parts**: the website, the REST API (`/api/events`) and the MCP server (task 024).
 - Website in EN / FR / NL, but **the name itself: English only** (decided during the brainstorm).
 
 ### Constraints that came up
@@ -134,7 +134,7 @@ Scout, Usher, Concierge
 7. **Apply the name** (that part becomes a numbered task):
    - `package.json` `name`, README, the `<title>` and metadata of the website
    - Coolify resource names and domains (task 008), GitHub repo name (task 009)
-   - MCP server name (`LATER - MCP server.md`), e.g. `name: "bel-events"` in the server info
+   - MCP server name (task 024), e.g. `name: "bel-events"` in the server info
    - this project's `CLAUDE.md`
 
 

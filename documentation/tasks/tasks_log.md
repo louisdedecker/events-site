@@ -163,6 +163,6 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   New BETTER_AUTH_SECRET, Resend SMTP settings, prod URL in the git-ignored .env.prod; the Resend API key is still a placeholder.
 - 2026-11-30 23:02 · Add DEV_LOGIN_EMAIL: pre-filled e-mail on the login form in dev
   Server-only env variable (env.ts, ignored unless APP_ENV=development), passed by the login page to the form as a prop.
-- 2026-11-30 23:04 · Fix "Invalid origin" when logging in from the phone (dev)
+- 2026-11-30 23:04 · Fix "Invalid origin" when logging in via the LAN address (dev)
   Better Auth trustedOrigins accepts the Mac's LAN address in dev; the list moved to src/lib/dev-hosts.ts (also used by next.config.ts).
 - 2026-11-30 23:03 · Execute MCP tasks 025–027: /api/mcp with search_events, get_event, list_venues, rate limit, Connect your AI page · [025 - ✅ - MCP - search_events tool.md](025%20-%20✅%20-%20MCP%20-%20search_events%20tool.md)

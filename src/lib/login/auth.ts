@@ -21,7 +21,7 @@ function createAuth() {
     baseURL: env.betterAuthUrl,
     basePath: "/api/auth", // every Better Auth URL: /api/auth/… (src/app/api/auth/[...all]/route.ts)
     // Better Auth refuses a POST whose Origin isn't baseURL ("Invalid origin", 403: CSRF protection). In dev, also
-    // accept the Mac's LAN address, to log in from a phone. Prod: only baseURL.
+    // accept the Mac's LAN address (site opened at http://10.0.0.31:3000). Prod: only baseURL.
     trustedOrigins:
       env.appEnv === "development" ? DEV_LAN_HOSTS.map((host) => `http://${host}:${DEV_PORT}`) : [],
     database: drizzleAdapter(getDb(), {

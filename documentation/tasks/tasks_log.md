@@ -167,3 +167,6 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Better Auth trustedOrigins accepts the Mac's LAN address in dev; the list moved to src/lib/dev-hosts.ts (also used by next.config.ts).
 - 2026-11-30 23:03 · Execute MCP tasks 025–027: /api/mcp with search_events, get_event, list_venues, rate limit, Connect your AI page · [025 - ✅ - MCP - search_events tool.md](025%20-%20✅%20-%20MCP%20-%20search_events%20tool.md)
 - 2026-11-30 23:15 · Task 013: add "How to log in locally (dev)" (Mailpit inbox, localhost vs LAN address) · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-12-01 10:11 · Move the MCP documentation to mcp-documentation.md
+  Endpoint reference (from api-endpoints.md) and developer docs (from mcp-specs.md) now in documentation/mcp-documentation.md;
+  both files point to it, CLAUDE.md lists it.

@@ -8,7 +8,7 @@
 2. protection: the server is **open, no login** (decision in task 024), so rate limiting only
 3. connect a real AI host to `https://bel-events.supertoaster.be/api/mcp` and ask questions
 4. docs, both (decision in task 024):
-   - for developers: how to connect and test, in `mcp-specs.md`
+   - for developers: how to connect and test, in `documentation/mcp-documentation.md`
    - for users: a **"Connect your AI" page on the website**, in EN / FR / NL
 
 ## Connecting clients
@@ -91,8 +91,8 @@ from the hosts' current menus; to re-check once claude.ai is connected for real.
 - `src/components/copy-button.tsx`: a Client Component (the clipboard is a browser API), "Copy" → "Copied" for 2 s
 - footer: a "Connect your AI" link above the credits
 
-**Docs:** developer docs (code map, how to connect each host, test and debug) in `mcp-specs.md`; the endpoint's
-reference in `api-endpoints.md`.
+**Docs:** everything for developers in `documentation/mcp-documentation.md`: code map, how to connect each host,
+test and debug, and the endpoint's reference (`api-endpoints.md` points to it).
 
 ## Still to do (needs the deploy, and you)
 1. push `main` → Coolify deploys (task 008)
@@ -107,5 +107,5 @@ reference in `api-endpoints.md`.
 - ✅ protection in place, as decided in task 024 (60 requests / minute per IP)
 - 🔲 claude.ai answers a question with prod data
 - 🔲 ChatGPT tried once (nice to have): result written down here, works or not
-- ✅ how to connect documented in `mcp-specs.md`; `api-endpoints.md` updated
+- ✅ how to connect documented in `documentation/mcp-documentation.md`; `api-endpoints.md` points to it
 - 🔲 "Connect your AI" page live in EN / FR / NL, linked from the footer (built ✅, live in prod 🔲); `website-specs.md` status updated ✅

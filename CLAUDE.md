@@ -107,6 +107,8 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
     - response: status codes and the JSON shape (with a short example)
     - a `curl` example, for dev (`http://localhost:3000`) and, when relevant, with the auth header
   - when an endpoint is removed, remove it from this file too
+- `documentation/mcp-documentation.md`: the MCP server **as it is now** (code, connect a client, test and debug, the
+  `/api/mcp` methods and tools); when a tool changes, update it in the same task (`api-endpoints.md` only points to it)
 
 
 

@@ -444,7 +444,7 @@ arguments (= the descriptions are good). Debug bottom-up: tests â†’ Inspector â†
   translates in its answer. The `search_events` description tells the model to write `q` in the same language
   (the search runs on the chosen translation). Tasks 025 and 026
 
-- **Public docs: both** (2026-11-30). Developer docs (how to connect and test) in `mcp-specs.md`, and a public
+- **Public docs: both** (2026-11-30). Developer docs (how to connect and test) in `documentation/mcp-documentation.md`, and a public
   **"Connect your AI" page** on the website (EN / FR / NL, linked from the footer). Both in task 027, the page once
   claude.ai works with prod data
 - **Node for the Inspector** (2026-11-30): the Mac's Node 22 updated to **22.23.5** (nvm default), same major as

@@ -17,7 +17,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Answered in chat only (no files changed besides this log).
 - 2026-11-28 00:52 · More naming approaches for the project (English)
   Answered in chat only (no files changed besides this log).
-- 2026-11-28 00:56 · Store all project name ideas in a LATER task · [LATER - project name.md](LATER%20-%20project%20name.md)
+- 2026-11-28 00:56 · Store all project name ideas in a LATER task · [project name.md](project%20name.md)
 - 2026-11-28 01:05 · Database GUI to browse the data (pgAdmin, Drizzle Studio, desktop app) · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
 - 2026-11-28 01:16 · Next steps after creating the Coolify PostgreSQL resource · [003 - 🔲 - REST API - postgresql setup.md](003%20-%20🔲%20-%20REST%20API%20-%20postgresql%20setup.md) (A1 → A1b)
 - 2026-11-28 01:17 · Is Drizzle Studio the best database GUI?
@@ -27,7 +27,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Answered in chat only: checked project state (no docker-compose.yml / DB yet), listed the steps (no files changed besides this log).
 - 2026-11-28 01:23 · How to define the database locally and "push" it to prod
   Answered in chat only: schema.ts → migration files → git → Coolify runs them (no files changed besides this log).
-- 2026-11-28 01:31 · Name the project Eventualist (Coolify project, PostgreSQL resource / database / user, package.json) · [LATER - project name.md](LATER%20-%20project%20name.md)
+- 2026-11-28 01:31 · Name the project Eventualist (Coolify project, PostgreSQL resource / database / user, package.json) · [project name.md](project%20name.md)
 - 2026-11-28 01:32 · Where to save docker-compose.yml (task 003 B1)
   Answered in chat only: repo root, next to package.json (no files changed besides this log).
 - 2026-11-28 09:28 · Create docker-compose.yml and start the local PostgreSQL 18 (port 5434) · [003 - 🔲 - REST API - postgresql setup.md](003%20-%20🔲%20-%20REST%20API%20-%20postgresql%20setup.md) (part B)
@@ -35,7 +35,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 09:30 · Explain what docker-compose.yml does and how the local DB runs
   Answered in chat only (no files changed besides this log).
 - 2026-11-28 09:33 · Document the local Docker database · [local-database.md](../database/local-database.md)
-- 2026-11-28 09:38 · Rename the project to the working name bel-events (PostgreSQL: bel_events), local DB recreated · [LATER - project name.md](LATER%20-%20project%20name.md)
+- 2026-11-28 09:38 · Rename the project to the working name bel-events (PostgreSQL: bel_events), local DB recreated · [project name.md](project%20name.md)
   Eventualist dropped; name task back to LATER; Coolify/resources/package use bel-events, database/user bel_events.
 - 2026-11-28 09:45 · DBeaver connection settings for the local database
   Answered in chat only (no files changed besides this log).
@@ -56,7 +56,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Also fixed: db pool crashed the app when an idle connection died (missing "error" listener).
 - 2026-11-28 10:05 · Execute task 006: GET /api/events (reads PostgreSQL, language fallback per event, current events only) · [006 - ✅ - REST API - GET events endpoint.md](006%20-%20✅%20-%20REST%20API%20-%20GET%20events%20endpoint.md)
 - 2026-11-28 10:06 · Document EVENTS_DATA_DIR (where the import reads the JSON files, locally and on the server) in task 005 · [005 - ✅ - REST API - POST events fetch import.md](005%20-%20✅%20-%20REST%20API%20-%20POST%20events%20fetch%20import.md)
-- 2026-11-28 10:21 · Rename task 007 (abuse protection) to LATER and update references · [LATER - abuse protection.md](LATER%20-%20abuse%20protection.md)
+- 2026-11-28 10:21 · Rename task 007 (abuse protection) to LATER and update references · [abuse protection.md](abuse%20protection.md)
 - 2026-11-28 10:27 · Document Drizzle Studio in local-database.md
   Added a "Drizzle Studio" subsection to section 4 (how to start it, what it does, gotchas) and updated the database README.
 - 2026-11-28 10:40 · Store venues.categories as event_category[] (same enum as events.category)
@@ -74,7 +74,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Every new or changed API endpoint must be documented in documentation/api-endpoints.md (path, params, response, curl example).
 - 2026-11-28 11:00 · Document existing API endpoints in documentation/api-endpoints.md
   GET /api/health, GET /api/events, POST /api/events/fetch: route file, auth, params, responses, curl examples.
-- 2026-11-28 11:05 · Create later task: Bruno collection for the API · [LATER - bruno collection.md](LATER%20-%20bruno%20collection.md)
+- 2026-11-28 11:05 · Create later task: Bruno collection for the API · [bruno collection.md](bruno%20collection.md)
 - 2026-11-28 11:20 · Execute task 011: setup website - display items · [011 - ✅ - setup website - display items.md](011%20-%20✅%20-%20setup%20website%20-%20display%20items.md)
 - 2026-11-28 11:13 · Website event card: tapping the thumbnail opens the event link
   Wrapped the thumbnail in the same link as the title (src/components/event-card.tsx), hidden from keyboard/screen readers.
@@ -171,6 +171,8 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Endpoint reference (from api-endpoints.md) and developer docs (from mcp-specs.md) now in documentation/mcp-documentation.md;
   both files point to it, CLAUDE.md lists it.
 - 2026-12-01 10:13 · Remove the Next.js default icons, add later task "website default icon"
-  Deleted src/app/favicon.ico and the unused starter SVGs in public/; [LATER - website default icon.md](LATER%20-%20website%20default%20icon.md)
+  Deleted src/app/favicon.ico and the unused starter SVGs in public/; [website default icon.md](website%20default%20icon.md)
 - 2026-12-01 10:27 · CLAUDE.md: unplanned tasks are named without a `LATER` prefix
   Rule changed: a planned task gets the next free number, an unplanned one is just `[task name].md`.
+- 2026-12-01 10:35 · Rename the LATER tasks: drop the `LATER - ` prefix from the 8 unplanned task files
+  Updated every link and mention (docs, specs, CLAUDE.md, code comments, this log).

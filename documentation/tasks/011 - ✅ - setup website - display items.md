@@ -328,7 +328,7 @@ export default function Home() {
 ```
 
 And in `layout.tsx`: `title: "bel-events"` instead of "Create Next App" (the final name is in
-`LATER - project name.md`). Delete the unused `public/next.svg` / `public/vercel.svg` if nothing else uses them.
+`project name.md`). Delete the unused `public/next.svg` / `public/vercel.svg` if nothing else uses them.
 
 ### Step 9: check it
 

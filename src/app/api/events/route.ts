@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   try {
     const events = filterEvents(await getEvents({ language, venue }), { category, q, when, from, to });
     return Response.json(events, {
-      headers: { "Cache-Control": "public, max-age=300" }, // clients / proxies may reuse it 5 minutes (see LATER - abuse protection.md)
+      headers: { "Cache-Control": "public, max-age=300" }, // clients / proxies may reuse it 5 minutes (see abuse protection.md)
     });
   } catch (err) {
     console.error("[events] query failed", err); // details in the server log only

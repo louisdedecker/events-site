@@ -29,7 +29,7 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
   return {
-    title: { default: "bel-events", template: "%s · bel-events" }, // working name, see LATER - project name.md
+    title: { default: "bel-events", template: "%s · bel-events" }, // working name, see project name.md
     description: t("description"),
   };
 }

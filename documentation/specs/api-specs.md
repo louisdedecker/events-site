@@ -32,7 +32,7 @@ endpoint lives in `documentation/api-endpoints.md`.
 - reads **PostgreSQL**, never the JSON files (D5)
 - returns the same JSON shape as the n8n endpoint `GET /webhook/scraper/events` (bare array of `Event`)
 - abuse protection (D6): Traefik rate limit + in-app limiter (JSON `429`) + `Cache-Control`
-  - `Cache-Control` is done; the rate limiting is `LATER - abuse protection.md`
+  - `Cache-Control` is done; the rate limiting is `abuse protection.md`
 
 ### `POST /api/events/fetch`
 - auth token: `EVENTS_FETCH_TOKEN` in `.env`, sent as `Authorization: Bearer …`

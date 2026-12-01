@@ -21,10 +21,10 @@
 | **clients that only speak stdio** | through the `mcp-remote` bridge: `npx -y mcp-remote https://…/api/mcp` |
 
 No auth is needed to connect: claude.ai's custom connectors accept a server with no auth (or OAuth, which comes in
-MCP v2: `LATER - MCP v2 - authenticated.md`).
+MCP v2: `MCP v2 - authenticated.md`).
 
 ## Protection
-- no auth (task 024): the in-app rate limiter and the Traefik limit from `LATER - abuse protection.md` should cover
+- no auth (task 024): the in-app rate limiter and the Traefik limit from `abuse protection.md` should cover
   `/api/mcp` too; results are capped by `limit` (max 50)
 
 ## The "Connect your AI" page
@@ -64,7 +64,7 @@ export default async function ConnectAiPage() {
 
 ## How we built it (2026-11-30)
 
-**Rate limit** (`src/lib/rate-limit.ts`): there was no rate limiter yet (`LATER - abuse protection.md` is not done),
+**Rate limit** (`src/lib/rate-limit.ts`): there was no rate limiter yet (`abuse protection.md` is not done),
 so this task adds layer 3 of that document, for `/api/mcp` only: **60 requests / minute per IP**, fixed window, in a
 `Map` in memory (enough for one container). The route wraps `mcp-handler`'s handler:
 
@@ -82,7 +82,7 @@ export { limited as GET, limited as POST };
 
 `clientIp()` reads `X-Real-IP` (set by Traefik), else the **last** `X-Forwarded-For` entry: the first ones are sent by
 the client and can be faked, the last one is added by our proxy. Tested in `rate-limit.test.ts` and in the route
-test (the 61st request gets `429`). The Traefik limit (layer 2) stays in the LATER task.
+test (the 61st request gets `429`). The Traefik limit (layer 2) stays in the later task `abuse protection.md`.
 
 **"Connect your AI" page** (`src/app/[locale]/connect-ai/page.tsx`): built before the claude.ai test, with the steps
 from the hosts' current menus; to re-check once claude.ai is connected for real. Static (prerendered per language).

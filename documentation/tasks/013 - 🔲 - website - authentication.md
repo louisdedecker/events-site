@@ -57,12 +57,12 @@ Gotchas:
       | TXT | `send.mail` | SPF: Resend may send for this domain |
       | TXT | `_dmarc.mail` (optional) | DMARC: what inboxes do with mail that fails the checks |
     - it can't receive mail (no-reply); add a `Reply-To` with a real address if replies are wanted
-    - easy to change once the final project domain exists (`LATER - project name.md`)
+    - easy to change once the final project domain exists (`project name.md`)
   - to do at deploy (step 9): Resend account, add the sending domain, SPF + DKIM (+ DMARC) DNS records, `SMTP_*`
     variables in Coolify
 - **Session length: 30 days**, stored in the database (`auth_sessions`)
-- **Google login: later**, with Sign in with Apple once there's an iOS app → `LATER - google login.md`
-- **Mobile app: later** → `LATER - mobile app.md` (adds the 6-digit code first)
+- **Google login: later**, with Sign in with Apple once there's an iOS app → `google login.md`
+- **Mobile app: later** → `mobile app.md` (adds the 6-digit code first)
 
 ## Where things go on the site (2026-11-30)
 - **Top bar, right container** (`src/components/site-header.tsx`, it only holds `<LanguageSwitcher />` for now):
@@ -185,7 +185,7 @@ Sources: [unspam.email](https://unspam.email/articles/transactional-email-servic
 mail and shows it in a web inbox at `http://localhost:8025`. You see exactly the mail a user would get.
 
 ### Web first, mobile later
-A mobile app (iOS + Android) is planned later (`LATER - mobile app.md`). Nothing for it is built in this task, but
+A mobile app (iOS + Android) is planned later (`mobile app.md`). Nothing for it is built in this task, but
 the choices made now must not have to be undone then.
 
 #### How login differs in a mobile app
@@ -390,7 +390,7 @@ Mailpit values back.
 
 ### Protections
 - **rate limit** (Better Auth, prod only, per IP, in memory): 5 login mails / verifications a minute. Per e-mail
-  limits and a limit that survives a restart: `LATER - abuse protection.md`
+  limits and a limit that survives a restart: `abuse protection.md`
 - the same answer "Check your mail" whether the e-mail is known or not
 - the link token: 32 random characters, stored hashed, 15 minutes, single use (deleted on first use)
 - cookie `better-auth.session_token`: `HttpOnly` (JavaScript can't read it: XSS), `SameSite=Lax` (not sent by
@@ -428,8 +428,8 @@ Mailpit values back.
 ### Out of scope (next tasks)
 - like / dislike / attend buttons + `user_event_reactions` table + the liked/disliked filter
   (logic in `src/lib`, so the mobile app and the MCP can reuse it, see "Web first, mobile later")
-- 6-digit code (`emailOTP`), before the mobile app → `LATER - mobile app.md`
+- 6-digit code (`emailOTP`), before the mobile app → `mobile app.md`
 - mobile app: Expo, Better Auth bearer + Expo plugins, Universal Links / App Links
-- Google login (+ Sign in with Apple once there's an iOS app) → `LATER - google login.md`; passkeys
-- MCP authentication (OAuth for MCP clients) → `LATER - MCP v2 - authenticated.md`
+- Google login (+ Sign in with Apple once there's an iOS app) → `google login.md`; passkeys
+- MCP authentication (OAuth for MCP clients) → `MCP v2 - authenticated.md`
 - delete my account (GDPR: needed before real users, add a later task)

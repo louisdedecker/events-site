@@ -1,7 +1,7 @@
 # ABOUT THIS PROJECT
 
 ## Name
-Working name: **bel-events** (2026-11-28; the final name is still open, see `documentation/tasks/LATER - project name.md`).
+Working name: **bel-events** (2026-11-28; the final name is still open, see `documentation/tasks/project name.md`).
 Infrastructure names: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`, `package.json` name
 `bel-events`; PostgreSQL database and user `bel_events` (underscore: a dash would need quotes in SQL).
 Table names, `/api/events` and `EVENTS_*` variables keep their names.

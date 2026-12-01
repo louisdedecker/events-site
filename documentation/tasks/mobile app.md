@@ -19,7 +19,7 @@ app.
   - optional: Universal Links (iOS) / App Links (Android) so the magic link opens the app
     (`apple-app-site-association`, `assetlinks.json` on the final domain)
 - App Store rules: a **"delete my account"** button inside the app; Sign in with Apple if Google login is offered
-  (see `LATER - google login.md`)
+  (see `google login.md`)
 - Apple developer account (99 $/year), Google Play developer account (one-time 25 $)
 
 ## Done when

@@ -17,7 +17,7 @@ model is in the user's client.
 - **never past events**: only events with a session from the day of the request on (decision in task 024)
 - results stay **small** (short fields, a `limit`): an AI's context is limited; descriptions are capped at
   ~500 chars for the MCP (scraper docs)
-- later: like / dislike / will attend and "my" events for a logged-in user (`LATER - MCP v2 - authenticated.md`, needs OAuth)
+- later: like / dislike / will attend and "my" events for a logged-in user (`MCP v2 - authenticated.md`, needs OAuth)
 
 ## Tech
 - lives in the **same Next.js app** (D1), as a Route Handler at `/api/mcp`
@@ -25,12 +25,12 @@ model is in the user's client.
 - packages: `mcp-handler` 2.x, `@modelcontextprotocol/server` 2.x (SDK v2), `zod` 4
 - reads **PostgreSQL** (D5) through the same functions in `src/lib` as the REST API and the website: a tool is a thin
   wrapper, no HTTP call to our own API, no duplicated queries
-- same abuse protection as the API (D6, `LATER - abuse protection.md`)
+- same abuse protection as the API (D6, `abuse protection.md`)
 
 ## Auth
 - v1, read-only tools: **open, no login** (decision in task 024), protected by rate limiting: **60 requests / minute
   per IP**, in memory (`src/lib/rate-limit.ts`, task 027), then `429`
-- v2: **OAuth 2.1** login + user tools, later (`LATER - MCP v2 - authenticated.md`)
+- v2: **OAuth 2.1** login + user tools, later (`MCP v2 - authenticated.md`)
 
 ## Documentation
 How it is built, how to connect a client, test and debug, and the endpoint's reference:
@@ -46,4 +46,4 @@ How it is built, how to connect a client, test and debug, and the endpoint's ref
 - claude.ai answers with prod data · to do 🔲 · task 027
 - ChatGPT tried once (nice to have) · to do 🔲 · task 027
 - auth v1: open, no login · decided ✅ · task 024
-- MCP v2: OAuth 2.1 + user tools (like, dislike, will attend) · later 🔲 · `LATER - MCP v2 - authenticated.md`
+- MCP v2: OAuth 2.1 + user tools (like, dislike, will attend) · later 🔲 · `MCP v2 - authenticated.md`

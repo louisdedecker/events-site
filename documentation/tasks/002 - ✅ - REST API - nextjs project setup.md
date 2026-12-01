@@ -52,7 +52,7 @@ src/
 │  ├─ events/                     querying events from PostgreSQL (task 006)
 │  ├─ import/                     reading the JSON files + import into PostgreSQL (task 005)
 │  ├─ languages.ts                language fallback order (tasks 006, 005)
-│  ├─ rate-limit.ts               (LATER - abuse protection)
+│  ├─ rate-limit.ts               (abuse protection)
 │  └─ env.ts                      validated environment variables
 ├─ db/                            Drizzle schema + connection (tasks 003–004)
 └─ types/

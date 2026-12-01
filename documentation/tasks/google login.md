@@ -19,7 +19,7 @@ convenience win: one click for anybody already logged in to Google.
 - In the app: native Google sign-in, the app sends Google's *ID token* to our server, which checks it.
 - **App Store rule:** an iOS app offering Google (or any third-party) login must also offer **Sign in with Apple**
   (Apple developer account, 99 $/year). Plan both together, once the mobile app is coming
-  (see `LATER - mobile app.md` and `documentation/specs/mobile-app-specs.md`).
+  (see `mobile app.md` and `documentation/specs/mobile-app-specs.md`).
 
 ## Done when
 - [ ] 🔲 "Continue with Google" on `/login` works in dev and prod

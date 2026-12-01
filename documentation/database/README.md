@@ -32,4 +32,4 @@ Code: `src/db/index.ts` (connection pool), `src/db/schema.ts` (tables), `drizzle
 | `003 - 🔲 - REST API - postgresql setup.md` | dev and prod setup, Drizzle connection, dev vs prod, migrations flow |
 | `004 - ✅ - REST API - database schema.md` | table design and first migration |
 | `010 - 🔲 - REST API - database GUI to browse the data.md` | DBeaver, Drizzle Studio, pgAdmin, useful queries |
-| `LATER - postgresql backups on coolify.md` | nightly backups and restore tests |
+| `postgresql backups on coolify.md` | nightly backups and restore tests |

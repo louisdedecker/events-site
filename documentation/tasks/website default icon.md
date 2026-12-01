@@ -2,12 +2,12 @@
 
 > **Status: later 🔲.** The website has no icon for now: the Next.js default `favicon.ico` and the starter SVGs
 > (`public/file.svg`, `globe.svg`, `window.svg`) were removed on 2026-12-01. Browsers show their generic tab icon.
-> Depends on the project name (see `LATER - project name.md`): the icon is designed once the name is chosen.
+> Depends on the project name (see `project name.md`): the icon is designed once the name is chosen.
 
 ## High-level overview
 
 Give the site its own icon: browser tab (favicon), bookmarks, and the home screen icon when the site is added to a
-phone. The same artwork can later serve as the mobile app icon (see `LATER - mobile app.md`).
+phone. The same artwork can later serve as the mobile app icon (see `mobile app.md`).
 
 ## How it works in Next.js (App Router)
 
@@ -39,7 +39,7 @@ matcher (`src/proxy.ts`) already skips paths with an extension, so `/favicon.ico
 
 ## Steps
 
-- 🔲 project name chosen (`LATER - project name.md`)
+- 🔲 project name chosen (`project name.md`)
 - 🔲 design the icon (simple shape, readable at 16×16, works on light and dark tabs)
 - 🔲 export `favicon.ico`, `icon.svg` (or `icon.png`), `apple-icon.png` into `src/app/`
 - 🔲 optional: `src/app/manifest.ts`

@@ -12,7 +12,7 @@ export function SiteHeader() {
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800">
       <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* working name, see "LATER - project name.md" */}
+        {/* working name, see "project name.md" */}
         <Link href="/events" title={t("home")} className="text-lg font-semibold">
           bel-events
         </Link>

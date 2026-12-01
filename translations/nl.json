@@ -70,7 +70,8 @@
     "error": "De evenementen konden niet gemarkeerd worden. Probeer opnieuw."
   },
   "marks": {
-    "seen": "Gezien",
+    "markSeen": "Evenement als gezien markeren",
+    "markNotSeen": "Evenement als niet gezien markeren",
     "seenLabel": "Gezien: {title}",
     "interested": "Interesse",
     "interestedLabel": "Interesse: {title}",

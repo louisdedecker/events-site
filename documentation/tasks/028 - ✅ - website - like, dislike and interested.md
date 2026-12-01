@@ -154,6 +154,8 @@ not rendered again (decision 2): the button would flip back. So the state lives 
    "interested" are about the **event**.
 2. **"Seen"** button, per event, on the right of the event card: a toggle; a seen event is hidden from the list
    (with the right filter).
+   - an **eye icon**, no text: **open** eye when not seen, **closed** eye when seen; hovering shows what a tap does
+     ("Mark event as seen" / "Mark event as not seen", the native `title` tooltip; translated EN / FR / NL)
    - tapping "seen" **grays out** the card, which **stays on the page** until the next page load (new filter, other
      page, refresh): the cards don't jump, and a wrong tap can be undone at once
 3. **"Like artist" / "dislike artist"**, per artist: thumbs up / thumbs down icons right of the artist name.
@@ -171,8 +173,8 @@ not rendered again (decision 2): the button would flip back. So the state lives 
 4. **"Interested"**, per event: a **heart** icon toggle, independent of the others; outlined when off, filled
    **red** when on, saved in the database, tap again to turn it off.
    The user flags an event they like the look of, without committing to go.
-   - event card: icon only, with **no horizontal padding**, **right of the "seen" button** (same row)
-   - info view (detail overlay / page): the same heart, right of "seen"
+   - event card: icon only, with **no horizontal padding**, **left of the "seen" eye** (same row)
+   - info view (detail overlay / page): the same heart, left of the eye
 5. **New filter** (a dropdown in the filter bar, only shown to logged-in users; in the URL like the other filters,
    the default is the plain URL):
    - **new events** (default): every event the user hasn't marked seen
@@ -209,9 +211,9 @@ not rendered again (decision 2): the button would flip back. So the state lives 
 - [x] ✅ Server Actions (session checked on the server)
 - [x] ✅ list query: marks of the logged-in user on every event, `show` filter (new / all / seen / interested /
   liked / disliked), tests
-- [x] ✅ event card: "seen" (right, grays out the card), thumbs for the headliner (or first participant),
-  "interested" heart right of "seen" (no horizontal padding, red when on)
-- [x] ✅ detail overlay: thumbs for every participant, "seen", "interested" heart
+- [x] ✅ event card: "seen" eye (right, grays out the card), thumbs for the headliner (or first participant),
+  "interested" heart left of the eye (no horizontal padding, red when on)
+- [x] ✅ detail overlay: thumbs for every participant, heart, "seen" eye
 - [x] ✅ logged out: the buttons link to the login page (back to the same page after login), login page text
 - [x] ✅ filter bar: "show" dropdown, logged-in only
 - [x] ✅ pagination: "Next" pop-up (logged-in only), yes → `markPageSeen`, then the same page (`show=new`) or page + 1

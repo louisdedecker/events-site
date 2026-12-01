@@ -46,7 +46,8 @@ Logged-out visitors see the buttons too: tapping one goes to the login page, whi
 of the artists you like, the events you’re interested in and the new events coming up".
 
 - **"seen"** button (per event)
-  - on the right of the event card
+  - on the right of the event card, an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
+  - hovering shows what a tap does: "Mark event as seen" (or "Mark event as not seen" when it is seen)
   - a toggle: a seen event is hidden from the list (when the right filter is selected)
   - on tap the card grays out and stays on the page until the next page load
 - **"like artist"** / **"dislike artist"** buttons (per artist, not per event)
@@ -55,9 +56,9 @@ of the artists you like, the events you’re interested in and the new events co
   - event card: for the headliner only (or the first participant when there is no headliner); detail overlay: for every participant; no participants = no thumbs
   - one or the other, never both; the tapped button is highlighted, tapping it again clears it
   - liking or disliking does nothing else for now (later: tell the user when a liked artist comes to town)
-- **interested** button (per event): a **heart** icon, right of the "seen" button (icon only, no horizontal padding)
+- **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only, no horizontal padding)
   - a toggle, independent of the others: outlined when off, filled **red** when on
-  - the same heart in the event's info view (detail overlay / page), next to "seen"
+  - the same heart and eye in the event's info view (detail overlay / page)
 - new filter (logged-in only): **new events** (default, = not seen) / all / seen / interested / liked artists /
   disliked artists
 - tapping **"Next"** (logged-in only) opens a pop-up, every time: "mark all the events of this page as seen?" → yes: marked

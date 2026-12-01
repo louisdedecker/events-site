@@ -70,7 +70,8 @@
     "error": "Les événements n'ont pas pu être marqués. Réessayez."
   },
   "marks": {
-    "seen": "Vu",
+    "markSeen": "Marquer l’événement comme vu",
+    "markNotSeen": "Marquer l’événement comme non vu",
     "seenLabel": "Vu : {title}",
     "interested": "Intéressé",
     "interestedLabel": "Intéressé : {title}",

@@ -33,9 +33,8 @@ function useSave(loggedIn: boolean) {
   };
 }
 
-const pill =
-  "inline-flex h-9 w-24 items-center justify-center gap-1 rounded-full border text-xs font-medium transition-colors";
-const pillOff = "border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
+/** The two event toggles (heart, eye): icon only, no horizontal padding, as tall as the pills of the card (h-9). */
+const icon = "inline-flex h-9 shrink-0 items-center justify-center transition-colors";
 
 interface EventButtonProps {
   eventId: string;
@@ -45,20 +44,23 @@ interface EventButtonProps {
 }
 
 /**
- * "Seen" toggle (decision 2). `data-seen` lets the card gray itself out with CSS (event-card.tsx:
- * `has-[[data-seen=true]]:…`), so the card stays a Server Component.
+ * "Seen" toggle (decision 2): icon only, an open eye when not seen, a closed eye when seen; hovering shows what a tap
+ * does ("Mark event as seen" / "… as not seen", the `title` tooltip). `data-seen` lets the card gray itself out with
+ * CSS (event-card.tsx: `has-[[data-seen=true]]:…`), so the card stays a Server Component.
  */
 export function SeenButton({ eventId, title, initial, loggedIn }: EventButtonProps) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
   const save = useSave(loggedIn);
   const seen = mark.seen;
+  const hint = seen ? t("markNotSeen") : t("markSeen");
   return (
     <button
       type="button"
       data-seen={seen}
       aria-pressed={seen}
       aria-label={t("seenLabel", { title })}
+      title={hint}
       onClick={() =>
         save(
           () => setMark({ seen: !seen }),
@@ -66,16 +68,16 @@ export function SeenButton({ eventId, title, initial, loggedIn }: EventButtonPro
           () => setSeenAction(eventId, !seen),
         )
       }
-      className={`${pill} ${seen ? "border-zinc-800 bg-zinc-800 text-white dark:border-zinc-200 dark:bg-zinc-200 dark:text-zinc-900" : pillOff}`}
+      className={`${icon} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
     >
-      <EyeIcon /> {t("seen")}
+      <EyeIcon closed={seen} />
     </button>
   );
 }
 
 /**
  * "Interested" toggle (decision 4): a heart, outlined when off, filled red when on. Icon only, no horizontal
- * padding (h-9 like the pills, as wide as the icon), so it fits right of the "seen" button.
+ * padding (h-9 like the pills, as wide as the icon), left of the "seen" eye.
  */
 export function InterestedButton({ eventId, title, initial, loggedIn }: EventButtonProps) {
   const t = useTranslations("marks");
@@ -95,7 +97,7 @@ export function InterestedButton({ eventId, title, initial, loggedIn }: EventBut
           () => setInterestedAction(eventId, !interested),
         )
       }
-      className={`inline-flex h-9 shrink-0 items-center justify-center transition-colors ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
+      className={`${icon} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
     >
       <HeartIcon filled={interested} />
     </button>
@@ -147,11 +149,27 @@ export function ArtistThumbs({ name, initial, loggedIn }: { name: string; initia
   );
 }
 
-function EyeIcon() {
+/** Open eye; `closed`: the eye shut (an arc with lashes), for a seen event. */
+function EyeIcon({ closed = false }: { closed?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {closed ? (
+        <path d="M2 10s3.5 5 10 5 10-5 10-5M4.5 12.5 3 15M9 14.6 8.3 17.5M15 14.6l.7 2.9M19.5 12.5 21 15" />
+      ) : (
+        <>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
     </svg>
   );
 }

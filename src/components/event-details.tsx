@@ -134,8 +134,8 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
         </p>
         {event.subtitle && <p className="mt-1">{event.subtitle}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
           <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
         </div>
       </header>
 

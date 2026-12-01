@@ -70,7 +70,8 @@
     "error": "The events couldn't be marked. Try again."
   },
   "marks": {
-    "seen": "Seen",
+    "markSeen": "Mark event as seen",
+    "markNotSeen": "Mark event as not seen",
     "seenLabel": "Seen: {title}",
     "interested": "Interested",
     "interestedLabel": "Interested: {title}",

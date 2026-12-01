@@ -102,10 +102,10 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
         >
           {t("card.eventLink")}
         </a>
-        {/* task 028: "seen" (grays the card out), the "interested" heart right of it */}
+        {/* task 028: the "interested" heart, then the "seen" eye (grays the card out) */}
         <div className="flex items-center gap-2">
-          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
           <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
         </div>
       </div>
     </EventCardItem>

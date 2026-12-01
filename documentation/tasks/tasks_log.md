@@ -198,3 +198,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 12:15 · CLAUDE.md: bump the build version in every commit
   New commit rule: `npm version patch --no-git-tag-version` before each commit (0.1.0 → 0.1.1 in this one).
 - 2026-12-01 12:20 · Task 028: "will attend" becomes "interested" (heart toggle right of "seen", card and info view) · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
+- 2026-12-01 12:35 · Task 028: "seen" becomes an eye icon (open / closed, hover text), heart left of it · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)

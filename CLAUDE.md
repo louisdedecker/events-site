@@ -41,6 +41,8 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 - Coolify's built-in reverse proxy handles domains and HTTPS (Let's Encrypt); don't plan a separate nginx
 - PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed
 - dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see `documentation/tasks/003 - 🔲 - REST API - postgresql setup.md`
+- emails in dev: the app sends to **Mailpit** (local Docker, SMTP port 1025), read them at **http://localhost:8025**;
+  nothing reaches a real inbox (task 013). Prod sends through Resend (SMTP settings in Coolify)
 
 ## components
 - every list of events on the website (the `/events` list, profile lists, liked artists' events, …) renders each

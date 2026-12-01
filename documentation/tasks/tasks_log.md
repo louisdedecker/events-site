@@ -185,3 +185,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 11:17 · Execute task 028: seen, like / dislike artist, will attend, "new events" filter, "Next" pop-up · [028 - ✅ - website - like, dislike and will attend.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20will%20attend.md)
 - 2026-12-01 11:37 · CLAUDE.md: every event list reuses the one EventCard component
   Checked: /events was already the only list and used EventCard; added "## components" to CLAUDE.md so future lists do too.
+- 2026-12-01 11:38 · CLAUDE.md: mention the Mailpit URL for local emails
+  Added to "## hosting": dev emails go to Mailpit, read them at http://localhost:8025.

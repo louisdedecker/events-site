@@ -205,3 +205,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 12:12 · Event card: wider heart / eye tap areas, heart on the left; disliking an artist marks the event as seen
   Heart and eye: +12px tap area towards the centre. Thumbs down on an artist also marks its event as seen.
 - 2026-12-01 12:15 · Task 013: prod setup as a checklist (Resend, DNS, API key, Coolify, deploy) · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-12-01 12:40 · Fix Coolify deploy: keep the empty public/ folder in git
+  Removing the default icons left public/ empty, so git dropped it and the Dockerfile's COPY of public failed; added public/.gitkeep.

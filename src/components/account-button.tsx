@@ -4,16 +4,11 @@
 import { getTranslations } from "next-intl/server";
 import { LoginButton, headerButton } from "@/components/login-button";
 import { Link } from "@/i18n/navigation";
-import { getSession } from "@/lib/login/session";
+import { getSessionOrNull } from "@/lib/login/session";
 
 export async function AccountButton() {
-  let session = null;
-  try {
-    session = await getSession();
-  } catch (err) {
-    // database down, variables missing…: the site keeps working, logged out
-    console.error("[auth] getSession failed", err instanceof Error ? err.message : err);
-  }
+  // database down, variables missing…: the site keeps working, logged out
+  const session = await getSessionOrNull("auth");
   if (!session) return <LoginButton />;
 
   const t = await getTranslations("header");

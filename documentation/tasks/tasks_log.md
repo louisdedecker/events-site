@@ -207,3 +207,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 12:15 · Task 013: prod setup as a checklist (Resend, DNS, API key, Coolify, deploy) · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-12-01 12:40 · Fix Coolify deploy: keep the empty public/ folder in git
   Removing the default icons left public/ empty, so git dropped it and the Dockerfile's COPY of public failed; added public/.gitkeep.
+- 2026-12-01 12:55 · Build without env variables again: headers() before getAuth() in getSession
+  getAuth() ran before await headers(), so prerendering /profile needed DATABASE_URL; new getSessionOrNull() for header/marks.

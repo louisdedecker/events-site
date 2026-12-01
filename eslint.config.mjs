@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // the MCP event cards page, bundled and minified by scripts/build-mcp-ui.mjs (task 031)
+    "src/lib/mcp/ui/event-cards.generated.ts",
   ]),
 ]);
 

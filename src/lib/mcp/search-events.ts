@@ -65,6 +65,8 @@ export async function searchEvents(args: SearchEventsArgs, today?: IsoDate) {
         // the scraper's `start`: "2027-03-10T20:00:00+01:00", or just "2027-03-10" when the time is unknown
         dates: sessions.slice(0, MAX_DATES).map((s) => (s.end ? `${s.start} → ${s.end}` : s.start)),
         ...(sessions.length > MAX_DATES && { moreDates: sessions.length - MAX_DATES }),
+        // the card's image (task 031): the small version, else the big one
+        ...((e.thumbnail ?? e.image) && { thumbnail: e.thumbnail ?? e.image }),
         url: e.url,
       };
     }),

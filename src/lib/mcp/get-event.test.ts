@@ -19,6 +19,7 @@ describe("getEventDetails (database)", () => {
     const e = await details({ id: "ab:lorde" });
     expect(e).toMatchObject({ id: "ab:lorde", title: "Lorde", category: "concert", tags: ["Pop", "Indie"] });
     expect(e.description).toBeTruthy();
+    expect(e.image).toBe("https://www.abconcerts.be/img/lorde.jpg"); // task 031: the big card's image
     expect(e.sessions[0]).toMatchObject({ start: "2027-03-10T20:00:00+01:00", doors: "19:00" });
   });
 

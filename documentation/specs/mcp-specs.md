@@ -14,6 +14,9 @@ model is in the user's client.
   - `search_events`: search events with the website's filters (free text, category, venue, date range, language)
   - `get_event`: the full details of one event
   - `list_venues`: the venue codes and categories, so the model uses valid values
+- **event cards** (task 031): in hosts that support MCP Apps (claude.ai, Claude Desktop, ChatGPT…), `search_events`
+  shows small cards and `get_event` one big card (image, title, dates, venue, link to the venue's site), following
+  the host's theme; other hosts get the JSON text, and the instructions give the model a one-line format
 - **never past events**: only events with a session from the day of the request on (decision in task 024)
 - results stay **small** (short fields, a `limit`): an AI's context is limited; descriptions are capped at
   ~500 chars for the MCP (scraper docs)
@@ -22,7 +25,7 @@ model is in the user's client.
 ## Tech
 - lives in the **same Next.js app** (D1), as a Route Handler at `/api/mcp`
 - transport: **Streamable HTTP**, **stateless** (MCP spec 2026-07-28; older 2025 clients are served too)
-- packages: `mcp-handler` 2.x, `@modelcontextprotocol/server` 2.x (SDK v2), `zod` 4
+- packages: `mcp-handler` 2.x, `@modelcontextprotocol/server` 2.x (SDK v2), `zod` 4; `@modelcontextprotocol/ext-apps` 2.x for the event cards (MCP Apps)
 - reads **PostgreSQL** (D5) through the same functions in `src/lib` as the REST API and the website: a tool is a thin
   wrapper, no HTTP call to our own API, no duplicated queries
 - same abuse protection as the API (D6, `abuse protection.md`)
@@ -45,6 +48,6 @@ How it is built, how to connect a client, test and debug, and the endpoint's ref
 - deploy on Coolify, Inspector against prod · to do 🔲 · task 027
 - claude.ai answers with prod data · to do 🔲 · task 027
 - ChatGPT tried once (nice to have) · to do 🔲 · task 027
-- event cards in the chat (MCP Apps) + format hints · planned 🔲 · task 031
+- event cards in the chat (MCP Apps) + format hints · built ✅, claude.ai check with prod data 🔲 · task 031
 - auth v1: open, no login · decided ✅ · task 024
 - MCP v2: OAuth 2.1 + user tools (like, dislike, interested) · later 🔲 · `MCP v2 - authenticated.md`

@@ -67,6 +67,26 @@ describe("POST /api/mcp", () => {
     expect(one.title).toBe("Lorde");
   });
 
+  it("event cards (task 031, MCP Apps): the tools point to the page, the page is a resource with its CSP", async () => {
+    const { result } = await rpc("tools/list");
+    const ui = (name: string) => result.tools.find((t: { name: string }) => t.name === name)._meta?.ui;
+    expect(ui("search_events")).toEqual({ resourceUri: "ui://bel-events/event-cards.html" });
+    expect(ui("get_event")).toEqual({ resourceUri: "ui://bel-events/event-cards.html" });
+    expect(ui("list_venues")).toBeUndefined();
+
+    const page = (await rpc("resources/read", { uri: "ui://bel-events/event-cards.html" })).result.contents[0];
+    expect(page.mimeType).toBe("text/html;profile=mcp-app");
+    expect(page.text).toContain('<div id="root">');
+    expect(page._meta.ui.csp.resourceDomains).toEqual(["https://www.abconcerts.be"]); // the fixtures' images
+
+    // the same data twice: JSON text for the model, structuredContent for the page
+    const { result: found } = await rpc("tools/call", { name: "search_events", arguments: { q: "lorde" } });
+    expect(found.structuredContent).toEqual(JSON.parse(found.content[0].text));
+    expect(found.structuredContent.events[0].thumbnail).toContain("lorde-small.jpg");
+    const { result: venues } = await rpc("tools/call", { name: "list_venues", arguments: {} });
+    expect(venues.structuredContent).toBeUndefined(); // no cards for list_venues
+  });
+
   it("an unknown venue or id: a result with isError and a hint, not a crash", async () => {
     expect(await call("search_events", { venue: "nope" })).toMatchObject({ isError: true });
     const r = await call("get_event", { id: "nope" });

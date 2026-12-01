@@ -44,6 +44,8 @@ export async function getEventDetails({ id, language }: GetEventArgs, today?: Is
     // all the sessions not over yet, with status, prices, ticket link, performers… (the scraper's JSON as is)
     sessions: upcomingSessions(e.sessions, day),
     ...(e.details && { details: e.details }),
+    // the big card's image (task 031): the full size, else the small one
+    ...((e.image ?? e.thumbnail) && { image: e.image ?? e.thumbnail }),
     url: e.url,
   };
 }

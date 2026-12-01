@@ -2,29 +2,50 @@
 // are read-only and the data is public. Each tool is a thin wrapper around a function in src/lib/mcp/, which reads
 // PostgreSQL through the same src/lib/events code as the website and GET /api/events.
 // Runs on Node.js (the default; `pg` needs it). The next-intl proxy skips /api, so it doesn't touch this route.
+import { RESOURCE_MIME_TYPE, registerAppResource, registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { createMcpHandler } from "mcp-handler";
 import { ToolInputError } from "@/lib/mcp/common";
 import { getEventDetails, getEventInput } from "@/lib/mcp/get-event";
+import { imageOrigins } from "@/lib/mcp/image-origins";
 import { listVenues } from "@/lib/mcp/list-venues";
 import { searchEvents, searchEventsInput } from "@/lib/mcp/search-events";
+import { EVENT_CARDS_HTML } from "@/lib/mcp/ui/event-cards.generated";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { APP_VERSION } from "@/lib/version";
 
-type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
+type ToolResult = {
+  content: { type: "text"; text: string }[];
+  structuredContent?: Record<string, unknown>;
+  isError?: boolean;
+};
+
+/**
+ * The event cards page (task 031, MCP Apps). search_events and get_event point to it (`_meta.ui.resourceUri`): a
+ * host that supports MCP Apps (claude.ai, Claude Desktop, ChatGPT, VS Code…) loads it in an iframe under the answer
+ * and passes it the tool's `structuredContent`; other hosts ignore it and only read the text.
+ * The page is src/lib/mcp/ui/event-cards.page.ts, bundled into one HTML string by `npm run mcp:ui`.
+ */
+const CARDS_URI = "ui://bel-events/event-cards.html";
 
 /**
  * Runs one tool and turns its outcome into an MCP tool result:
- * - data → JSON text (the model reads JSON fine, and it is what the MCP Inspector shows)
+ * - data → JSON text (the model reads JSON fine, and it is what the MCP Inspector shows), plus the same data as
+ *   `structuredContent` when `cards` is set: what the event cards page draws (task 031)
  * - ToolInputError → `isError: true` + the message, so the model can fix its call (unknown venue, unknown id…)
  * - anything else (database down…) → `isError: true` + a generic message; the details go to the server log only
  * One log line per call (tool, arguments, time): enough to see what the model asked for (task 024, Part 4).
  */
-async function run(tool: string, args: unknown, fn: () => Promise<unknown>): Promise<ToolResult> {
+async function run(
+  tool: string,
+  args: unknown,
+  fn: () => Promise<Record<string, unknown>>,
+  { cards = false } = {},
+): Promise<ToolResult> {
   const started = Date.now();
   try {
     const data = await fn();
     console.log(`[mcp] ${tool} ${JSON.stringify(args)} ok ${Date.now() - started}ms`);
-    return { content: [{ type: "text", text: JSON.stringify(data) }] };
+    return { content: [{ type: "text", text: JSON.stringify(data) }], ...(cards && { structuredContent: data }) };
   } catch (err) {
     if (err instanceof ToolInputError) {
       console.log(`[mcp] ${tool} ${JSON.stringify(args)} rejected: ${err.message}`);
@@ -37,7 +58,9 @@ async function run(tool: string, args: unknown, fn: () => Promise<unknown>): Pro
 
 const handler = createMcpHandler(
   (server) => {
-    server.registerTool(
+    // registerAppTool = server.registerTool + `_meta.ui` filled in for MCP Apps (task 031)
+    registerAppTool(
+      server,
       "search_events",
       {
         title: "Search events",
@@ -50,11 +73,13 @@ const handler = createMcpHandler(
           "Use get_event for the full details (description, all dates, prices, tickets) of one event.",
         inputSchema: searchEventsInput,
         annotations: { readOnlyHint: true, openWorldHint: false },
+        _meta: { ui: { resourceUri: CARDS_URI } },
       },
-      async (args) => run("search_events", args, () => searchEvents(args)),
+      async (args) => run("search_events", args, () => searchEvents(args), { cards: true }),
     );
 
-    server.registerTool(
+    registerAppTool(
+      server,
       "get_event",
       {
         title: "Get event details",
@@ -64,8 +89,9 @@ const handler = createMcpHandler(
           "link and performers when known, and the event's web page. Past events are not found.",
         inputSchema: getEventInput,
         annotations: { readOnlyHint: true, openWorldHint: false },
+        _meta: { ui: { resourceUri: CARDS_URI } },
       },
-      async (args) => run("get_event", args, () => getEventDetails(args)),
+      async (args) => run("get_event", args, () => getEventDetails(args), { cards: true }),
     );
 
     server.registerTool(
@@ -80,6 +106,25 @@ const handler = createMcpHandler(
       },
       async () => run("list_venues", {}, () => listVenues()),
     );
+
+    // The page itself (task 031). The CSP lists the image origins, read from the database: without them the
+    // sandboxed iframe shows no venue image. Read by the host once per page load, not per tool call.
+    registerAppResource(
+      server,
+      "event-cards",
+      CARDS_URI,
+      { description: "Event cards for search_events and get_event results." },
+      async () => ({
+        contents: [
+          {
+            uri: CARDS_URI,
+            mimeType: RESOURCE_MIME_TYPE, // "text/html;profile=mcp-app"
+            text: EVENT_CARDS_HTML,
+            _meta: { ui: { csp: { resourceDomains: await imageOrigins() }, prefersBorder: false } },
+          },
+        ],
+      }),
+    );
   },
   {
     serverInfo: { name: "bel-events", version: APP_VERSION },
@@ -87,7 +132,11 @@ const handler = createMcpHandler(
     instructions:
       "bel-events: upcoming cultural events (concerts, movies, theatre, exhibitions…) scraped from venues' " +
       "websites in Belgium. Read-only. Typical flow: list_venues (if a venue is named) → search_events → get_event. " +
-      "Give the user the event's url so they can check it and buy tickets on the venue's site.",
+      "Give the user the event's url so they can check it and buy tickets on the venue's site. " +
+      // format hints (task 031): MCP Apps hosts show the results as cards; the others get a consistent list
+      "If the host shows search_events / get_event results as event cards, don't repeat every event: comment on " +
+      "them (highlights, sold out, what fits the request). Otherwise list each event on one line as: " +
+      "**title** · date and time · venue (city) · url.",
   },
 );
 

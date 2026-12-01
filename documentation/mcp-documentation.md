@@ -12,10 +12,36 @@ way is in task 024 (tasks 025–027 for the build).
 ## Code
 | File | What |
 |---|---|
-| `src/app/api/mcp/route.ts` | the endpoint: registers the tools with `mcp-handler`, rate limit, one log line per call |
+| `src/app/api/mcp/route.ts` | the endpoint: registers the tools and the event cards page with `mcp-handler`, rate limit, one log line per call |
 | `src/lib/mcp/search-events.ts` · `get-event.ts` · `list-venues.ts` | the tools' logic and zod input schemas, unit tested without HTTP |
 | `src/lib/mcp/common.ts` | `language` argument, "never past events" helper, `ToolInputError` (an error the model can fix → `isError: true`) |
+| `src/lib/mcp/image-origins.ts` | the image origins of every event, for the cards page's CSP |
+| `src/lib/mcp/ui/event-cards.page.ts` | the event cards page (browser code, runs in the host's iframe), see "Event cards" |
+| `scripts/build-mcp-ui.mjs` → `src/lib/mcp/ui/event-cards.generated.ts` | `npm run mcp:ui`: bundles the page into one HTML string (generated, committed, rebuilt by `prebuild`) |
 | `src/app/api/mcp/route.test.ts` | the protocol: JSON-RPC messages POSTed to the handler |
+
+## Event cards (MCP Apps, task 031)
+Hosts that support **MCP Apps** (claude.ai, Claude Desktop, ChatGPT, VS Code…) show `search_events` and
+`get_event` results as cards under the answer: a grid of small cards for a search, one big card (description,
+every date with its status, prices, ticket links) for `get_event`. Other hosts ignore it and read the JSON text.
+
+How it works:
+1. `search_events` and `get_event` carry `_meta.ui.resourceUri = "ui://bel-events/event-cards.html"`
+   (`registerAppTool` from `@modelcontextprotocol/ext-apps/server`)
+2. the host reads that resource once (`resources/read`): one self-contained HTML page (`text/html;profile=mcp-app`)
+   with `_meta.ui.csp.resourceDomains` = the venues' image origins, read from the database (`imageOrigins()`)
+3. on each call, the result holds the data twice: `content[0].text` (JSON, for the model) and `structuredContent`
+   (for the page); the host loads the page in a sandboxed iframe and sends it the result by `postMessage`
+4. the page (`App` from `@modelcontextprotocol/ext-apps`) draws the cards with the host's theme and fonts (CSS
+   variables), dates in Belgian time; links open through the host (`app.openLink`)
+5. the server `instructions` tell the model not to repeat every event when the cards are shown, and give a one-line
+   format (`**title** · date and time · venue (city) · url`) for hosts without cards
+
+Change the page: edit `src/lib/mcp/ui/event-cards.page.ts` (or the CSS in `scripts/build-mcp-ui.mjs`), run
+`npm run mcp:ui`, commit the regenerated `event-cards.generated.ts`. The page is ~650 KB (the `App` class pulls in
+the MCP client and zod); the host reads it once, not per call.
+
+Test it without claude.ai: the resource with curl (below); claude.ai needs the prod URL (it can't reach `localhost`).
 
 ## Connect a client (developers)
 Prod URL: `https://bel-events.supertoaster.be/api/mcp` · dev URL: `http://localhost:3000/api/mcp` (`npm run dev`).
@@ -72,6 +98,8 @@ Bottom up (task 024, Part 4):
 | `initialize` | handshake of 2025-era clients: protocol version, `serverInfo` (`bel-events`, app version), `instructions` for the model |
 | `tools/list` | the 3 tools, with their description and input JSON Schema (made from the zod schemas) |
 | `tools/call` | runs one tool: `params: { name, arguments }` |
+| `resources/list` | the event cards page `ui://bel-events/event-cards.html` (MCP Apps) |
+| `resources/read` | that page: `params: { uri }` → `{ contents: [{ uri, mimeType: "text/html;profile=mcp-app", text, _meta.ui.csp }] }` |
 | `ping` | `{}` |
 
 ### Tools
@@ -87,13 +115,15 @@ Bottom up (task 024, Part 4):
 | `language` | string | no | `en` | `en`, `fr`, `nl`: the texts' language, with fallback per event (en → fr → nl) |
 | `limit` | integer | no | `10` | 1–50 |
 
-Result (the `text` of the result's first `content` item, as JSON): `total` = all matches; `events` = at most `limit`;
-`dates` = the first 3 sessions not over yet (the scraper's `start`, `"start → end"` when there is an end),
-`moreDates` when there are more.
+Result (the `text` of the result's first `content` item, as JSON, and the same object in `structuredContent` for the
+event cards): `total` = all matches; `events` = at most `limit`; `dates` = the first 3 sessions not over yet (the
+scraper's `start`, `"start → end"` when there is an end), `moreDates` when there are more; `thumbnail` = the card's
+image (the small version, else the big one).
 ```json
 { "total": 63, "events": [ { "id": "botanique:50058", "title": "Imperial Triumphant + Knoll",
   "subtitle": "The New York avant-garde jazz metal trio…", "category": "concert", "venue": "Botanique",
-  "city": "Brussels", "dates": ["2026-12-03T18:30:00+01:00"], "url": "https://botanique.be/en/concert/…" } ] }
+  "city": "Brussels", "dates": ["2026-12-03T18:30:00+01:00"], "thumbnail": "https://botanique.be/sites/…jpeg",
+  "url": "https://botanique.be/en/concert/…" } ] }
 ```
 
 **`get_event`**: one upcoming event, in detail.
@@ -105,10 +135,11 @@ Result (the `text` of the result's first `content` item, as JSON): `total` = all
 
 Result: `id`, `title`, `subtitle`, `category`, `description` (cut to 500 characters), `tags`, `language`, `venue`,
 `address`, `city`, `sessions` (every session not over yet, the scraper's JSON: status, prices, ticketUrl,
-participants…), `details` (category-specific), `url`. Keys without a value are left out.
+participants…), `details` (category-specific), `image` (the big version, else the small one), `url`. Keys without a
+value are left out. Also in `structuredContent` (the big event card).
 
 **`list_venues`**: no arguments. `{ "venues": [{ "code": "ab", "name": "Ancienne Belgique" }, …], "categories": [ … ] }`;
-only venues with current events, sorted by name.
+only venues with current events, sorted by name. No `structuredContent`, no card.
 
 ### Errors
 
@@ -135,6 +166,12 @@ curl -s http://localhost:3000/api/mcp \
 curl -s http://localhost:3000/api/mcp \
   -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_events","arguments":{"q":"jazz","limit":3}}}'
+
+# read the event cards page (MCP Apps): its CSP image origins
+curl -s http://localhost:3000/api/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"resources/read","params":{"uri":"ui://bel-events/event-cards.html"}}' \
+  | sed -n 's/^data: //p' | jq '.result.contents[0]._meta'
 
 # prod
 curl -s https://bel-events.supertoaster.be/api/mcp \

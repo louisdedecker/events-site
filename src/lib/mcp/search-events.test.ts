@@ -24,7 +24,10 @@ describe("searchEvents (database)", () => {
     expect(r.total).toBe(4);
     expect(ids(r)).toEqual(["trix:expo-posters", "ab:jazz-night", "ab:lorde", "botanique:two-nights"]);
     const lorde = r.events.find((e) => e.id === "ab:lorde")!;
-    expect(Object.keys(lorde).sort()).toEqual(["category", "city", "dates", "id", "subtitle", "title", "url", "venue"]);
+    expect(Object.keys(lorde).sort()).toEqual([
+      "category", "city", "dates", "id", "subtitle", "thumbnail", "title", "url", "venue",
+    ]);
+    expect(lorde.thumbnail).toBe("https://www.abconcerts.be/img/lorde-small.jpg"); // task 031: the card's image
     expect(lorde.dates).toEqual(["2027-03-10T20:00:00+01:00"]);
     const expo = r.events.find((e) => e.id === "trix:expo-posters")!;
     expect(expo.dates).toEqual(["2027-01-15 → 2027-04-30"]); // an exhibition shows its last day

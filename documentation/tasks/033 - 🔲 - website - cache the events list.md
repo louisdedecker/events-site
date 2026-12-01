@@ -4,7 +4,8 @@ Follow-up of the code review (task 032, recommendation 1; rule `server-cache-lru
 
 # Status
 - plan · done ✅
-- open questions answered 🔲
+- decisions 1 and 2 · done ✅
+- open question 3 (import frequency, information only) 🔲
 - A · cached data functions (`getEvents`, `getEvent`, `getVenues`, `getLastImport`) 🔲
 - B · the import clears the cache 🔲
 - C · tests, build, dev check (import → new data shows) 🔲
@@ -53,7 +54,7 @@ import { cacheLife, cacheTag } from "next/cache";
 export async function getEvents(opts: EventQueryOptions): Promise<Event[]> {
   "use cache";
   cacheTag("events");      // a label: "clear everything labelled events" is one call, after an import
-  cacheLife("hours");      // how long it may live without an import (open question 1)
+  cacheLife("hours");      // without an import: refreshed after 1 hour, never older than 1 day (decision 1)
   const { rows, sessionRows } = await queryEvents(opts);
   // … unchanged
 }
@@ -72,12 +73,12 @@ export async function getEvents(opts: EventQueryOptions): Promise<Event[]> {
 // src/lib/import/import-events.ts, at the end of a successful import (after the COMMIT)
 import { revalidateTag } from "next/cache";
 
-revalidateTag("events", { expire: 0 }); // open question 2
+revalidateTag("events", { expire: 0 }); // decision 2: the next visit gets the new data
 ```
 
 ## How long
 Two mechanisms, used together:
-1. **On import (the main one)**: the import calls `revalidateTag("events", …)` → every entry labelled `events` is
+1. **On import (the main one)**: the import calls `revalidateTag("events", { expire: 0 })` → every entry labelled `events` is
    marked out of date; the next visit reads PostgreSQL again and stores the new result.
 2. **By time (a safety net)**: `cacheLife(profile)` says how long an entry may be used without an import. It covers
    data changed *outside* the import (an SQL fix in DBeaver, a migration). Next.js' profiles:
@@ -111,7 +112,7 @@ pages; a full reload always asks the server.
 - `getDb()` stays lazy: nothing changes in `src/db/index.ts`
 
 ## B · The import clears the cache
-- `importEvents()` calls `revalidateTag("events", …)` after its transaction succeeds (not when it fails or when the
+- `importEvents()` calls `revalidateTag("events", { expire: 0 })` after its transaction succeeds (not when it fails or when the
   lock is taken: nothing changed then)
 - a unit test: `revalidateTag` is called once after a successful import, not after a failed one (vitest mock of
   `next/cache`)
@@ -130,12 +131,15 @@ pages; a full reload always asks the server.
 - `documentation/specs/website-specs.md`: status line
 - `documentation/specs/mcp-specs.md` / `documentation/mcp-documentation.md`: one line, the tools read the same cache
 
+# Decisions
+1. **Time limit: `cacheLife("hours")`** (2026-12-01). Without an import, an entry is refreshed in the background after
+   1 hour and never served older than 1 day. It only matters for data changed outside the import (an SQL fix in
+   DBeaver, a migration): the site is then at most ~1 hour behind.
+2. **The import clears the cache: `revalidateTag("events", { expire: 0 })`** (2026-12-01), called once the import's
+   transaction has succeeded. `expire: 0` = no old list is served after that: the first visit after the import
+   waits for the database (~40 ms) and already sees the new events, the next ones get them from the cache. The
+   list and the footer's "Events updated on …" date always match.
+
 # Open questions 🔲
-1. **Time limit (`cacheLife`)**: how long may a list live without an import? Recommended: `hours` (at most ~1 hour
-   behind after a manual change in the database; an import clears it at once anyway).
-2. **After an import**: `revalidateTag("events", { expire: 0 })` (the first visit after the import waits for the
-   database, ~40 ms, and sees the new events) or `revalidateTag("events", "max")` (that first visit still gets the
-   old list instantly, the new one is ready for the next visits). Recommended: `{ expire: 0 }`: imports are rare,
-   and the footer date and the list stay in sync.
-3. **How often does n8n import** (once a day? several times?): it doesn't change the design, but it says how much
-   the cache saves and fits the time limit of question 1.
+3. **How often does n8n import** (once a day? several times?): information only, it doesn't change the design; it
+   says how much the cache saves.

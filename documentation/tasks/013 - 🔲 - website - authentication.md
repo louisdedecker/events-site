@@ -462,8 +462,8 @@ Mailpit values back.
      | `SMTP_PASSWORD` | the Resend API key `re_…` |
      | `MAIL_FROM` | `bel-events <login@email.supertoaster.be>` |
 
-   - [ ] `MAIL_FROM` added (it was missing) → Save → **Restart** the app (a running container doesn't see new or
-     changed variables)
+   - [ ] `MAIL_FROM` changed from `login@mail.…` to `login@email.supertoaster.be`, **Build time: not available**
+     (runtime only) → Update Variable → **Redeploy** (a running container doesn't see new or changed variables)
    - [ ] check in Coolify → `bel-events-app` → **Terminal**:
      `printenv | grep -E "MAIL|SMTP|BETTER_AUTH_URL" | sed 's/\(SMTP_PASSWORD=re_....\).*/\1…/'`
      (the `sed` hides the API key) → `MAIL_FROM=bel-events <login@email.supertoaster.be>`
@@ -489,7 +489,7 @@ The form shows "The mail couldn't be sent" for **any** failed request, so first 
    (`ERROR [Better Auth]: … Message failed: …`)
 3. common SMTP errors:
    - `550 The … domain is not verified`: the `MAIL_FROM` domain isn't the one verified in Resend (2026-12-01:
-     `MAIL_FROM` was missing / on `mail.` while Resend has `email.supertoaster.be`)
+     `MAIL_FROM` in Coolify was still on `mail.` while Resend has `email.supertoaster.be`)
    - `535` / invalid API key: `SMTP_PASSWORD` is wrong
    - `ETIMEDOUT` / `Greeting never received`: the VPS host blocks port 465 → `SMTP_PORT=587`
    - `Missing environment variable …`: not set in Coolify (or set but the app wasn't restarted)

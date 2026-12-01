@@ -2,6 +2,7 @@
 // Only some parts are Client Components: the <li> and the title, which open the details (event-card-opener.tsx) and the marks of task 028
 // ("seen", "interested", thumbs: marks/mark-buttons.tsx).
 import { useTranslations } from "next-intl";
+import { dateFormat, utcNoon } from "@/lib/intl-formats";
 import { EventCardItem, EventTitleButton } from "@/components/event-card-opener";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
@@ -29,13 +30,8 @@ interface Props {
 export function EventCard({ event, language, loggedIn, marks }: Props) {
   const t = useTranslations();
   const first = event.sessions[0];
-  // first.date is "YYYY-MM-DD": parse it as noon UTC so the day never shifts with the server's time zone
-  const date = new Intl.DateTimeFormat(`${language}-BE`, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${first.date}T12:00:00Z`));
+  // first.date is "YYYY-MM-DD", shown at noon UTC; the formatter is built once and reused (lib/intl-formats.ts)
+  const date = dateFormat(language, "short").format(utcNoon(first.date));
   const more = event.sessions.length > 1 ? ` (${t("card.moreDates", { count: event.sessions.length - 1 })})` : "";
   const image = event.thumbnail ?? event.image;
   const mark = marks.events[event.id] ?? NO_MARK;
@@ -46,7 +42,10 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
     // rendered again): `has-[[data-seen=true]]` = "this <li> contains an element with data-seen="true"" (CSS :has)
     <EventCardItem
       href={eventDetailHref(event.id)}
-      className="flex items-start gap-4 rounded-lg border border-zinc-200 p-3 transition-opacity has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
+      // content-visibility: auto (code review, task 032): the browser skips layout and paint of the cards that are
+      // off screen (up to 888 with "all"); contain-intrinsic-size = the height it assumes until a card is drawn
+      // (~122px: 96px image + padding + border), "auto" = it remembers the real height once drawn
+      className="flex items-start gap-4 rounded-lg border border-zinc-200 p-3 transition-opacity [contain-intrinsic-size:auto_122px] [content-visibility:auto] has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
     >
       {/* the thumbnail, at the top of the card; a tap on it opens the details like the rest of the card */}
       <div className="shrink-0">

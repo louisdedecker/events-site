@@ -6,7 +6,9 @@ import { type SessionRow, toApiEvent } from "./to-api-event";
 
 /** Sort key: first day of the event, then first start time (events with a time before date-only ones that day). */
 function sortKey(firstStart: Date | null, sessionRows: SessionRow[]): string {
-  const firstDay = sessionRows.map((s) => s.date).sort()[0] ?? "9999-12-31";
+  // the smallest date in one pass (rule `js-min-max-loop`): no array copy + sort per event, ~900 events per list
+  let firstDay = "9999-12-31";
+  for (const s of sessionRows) if (s.date < firstDay) firstDay = s.date;
   return `${firstDay}|${firstStart?.toISOString() ?? "~"}`; // "~" sorts after any ISO string
 }
 

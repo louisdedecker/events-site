@@ -3,6 +3,7 @@
 // Task 019: the labels come from translations/<locale>.json ("details" section). The helpers below get the translate
 // function `t` as a parameter, so the tests can pass one built from the real English strings.
 import { useTranslations } from "next-intl";
+import { dateFormat, moneyFormat, utcNoon } from "@/lib/intl-formats";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { artistKey } from "@/lib/marks/artists";
 import { NO_MARK, type EventMark, type UserMarks } from "@/lib/marks/types";
@@ -18,7 +19,7 @@ export function statusLabel(status: SessionStatus, t: Translate): string {
 
 /** [{label: "Presale", amount: 25, …}] → "Presale €25.00"; several prices joined with " · ". */
 export function formatPrices(prices: Price[], language: string): string {
-  const money = new Intl.NumberFormat(`${language}-BE`, { style: "currency", currency: "EUR" });
+  const money = moneyFormat(language);
   return prices.map((p) => `${p.label ? `${p.label} ` : ""}${money.format(p.amount)}`).join(" · ");
 }
 
@@ -29,32 +30,22 @@ export function formatDuration(minutes: number): string {
   return `${Math.floor(minutes / 60)}h${m ? String(m).padStart(2, "0") : ""}`;
 }
 
-/** "YYYY-MM-DD" at noon UTC, so the day never shifts with the time zone (same trick as event-card.tsx). */
-const utcNoon = (date: string) => new Date(`${date}T12:00:00Z`);
-
 /**
  * The date line under the title (task 018).
  * One session → "Saturday, 28 November 2026 · 20:00". Several → "28 November – 3 December 2026 · 3 dates"
  * (first to last day; Intl's formatRange() writes the shared month/year only once).
  */
 export function headerDate(sessions: Session[], language: string, t: Translate): string {
-  const locale = `${language}-BE`;
   const days = sessions.map((s) => s.date).sort();
   const first = days[0];
   const last = days[days.length - 1];
-  const full = new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const full = dateFormat(language, "long");
 
   if (sessions.length === 1) return [full.format(utcNoon(first)), sessions[0].time].filter(Boolean).join(" · ");
 
   const count = t("dateCount", { count: sessions.length });
   if (first === last) return `${full.format(utcNoon(first))} · ${count}`;
-  const range = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const range = dateFormat(language, "range");
   return `${range.formatRange(utcNoon(first), utcNoon(last))} · ${count}`;
 }
 
@@ -201,14 +192,7 @@ interface SessionRowProps {
 
 function SessionRow({ session: s, language, loggedIn, marks, eventMark }: SessionRowProps) {
   const t = useTranslations("details");
-  // same trick as event-card.tsx: "YYYY-MM-DD" at noon UTC so the day never shifts with the time zone
-  const date = new Intl.DateTimeFormat(`${language}-BE`, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${s.date}T12:00:00Z`));
+  const date = dateFormat(language, "long").format(utcNoon(s.date));
   const status = statusLabel(s.status, t);
   const muted = s.status === "cancelled" || s.status === "sold_out";
 

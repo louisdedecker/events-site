@@ -4,7 +4,7 @@
 // fails, the button goes back to what it was. Logged out (decision 7): the same buttons, a tap goes to the login
 // page (and back here after logging in); nothing is saved.
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { startTransition } from "react";
 import { setArtistReactionAction, setInterestedAction, setSeenAction } from "@/app/[locale]/events/actions";
 import { loginHref } from "@/components/login-button";
 import { useRouter } from "@/i18n/navigation";
@@ -15,7 +15,8 @@ import { useArtistReaction, useEventMark } from "./marks-context";
 /** Runs the save in a transition; on error, puts the previous state back. Logged out: to the login page. */
 function useSave(loggedIn: boolean) {
   const router = useRouter();
-  const [, startTransition] = useTransition();
+  // the plain startTransition (not the useTransition hook): no button shows a "pending" state, so a hook (and its
+  // state) per button, ~4 per card, was unused weight (code review, task 032)
   return (apply: () => void, undo: () => void, save: () => Promise<void>) => {
     if (!loggedIn) {
       router.push(loginHref());

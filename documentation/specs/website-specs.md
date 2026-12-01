@@ -24,6 +24,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 
 ## Unauthenticated users
 - consult the list of events, with filters
+### event card
 - per event: thumbnail, title of the event, …
 - concert events: a **play** button that opens YouTube with the event title as the search term
 
@@ -37,15 +38,26 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   a 6-digit code can be added later, needed before the mobile app
 
 ## Authenticated users
-Same list as unauthenticated users, with extra options per event:
-- **like** button
-- **dislike** button
-  - grays out event card or hides it (because default filter is "show liked or marked events). also grays out any other events fro mthat same artist
-- **will attend** button
-these actions are stored in the DB
-- new filter lets user selected like/dislike/will attend 
- 
+Same list as unauthenticated users, with extra options per event (task 028). These actions are stored in the DB.
+Logged-out visitors see the buttons too: tapping one goes to the login page, which explains (EN/FR/NL) "keep track
+of the artists you like, the events you attend and the new events coming up".
 
+- **"seen"** button (per event)
+  - on the right of the event card
+  - a toggle: a seen event is hidden from the list (when the right filter is selected)
+  - on tap the card grays out and stays on the page until the next page load
+- **"like artist"** / **"dislike artist"** buttons (per artist, not per event)
+  - an artist is a **participant** of the event (scraped `participants`), matched on the name ignoring case
+  - right of the artist name, thumbs up / thumbs down icons
+  - event card: for the headliner only (or the first participant when there is no headliner); detail overlay: for every participant; no participants = no thumbs
+  - one or the other, never both; the tapped button is highlighted, tapping it again clears it
+  - liking or disliking does nothing else for now (later: tell the user when a liked artist comes to town)
+- **will attend** button (per event)
+  - a toggle, independent of the others: the button turns **green** when on
+- new filter (logged-in only): **new events** (default, = not seen) / all / seen / will attend / liked artists /
+  disliked artists
+- tapping **"Next"** (logged-in only) opens a pop-up, every time: "mark all the events of this page as seen?" → yes: marked
+  seen (except the "will attend" ones), then the next events; no: next page, nothing marked
 
 ## brainstorm
 - suggestion feature: users suggest a venue
@@ -75,7 +87,7 @@ these actions are stored in the DB
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
 | authentication: Log in / Profile button, login, verify and profile pages | done ✅ · prod mail (Resend) 🔲 | 00013 |
-| like / dislike / will attend | not started 🔲 | after 00013 |
+| seen, like / dislike artist, will attend, new filter, "mark page as seen" on Next | decisions made, not built 🔲 | 028 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | venue suggestion | not started 🔲 | – |
 | dark mode theme | brainstorm 🔲 | – |

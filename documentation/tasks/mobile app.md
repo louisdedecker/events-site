@@ -11,6 +11,8 @@ app.
 - **Expo (React Native)**, TypeScript, one codebase for iOS + Android (not formally decided yet, see the spec)
 - the app talks to the backend only through the **REST API** (no Server Components / Server Actions):
   every feature it needs must exist as an endpoint (e.g. `/api/me/reactions`)
+  - task 028 (seen, like / dislike artist, will attend) builds the website only: its REST endpoints
+    (`/api/me/marks`, `/api/me/artists`…) are built here, over the same `src/lib/marks/` functions
 - **login**, with the Better Auth server from task 013:
   - add the **6-digit e-mail code** (`emailOTP` plugin) first: the website starts with the magic link only
     (task 013 decision), and the code is the login that works in an app with no setup
@@ -24,6 +26,7 @@ app.
 
 ## Done when
 - [ ] 🔲 e-mail code login added to the website/backend
-- [ ] 🔲 app lists events with filters, logs in, like / dislike / attend
+- [ ] 🔲 REST endpoints for task 028's marks (seen, artist like / dislike, will attend)
+- [ ] 🔲 app lists events with filters, logs in, seen / like / dislike artist / attend
 - [ ] 🔲 "delete my account" in the app
 - [ ] 🔲 published on the App Store and Google Play

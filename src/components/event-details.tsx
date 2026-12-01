@@ -5,7 +5,7 @@
 import { useTranslations } from "next-intl";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { artistKey } from "@/lib/marks/artists";
-import { NO_MARK, type UserMarks } from "@/lib/marks/types";
+import { NO_MARK, type EventMark, type UserMarks } from "@/lib/marks/types";
 import type { Event, Price, Session, SessionStatus } from "@/types/events-entities";
 
 /** t("rows.director") → "Director" (en) / "Réalisation" (fr); t("dateCount", { count: 3 }) → "3 dates". */
@@ -166,7 +166,14 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
         <h3 className="mb-2 font-semibold">{event.sessions.length > 1 ? t("dateCount", { count: event.sessions.length }) : t("date")}</h3>
         <ul className="flex flex-col gap-2">
           {event.sessions.map((s, i) => (
-            <SessionRow key={`${s.start}-${s.room ?? ""}-${i}`} session={s} language={language} loggedIn={loggedIn} marks={marks} />
+            <SessionRow
+              key={`${s.start}-${s.room ?? ""}-${i}`}
+              session={s}
+              language={language}
+              loggedIn={loggedIn}
+              marks={marks}
+              eventMark={{ id: event.id, initial: mark }}
+            />
           ))}
         </ul>
       </section>
@@ -188,9 +195,11 @@ interface SessionRowProps {
   language: string;
   loggedIn: boolean;
   marks: UserMarks;
+  /** the event and its mark: disliking a participant marks the event as seen */
+  eventMark: { id: string; initial: EventMark };
 }
 
-function SessionRow({ session: s, language, loggedIn, marks }: SessionRowProps) {
+function SessionRow({ session: s, language, loggedIn, marks, eventMark }: SessionRowProps) {
   const t = useTranslations("details");
   // same trick as event-card.tsx: "YYYY-MM-DD" at noon UTC so the day never shifts with the time zone
   const date = new Intl.DateTimeFormat(`${language}-BE`, {
@@ -221,7 +230,12 @@ function SessionRow({ session: s, language, loggedIn, marks }: SessionRowProps) 
           {s.participants.map((p, i) => (
             <li key={`${p.name}-${i}`} className="flex items-center gap-1">
               <span>{[p.name, p.role && `(${p.role})`, p.time, p.area].filter(Boolean).join(" ")}</span>
-              <ArtistThumbs name={p.name} initial={marks.artists[artistKey(p.name)] ?? null} loggedIn={loggedIn} />
+              <ArtistThumbs
+                name={p.name}
+                initial={marks.artists[artistKey(p.name)] ?? null}
+                loggedIn={loggedIn}
+                event={eventMark}
+              />
             </li>
           ))}
         </ul>

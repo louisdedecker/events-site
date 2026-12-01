@@ -33,7 +33,8 @@ function useSave(loggedIn: boolean) {
   };
 }
 
-/** The two event toggles (heart, eye): icon only, no horizontal padding, as tall as the pills of the card (h-9). */
+/** The two event toggles (heart, eye): icon only, as tall as the pills of the card (h-9), as wide as the 24px icon.
+ *  `className` adds padding to widen the tap area: on the card, 12px towards the centre (event-card.tsx). */
 const icon = "inline-flex h-9 shrink-0 items-center justify-center transition-colors";
 
 interface EventButtonProps {
@@ -41,6 +42,8 @@ interface EventButtonProps {
   title: string;
   initial: EventMark;
   loggedIn: boolean;
+  /** extra tap area, e.g. "pl-3"; default: none, as wide as the icon */
+  className?: string;
 }
 
 /**
@@ -48,7 +51,7 @@ interface EventButtonProps {
  * does ("Mark event as seen" / "… as not seen", the `title` tooltip). `data-seen` lets the card gray itself out with
  * CSS (event-card.tsx: `has-[[data-seen=true]]:…`), so the card stays a Server Component.
  */
-export function SeenButton({ eventId, title, initial, loggedIn }: EventButtonProps) {
+export function SeenButton({ eventId, title, initial, loggedIn, className = "" }: EventButtonProps) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
   const save = useSave(loggedIn);
@@ -68,7 +71,7 @@ export function SeenButton({ eventId, title, initial, loggedIn }: EventButtonPro
           () => setSeenAction(eventId, !seen),
         )
       }
-      className={`${icon} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
+      className={`${icon} ${className} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
     >
       <EyeIcon closed={seen} />
     </button>
@@ -76,10 +79,10 @@ export function SeenButton({ eventId, title, initial, loggedIn }: EventButtonPro
 }
 
 /**
- * "Interested" toggle (decision 4): a heart, outlined when off, filled red when on. Icon only, no horizontal
- * padding (h-9 like the pills, as wide as the icon), left of the "seen" eye.
+ * "Interested" toggle (decision 4): a heart, outlined when off, filled red when on. Icon only (h-9 like the
+ * pills), left of the "seen" eye; on the card, on the left edge of the buttons column (event-card.tsx).
  */
-export function InterestedButton({ eventId, title, initial, loggedIn }: EventButtonProps) {
+export function InterestedButton({ eventId, title, initial, loggedIn, className = "" }: EventButtonProps) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
   const save = useSave(loggedIn);
@@ -97,7 +100,7 @@ export function InterestedButton({ eventId, title, initial, loggedIn }: EventBut
           () => setInterestedAction(eventId, !interested),
         )
       }
-      className={`${icon} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
+      className={`${icon} ${className} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
     >
       <HeartIcon filled={interested} />
     </button>
@@ -106,19 +109,41 @@ export function InterestedButton({ eventId, title, initial, loggedIn }: EventBut
 
 /**
  * Thumbs up / down right of an artist name (decision 3): one or the other, the tapped one is highlighted, tapping it
- * again clears it.
+ * again clears it. Disliking the artist also marks `event` (the event this artist is shown on) as seen: not
+ * interested in the artist → no need to see the event again. Clearing the dislike doesn't un-see it.
  */
-export function ArtistThumbs({ name, initial, loggedIn }: { name: string; initial: Reaction | null; loggedIn: boolean }) {
+export function ArtistThumbs({
+  name,
+  initial,
+  loggedIn,
+  event,
+}: {
+  name: string;
+  initial: Reaction | null;
+  loggedIn: boolean;
+  event: { id: string; initial: EventMark };
+}) {
   const t = useTranslations("marks");
   const [reaction, setReaction] = useArtistReaction(artistKey(name), initial);
+  const [mark, setMark] = useEventMark(event.id, event.initial);
   const save = useSave(loggedIn);
 
   function tap(target: Reaction) {
     const next = reaction === target ? null : target; // tapping the highlighted one clears it
+    const seeEvent = next === "dislike" && !mark.seen;
     save(
-      () => setReaction(next),
-      () => setReaction(reaction),
-      () => setArtistReactionAction(name, next),
+      () => {
+        setReaction(next);
+        if (seeEvent) setMark({ seen: true });
+      },
+      () => {
+        setReaction(reaction);
+        if (seeEvent) setMark({ seen: false });
+      },
+      async () => {
+        await setArtistReactionAction(name, next);
+        if (seeEvent) await setSeenAction(event.id, true);
+      },
     );
   }
 

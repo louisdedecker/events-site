@@ -201,3 +201,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 12:35 · Task 028: "seen" becomes an eye icon (open / closed, hover text), heart left of it · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
 - 2026-12-01 12:09 · Event card: a tap in the buttons column doesn't open the details
   A tap that misses play / event link / heart / eye no longer opens the overlay (`data-card-actions`).
+- 2026-12-01 12:12 · Event card: wider heart / eye tap areas, heart on the left; disliking an artist marks the event as seen
+  Heart and eye: +12px tap area towards the centre. Thumbs down on an artist also marks its event as seen.

@@ -74,7 +74,12 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
         {artist && (
           <p className="mt-1 flex items-center gap-1 text-sm">
             <span className="truncate">{artist.name}</span>
-            <ArtistThumbs name={artist.name} initial={marks.artists[artistKey(artist.name)] ?? null} loggedIn={loggedIn} />
+            <ArtistThumbs
+              name={artist.name}
+              initial={marks.artists[artistKey(artist.name)] ?? null}
+              loggedIn={loggedIn}
+              event={{ id: event.id, initial: mark }}
+            />
           </p>
         )}
       </div>
@@ -103,10 +108,17 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
         >
           {t("card.eventLink")}
         </a>
-        {/* task 028: the "interested" heart, then the "seen" eye (grays the card out) */}
-        <div className="flex items-center gap-2">
-          <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+        {/* task 028: the "interested" heart on the left edge, the "seen" eye (grays the card out) on the right edge
+            (w-24 like the pills); each tap area is 12px (half the 24px icon) wider, towards the centre */}
+        <div className="flex w-24 items-center justify-between">
+          <InterestedButton
+            eventId={event.id}
+            title={event.title}
+            initial={mark}
+            loggedIn={loggedIn}
+            className="pr-3"
+          />
+          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} className="pl-3" />
         </div>
       </div>
     </EventCardItem>

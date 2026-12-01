@@ -56,8 +56,12 @@ of the artists you like, the events you’re interested in and the new events co
   - right of the artist name, thumbs up / thumbs down icons
   - event card: for the headliner only (or the first participant when there is no headliner); detail overlay: for every participant; no participants = no thumbs
   - one or the other, never both; the tapped button is highlighted, tapping it again clears it
-  - liking or disliking does nothing else for now (later: tell the user when a liked artist comes to town)
-- **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only, no horizontal padding)
+  - disliking an artist also marks the event it is shown on as **seen** (card or info view); clearing the dislike
+    doesn't un-see it
+  - liking does nothing else for now (later: tell the user when a liked artist comes to town)
+- **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only)
+  - event card: the heart on the left edge of the buttons column, the eye on the right edge; each tap area is the
+    24px icon plus 12px (half the icon) towards the centre
   - a toggle, independent of the others: outlined when off, filled **red** when on
   - the same heart and eye in the event's info view (detail overlay / page)
 - new filter (logged-in only): **new events** (default, = not seen) / all / seen / interested / liked artists /

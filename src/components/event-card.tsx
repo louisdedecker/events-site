@@ -78,8 +78,9 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
           </p>
         )}
       </div>
-      {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-24) so they line up */}
-      <div className="flex shrink-0 flex-col items-end gap-2">
+      {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-24) so they line up;
+          data-card-actions: a tap in this column, between or next to the buttons, doesn't open the details */}
+      <div data-card-actions className="flex shrink-0 cursor-default flex-col items-end gap-2">
         {/* concerts only (documentation/specs/website-specs.md): listen to the artist before buying a ticket */}
         {event.category === "concert" && (
           <a

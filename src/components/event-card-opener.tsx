@@ -12,7 +12,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 
 /** The card's <li>: a tap anywhere opens the details, except on its own links and buttons (play, event link,
- *  seen, interested, thumbs), which keep their action. `className` is the card's styling (event-card.tsx). */
+ *  seen, interested, thumbs), which keep their action, and in the buttons column (`data-card-actions`), where a tap
+ *  that just misses a button would otherwise open the details. `className` is the card's styling (event-card.tsx). */
 export function EventCardItem({
   href,
   className,
@@ -27,8 +28,9 @@ export function EventCardItem({
     <li
       className={`cursor-pointer ${className}`}
       onClick={(e) => {
-        // the tap was on a link or a button inside the card: that element handles it
-        if ((e.target as Element).closest("a, button")) return;
+        // the tap was on a link or a button inside the card: that element handles it;
+        // or in the buttons column, next to a button (a missed tap): do nothing
+        if ((e.target as Element).closest("a, button, [data-card-actions]")) return;
         // the user dragged to select text (e.g. to copy the venue): not a tap
         if (window.getSelection()?.toString()) return;
         // scroll: false → don't jump to the top of the list when the overlay opens

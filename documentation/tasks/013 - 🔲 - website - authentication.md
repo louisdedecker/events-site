@@ -1,7 +1,7 @@
 # 013 - 🔲 - website - authentication
 
-Status: **built and tested on the Mac** ✅ (2026-11-30). Left: step 9, sending real mails in prod (Resend account,
-DNS records, Coolify variables) 🔲.
+Status: **built and tested on the Mac** ✅ (2026-11-30). Resend, DNS and Coolify variables ✅ (2026-12-01). Left: step 9 E,
+test the login mail in prod 🔲.
 
 ## Why
 `documentation/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
@@ -413,7 +413,7 @@ Mailpit values back.
 3. `src/app/api/auth/[...all]/route.ts` ✅
 4. `/[locale]/login` and `/[locale]/login/verify` pages, back to the `redirect` URL after login ✅
 5. header `[EN ▾] [Log in]` / `[EN ▾] [Profile]`, `/[locale]/profile` page with "Log out" ✅
-6. env variables in `.env.example`, `.env.test`, `.env.local` ✅ · Coolify 🔲 (step 9)
+6. env variables in `.env.example`, `.env.test`, `.env.local` ✅ · Coolify ✅ (step 9 D)
 7. tests + manual test of the full flow with Mailpit ✅
 8. docs: `documentation/database/schema.md`, `migrations.md`, `documentation/api-endpoints.md`, `website-specs.md` ✅
 9. prod 🔲 (done by hand, in this order: each part needs the one before it)
@@ -447,7 +447,7 @@ Mailpit values back.
    - [x] copy the key `re_…` straight into Coolify (step D): Resend shows it **once**; don't paste it in a file,
      a chat or a commit
 
-   **D. Coolify: environment variables of `bel-events-app`** 🔲
+   **D. Coolify: environment variables of `bel-events-app`** ✅
    - [x] on the Mac: `openssl rand -hex 32` → a new secret for prod (never reuse the `.env.local` one)
    - [x] Coolify → project `bel-events` → `bel-events-app` → **Environment Variables** → add (runtime, **not**
      "build variable": the app reads them while running):
@@ -462,9 +462,9 @@ Mailpit values back.
      | `SMTP_PASSWORD` | the Resend API key `re_…` |
      | `MAIL_FROM` | `bel-events <login@email.supertoaster.be>` |
 
-   - [ ] `MAIL_FROM` changed from `login@mail.…` to `login@email.supertoaster.be`, **Build time: not available**
+   - [x] `MAIL_FROM` changed from `login@mail.…` to `login@email.supertoaster.be`, **Build time: not available**
      (runtime only) → Update Variable → **Redeploy** (a running container doesn't see new or changed variables)
-   - [ ] check in Coolify → `bel-events-app` → **Terminal**:
+   - [x] check in Coolify → `bel-events-app` → **Terminal**:
      `printenv | grep -E "MAIL|SMTP|BETTER_AUTH_URL" | sed 's/\(SMTP_PASSWORD=re_....\).*/\1…/'`
      (the `sed` hides the API key) → `MAIL_FROM=bel-events <login@email.supertoaster.be>`
 
@@ -476,7 +476,7 @@ Mailpit values back.
      click the link → header shows **Profile**
    - [ ] Resend → **Emails**: the mail is listed as **Delivered**
    - [ ] the same link a second time → "expired or already used"; Profile → **Log out** → header shows **Log in**
-   - [ ] when all of the above is ✅: tick step 6 (Coolify) and step 9, rename the task to ✅, update
+   - [ ] when all of the above is ✅: tick step 9, rename the task to ✅, update
      `website-specs.md` status
 
 ### Debugging the login mail in prod

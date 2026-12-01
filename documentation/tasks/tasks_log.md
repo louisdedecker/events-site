@@ -214,3 +214,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 12:57 · Task 013: sender on email.supertoaster.be, MAIL_FROM in Coolify, prod mail debugging · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-12-01 13:00 · Task 013: MAIL_FROM existed in Coolify with the old domain · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-12-01 13:14 · Task 019 done: browser check OK · [019 - ✅ - website - layout, footer and multilingual EN FR NL.md](019%20-%20✅%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)
+- 2026-12-01 13:15 · Task 013: step D done, Coolify variables checked · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)

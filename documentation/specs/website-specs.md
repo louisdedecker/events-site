@@ -40,7 +40,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 Same list as unauthenticated users, with extra options per event:
 - **like** button
 - **dislike** button
-  - grays out event card or hides it (because defaulf filter is "show liked or marked events)
+  - grays out event card or hides it (because default filter is "show liked or marked events). also grays out any other events fro mthat same artist
 - **will attend** button
 these actions are stored in the DB
 - new filter lets user selected like/dislike/will attend 

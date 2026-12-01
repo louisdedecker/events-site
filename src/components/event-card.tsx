@@ -94,11 +94,9 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
         )}
         {/* opens the details in an overlay above the list (task 014); a client button, not a link (task 015) */}
         <EventInfoButton href={eventDetailHref(event.id)} title={event.title} />
-        {/* task 028: "seen" (grays the card out) and "will attend" (green), side by side on one line */}
-        <div className="flex gap-2">
-          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-          <AttendButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-        </div>
+        {/* task 028: "seen" (grays the card out) and "will attend" (green) */}
+        <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+        <AttendButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
       </div>
     </li>
   );

@@ -24,7 +24,9 @@ interface Props {
 }
 
 const SEARCH_DELAY_MS = 1000;
-const field = "h-9 min-w-0 flex-1 sm:flex-none rounded border border-zinc-300 bg-transparent px-2 text-sm dark:border-zinc-700";
+// flex-auto: a dropdown keeps its natural width (it wraps to the next line rather than being squashed) and,
+// on a phone, grows to fill its line; from 640 px (sm:) it stays at its natural width
+const field = "h-9 min-w-0 flex-auto sm:flex-none rounded border border-zinc-300 bg-transparent px-2 text-sm dark:border-zinc-700";
 const roundButton =
   "inline-flex shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 
@@ -90,10 +92,11 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
         e.preventDefault();
         apply(values);
       }}
-      className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+      className="flex flex-wrap items-center gap-2"
     >
-      {/* one line from 640 px wide (sm:); on a phone the search gets its own row and the dropdowns share the next */}
-      <div className="relative min-w-0 basis-full sm:flex-1 sm:basis-auto">
+      {/* on a phone the search gets its own line; from 640 px wide (sm:) it takes what is left of the line (at least
+          15rem). When everything does not fit on one line, the items that don't fit wrap onto a second line */}
+      <div className="relative min-w-0 basis-full sm:flex-1 sm:basis-60">
         {/* type="text", not "search": Chrome and Safari draw their own (x) in a search input, we draw ours */}
         <input
           ref={searchRef}

@@ -1,8 +1,8 @@
 // One event in the /events list (task 011). A Server Component (no "use client"): just markup.
-// Only the buttons inside it are Client Components: ⓘ (event-info-button.tsx) and the marks of task 028
+// Only the buttons inside it are Client Components: ⓘ and the thumbnail (event-info-button.tsx) and the marks of task 028
 // ("seen", "will attend", thumbs: marks/mark-buttons.tsx).
 import { useTranslations } from "next-intl";
-import { EventInfoButton } from "@/components/event-info-button";
+import { EventInfoButton, EventInfoThumbnail } from "@/components/event-info-button";
 import { ArtistThumbs, AttendButton, SeenButton } from "@/components/marks/mark-buttons";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
@@ -45,9 +45,8 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
     // decision 2: a seen card is grayed out. The "seen" button holds the state (it can change without the page being
     // rendered again): `has-[[data-seen=true]]` = "this <li> contains an element with data-seen="true"" (CSS :has)
     <li className="flex gap-4 rounded-lg border border-zinc-200 p-3 transition-opacity has-[[data-seen=true]]:opacity-50 dark:border-zinc-800">
-      {/* the thumbnail opens the same link as the title; tabIndex -1 + aria-hidden: keyboard and
-          screen-reader users already have the title link, so this one doesn't add a duplicate stop */}
-      <a href={event.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="shrink-0">
+      {/* the thumbnail opens the details overlay, like the "info" button (event-info-button.tsx) */}
+      <EventInfoThumbnail href={eventDetailHref(event.id)}>
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element
@@ -55,7 +54,7 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
         ) : (
           <div className="h-24 w-24 rounded bg-zinc-100 dark:bg-zinc-900" />
         )}
-      </a>
+      </EventInfoThumbnail>
       <div className="min-w-0 flex-1">
         <h2 className="font-semibold">
           <a href={event.url} target="_blank" rel="noopener noreferrer" className="hover:underline">

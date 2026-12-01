@@ -26,3 +26,21 @@ export function EventInfoButton({ href, title }: { href: string; title: string }
     </button>
   );
 }
+
+/** The card's thumbnail (task 028 follow-up): tapping it opens the same details overlay as the "info" button.
+ *  A <button> for the same reason as above. tabIndex -1 + aria-hidden: keyboard and screen-reader users already
+ *  have the "info" button, so the thumbnail doesn't add a duplicate stop. */
+export function EventInfoThumbnail({ href, children }: { href: string; children: React.ReactNode }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => router.push(href, { scroll: false })}
+      tabIndex={-1}
+      aria-hidden="true"
+      className="shrink-0 cursor-pointer"
+    >
+      {children}
+    </button>
+  );
+}

@@ -191,3 +191,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   In EventCard the two buttons were stacked in the right column; they now sit side by side in one row.
 - 2026-12-01 11:50 · Event card: "seen" and "will attend" back one under another
   Reverted the previous change: the two buttons are stacked again in the right column, under the info button.
+- 2026-12-01 11:57 · Event card: tap the thumbnail to open the info overlay
+  The thumbnail opened the venue page; it now opens the event details overlay, like the info button.

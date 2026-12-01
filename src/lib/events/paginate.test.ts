@@ -34,11 +34,12 @@ describe("parsePerPage / parsePage", () => {
   const per = (qs: string) => parsePerPage(new URLSearchParams(qs));
   const page = (qs: string) => parsePage(new URLSearchParams(qs));
 
-  it("accepts 100, 200, all; defaults to 100", () => {
+  it("accepts 25, 100, 200, all; defaults to 25", () => {
+    expect(per("per_page=100")).toBe("100");
     expect(per("per_page=200")).toBe("200");
     expect(per("per_page=ALL")).toBe("all");
-    expect(per("per_page=50")).toBe("100");
-    expect(per("")).toBe("100");
+    expect(per("per_page=50")).toBe("25");
+    expect(per("")).toBe("25");
   });
 
   it("accepts whole numbers ≥ 1; defaults to 1", () => {

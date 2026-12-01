@@ -1,6 +1,7 @@
 import { eventCategory } from "@/db/schema";
 import type { EventCategory, IsoDate } from "@/types/events-entities";
 import { WHEN_OPTIONS, type When } from "./date-range";
+import { DEFAULT_PER_PAGE, PER_PAGE_OPTIONS, type PerPage } from "./per-page";
 
 /** Lowercase + keep [a-z0-9-] only (the venue-code alphabet). Empty → undefined. "AB" → "ab", "../x" → "x". */
 export function sanitize(value: string | null): string | undefined {
@@ -27,14 +28,12 @@ export function parseSearch(params: URLSearchParams): string | undefined {
   return q || undefined;
 }
 
-/** Allowed values of `per_page` on /events (task 012). "all" = no paging. */
-export const PER_PAGE_OPTIONS = ["100", "200", "all"] as const;
-export type PerPage = (typeof PER_PAGE_OPTIONS)[number];
+export { DEFAULT_PER_PAGE, PER_PAGE_OPTIONS, type PerPage } from "./per-page";
 
-/** `per_page`: 100, 200 or "all"; anything else → "100" (the default). Task 012. */
+/** `per_page`: 25, 100, 200 or "all"; anything else → DEFAULT_PER_PAGE. Task 012. */
 export function parsePerPage(params: URLSearchParams): PerPage {
   const value = params.get("per_page")?.trim().toLowerCase();
-  return (PER_PAGE_OPTIONS as readonly string[]).includes(value ?? "") ? (value as PerPage) : "100";
+  return (PER_PAGE_OPTIONS as readonly string[]).includes(value ?? "") ? (value as PerPage) : DEFAULT_PER_PAGE;
 }
 
 /** `page`: a whole number ≥ 1, otherwise 1. Not clamped to the last page here: paginate() does that. Task 012. */

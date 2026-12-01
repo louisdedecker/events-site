@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { filtersHref, type FilterValues } from "@/lib/events/filters-href";
+import { DEFAULT_PER_PAGE } from "@/lib/events/per-page";
 
 interface Props {
   venues: { code: string; name: string }[];
@@ -153,7 +154,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
       </select>
       <button
         type="button"
-        onClick={() => apply(fromProps({ perPage: "100" }))}
+        onClick={() => apply(fromProps({ perPage: DEFAULT_PER_PAGE }))}
         aria-label={t("filters.reset")}
         title={t("filters.reset")}
         className={`${roundButton} h-9 w-9 border border-zinc-300 dark:border-zinc-700`}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { filtersHref } from "./filters-href";
 
-const none = { q: "", category: "", venue: "", when: "", perPage: "100" };
+const none = { q: "", category: "", venue: "", when: "", perPage: "25" };
 
 describe("filtersHref", () => {
   it("is the plain /events when every filter is empty or the default", () => {

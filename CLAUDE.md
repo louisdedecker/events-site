@@ -51,6 +51,19 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
   - the full view of one event is `EventDetails` (`src/components/event-details.tsx`), shared by the detail page and
     the overlay in the same way
 
+## writing Next.js / React code
+- **Next.js docs of the installed version**: `node_modules/next/dist/docs/` holds the docs that match the installed
+  Next.js (16.x), more up to date than what Claude Code remembers; use them **sparingly** (the folder is ~850k tokens):
+  - only `01-app/` (the App Router); `02-pages/` is the old Pages Router, not used here
+  - search first (`grep -ril "revalidate" node_modules/next/dist/docs/01-app`), then read the **one** matching file
+  - when to look: a Next.js feature not used in this project yet (caching, metadata, middleware/proxy, Server
+    Actions, …), an API whose signature or behaviour may have changed, or a build / runtime error about Next.js
+  - not for small edits that follow a pattern the project already uses
+- **React performance rules**: the `vercel-react-best-practices` skill (`.claude/skills/`, from
+  `vercel-labs/agent-skills`) applies when writing or reviewing components, pages and data fetching; read its
+  `SKILL.md` index, then only the rule files that fit (`rules/…`), not its full `AGENTS.md`
+  - update it with `npx skills update vercel-react-best-practices`
+
 
 # TASKS
 

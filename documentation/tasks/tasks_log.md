@@ -187,3 +187,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Checked: /events was already the only list and used EventCard; added "## components" to CLAUDE.md so future lists do too.
 - 2026-12-01 11:38 · CLAUDE.md: mention the Mailpit URL for local emails
   Added to "## hosting": dev emails go to Mailpit, read them at http://localhost:8025.
+- 2026-12-01 11:42 · Event card: "seen" and "will attend" on the same line
+  In EventCard the two buttons were stacked in the right column; they now sit side by side in one row.

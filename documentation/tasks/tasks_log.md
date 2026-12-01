@@ -96,7 +96,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 00:30 · Task 016: website - live filters and card buttons · [016 - ✅ - website - live filters and card buttons.md](016%20-%20✅%20-%20website%20-%20live%20filters%20and%20card%20buttons.md)
 - 2026-11-29 00:15 · Task 017: website - fix 404 instead of the detail overlay · [017 - ✅ - website - fix 404 instead of the detail overlay.md](017%20-%20✅%20-%20website%20-%20fix%20404%20instead%20of%20the%20detail%20overlay.md)
 - 2026-11-29 00:25 · Task 018: website - detail overlay close button, scroll lock and date · [018 - ✅ - website - detail overlay close button, scroll lock and date.md](018%20-%20✅%20-%20website%20-%20detail%20overlay%20close%20button,%20scroll%20lock%20and%20date.md)
-- 2026-11-29 00:23 · Task 019: website - layout, footer and multilingual EN FR NL · [019 - 🔲 - website - layout, footer and multilingual EN FR NL.md](019%20-%20🔲%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)
+- 2026-11-29 00:23 · Task 019: website - layout, footer and multilingual EN FR NL · [019 - ✅ - website - layout, footer and multilingual EN FR NL.md](019%20-%20✅%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)
 - 2026-11-29 00:35 · Add MCP and RAG specs intro
   Wrote a basic intro in `specs/mcp-specs.md` and `specs/rag-specs.md`; `api-specs.md` links to the MCP spec.
 - 2026-11-29 00:45 · Task 020: website - detail header order and clickable image · [020 - ✅ - website - detail header order and clickable image.md](020%20-%20✅%20-%20website%20-%20detail%20header%20order%20and%20clickable%20image.md)
@@ -213,3 +213,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The "Events updated on …" date moved to the end of the credits line (after the version) in `site-footer.tsx`.
 - 2026-12-01 12:57 · Task 013: sender on email.supertoaster.be, MAIL_FROM in Coolify, prod mail debugging · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
 - 2026-12-01 13:00 · Task 013: MAIL_FROM existed in Coolify with the old domain · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-12-01 13:14 · Task 019 done: browser check OK · [019 - ✅ - website - layout, footer and multilingual EN FR NL.md](019%20-%20✅%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)

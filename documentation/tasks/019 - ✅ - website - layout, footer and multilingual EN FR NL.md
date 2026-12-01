@@ -11,7 +11,7 @@ Implements the "Core features" of `documentation/specs/website-specs.md`:
 | multilingual EN/FR/NL, default = browser language | done ✅ |
 | language button in the top bar's right container | done ✅ |
 | i18n library, strings in translation files | done ✅ (next-intl, `translations/*.json`) |
-| authentication button in the top bar | not in this task 🔲 (task 013) |
+| authentication button in the top bar | not in this task (task 013) |
 
 ## 1. High-level overview
 
@@ -175,4 +175,4 @@ a flex column), so it stays at the bottom of short pages.
   which Node's ESM loader can't resolve, so Vite loads it instead.
 
 Result: typecheck ✅ · lint ✅ · 90 tests ✅ · `npm run build` ✅ · checked against `next start` with curl ✅.
-The language dropdown and the overlay under `/fr/…` were not tested in a real browser yet 🔲.
+The language dropdown and the overlay under `/fr/…` were checked in a real browser ✅ (2026-12-01).

@@ -10,7 +10,7 @@ The API routes and the MCP server were only looked at where the website shares t
 - typecheck, 177 tests, lint, production build · done ✅
 - runtime check: `/en/events?per_page=all`, `/fr/events`, an event's detail page · done ✅
 - browser check of the mark buttons (heart / eye / thumbs, card ↔ overlay in sync, "Next" pop-up) · to do 🔲
-- cross-request cache of the events list (recommendation 1) · open question 🔲
+- cross-request cache of the events list (recommendation 1) · planned as task 033 🔲
 
 # Overview
 
@@ -220,8 +220,7 @@ Small gain; the rule matters more when the arrays are large.
    request reads every current event + all their sessions (~900 events) and the venue list from PostgreSQL, although
    the data only changes when n8n imports (`POST /api/events/fetch`). With Cache Components this would be
    `"use cache"` + `cacheTag("events")` on `getEvents` / `getVenues` / `getLastImport`, and `revalidateTag("events")`
-   at the end of the import. Not done: it changes *when* new data appears, and that is a decision for you
-   (open question).
+   at the end of the import. Not done here: it changes *when* new data appears; planned as task 033.
 2. **Start `getViewer()` before awaiting `params`** on the detail page and overlay (`async-api-routes`): `params`
    resolves at once, the gain would be ~0. Not worth the less readable code.
 3. **`CopyButton`'s 2 s timer** isn't cleared on unmount: harmless with React 18+ (setState after unmount is a no-op).

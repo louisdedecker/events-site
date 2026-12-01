@@ -1,8 +1,8 @@
 // One event in the /events list (task 011). A Server Component (no "use client"): just markup.
-// Only the buttons inside it are Client Components: ⓘ and the thumbnail (event-info-button.tsx) and the marks of task 028
+// Only some parts are Client Components: the <li> and the title, which open the details (event-card-opener.tsx) and the marks of task 028
 // ("seen", "will attend", thumbs: marks/mark-buttons.tsx).
 import { useTranslations } from "next-intl";
-import { EventInfoButton, EventInfoThumbnail } from "@/components/event-info-button";
+import { EventCardItem, EventTitleButton } from "@/components/event-card-opener";
 import { ArtistThumbs, AttendButton, SeenButton } from "@/components/marks/mark-buttons";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
@@ -44,22 +44,23 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
   return (
     // decision 2: a seen card is grayed out. The "seen" button holds the state (it can change without the page being
     // rendered again): `has-[[data-seen=true]]` = "this <li> contains an element with data-seen="true"" (CSS :has)
-    <li className="flex gap-4 rounded-lg border border-zinc-200 p-3 transition-opacity has-[[data-seen=true]]:opacity-50 dark:border-zinc-800">
-      {/* the thumbnail opens the details overlay, like the "info" button (event-info-button.tsx) */}
-      <EventInfoThumbnail href={eventDetailHref(event.id)}>
+    <EventCardItem
+      href={eventDetailHref(event.id)}
+      className="flex items-start gap-4 rounded-lg border border-zinc-200 p-3 transition-opacity has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
+    >
+      {/* the thumbnail, at the top of the card; a tap on it opens the details like the rest of the card */}
+      <div className="shrink-0">
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="" loading="lazy" className="h-24 w-24 rounded object-cover hover:opacity-80" />
+          <img src={image} alt="" loading="lazy" className="h-24 w-24 rounded object-cover" />
         ) : (
           <div className="h-24 w-24 rounded bg-zinc-100 dark:bg-zinc-900" />
         )}
-      </EventInfoThumbnail>
+      </div>
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold">
-          <a href={event.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-            {event.title}
-          </a>
+        <h2>
+          <EventTitleButton href={eventDetailHref(event.id)} title={event.title} />
         </h2>
         <p className="text-sm text-zinc-500">
           {date}
@@ -91,12 +92,20 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
             <span aria-hidden="true">▶</span> {t("card.play")}
           </a>
         )}
-        {/* opens the details in an overlay above the list (task 014); a client button, not a link (task 015) */}
-        <EventInfoButton href={eventDetailHref(event.id)} title={event.title} />
+        {/* the original event page, on the organiser's site (the details open with a tap on the card) */}
+        <a
+          href={event.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t("card.eventLinkLabel", { title: event.title })}
+          className="inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+        >
+          {t("card.eventLink")}
+        </a>
         {/* task 028: "seen" (grays the card out) and "will attend" (green) */}
         <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
         <AttendButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
       </div>
-    </li>
+    </EventCardItem>
   );
 }

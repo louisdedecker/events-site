@@ -57,7 +57,8 @@
     "moreDates": "{count, plural, one {+# date} other {+# dates}}",
     "play": "Écouter",
     "playLabel": "Écouter {title} sur YouTube",
-    "info": "info",
+    "eventLink": "Lien",
+    "eventLinkLabel": "{title} sur le site de l'organisateur",
     "infoLabel": "Info : {title}"
   },
   "nextPopup": {

@@ -193,3 +193,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Reverted the previous change: the two buttons are stacked again in the right column, under the info button.
 - 2026-12-01 11:57 · Event card: tap the thumbnail to open the info overlay
   The thumbnail opened the venue page; it now opens the event details overlay, like the info button.
+- 2026-12-01 12:05 · Event card: tap anywhere opens the info overlay, "event link" button, thumbnail at the top
+  The info button became "event link" (original event page); a tap on the card or its title opens the details.

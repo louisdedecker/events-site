@@ -57,7 +57,8 @@
     "moreDates": "{count, plural, one {+# datum} other {+# data}}",
     "play": "Luister",
     "playLabel": "Luister naar {title} op YouTube",
-    "info": "info",
+    "eventLink": "Link",
+    "eventLinkLabel": "{title} op de site van de organisator",
     "infoLabel": "Info: {title}"
   },
   "nextPopup": {

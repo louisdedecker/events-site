@@ -1,0 +1,57 @@
+"use client";
+// Opening the details overlay (task 014) from an event card: a tap anywhere on the card, or the title.
+//
+// Why router.push() and not a <Link>: a <Link> is an <a href>. Tapped before React has hydrated the page (the list
+// is long, that can take seconds), the browser follows the href like any link: a full page load of /events/<id>
+// instead of the overlay, and Back then reloads the whole list. The card and the title have no href, so there is
+// nothing for the browser to follow; React 19 records a click that happens before hydration and replays it once
+// the component is hydrated, and only then router.push() runs (a client-side navigation, which the @modal slot
+// intercepts → overlay).
+import { useTranslations } from "next-intl";
+// the i18n router adds the language in front of href: "/events/ab%3A1" → "/fr/events/ab%3A1" (task 019)
+import { useRouter } from "@/i18n/navigation";
+
+/** The card's <li>: a tap anywhere opens the details, except on its own links and buttons (play, event link,
+ *  seen, will attend, thumbs), which keep their action. `className` is the card's styling (event-card.tsx). */
+export function EventCardItem({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  return (
+    <li
+      className={`cursor-pointer ${className}`}
+      onClick={(e) => {
+        // the tap was on a link or a button inside the card: that element handles it
+        if ((e.target as Element).closest("a, button")) return;
+        // the user dragged to select text (e.g. to copy the venue): not a tap
+        if (window.getSelection()?.toString()) return;
+        // scroll: false → don't jump to the top of the list when the overlay opens
+        router.push(href, { scroll: false });
+      }}
+    >
+      {children}
+    </li>
+  );
+}
+
+/** The title, as a button: the way in for keyboard and screen-reader users (a <li> isn't focusable). */
+export function EventTitleButton({ href, title }: { href: string; title: string }) {
+  const t = useTranslations("card");
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => router.push(href, { scroll: false })}
+      aria-label={t("infoLabel", { title })}
+      className="text-left font-semibold hover:underline"
+    >
+      {title}
+    </button>
+  );
+}

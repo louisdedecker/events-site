@@ -26,7 +26,9 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - consult the list of events, with filters
 ### event card
 - per event: thumbnail, title of the event, …
-- tap the thumbnail: opens the event details overlay (same as the info button)
+- tap anywhere on the card (thumbnail, title, text): opens the event details overlay; its own buttons keep their action
+- an **event link** button opens the original event page (organiser's site) in a new tab
+- the thumbnail sits at the top of the card
 - concert events: a **play** button that opens YouTube with the event title as the search term
 
 ## Authentication

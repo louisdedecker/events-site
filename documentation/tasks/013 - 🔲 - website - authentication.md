@@ -416,14 +416,61 @@ Mailpit values back.
 6. env variables in `.env.example`, `.env.test`, `.env.local` ✅ · Coolify 🔲 (step 9)
 7. tests + manual test of the full flow with Mailpit ✅
 8. docs: `documentation/database/schema.md`, `migrations.md`, `documentation/api-endpoints.md`, `website-specs.md` ✅
-9. prod 🔲:
-   - Resend account, add the domain `mail.supertoaster.be`, add the DNS records it shows (DKIM, SPF, MX, DMARC)
-     and wait for "Verified"
-   - Resend → API keys → create one with "Sending access" only
-   - Coolify → `bel-events-app` → Environment variables: `BETTER_AUTH_SECRET` (new `openssl rand -hex 32`),
-     `BETTER_AUTH_URL=https://bel-events.supertoaster.be`, `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=465`,
-     `SMTP_USER=resend`, `SMTP_PASSWORD=<API key>`, `MAIL_FROM=bel-events <login@mail.supertoaster.be>`
-   - deploy (the migration `0002` runs before the app starts), log in with a real inbox
+9. prod 🔲 (done by hand, in this order: each part needs the one before it)
+
+   **A. Resend: add the sending domain** 🔲
+   - [ ] Resend → **Domains** → **Add domain** → name `mail.supertoaster.be`, region **EU (Ireland, `eu-west-1`)**
+     (users and server are in Belgium) → Add
+   - [ ] keep the page with the DNS records open (Resend shows 3–4 records: MX + TXT for SPF on `send.mail`,
+     TXT for DKIM on `resend._domainkey.mail`, optionally TXT for DMARC)
+
+   **B. DNS: add the records at the provider of `supertoaster.be`** 🔲
+   - [ ] in the DNS zone of `supertoaster.be`, add **each** record exactly as Resend shows it (type, name, value,
+     MX priority `10`)
+     - name field: most providers add `.supertoaster.be` themselves, so type `send.mail`, not
+       `send.mail.supertoaster.be` (otherwise it becomes `send.mail.supertoaster.be.supertoaster.be`)
+     - copy the DKIM value in one piece (long `p=MIGf…` string, no spaces / line breaks)
+     - DMARC: if Resend doesn't show one, add TXT `_dmarc.mail` = `v=DMARC1; p=none;` (only reports, blocks
+       nothing; improves deliverability to Gmail / Outlook)
+     - don't touch the existing records of `supertoaster.be` (the main mail keeps working: we only add records
+       under `mail.`)
+   - [ ] Resend → Domains → `mail.supertoaster.be` → **Verify DNS records**, wait until every record and the
+     domain show **Verified** (minutes, up to a few hours)
+     - check from the Mac: `dig +short TXT resend._domainkey.mail.supertoaster.be` must print the DKIM value
+
+   **C. Resend: API key** 🔲
+   - [ ] Resend → **API keys** → **Create API key** → name `bel-events-prod`, permission **Sending access**,
+     domain **`mail.supertoaster.be`** only → Create
+   - [ ] copy the key `re_…` straight into Coolify (step D): Resend shows it **once**; don't paste it in a file,
+     a chat or a commit
+
+   **D. Coolify: environment variables of `bel-events-app`** 🔲
+   - [ ] on the Mac: `openssl rand -hex 32` → a new secret for prod (never reuse the `.env.local` one)
+   - [ ] Coolify → project `bel-events` → `bel-events-app` → **Environment Variables** → add (runtime, not
+     "build variable"):
+
+     | Name | Value |
+     |---|---|
+     | `BETTER_AUTH_SECRET` | the `openssl` output |
+     | `BETTER_AUTH_URL` | `https://bel-events.supertoaster.be` |
+     | `SMTP_HOST` | `smtp.resend.com` |
+     | `SMTP_PORT` | `465` |
+     | `SMTP_USER` | `resend` |
+     | `SMTP_PASSWORD` | the Resend API key `re_…` |
+     | `MAIL_FROM` | `bel-events <login@mail.supertoaster.be>` |
+
+   - [ ] Save
+
+   **E. Deploy and test** 🔲
+   - [ ] push `main` to GitHub (Coolify builds from it), then Coolify → `bel-events-app` → **Deploy**
+   - [ ] deploy logs: the migrations run first (`0002_auth_tables`), then the server starts; if a migration fails
+     the new container doesn't start and the old one keeps running
+   - [ ] https://bel-events.supertoaster.be → **Log in** → a real address → the mail arrives (also check spam) →
+     click the link → header shows **Profile**
+   - [ ] Resend → **Emails**: the mail is listed as **Delivered**
+   - [ ] the same link a second time → "expired or already used"; Profile → **Log out** → header shows **Log in**
+   - [ ] when all of the above is ✅: tick step 6 (Coolify) and step 9, rename the task to ✅, update
+     `website-specs.md` status
 
 ### Out of scope (next tasks)
 - like / dislike / interested buttons + `user_event_reactions` table + the liked/disliked filter

@@ -172,3 +172,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   both files point to it, CLAUDE.md lists it.
 - 2026-12-01 10:13 · Remove the Next.js default icons, add later task "website default icon"
   Deleted src/app/favicon.ico and the unused starter SVGs in public/; [LATER - website default icon.md](LATER%20-%20website%20default%20icon.md)
+- 2026-12-01 10:27 · CLAUDE.md: unplanned tasks are named without a `LATER` prefix
+  Rule changed: a planned task gets the next free number, an unplanned one is just `[task name].md`.

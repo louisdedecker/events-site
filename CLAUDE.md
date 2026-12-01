@@ -54,8 +54,10 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
   - status emoji: ✅ when **all** its subtasks are done (every checkbox / "done when" item, nothing left 🔲), 🔲 otherwise
   - when a task's status changes, rename its file and update every link to it (`tasks_log.md`, other tasks, specs, docs)
   - refer to another task by its number only: "task 003" (the number never changes, the emoji does)
-- tasks not planned yet (for later) do **not** use the incremental number system: `LATER - [task name].md`
-  - when a later task gets planned, rename it with the next free number and drop `LATER`
+- tasks not planned yet (for later) have **no number and no prefix**, just the name: `[task name].md`
+  (e.g. `google login.md`)
+  - when such a task gets planned, rename it with the next free number and its status emoji
+    (`030 - 🔲 - google login.md`)
 - when a task is created, Claude Code **asks me the open questions** (decisions it can't make alone) and writes my
   answers into the task document as decisions
 - once a decision is reached, **remove** the assumption or open question it replaces: don't keep the old version and

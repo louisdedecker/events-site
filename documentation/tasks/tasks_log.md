@@ -170,3 +170,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 10:11 · Move the MCP documentation to mcp-documentation.md
   Endpoint reference (from api-endpoints.md) and developer docs (from mcp-specs.md) now in documentation/mcp-documentation.md;
   both files point to it, CLAUDE.md lists it.
+- 2026-12-01 10:13 · Remove the Next.js default icons, add later task "website default icon"
+  Deleted src/app/favicon.ico and the unused starter SVGs in public/; [LATER - website default icon.md](LATER%20-%20website%20default%20icon.md)

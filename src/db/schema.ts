@@ -184,3 +184,41 @@ export const authVerifications = pgTable(
   },
   (t) => [index("auth_verifications_identifier_idx").on(t.identifier)],
 );
+
+// ─── Marks of a logged-in user (task 028) ──────────────────────────────────────────────────────────────────────────
+// Two kinds of marks: "seen" / "will attend" are about an EVENT, "like" / "dislike" about an ARTIST. Both tables have
+// a composite primary key: "one row per user and event / artist" is a rule of the database, so tapping twice can't
+// create two rows, and an upsert (INSERT … ON CONFLICT DO UPDATE) sets the new state.
+
+/** One row per (user, event) the user marked. No row = neither seen nor attending. */
+export const userEventMarks = pgTable(
+  "user_event_marks",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }), // GDPR delete: marks go too
+    // the import never deletes events, so a mark keeps its event; cascade is for a later clean-up of old events
+    eventId: text("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+    seen: boolean("seen").notNull().default(false),
+    attending: boolean("attending").notNull().default(false),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.eventId] })],
+);
+
+export const artistReaction = pgEnum("artist_reaction", ["like", "dislike"]);
+
+/**
+ * One row per (user, artist) the user liked or disliked. Artists are not a table: they are the `participants` JSON
+ * of `sessions`, so the reaction is stored by NAME and applies to every event of that artist, also future ones.
+ * One `reaction` column: like and dislike at the same time is impossible. Clearing the reaction deletes the row.
+ */
+export const userArtistReactions = pgTable(
+  "user_artist_reactions",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    artistKey: text("artist_key").notNull(), // lower(trim(name)): "Pierre De Maere" and "Pierre de Maere" are one artist
+    artistName: text("artist_name").notNull(), // as tapped, for display (profile list, later)
+    reaction: artistReaction("reaction").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.artistKey] })],
+);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { filtersHref } from "./filters-href";
 
-const none = { q: "", category: "", venue: "", when: "", perPage: "25" };
+const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "new" };
 
 describe("filtersHref", () => {
   it("is the plain /events when every filter is empty or the default", () => {
@@ -22,5 +22,10 @@ describe("filtersHref", () => {
 
   it("adds the date filter after the venue", () => {
     expect(filtersHref({ ...none, venue: "ab", when: "week" })).toBe("/events?venue=ab&when=week");
+  });
+
+  it("leaves out show=new (the default) and keeps the other show values (task 028)", () => {
+    expect(filtersHref({ ...none, show: "new" })).toBe("/events");
+    expect(filtersHref({ ...none, category: "concert", show: "liked" })).toBe("/events?category=concert&show=liked");
   });
 });

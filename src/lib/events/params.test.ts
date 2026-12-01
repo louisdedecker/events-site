@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCategory, parseDate, parseLanguage, parseSearch, parseWhen, sanitize } from "./params";
+import { parseCategory, parseDate, parseLanguage, parseSearch, parseShow, parseWhen, sanitize } from "./params";
 
 describe("sanitize", () => {
   it("lowercases and keeps only [a-z0-9-]", () => {
@@ -89,5 +89,20 @@ describe("parseDate", () => {
     expect(date("from=2026-12-24T20:00")).toBeUndefined();
     expect(date("from=2026-02-30")).toBeUndefined();
     expect(date("from=2026-13-01")).toBeUndefined();
+  });
+});
+
+describe("parseShow (task 028)", () => {
+  const show = (qs: string) => parseShow(new URLSearchParams(qs));
+
+  it("reads the show values, case-insensitive", () => {
+    expect(show("show=seen")).toBe("seen");
+    expect(show("show=LIKED")).toBe("liked");
+    expect(show("show=attending")).toBe("attending");
+  });
+
+  it("defaults to new for a missing or unknown value", () => {
+    expect(show("")).toBe("new");
+    expect(show("show=everything")).toBe("new");
   });
 });

@@ -1,6 +1,6 @@
-# 028 - 🔲 - website - like, dislike and will attend
+# 028 - ✅ - website - like, dislike and will attend
 
-Status: **decisions made, not built** 🔲
+Status: **built** ✅ (2026-12-01)
 
 ## Why
 `documentation/specs/website-specs.md` ("Authenticated users"): a logged-in user marks events as **seen** or
@@ -17,8 +17,8 @@ they marked. Task 013 built the login (`users`, Better Auth sessions); this task
 3. **Buttons** on the event card (`src/components/event-card.tsx`) and in the detail overlay
    (`src/components/event-details.tsx`): small client components that call **Server Actions**, which check the
    session and call the `src/lib` functions. Logged out, the buttons are links to the login page.
-4. **The list query** (`src/lib/events/query.ts`) joins the two tables for the logged-in user, so each card knows
-   its state, and the new filter acts on the list.
+4. **The list** loads the logged-in user's marks (`getMarks`: two small queries), so each card knows its state,
+   and the new filter acts on the list in TypeScript, like the other filters (`filterByShow`).
 5. **New filter** "show" in the filter bar, in the URL like the other filters (`?show=seen`…), logged-in only.
 6. **"Next" pop-up** in the pagination (logged-in only): "mark all the events of this page as seen?".
 7. **Login page text** (why log in) and every new label, translated EN / FR / NL.
@@ -102,19 +102,22 @@ export async function markPageSeen(userId: string, eventIds: string[]) {
 }
 ```
 
-### The filter in the list query
-```sql
--- show=new (default): events with no "seen" mark for this user
-NOT EXISTS (SELECT 1 FROM user_event_marks m WHERE m.event_id = e.id AND m.user_id = $user AND m.seen)
-
--- show=liked: an event where any participant is an artist the user liked
-EXISTS (
-  SELECT 1 FROM sessions s, jsonb_array_elements(s.participants) p
-  JOIN user_artist_reactions r ON r.artist_key = lower(trim(p->>'name'))
-  WHERE s.event_id = e.id AND r.user_id = $user AND r.reaction = 'like'
-)
+### The filter on the list
+The list already filters in TypeScript after `getEvents()` (category, search, date: `filter-events.ts`, task 011).
+The "show" filter does the same: `getMarks(userId)` loads the user's marks once (two small queries: a user marks
+tens or hundreds of events, not millions), then:
+```ts
+// src/lib/marks/filter-by-show.ts
+switch (show) {
+  case "new":      return events.filter((e) => !marks.events[e.id]?.seen);
+  case "seen":     return events.filter((e) => marks.events[e.id]?.seen);
+  case "attending":return events.filter((e) => marks.events[e.id]?.attending);
+  case "liked":    return events.filter((e) => hasArtistWith(e, marks, "like")); // any participant liked
+  // …
+}
 ```
-`jsonb_array_elements` turns the JSON array into rows, one per participant, so it can be joined like a table.
+The same could be done in SQL (`NOT EXISTS (… user_event_marks …)`, `jsonb_array_elements(s.participants)` joined
+to `user_artist_reactions`); worth it only if the list moves to SQL paging one day.
 
 ### Server Action (the website's entry point)
 ```ts
@@ -131,11 +134,20 @@ export async function setSeenAction(eventId: string, seen: boolean) {
 ### Button (client component, optimistic)
 ```tsx
 "use client";
-export function SeenButton({ eventId, initial }: { eventId: string; initial: boolean }) {
-  const [seen, setOptimisticSeen] = useOptimistic(initial); // the button changes at once, the server follows
-  // onClick → startTransition(async () => { setOptimisticSeen(!seen); await setSeenAction(eventId, !seen); })
+export function SeenButton({ eventId, title, initial, loggedIn }: Props) {
+  const [mark, setMark] = useEventMark(eventId, initial); // the last tap in this tab, otherwise the server's state
+  const save = useSave(loggedIn);                          // logged out: go to the login page instead
+  return (
+    <button data-seen={mark.seen} onClick={() => save(
+      () => setMark({ seen: !mark.seen }),          // 1. the button changes at once
+      () => setMark({ seen: mark.seen }),           // 3. if saving failed: back to what it was
+      () => setSeenAction(eventId, !mark.seen),     // 2. the Server Action saves it
+    )}>…</button>
+  );
 }
 ```
+`useOptimistic` (React) was the first idea, but it goes back to `initial` as soon as the action ends, and the page is
+not rendered again (decision 2): the button would flip back. So the state lives in a small context instead.
 
 ## Decisions
 1. **Two kinds of marks** (2026-12-01, new concept): "like" / "dislike" are about the **artist**, "seen" and "will
@@ -189,16 +201,61 @@ export function SeenButton({ eventId, initial }: { eventId: string; initial: boo
    task to sort out later), as a thin layer over the same `src/lib/marks/` functions.
 
 ## Steps
-- [ ] 🔲 database: the two tables in `src/db/schema.ts`, migration generated and applied (dev), `schema.md` updated
-- [ ] 🔲 `src/lib/marks/`: `setSeen`, `setAttending`, `setArtistReaction`, `markPageSeen`, `getMarks`, with tests
-- [ ] 🔲 Server Actions (session checked on the server)
-- [ ] 🔲 list query: marks of the logged-in user on every event, `show` filter (new / all / seen / attending /
+- [x] ✅ database: the two tables in `src/db/schema.ts`, migration generated and applied (dev), `schema.md` updated
+- [x] ✅ `src/lib/marks/`: `setSeen`, `setAttending`, `setArtistReaction`, `markPageSeen`, `getMarks`, with tests
+- [x] ✅ Server Actions (session checked on the server)
+- [x] ✅ list query: marks of the logged-in user on every event, `show` filter (new / all / seen / attending /
   liked / disliked), tests
-- [ ] 🔲 event card: "seen" (right, grays out the card), thumbs for the headliner (or first participant),
+- [x] ✅ event card: "seen" (right, grays out the card), thumbs for the headliner (or first participant),
   "will attend" (green)
-- [ ] 🔲 detail overlay: thumbs for every participant, "seen", "will attend"
-- [ ] 🔲 logged out: the buttons link to the login page (back to the same page after login), login page text
-- [ ] 🔲 filter bar: "show" dropdown, logged-in only
-- [ ] 🔲 pagination: "Next" pop-up (logged-in only), yes → `markPageSeen`, then the same page (`show=new`) or page + 1
-- [ ] 🔲 translations EN / FR / NL for every new label
-- [ ] 🔲 `website-specs.md` status updated, checks pass (`npm run lint`, tests, build)
+- [x] ✅ detail overlay: thumbs for every participant, "seen", "will attend"
+- [x] ✅ logged out: the buttons link to the login page (back to the same page after login), login page text
+- [x] ✅ filter bar: "show" dropdown, logged-in only
+- [x] ✅ pagination: "Next" pop-up (logged-in only), yes → `markPageSeen`, then the same page (`show=new`) or page + 1
+- [x] ✅ translations EN / FR / NL for every new label
+- [x] ✅ `website-specs.md` status updated, checks pass (`npm run lint`, tests, build)
+
+## How it was built
+
+### Files
+| File | What |
+|---|---|
+| `src/db/schema.ts`, `drizzle/0003_user_marks.sql` | the two tables + the `artist_reaction` enum (migration generated by `npm run db:generate`) |
+| `src/lib/marks/types.ts` | `UserMarks`: plain objects (a `Map` can't be passed to a Client Component) |
+| `src/lib/marks/artists.ts` | `artistKey`, `eventArtists`, `cardArtist` (headliner, else the first participant) |
+| `src/lib/marks/marks.ts` | `setSeen`, `setAttending`, `setArtistReaction`, `markPageSeen`, `getMarks` (database) |
+| `src/lib/marks/filter-by-show.ts` | `SHOW_OPTIONS`, `filterByShow` |
+| `src/lib/marks/viewer.ts` | `getViewer()`: logged in? + marks; a database error never breaks the page |
+| `src/app/[locale]/events/actions.ts` | the 4 Server Actions: session checked, arguments validated with zod |
+| `src/components/marks/marks-context.tsx` | `MarksProvider` (in `events/layout.tsx`): the taps of this tab, shared by the cards and the overlay |
+| `src/components/marks/mark-buttons.tsx` | `SeenButton`, `AttendButton`, `ArtistThumbs` |
+| `src/components/marks/next-button.tsx` | "Next →" + the pop-up (native `<dialog>`) |
+| `event-card.tsx`, `event-details.tsx`, `event-filters.tsx`, `pagination.tsx`, `events/page.tsx`, the two `[id]` pages | wiring |
+| `translations/*.json` | `marks`, `nextPopup`, `filters.show*`, `login.why` |
+
+### Things worth knowing
+- **Server Actions are public endpoints.** `setSeenAction(id, true)` looks like a function call, but Next.js turns
+  it into a `POST /…` with a `Next-Action: <id>` header that anyone can send. So each action reads the session
+  itself (`getSession()`) and validates its arguments with zod (`z.boolean().parse(seen)`). Tested by hand: without
+  the cookie → `Error: not logged in`, with `"yes"` instead of `true` → `ZodError`, nothing saved.
+- **Graying out a card without making it a Client Component**: the "seen" button renders `data-seen="true"`, and
+  the card has the Tailwind class `has-[[data-seen=true]]:opacity-50` (CSS `:has()`: "this `<li>` contains an
+  element with `data-seen="true"`"). The state stays in the button; the card is still a Server Component.
+- **One state for every copy**: the same artist can be on several cards, and an event is on its card and in the
+  overlay. `MarksProvider` keeps "what was tapped in this tab" (`overrides`); every button shows
+  `overrides ?? initial`. It lives in the `/events` layout, around the list and the `@modal` slot, so a tap in the
+  overlay also shows on the card behind it.
+- **"Next" → "yes" with "new events"**: the action saves, then `router.refresh()` renders the same URL again: the
+  events just marked are gone and the next ones move up. With the other filters, `router.push(page + 1)`.
+- **`markPageSeen` in one query**: `INSERT … ON CONFLICT DO UPDATE SET seen = true WHERE attending = false`
+  (Drizzle's `setWhere`): new rows are inserted seen, existing "will attend" rows are left alone.
+- **Prod**: nothing to do by hand: the container applies `drizzle/0003_user_marks.sql` at start
+  (`scripts/migrate.mjs`, task 008).
+
+### Checks
+- tests: `src/lib/marks/*.test.ts` (artists, show filter, database functions incl. cascade on user delete),
+  `parseShow`, `filtersHref` with `show`; `npm test` 32 files / 177 tests ✅
+- `npm run typecheck` ✅ · `npm run lint` ✅ · `npm run build` ✅
+- by hand with a test user (logged in through Mailpit), on the production build: counts per filter (new 863 / all
+  864 / seen 1 / liked 3), overlay buttons pressed from the database, the 4 actions saving, pop-up only when logged
+  in, "why log in" text on the login page; the test user was deleted afterwards

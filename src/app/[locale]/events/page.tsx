@@ -11,7 +11,10 @@ import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
 import { paginate } from "@/lib/events/paginate";
 import { WHEN_OPTIONS } from "@/lib/events/date-range";
-import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, parseWhen, sanitize } from "@/lib/events/params";
+import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, parseShow, parseWhen, sanitize } from "@/lib/events/params";
+import { filterByShow, SHOW_OPTIONS } from "@/lib/marks/filter-by-show";
+import { NO_MARK } from "@/lib/marks/types";
+import { getViewer } from "@/lib/marks/viewer";
 import { getVenues } from "@/lib/venues/get-venues";
 
 export async function generateMetadata() {
@@ -49,11 +52,14 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const when = parseWhen(query);
   const perPage = parsePerPage(query);
 
-  // the two queries are independent: run them at the same time
-  const [current, venues] = await Promise.all([getEvents({ language, venue }), getVenues()]);
+  // the queries are independent: run them at the same time. getViewer: the session cookie + the user's marks (task 028)
+  const [current, venues, viewer] = await Promise.all([getEvents({ language, venue }), getVenues(), getViewer()]);
+  const { loggedIn, marks } = viewer;
+  // task 028: "show" (new / all / seen…) only for logged-in users; logged out, every event is shown, as before
+  const show = parseShow(query);
   // task 022: the site never shows events whose dates are all before today (the API still returns them)
   const all = filterEvents(current, { upcoming: true });
-  const filtered = filterEvents(all, { category, q, when });
+  const filtered = filterByShow(filterEvents(all, { category, q, when }), loggedIn ? show : "all", marks);
   // task 012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
   const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
 
@@ -66,7 +72,9 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
         categories={categoriesOf(all, category)}
         whenOptions={WHEN_OPTIONS}
         perPageOptions={PER_PAGE_OPTIONS}
-        current={{ category, venue, q, when, perPage }}
+        // null: logged out, no "show" dropdown (decision 5)
+        showOptions={loggedIn ? SHOW_OPTIONS : null}
+        current={{ category, venue, q, when, perPage, show }}
       />
       <p className="my-4 text-sm text-zinc-500">
         {t("count", { total })}
@@ -77,11 +85,22 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
       ) : (
         <ul className="flex flex-col gap-3">
           {events.map((e) => (
-            <EventCard key={e.id} event={e} language={language} />
+            <EventCard key={e.id} event={e} language={language} loggedIn={loggedIn} marks={marks} />
           ))}
         </ul>
       )}
-      <Pagination params={query} page={page} pageCount={pageCount} />
+      <Pagination
+        params={query}
+        page={page}
+        pageCount={pageCount}
+        // decision 6: logged in, "Next" asks to mark this page as seen. With "new events", the seen ones leave the
+        // list: after "yes" the same page is loaded again
+        confirmNext={
+          loggedIn
+            ? { events: Object.fromEntries(events.map((e) => [e.id, marks.events[e.id] ?? NO_MARK])), stayOnPage: show === "new" }
+            : undefined
+        }
+      />
     </>
   );
 }

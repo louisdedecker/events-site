@@ -1,0 +1,35 @@
+"use server";
+// Server Actions of the list and the detail overlay (task 028): the buttons call these functions as if they were
+// local, Next.js turns each call into a POST request to the server. Anyone can send such a POST, so every action
+// checks the session itself and validates its arguments: never trust what the browser sends.
+// No revalidatePath: the page is not rendered again, a seen card stays on the page (grayed) until the next page
+// load (decision 2); the buttons already show the new state.
+import { z } from "zod";
+import { getSession } from "@/lib/login/session";
+import { markPageSeen, setArtistReaction, setAttending, setSeen } from "@/lib/marks/marks";
+
+const eventId = z.string().min(1).max(200);
+const artistName = z.string().trim().min(1).max(200);
+
+/** The logged-in user's id, or an error (the buttons send logged-out visitors to the login page instead). */
+async function userId(): Promise<string> {
+  const session = await getSession();
+  if (!session) throw new Error("not logged in");
+  return session.user.id;
+}
+
+export async function setSeenAction(id: string, seen: boolean) {
+  await setSeen(await userId(), eventId.parse(id), z.boolean().parse(seen));
+}
+
+export async function setAttendingAction(id: string, attending: boolean) {
+  await setAttending(await userId(), eventId.parse(id), z.boolean().parse(attending));
+}
+
+export async function setArtistReactionAction(name: string, reaction: "like" | "dislike" | null) {
+  await setArtistReaction(await userId(), artistName.parse(name), z.enum(["like", "dislike"]).nullable().parse(reaction));
+}
+
+export async function markPageSeenAction(ids: string[]) {
+  await markPageSeen(await userId(), z.array(eventId).max(500).parse(ids)); // a page with a "Next" has at most 200 events
+}

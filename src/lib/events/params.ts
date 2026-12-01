@@ -2,6 +2,7 @@ import { eventCategory } from "@/db/schema";
 import type { EventCategory, IsoDate } from "@/types/events-entities";
 import { WHEN_OPTIONS, type When } from "./date-range";
 import { DEFAULT_PER_PAGE, PER_PAGE_OPTIONS, type PerPage } from "./per-page";
+import { DEFAULT_SHOW, SHOW_OPTIONS, type Show } from "@/lib/marks/filter-by-show";
 
 /** Lowercase + keep [a-z0-9-] only (the venue-code alphabet). Empty → undefined. "AB" → "ab", "../x" → "x". */
 export function sanitize(value: string | null): string | undefined {
@@ -58,4 +59,10 @@ export function parseDate(params: URLSearchParams, name: "from" | "to"): IsoDate
   // Date.UTC rolls "2026-02-30" over to March 2: the round trip only gives the same string back for a real day
   const [y, m, d] = value.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) === value ? value : undefined;
+}
+
+/** `show` (logged-in users, task 028): new / all / seen / attending / liked / disliked; anything else → "new". */
+export function parseShow(params: URLSearchParams): Show {
+  const value = sanitize(params.get("show"));
+  return (SHOW_OPTIONS as readonly string[]).includes(value ?? "") ? (value as Show) : DEFAULT_SHOW;
 }

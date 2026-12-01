@@ -38,7 +38,14 @@
     "perPage": "Results per page",
     "perPageOption": "{n} per page",
     "allPages": "All pages",
-    "reset": "Reset filters"
+    "reset": "Reset filters",
+    "show": "Show",
+    "show_new": "New events",
+    "show_all": "All events",
+    "show_seen": "Seen",
+    "show_attending": "Will attend",
+    "show_liked": "Liked artists",
+    "show_disliked": "Disliked artists"
   },
   "pagination": {
     "label": "Pages",
@@ -52,6 +59,22 @@
     "playLabel": "Play {title} on YouTube",
     "info": "info",
     "infoLabel": "Info: {title}"
+  },
+  "nextPopup": {
+    "title": "Mark the events of this page as seen?",
+    "text": "Seen events leave the “new events” list. The events you will attend stay.",
+    "yes": "Yes, mark as seen",
+    "no": "No, just the next page",
+    "saving": "Saving…",
+    "error": "The events couldn't be marked. Try again."
+  },
+  "marks": {
+    "seen": "Seen",
+    "seenLabel": "Seen: {title}",
+    "attend": "Will attend",
+    "attendLabel": "Will attend: {title}",
+    "likeLabel": "Like {name}",
+    "dislikeLabel": "Dislike {name}"
   },
   "categories": {
     "concert": "concert",
@@ -115,7 +138,8 @@
     "verifying": "Logging in…",
     "invalid": "This link has expired or was already used. Ask for a new one.",
     "newLink": "Send a new login mail",
-    "missingToken": "This link is incomplete. Ask for a new one."
+    "missingToken": "This link is incomplete. Ask for a new one.",
+    "why": "Log in to keep track of the artists you like, the events you attend and the new events coming up."
   },
   "profile": {
     "title": "Profile",

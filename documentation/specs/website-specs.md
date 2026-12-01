@@ -74,7 +74,7 @@ of the artists you like, the events you attend and the new events coming up".
 - proper design
 - site icon
 
-## Status (2026-11-29)
+## Status (2026-12-01)
 
 | Feature | Status | Task |
 |---|---|---|
@@ -87,7 +87,7 @@ of the artists you like, the events you attend and the new events coming up".
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
 | authentication: Log in / Profile button, login, verify and profile pages | done ✅ · prod mail (Resend) 🔲 | 00013 |
-| seen, like / dislike artist, will attend, new filter, "mark page as seen" on Next | decisions made, not built 🔲 | 028 |
+| seen, like / dislike artist, will attend, new filter, "mark page as seen" on Next | done ✅ | 028 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | venue suggestion | not started 🔲 | – |
 | dark mode theme | brainstorm 🔲 | – |

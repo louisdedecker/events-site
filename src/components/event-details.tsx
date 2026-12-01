@@ -3,6 +3,9 @@
 // Task 019: the labels come from translations/<locale>.json ("details" section). The helpers below get the translate
 // function `t` as a parameter, so the tests can pass one built from the real English strings.
 import { useTranslations } from "next-intl";
+import { ArtistThumbs, AttendButton, SeenButton } from "@/components/marks/mark-buttons";
+import { artistKey } from "@/lib/marks/artists";
+import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import type { Event, Price, Session, SessionStatus } from "@/types/events-entities";
 
 /** t("rows.director") → "Director" (en) / "Réalisation" (fr); t("dateCount", { count: 3 }) → "3 dates". */
@@ -95,12 +98,21 @@ export function detailRows(event: Event, t: Translate): [string, string][] {
   return rows.filter((r): r is [string, string] => !!r[1]);
 }
 
-export function EventDetails({ event, language }: { event: Event; language: string }) {
+interface Props {
+  event: Event;
+  language: string;
+  /** Task 028: the mark buttons ("seen", "will attend", thumbs per participant); logged out they go to the login page. */
+  loggedIn: boolean;
+  marks: UserMarks;
+}
+
+export function EventDetails({ event, language, loggedIn, marks }: Props) {
   const t = useTranslations("details");
   const tc = useTranslations("categories");
   const rows = detailRows(event, t);
   const image = event.image ?? event.thumbnail;
   const { venue, city, address } = event.location;
+  const mark = marks.events[event.id] ?? NO_MARK;
 
   return (
     <article className="flex flex-col gap-4">
@@ -121,6 +133,10 @@ export function EventDetails({ event, language }: { event: Event; language: stri
           {[venue, address, city].filter(Boolean).join(", ")}
         </p>
         {event.subtitle && <p className="mt-1">{event.subtitle}</p>}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+          <AttendButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+        </div>
       </header>
 
       {event.description && <p className="text-sm whitespace-pre-line">{event.description}</p>}
@@ -150,7 +166,7 @@ export function EventDetails({ event, language }: { event: Event; language: stri
         <h3 className="mb-2 font-semibold">{event.sessions.length > 1 ? t("dateCount", { count: event.sessions.length }) : t("date")}</h3>
         <ul className="flex flex-col gap-2">
           {event.sessions.map((s, i) => (
-            <SessionRow key={`${s.start}-${s.room ?? ""}-${i}`} session={s} language={language} />
+            <SessionRow key={`${s.start}-${s.room ?? ""}-${i}`} session={s} language={language} loggedIn={loggedIn} marks={marks} />
           ))}
         </ul>
       </section>
@@ -167,7 +183,14 @@ export function EventDetails({ event, language }: { event: Event; language: stri
   );
 }
 
-function SessionRow({ session: s, language }: { session: Session; language: string }) {
+interface SessionRowProps {
+  session: Session;
+  language: string;
+  loggedIn: boolean;
+  marks: UserMarks;
+}
+
+function SessionRow({ session: s, language, loggedIn, marks }: SessionRowProps) {
   const t = useTranslations("details");
   // same trick as event-card.tsx: "YYYY-MM-DD" at noon UTC so the day never shifts with the time zone
   const date = new Intl.DateTimeFormat(`${language}-BE`, {
@@ -192,12 +215,16 @@ function SessionRow({ session: s, language }: { session: Session; language: stri
         {status && <span className="text-xs text-zinc-500 uppercase">{status}</span>}
       </div>
       {s.attributes && <p className="text-zinc-500">{s.attributes.join(", ")}</p>}
+      {/* task 028: one line per participant, thumbs up / down right of the name (decision 3: every participant) */}
       {s.participants && (
-        <p>
-          {s.participants
-            .map((p) => [p.name, p.role && `(${p.role})`, p.time, p.area].filter(Boolean).join(" "))
-            .join(" · ")}
-        </p>
+        <ul className="my-1 flex flex-col gap-0.5">
+          {s.participants.map((p, i) => (
+            <li key={`${p.name}-${i}`} className="flex items-center gap-1">
+              <span>{[p.name, p.role && `(${p.role})`, p.time, p.area].filter(Boolean).join(" ")}</span>
+              <ArtistThumbs name={p.name} initial={marks.artists[artistKey(p.name)] ?? null} loggedIn={loggedIn} />
+            </li>
+          ))}
+        </ul>
       )}
       {s.prices && <p className="text-zinc-500">{formatPrices(s.prices, language)}</p>}
       {s.ticketUrl && !muted && (

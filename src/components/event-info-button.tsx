@@ -20,7 +20,7 @@ export function EventInfoButton({ href, title }: { href: string; title: string }
       // scroll: false → don't jump to the top of the list when the overlay opens
       onClick={() => router.push(href, { scroll: false })}
       aria-label={t("infoLabel", { title })}
-      className="inline-flex h-9 w-20 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      className="inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
     >
       {t("info")}
     </button>

@@ -181,4 +181,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   src/components/event-filters.tsx: the bar wraps at every width, dropdowns keep their natural width instead of shrinking.
 - 2026-12-01 11:10 · CLAUDE.md: a changed decision is rewritten in place, the old one is not kept
   Added to "## task documents": no struck-through or "replaced" decisions; keep the info that still applies.
-- 2026-12-01 11:08 · Task 028: decisions (seen per event, like / dislike per artist, will attend, "new events" filter, "Next" pop-up) · [028 - 🔲 - website - like, dislike and will attend.md](028%20-%20🔲%20-%20website%20-%20like,%20dislike%20and%20will%20attend.md)
+- 2026-12-01 11:08 · Task 028: decisions (seen per event, like / dislike per artist, will attend, "new events" filter, "Next" pop-up) · [028 - ✅ - website - like, dislike and will attend.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20will%20attend.md)
+- 2026-12-01 11:17 · Execute task 028: seen, like / dislike artist, will attend, "new events" filter, "Next" pop-up · [028 - ✅ - website - like, dislike and will attend.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20will%20attend.md)

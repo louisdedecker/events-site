@@ -38,7 +38,14 @@
     "perPage": "Resultaten per pagina",
     "perPageOption": "{n} per pagina",
     "allPages": "Alles tonen",
-    "reset": "Filters wissen"
+    "reset": "Filters wissen",
+    "show": "Tonen",
+    "show_new": "Nieuwe evenementen",
+    "show_all": "Alle evenementen",
+    "show_seen": "Gezien",
+    "show_attending": "Ik ga",
+    "show_liked": "Leuke artiesten",
+    "show_disliked": "Niet leuke artiesten"
   },
   "pagination": {
     "label": "Pagina's",
@@ -52,6 +59,22 @@
     "playLabel": "Luister naar {title} op YouTube",
     "info": "info",
     "infoLabel": "Info: {title}"
+  },
+  "nextPopup": {
+    "title": "De evenementen van deze pagina als gezien markeren?",
+    "text": "Geziene evenementen verdwijnen uit de lijst “nieuwe evenementen”. De evenementen waar je naartoe gaat blijven.",
+    "yes": "Ja, als gezien markeren",
+    "no": "Nee, gewoon de volgende pagina",
+    "saving": "Opslaan…",
+    "error": "De evenementen konden niet gemarkeerd worden. Probeer opnieuw."
+  },
+  "marks": {
+    "seen": "Gezien",
+    "seenLabel": "Gezien: {title}",
+    "attend": "Ik ga",
+    "attendLabel": "Ik ga: {title}",
+    "likeLabel": "{name} vind ik leuk",
+    "dislikeLabel": "{name} vind ik niet leuk"
   },
   "categories": {
     "concert": "concert",
@@ -115,7 +138,8 @@
     "verifying": "Inloggen…",
     "invalid": "Deze link is verlopen of werd al gebruikt. Vraag een nieuwe aan.",
     "newLink": "Stuur een nieuwe inloglink",
-    "missingToken": "Deze link is onvolledig. Vraag een nieuwe aan."
+    "missingToken": "Deze link is onvolledig. Vraag een nieuwe aan.",
+    "why": "Log in om de artiesten die je leuk vindt, de evenementen waar je naartoe gaat en de nieuwe evenementen bij te houden."
   },
   "profile": {
     "title": "Profiel",

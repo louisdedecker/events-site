@@ -3,7 +3,7 @@
 The tables that hold the scraped events, how they map to the scraped JSON, and why they look this way.
 
 - Source of truth in code: `src/db/schema.ts` (Drizzle). Generated SQL: the migrations in `drizzle/`
-  (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`).
+  (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`, `0002_auth_tables.sql`, `0003_user_marks.sql`).
 - JSON format they come from: `src/types/events-entities.ts` (copied from the scraper project), envelope
   `ScrapeResult` → `Event[]` → `Session[]`.
 - Filled by `POST /api/events/fetch` (task 005), read by `GET /api/events` (task 006), the website and the MCP.
@@ -30,16 +30,19 @@ venues 1───* events 1───* event_translations   (one row per language
 | `auth_sessions` | logged-in browser (login session, not an event date) | `id` | – |
 | `auth_accounts` | login method of a user | `id` | – |
 | `auth_verifications` | login mail not used yet | `id` | – |
+| `user_event_marks` | user × event they marked "seen" or "will attend" | `(user_id, event_id)` | – |
+| `user_artist_reactions` | user × artist they liked or disliked | `(user_id, artist_key)` | – |
 
-Plus two **enums** (types that only accept a fixed list of values):
+Plus three **enums** (types that only accept a fixed list of values):
 
 | Enum | Values |
 |---|---|
 | `event_category` | `concert`, `movie`, `theatre`, `comedy`, `dance`, `exhibition`, `festival`, `workshop`, `other` |
 | `session_status` | `available`, `last_tickets`, `sold_out`, `cancelled`, `postponed`, `free`, `unknown` |
+| `artist_reaction` | `like`, `dislike` |
 
-The 4 login tables (task 013) are described in "Login tables" below. Later, the website adds the like / dislike /
-attend table, pointing to `users.id` and `events.id`.
+The 4 login tables (task 013) and the 2 marks tables (task 028) are described in "Login tables" and "Marks tables"
+below.
 
 ---
 
@@ -216,6 +219,35 @@ columns (`access_token`, `refresh_token`, `id_token`, `*_expires_at`, `scope`) a
 token itself is only in the mail), `value` = JSON `{ type, email }`, `expires_at` = 15 minutes after sending.
 The row is deleted when the link is used; expired rows are deleted by Better Auth when it next checks a token.
 
+### Marks tables (task 028)
+
+What a logged-in user marked. Two kinds of marks: "seen" / "will attend" are about an **event**, "like" /
+"dislike" about an **artist**. Written by `src/lib/marks/marks.ts` (`setSeen`, `setAttending`, `setArtistReaction`,
+`markPageSeen`), read by `getMarks`. Both tables have a **composite primary key**: one row per user and event /
+artist is a rule of the database, so a write is an upsert (`INSERT … ON CONFLICT DO UPDATE`).
+
+`user_event_marks`: one row per event the user marked. No row = neither seen nor attending.
+
+| Column | Type | Notes |
+|---|---|---|
+| `user_id` | `text` **PK**, FK → `users` | cascade: deleting a user deletes their marks |
+| `event_id` | `text` **PK**, FK → `events` | cascade (events are never deleted by the import, so a mark keeps its event) |
+| `seen` | `boolean` default `false` | hidden from the "new events" list |
+| `attending` | `boolean` default `false` | "will attend"; independent of `seen` |
+| `updated_at` | `timestamptz` | last change |
+
+`user_artist_reactions`: one row per artist the user liked or disliked. Artists are not a table: they are the
+`participants` JSON of `sessions`, so the reaction is stored by **name** and applies to every event of that artist,
+also the ones imported later. No row = no reaction (clearing a reaction deletes the row).
+
+| Column | Type | Notes |
+|---|---|---|
+| `user_id` | `text` **PK**, FK → `users` | cascade |
+| `artist_key` | `text` **PK** | `lower(trim(name))`: "Pierre De Maere" and "Pierre de Maere" are one artist |
+| `artist_name` | `text` | the name as tapped, for display (profile list, later) |
+| `reaction` | `artist_reaction` | `like` or `dislike`: one column, so never both |
+| `updated_at` | `timestamptz` | last change |
+
 ## Indexes
 
 | Index | Columns | Used for |
@@ -265,6 +297,14 @@ GROUP BY e.venue_code ORDER BY sold_out DESC;
 SELECT s.date, p ->> 'name' AS name, p ->> 'role' AS role
 FROM sessions s, jsonb_array_elements(s.participants) AS p
 WHERE s.event_id = 'ab:some-slug';
+
+-- A user's liked artists and their upcoming events (task 028)
+SELECT r.artist_name, s.event_id, s.date
+FROM user_artist_reactions r
+JOIN sessions s ON TRUE
+CROSS JOIN jsonb_array_elements(s.participants) AS p
+WHERE r.user_id = '<user id>' AND r.reaction = 'like'
+  AND lower(trim(p ->> 'name')) = r.artist_key AND s.date >= current_date;
 
 -- Events that left the venue's website (kept, but no longer returned by the API)
 SELECT e.id, e.last_seen_at

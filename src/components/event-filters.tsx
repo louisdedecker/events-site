@@ -7,6 +7,7 @@
 // Applying = router.push() to the new /events?… URL (filtersHref): a client-side navigation, so this component
 // stays mounted (the search keeps its focus while you type) and only the list below is rendered again.
 // Task 021: the date filter (all time / this week / this month) after the venues.
+// Task 028: "show" (new events / all / seen / will attend / liked / disliked artists), logged-in users only.
 // Task 019: no language dropdown any more (the language button in the top bar sets it), translated strings,
 // and the i18n router, which keeps the URL's language: "/events?q=jazz" → "/fr/events?q=jazz".
 import { useTranslations } from "next-intl";
@@ -14,13 +15,16 @@ import { useRouter } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { filtersHref, type FilterValues } from "@/lib/events/filters-href";
 import { DEFAULT_PER_PAGE } from "@/lib/events/per-page";
+import { DEFAULT_SHOW } from "@/lib/marks/filter-by-show";
 
 interface Props {
   venues: { code: string; name: string }[];
   categories: readonly string[];
   whenOptions: readonly string[];
   perPageOptions: readonly string[];
-  current: { category?: string; venue?: string; q?: string; when?: string; perPage: string };
+  /** null for logged-out visitors: no "show" dropdown */
+  showOptions: readonly string[] | null;
+  current: { category?: string; venue?: string; q?: string; when?: string; perPage: string; show: string };
 }
 
 const SEARCH_DELAY_MS = 1000;
@@ -37,6 +41,7 @@ function fromProps(current: Props["current"]): FilterValues {
     venue: current.venue ?? "",
     when: current.when ?? "",
     perPage: current.perPage,
+    show: current.show,
   };
 }
 
@@ -48,7 +53,7 @@ function XIcon({ className }: { className: string }) {
   );
 }
 
-export function EventFilters({ venues, categories, whenOptions, perPageOptions, current }: Props) {
+export function EventFilters({ venues, categories, whenOptions, perPageOptions, showOptions, current }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [values, setValues] = useState(() => fromProps(current));
@@ -79,7 +84,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
     timer.current = setTimeout(() => apply(next), SEARCH_DELAY_MS);
   }
 
-  // one handler for the 4 dropdowns: the <select>'s data-filter attribute says which value it changes
+  // one handler for the dropdowns: the <select>'s data-filter attribute says which value it changes
   function onSelectChange(e: React.ChangeEvent<HTMLSelectElement>) {
     apply({ ...values, [e.target.dataset.filter as keyof FilterValues]: e.target.value });
   }
@@ -148,6 +153,15 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
           </option>
         ))}
       </select>
+      {showOptions && (
+        <select data-filter="show" value={values.show} onChange={onSelectChange} aria-label={t("filters.show")} className={field}>
+          {showOptions.map((o) => (
+            <option key={o} value={o}>
+              {t(`filters.show_${o}`)}
+            </option>
+          ))}
+        </select>
+      )}
       <select data-filter="perPage" value={values.perPage} onChange={onSelectChange} aria-label={t("filters.perPage")} className={field}>
         {perPageOptions.map((n) => (
           <option key={n} value={n}>
@@ -157,7 +171,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
       </select>
       <button
         type="button"
-        onClick={() => apply(fromProps({ perPage: DEFAULT_PER_PAGE }))}
+        onClick={() => apply(fromProps({ perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW }))}
         aria-label={t("filters.reset")}
         title={t("filters.reset")}
         className={`${roundButton} h-9 w-9 border border-zinc-300 dark:border-zinc-700`}

@@ -9,6 +9,17 @@ import { withoutLocale } from "@/components/language-switcher";
 export const headerButton =
   "inline-flex h-8 items-center rounded border border-zinc-300 px-3 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
 
+/**
+ * "/login?redirect=<this page>": after logging in, the user comes back here. Read at click time (browser only).
+ * Also used by the mark buttons of logged-out visitors (task 028).
+ */
+export function loginHref(): string {
+  const here = window.location.pathname + window.location.search;
+  // already on the login page: don't send it to itself
+  if (withoutLocale(window.location.pathname, "").startsWith("/login")) return "/login";
+  return `/login?redirect=${encodeURIComponent(here)}`;
+}
+
 export function LoginButton() {
   const t = useTranslations("header");
   const router = useRouter();
@@ -17,10 +28,7 @@ export function LoginButton() {
       href="/login" // without JavaScript: plain link to the login page
       onClick={(e) => {
         e.preventDefault();
-        const here = window.location.pathname + window.location.search;
-        // already on the login page: don't send it to itself
-        const redirect = withoutLocale(window.location.pathname, "").startsWith("/login") ? null : here;
-        router.push(redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login");
+        router.push(loginHref());
       }}
       className={headerButton}
     >

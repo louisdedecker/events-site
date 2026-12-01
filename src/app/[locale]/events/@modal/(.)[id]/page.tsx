@@ -7,6 +7,7 @@ import { EventDetails } from "@/components/event-details";
 import { EventModal } from "@/components/event-modal";
 import { detailParams } from "@/lib/events/detail-params";
 import { getEvent } from "@/lib/events/get-events";
+import { getViewer } from "@/lib/marks/viewer";
 
 export default function EventModalPage({ params }: PageProps<"/[locale]/events/[id]">) {
   const t = useTranslations("details");
@@ -21,7 +22,8 @@ export default function EventModalPage({ params }: PageProps<"/[locale]/events/[
 
 async function ModalContent({ params }: Pick<PageProps<"/[locale]/events/[id]">, "params">) {
   const { id, language } = await detailParams(params);
-  const event = await getEvent(id, language);
+  // task 028: the visitor's marks, for the "seen" / "will attend" / thumbs buttons
+  const [event, { loggedIn, marks }] = await Promise.all([getEvent(id, language), getViewer()]);
   if (!event) notFound();
-  return <EventDetails event={event} language={language} />;
+  return <EventDetails event={event} language={language} loggedIn={loggedIn} marks={marks} />;
 }

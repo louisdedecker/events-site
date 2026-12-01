@@ -2,6 +2,7 @@
 // Empty values are left out (= all), and so is the default per_page (DEFAULT_PER_PAGE): shorter URLs.
 // No language (task 019): it's the URL's /<locale>/ prefix, added by the i18n router (src/i18n/navigation.ts).
 // `page` is never kept: new filters always start at page 1 (task 012).
+import { DEFAULT_SHOW } from "@/lib/marks/filter-by-show";
 import { DEFAULT_PER_PAGE } from "./per-page";
 
 export interface FilterValues {
@@ -11,15 +12,18 @@ export interface FilterValues {
   /** "", "week" or "month" (task 021) */
   when: string;
   perPage: string;
+  /** "new" (default, left out of the URL), "all", "seen"… (task 028, logged-in users) */
+  show: string;
 }
 
-const DEFAULTS: Partial<FilterValues> = { perPage: DEFAULT_PER_PAGE };
+const DEFAULTS: Partial<FilterValues> = { perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW };
 const PARAM: Record<keyof FilterValues, string> = {
   q: "q",
   category: "category",
   venue: "venue",
   when: "when",
   perPage: "per_page",
+  show: "show",
 };
 
 /** { q: " jazz ", category: "concert", venue: "", perPage: "25" } → "/events?q=jazz&category=concert" */

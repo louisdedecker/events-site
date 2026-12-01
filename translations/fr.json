@@ -38,7 +38,14 @@
     "perPage": "Résultats par page",
     "perPageOption": "{n} par page",
     "allPages": "Tout afficher",
-    "reset": "Réinitialiser les filtres"
+    "reset": "Réinitialiser les filtres",
+    "show": "Afficher",
+    "show_new": "Nouveaux événements",
+    "show_all": "Tous les événements",
+    "show_seen": "Vus",
+    "show_attending": "J'y vais",
+    "show_liked": "Artistes aimés",
+    "show_disliked": "Artistes pas aimés"
   },
   "pagination": {
     "label": "Pages",
@@ -52,6 +59,22 @@
     "playLabel": "Écouter {title} sur YouTube",
     "info": "info",
     "infoLabel": "Info : {title}"
+  },
+  "nextPopup": {
+    "title": "Marquer les événements de cette page comme vus ?",
+    "text": "Les événements vus quittent la liste « nouveaux événements ». Ceux auxquels vous allez restent.",
+    "yes": "Oui, marquer comme vus",
+    "no": "Non, juste la page suivante",
+    "saving": "Enregistrement…",
+    "error": "Les événements n'ont pas pu être marqués. Réessayez."
+  },
+  "marks": {
+    "seen": "Vu",
+    "seenLabel": "Vu : {title}",
+    "attend": "J'y vais",
+    "attendLabel": "J'y vais : {title}",
+    "likeLabel": "J'aime {name}",
+    "dislikeLabel": "Je n'aime pas {name}"
   },
   "categories": {
     "concert": "concert",
@@ -115,7 +138,8 @@
     "verifying": "Connexion…",
     "invalid": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
     "newLink": "Recevoir un nouveau lien",
-    "missingToken": "Ce lien est incomplet. Demandez-en un nouveau."
+    "missingToken": "Ce lien est incomplet. Demandez-en un nouveau.",
+    "why": "Connectez-vous pour suivre les artistes que vous aimez, les événements auxquels vous assistez et les nouveaux événements à venir."
   },
   "profile": {
     "title": "Profil",

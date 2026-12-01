@@ -7,7 +7,7 @@
 // Applying = router.push() to the new /events?… URL (filtersHref): a client-side navigation, so this component
 // stays mounted (the search keeps its focus while you type) and only the list below is rendered again.
 // Task 021: the date filter (all time / this week / this month) after the venues.
-// Task 028: "show" (new events / all / seen / will attend / liked / disliked artists), logged-in users only.
+// Task 028: "show" (new events / all / seen / interested / liked / disliked artists), logged-in users only.
 // Task 019: no language dropdown any more (the language button in the top bar sets it), translated strings,
 // and the i18n router, which keeps the URL's language: "/events?q=jazz" → "/fr/events?q=jazz".
 import { useTranslations } from "next-intl";

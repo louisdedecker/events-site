@@ -13,13 +13,13 @@ const make = (id: string, artists: string[] = []) =>
 
 const events = [make("a", ["Lorde"]), make("b", ["Pierre de Maere"]), make("c"), make("d", ["Support", "Angèle"])];
 const marks: UserMarks = {
-  events: { a: { seen: true, attending: false }, b: { seen: true, attending: true }, c: { seen: false, attending: true } },
+  events: { a: { seen: true, interested: false }, b: { seen: true, interested: true }, c: { seen: false, interested: true } },
   artists: { lorde: "like", "pierre de maere": "dislike", "angèle": "like" },
 };
 const ids = (show: Parameters<typeof filterByShow>[1]) => filterByShow(events, show, marks).map((e) => e.id);
 
 describe("filterByShow (decision 5)", () => {
-  it("new: every event not marked seen (attending alone doesn't hide it)", () => {
+  it("new: every event not marked seen (interested alone doesn't hide it)", () => {
     expect(ids("new")).toEqual(["c", "d"]);
   });
 
@@ -27,9 +27,9 @@ describe("filterByShow (decision 5)", () => {
     expect(ids("all")).toEqual(["a", "b", "c", "d"]);
   });
 
-  it("seen / attending: the marked events", () => {
+  it("seen / interested: the marked events", () => {
     expect(ids("seen")).toEqual(["a", "b"]);
-    expect(ids("attending")).toEqual(["b", "c"]);
+    expect(ids("interested")).toEqual(["b", "c"]);
   });
 
   it("liked / disliked: any participant with that reaction, name matched ignoring case", () => {

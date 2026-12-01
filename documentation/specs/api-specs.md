@@ -41,19 +41,19 @@ endpoint lives in `documentation/api-endpoints.md`.
 - called by n8n at the end of the scrape loop
 
 ### Planned
-- endpoints for the logged-in user's reactions (like / dislike / will attend), e.g. `/api/me/reactions`, needed by
+- endpoints for the logged-in user's reactions (like / dislike / interested), e.g. `/api/me/reactions`, needed by
   the mobile app (see `mobile-app-specs.md`); the logic lives in plain functions in `src/lib` shared by the
   website, the API and the MCP server (task 013)
 - venue suggestion (see `website-specs.md`)
 
 ## Database
 - PostgreSQL, database and user `bel_events`
-- stores the scraped events (for search / filter) and the users' likes / dislikes / attendance
+- stores the scraped events (for search / filter) and the users' likes / dislikes / "interested" marks
 - setup: task 003 and `documentation/database/`; table structure: `documentation/database/schema.md`
 
 ## MCP server
 - full spec: `mcp-specs.md`
 - an MCP server that lets users perform the same actions as the user-facing website (consult events, like,
-  dislike, will attend)
+  dislike, interested)
 - in the same Next.js app at `/api/mcp`: task 024 (plan), tasks 025–027 (build); v1 is read-only, open, rate limited
 - uses the same users as the website (task 013)

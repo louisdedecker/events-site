@@ -1,11 +1,11 @@
 "use client";
-// The buttons of task 028: "seen" and "will attend" (per event), thumbs up / down (per artist).
+// The buttons of task 028: "seen" and "interested" (per event), thumbs up / down (per artist).
 // Optimistic: a tap changes the button at once (marks-context.tsx), then the Server Action saves it; if saving
 // fails, the button goes back to what it was. Logged out (decision 7): the same buttons, a tap goes to the login
 // page (and back here after logging in); nothing is saved.
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
-import { setArtistReactionAction, setAttendingAction, setSeenAction } from "@/app/[locale]/events/actions";
+import { setArtistReactionAction, setInterestedAction, setSeenAction } from "@/app/[locale]/events/actions";
 import { loginHref } from "@/components/login-button";
 import { useRouter } from "@/i18n/navigation";
 import { artistKey } from "@/lib/marks/artists";
@@ -73,27 +73,31 @@ export function SeenButton({ eventId, title, initial, loggedIn }: EventButtonPro
   );
 }
 
-/** "Will attend" toggle (decision 4): green when on. */
-export function AttendButton({ eventId, title, initial, loggedIn }: EventButtonProps) {
+/**
+ * "Interested" toggle (decision 4): a heart, outlined when off, filled red when on. Icon only, no horizontal
+ * padding (h-9 like the pills, as wide as the icon), so it fits right of the "seen" button.
+ */
+export function InterestedButton({ eventId, title, initial, loggedIn }: EventButtonProps) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
   const save = useSave(loggedIn);
-  const attending = mark.attending;
+  const interested = mark.interested;
   return (
     <button
       type="button"
-      aria-pressed={attending}
-      aria-label={t("attendLabel", { title })}
+      aria-pressed={interested}
+      aria-label={t("interestedLabel", { title })}
+      title={t("interested")}
       onClick={() =>
         save(
-          () => setMark({ attending: !attending }),
-          () => setMark({ attending }),
-          () => setAttendingAction(eventId, !attending),
+          () => setMark({ interested: !interested }),
+          () => setMark({ interested }),
+          () => setInterestedAction(eventId, !interested),
         )
       }
-      className={`${pill} ${attending ? "border-green-600 bg-green-600 text-white hover:bg-green-700" : pillOff}`}
+      className={`inline-flex h-9 shrink-0 items-center justify-center transition-colors ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
     >
-      {attending && <span aria-hidden="true">✓</span>} {t("attend")}
+      <HeartIcon filled={interested} />
     </button>
   );
 }
@@ -148,6 +152,22 @@ function EyeIcon() {
     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
       <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function HeartIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 4.5 6.9 4.5c2.2 0 3.7 1.2 5.1 3 1.4-1.8 2.9-3 5.1-3 3.9 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z" />
     </svg>
   );
 }

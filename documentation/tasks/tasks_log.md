@@ -181,8 +181,8 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   src/components/event-filters.tsx: the bar wraps at every width, dropdowns keep their natural width instead of shrinking.
 - 2026-12-01 11:10 · CLAUDE.md: a changed decision is rewritten in place, the old one is not kept
   Added to "## task documents": no struck-through or "replaced" decisions; keep the info that still applies.
-- 2026-12-01 11:08 · Task 028: decisions (seen per event, like / dislike per artist, will attend, "new events" filter, "Next" pop-up) · [028 - ✅ - website - like, dislike and will attend.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20will%20attend.md)
-- 2026-12-01 11:17 · Execute task 028: seen, like / dislike artist, will attend, "new events" filter, "Next" pop-up · [028 - ✅ - website - like, dislike and will attend.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20will%20attend.md)
+- 2026-12-01 11:08 · Task 028: decisions (seen per event, like / dislike per artist, will attend, "new events" filter, "Next" pop-up) · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
+- 2026-12-01 11:17 · Execute task 028: seen, like / dislike artist, will attend, "new events" filter, "Next" pop-up · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
 - 2026-12-01 11:37 · CLAUDE.md: every event list reuses the one EventCard component
   Checked: /events was already the only list and used EventCard; added "## components" to CLAUDE.md so future lists do too.
 - 2026-12-01 11:38 · CLAUDE.md: mention the Mailpit URL for local emails
@@ -197,3 +197,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The info button became "event link" (original event page); a tap on the card or its title opens the details.
 - 2026-12-01 12:15 · CLAUDE.md: bump the build version in every commit
   New commit rule: `npm version patch --no-git-tag-version` before each commit (0.1.0 → 0.1.1 in this one).
+- 2026-12-01 12:20 · Task 028: "will attend" becomes "interested" (heart toggle right of "seen", card and info view) · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)

@@ -98,7 +98,7 @@ describe("parseShow (task 028)", () => {
   it("reads the show values, case-insensitive", () => {
     expect(show("show=seen")).toBe("seen");
     expect(show("show=LIKED")).toBe("liked");
-    expect(show("show=attending")).toBe("attending");
+    expect(show("show=interested")).toBe("interested");
   });
 
   it("defaults to new for a missing or unknown value", () => {

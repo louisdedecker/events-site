@@ -5,10 +5,10 @@ DNS records, Coolify variables) 🔲.
 
 ## Why
 `documentation/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
-filter to see them again) and **will attend**. To store those per person we need to know who the visitor is:
+filter to see them again) and **interested**. To store those per person we need to know who the visitor is:
 a `users` table and a way to log in. The MCP server (task 024) will need the same users later.
 
-This task only covers **logging in and out**. The like / dislike / attend buttons and their table are the next task.
+This task only covers **logging in and out**. The like / dislike / interested buttons and their table are the next task.
 
 ## How to log in locally (dev)
 In dev **no real mail is sent**: every mail goes to **Mailpit**, a fake mail server in the local Docker, which shows
@@ -92,7 +92,7 @@ Gotchas:
   URL to `/[locale]/login` (e.g. `?redirect=/en/events?venue=ab&page=3`), it travels in the mail link as Better
   Auth's `callbackURL`; only paths on our own site are accepted (starting with `/`, not `//`), so the link can't
   send anyone to another site
-- **Like / dislike / will attend:** on each event card (`src/components/event-card.tsx`), but that's the next task
+- **Like / dislike / interested:** on each event card (`src/components/event-card.tsx`), but that's the next task
 - **Technical constraint (Cache Components):** the header is part of the static page shell built at `npm run build`.
   Reading the session needs the cookie (dynamic), so the login / profile button is its **own small component
   wrapped in `<Suspense>`**. Otherwise every page loses its static shell.
@@ -212,7 +212,7 @@ and handles the "open the app from a link" part.
 3. **Stable login URLs on the final domain** (`/[locale]/login/verify`). Later that URL can become a Universal
    Link: it opens the app when installed, the website otherwise. (Links sent from a temporary domain stop working
    after a domain change; they only live 15 minutes, so that's harmless.)
-4. **Logic in `src/lib`, not inside pages.** For the next task (like / dislike / attend): put the code in plain
+4. **Logic in `src/lib`, not inside pages.** For the next task (like / dislike / interested): put the code in plain
    functions like `setReaction(userId, eventId, "like")`. The website calls them (Server Action or route), the
    mobile app later goes through thin REST endpoints (`/api/me/reactions`), the MCP server calls the same
    functions. Server Actions alone would be web-only: a mobile app can't call them cleanly.
@@ -426,7 +426,7 @@ Mailpit values back.
    - deploy (the migration `0002` runs before the app starts), log in with a real inbox
 
 ### Out of scope (next tasks)
-- like / dislike / attend buttons + `user_event_reactions` table + the liked/disliked filter
+- like / dislike / interested buttons + `user_event_reactions` table + the liked/disliked filter
   (logic in `src/lib`, so the mobile app and the MCP can reuse it, see "Web first, mobile later")
 - 6-digit code (`emailOTP`), before the mobile app → `mobile app.md`
 - mobile app: Expo, Better Auth bearer + Expo plugins, Universal Links / App Links

@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 
 /** The card's <li>: a tap anywhere opens the details, except on its own links and buttons (play, event link,
- *  seen, will attend, thumbs), which keep their action. `className` is the card's styling (event-card.tsx). */
+ *  seen, interested, thumbs), which keep their action. `className` is the card's styling (event-card.tsx). */
 export function EventCardItem({
   href,
   className,

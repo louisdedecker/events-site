@@ -43,7 +43,7 @@
     "show_new": "New events",
     "show_all": "All events",
     "show_seen": "Seen",
-    "show_attending": "Will attend",
+    "show_interested": "Interested",
     "show_liked": "Liked artists",
     "show_disliked": "Disliked artists"
   },
@@ -63,7 +63,7 @@
   },
   "nextPopup": {
     "title": "Mark the events of this page as seen?",
-    "text": "Seen events leave the “new events” list. The events you will attend stay.",
+    "text": "Seen events leave the “new events” list. The events you’re interested in stay.",
     "yes": "Yes, mark as seen",
     "no": "No, just the next page",
     "saving": "Saving…",
@@ -72,8 +72,8 @@
   "marks": {
     "seen": "Seen",
     "seenLabel": "Seen: {title}",
-    "attend": "Will attend",
-    "attendLabel": "Will attend: {title}",
+    "interested": "Interested",
+    "interestedLabel": "Interested: {title}",
     "likeLabel": "Like {name}",
     "dislikeLabel": "Dislike {name}"
   },
@@ -140,7 +140,7 @@
     "invalid": "This link has expired or was already used. Ask for a new one.",
     "newLink": "Send a new login mail",
     "missingToken": "This link is incomplete. Ask for a new one.",
-    "why": "Log in to keep track of the artists you like, the events you attend and the new events coming up."
+    "why": "Log in to keep track of the artists you like, the events you’re interested in and the new events coming up."
   },
   "profile": {
     "title": "Profile",

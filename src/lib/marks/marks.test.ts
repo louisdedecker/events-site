@@ -5,7 +5,7 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { importEvents } from "@/lib/import/import-events";
 import { resetDatabase } from "../../../test/db";
-import { getMarks, markPageSeen, setArtistReaction, setAttending, setSeen } from "./marks";
+import { getMarks, markPageSeen, setArtistReaction, setInterested, setSeen } from "./marks";
 
 const ALICE = "user-alice";
 const BOB = "user-bob";
@@ -30,11 +30,11 @@ describe("marks (database)", () => {
     expect(await getMarks(ALICE)).toEqual({ events: {}, artists: {} });
   });
 
-  it("seen and will attend are independent toggles on one row", async () => {
+  it("seen and interested are independent toggles on one row", async () => {
     await setSeen(ALICE, "ab:lorde", true);
-    await setAttending(ALICE, "ab:lorde", true);
+    await setInterested(ALICE, "ab:lorde", true);
     await setSeen(ALICE, "ab:lorde", false);
-    expect((await getMarks(ALICE)).events).toEqual({ "ab:lorde": { seen: false, attending: true } });
+    expect((await getMarks(ALICE)).events).toEqual({ "ab:lorde": { seen: false, interested: true } });
     const { rows } = await getDb().execute<{ n: number }>(sql`select count(*)::int as n from user_event_marks`);
     expect(rows[0].n).toBe(1); // tapping 3 times: still one row (primary key user_id + event_id)
   });
@@ -56,14 +56,14 @@ describe("marks (database)", () => {
     expect((await getMarks(ALICE)).artists).toEqual({});
   });
 
-  it("markPageSeen: marks every event seen, except the ones the user will attend", async () => {
-    await setAttending(ALICE, "ab:jazz-night", true);
-    await setSeen(ALICE, "botanique:two-nights", false); // an existing row, not attending
+  it("markPageSeen: marks every event seen, except the ones the user is interested in", async () => {
+    await setInterested(ALICE, "ab:jazz-night", true);
+    await setSeen(ALICE, "botanique:two-nights", false); // an existing row, not interested
     await markPageSeen(ALICE, ["ab:lorde", "ab:jazz-night", "botanique:two-nights", "ab:lorde"]);
     expect((await getMarks(ALICE)).events).toEqual({
-      "ab:lorde": { seen: true, attending: false },
-      "ab:jazz-night": { seen: false, attending: true }, // decision 6: stays in "new events"
-      "botanique:two-nights": { seen: true, attending: false },
+      "ab:lorde": { seen: true, interested: false },
+      "ab:jazz-night": { seen: false, interested: true }, // decision 6: stays in "new events"
+      "botanique:two-nights": { seen: true, interested: false },
     });
   });
 

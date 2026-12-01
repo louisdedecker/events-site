@@ -4,14 +4,14 @@
 > `documentation/specs/mobile-app-specs.md`; this task is the work to build it.
 
 ## Why
-The same features as the website (list of events with filters, login, like / dislike / will attend) in a native
+The same features as the website (list of events with filters, login, like / dislike / interested) in a native
 app.
 
 ## What it involves (high level)
 - **Expo (React Native)**, TypeScript, one codebase for iOS + Android (not formally decided yet, see the spec)
 - the app talks to the backend only through the **REST API** (no Server Components / Server Actions):
   every feature it needs must exist as an endpoint (e.g. `/api/me/reactions`)
-  - task 028 (seen, like / dislike artist, will attend) builds the website only: its REST endpoints
+  - task 028 (seen, like / dislike artist, interested) builds the website only: its REST endpoints
     (`/api/me/marks`, `/api/me/artists`…) are built here, over the same `src/lib/marks/` functions
 - **login**, with the Better Auth server from task 013:
   - add the **6-digit e-mail code** (`emailOTP` plugin) first: the website starts with the magic link only
@@ -26,7 +26,7 @@ app.
 
 ## Done when
 - [ ] 🔲 e-mail code login added to the website/backend
-- [ ] 🔲 REST endpoints for task 028's marks (seen, artist like / dislike, will attend)
-- [ ] 🔲 app lists events with filters, logs in, seen / like / dislike artist / attend
+- [ ] 🔲 REST endpoints for task 028's marks (seen, artist like / dislike, interested)
+- [ ] 🔲 app lists events with filters, logs in, seen / like / dislike artist / interested
 - [ ] 🔲 "delete my account" in the app
 - [ ] 🔲 published on the App Store and Google Play

@@ -21,7 +21,7 @@ venues 1───* events 1───* event_translations   (one row per language
    └──────* scrape_files                        (one row per imported JSON file: freshness, counts)
 ```
 
-Later, the website adds `users`, `event_reactions` (like / dislike) and `event_attendance`. They point to
+Later, the website adds `users`, `event_reactions` (like / dislike) and the "interested" marks. They point to
 `events.id`, and that's why `id` must stay stable and events are **never deleted** by the import, only marked as
 gone (see `last_seen_at`).
 

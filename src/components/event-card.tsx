@@ -1,9 +1,9 @@
 // One event in the /events list (task 011). A Server Component (no "use client"): just markup.
 // Only some parts are Client Components: the <li> and the title, which open the details (event-card-opener.tsx) and the marks of task 028
-// ("seen", "will attend", thumbs: marks/mark-buttons.tsx).
+// ("seen", "interested", thumbs: marks/mark-buttons.tsx).
 import { useTranslations } from "next-intl";
 import { EventCardItem, EventTitleButton } from "@/components/event-card-opener";
-import { ArtistThumbs, AttendButton, SeenButton } from "@/components/marks/mark-buttons";
+import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import type { Event } from "@/types/events-entities";
@@ -102,9 +102,11 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
         >
           {t("card.eventLink")}
         </a>
-        {/* task 028: "seen" (grays the card out) and "will attend" (green) */}
-        <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-        <AttendButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+        {/* task 028: "seen" (grays the card out), the "interested" heart right of it */}
+        <div className="flex items-center gap-2">
+          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+          <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+        </div>
       </div>
     </EventCardItem>
   );

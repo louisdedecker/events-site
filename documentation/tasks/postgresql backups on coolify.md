@@ -1,7 +1,7 @@
 # PostgreSQL backups on Coolify
 
 > **Status: to do later.** Must be done **before the website has its first real user**. The events can always be
-> rebuilt from the scraped JSON files (`POST /api/events/fetch`). Users, likes, dislikes and attendance can't.
+> rebuilt from the scraped JSON files (`POST /api/events/fetch`). Users, likes, dislikes and "interested" marks can't.
 
 ## High-level overview
 

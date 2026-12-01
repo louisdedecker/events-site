@@ -4,7 +4,7 @@ import { artistKey } from "./artists";
 import type { Reaction, UserMarks } from "./types";
 
 /** "new" is the default (the plain URL, no ?show=). */
-export const SHOW_OPTIONS = ["new", "all", "seen", "attending", "liked", "disliked"] as const;
+export const SHOW_OPTIONS = ["new", "all", "seen", "interested", "liked", "disliked"] as const;
 export type Show = (typeof SHOW_OPTIONS)[number];
 export const DEFAULT_SHOW: Show = "new";
 
@@ -22,8 +22,8 @@ export function filterByShow(events: Event[], show: Show, marks: UserMarks): Eve
       return events.filter((e) => !mark(e)?.seen);
     case "seen":
       return events.filter((e) => mark(e)?.seen);
-    case "attending":
-      return events.filter((e) => mark(e)?.attending);
+    case "interested":
+      return events.filter((e) => mark(e)?.interested);
     case "liked":
       return events.filter((e) => hasArtistWith(e, marks, "like"));
     case "disliked":

@@ -8,7 +8,7 @@ We need **two separate PostgreSQL databases** running the same version:
 |---|---|---|
 | Where | your Mac, in Docker (`docker compose`) | the VPS, as a **Coolify database resource** |
 | Who uses it | `npm run dev` | the Next.js app deployed by Coolify |
-| Data | test data, can be wiped at any time | real users' likes, dislikes and attendance: **never wipe it** |
+| Data | test data, can be wiped at any time | real users' likes, dislikes and "interested" marks: **never wipe it** |
 | Config | `.env.local` file (not committed) | environment variables in the Coolify UI |
 | Backups | not needed | Coolify scheduled backups |
 

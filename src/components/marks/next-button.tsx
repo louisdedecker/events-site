@@ -1,7 +1,7 @@
 "use client";
 // "Next →" in the pagination for a logged-in user (task 028, decision 6): every time, a pop-up asks whether to mark
 // all the events of this page as seen.
-// - yes → saved (except the "will attend" events), then the next events. With the "new events" filter the seen
+// - yes → saved (except the "interested" events), then the next events. With the "new events" filter the seen
 //   events leave the list, so the SAME page is loaded again (page + 1 would skip a page of events)
 // - no → page + 1, nothing marked
 // Without JavaScript it's the plain link to page + 1 (href), like for logged-out visitors.

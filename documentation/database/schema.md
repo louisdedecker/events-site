@@ -30,7 +30,7 @@ venues 1───* events 1───* event_translations   (one row per language
 | `auth_sessions` | logged-in browser (login session, not an event date) | `id` | – |
 | `auth_accounts` | login method of a user | `id` | – |
 | `auth_verifications` | login mail not used yet | `id` | – |
-| `user_event_marks` | user × event they marked "seen" or "will attend" | `(user_id, event_id)` | – |
+| `user_event_marks` | user × event they marked "seen" or "interested" | `(user_id, event_id)` | – |
 | `user_artist_reactions` | user × artist they liked or disliked | `(user_id, artist_key)` | – |
 
 Plus three **enums** (types that only accept a fixed list of values):
@@ -62,7 +62,7 @@ are translated (title, description, url, tags). Storing the event 3 times would 
 
 ### Events are never deleted
 
-Users will like, dislike and attend events: those rows point to `events.id`. If the import deleted an event when it
+Users will mark events (seen, interested) and like / dislike artists: those rows point to `events.id`. If the import deleted an event when it
 left the venue's website, those links would break. So the import only **updates `last_seen_at`**: an event that
 wasn't in the latest scrape keeps an old `last_seen_at` and is no longer returned by the API, but stays in the table.
 
@@ -221,19 +221,19 @@ The row is deleted when the link is used; expired rows are deleted by Better Aut
 
 ### Marks tables (task 028)
 
-What a logged-in user marked. Two kinds of marks: "seen" / "will attend" are about an **event**, "like" /
-"dislike" about an **artist**. Written by `src/lib/marks/marks.ts` (`setSeen`, `setAttending`, `setArtistReaction`,
+What a logged-in user marked. Two kinds of marks: "seen" / "interested" are about an **event**, "like" /
+"dislike" about an **artist**. Written by `src/lib/marks/marks.ts` (`setSeen`, `setInterested`, `setArtistReaction`,
 `markPageSeen`), read by `getMarks`. Both tables have a **composite primary key**: one row per user and event /
 artist is a rule of the database, so a write is an upsert (`INSERT … ON CONFLICT DO UPDATE`).
 
-`user_event_marks`: one row per event the user marked. No row = neither seen nor attending.
+`user_event_marks`: one row per event the user marked. No row = neither seen nor interested.
 
 | Column | Type | Notes |
 |---|---|---|
 | `user_id` | `text` **PK**, FK → `users` | cascade: deleting a user deletes their marks |
 | `event_id` | `text` **PK**, FK → `events` | cascade (events are never deleted by the import, so a mark keeps its event) |
 | `seen` | `boolean` default `false` | hidden from the "new events" list |
-| `attending` | `boolean` default `false` | "will attend"; independent of `seen` |
+| `interested` | `boolean` default `false` | the heart toggle; independent of `seen`; kept by "mark page as seen" |
 | `updated_at` | `timestamptz` | last change |
 
 `user_artist_reactions`: one row per artist the user liked or disliked. Artists are not a table: they are the

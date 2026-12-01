@@ -18,7 +18,7 @@ interface MarksContextValue {
   overrides: Overrides;
   setEvent: (id: string, change: Partial<EventMark>) => void;
   setArtist: (key: string, reaction: Reaction | null) => void;
-  /** The "Next" pop-up's "yes": these events become seen, except the ones the user will attend (decision 6). */
+  /** The "Next" pop-up's "yes": these events become seen, except the ones the user is interested in (decision 6). */
   setPageSeen: (initial: Record<string, EventMark>) => void;
 }
 
@@ -42,7 +42,7 @@ export function MarksProvider({ children }: { children: ReactNode }) {
       setOverrides((o) => {
         const events = { ...o.events };
         for (const [id, mark] of Object.entries(initial)) {
-          if (!{ ...mark, ...o.events[id] }.attending) events[id] = { ...o.events[id], seen: true };
+          if (!{ ...mark, ...o.events[id] }.interested) events[id] = { ...o.events[id], seen: true };
         }
         return { ...o, events };
       }),

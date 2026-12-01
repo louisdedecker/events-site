@@ -412,7 +412,7 @@ arguments (= the descriptions are good). Debug bottom-up: tests â†’ Inspector â†
 
 ## Scope: simple
 - **read-only**: search events, get one event's details, list venues and categories
-- no login, no like / dislike / will attend through MCP: that's MCP v2, `MCP v2 - authenticated.md` (OAuth 2.1)
+- no login, no like / dislike / interested through MCP: that's MCP v2, `MCP v2 - authenticated.md` (OAuth 2.1)
 
 ## Tasks
 

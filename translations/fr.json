@@ -43,7 +43,7 @@
     "show_new": "Nouveaux événements",
     "show_all": "Tous les événements",
     "show_seen": "Vus",
-    "show_attending": "J'y vais",
+    "show_interested": "Intéressé",
     "show_liked": "Artistes aimés",
     "show_disliked": "Artistes pas aimés"
   },
@@ -63,7 +63,7 @@
   },
   "nextPopup": {
     "title": "Marquer les événements de cette page comme vus ?",
-    "text": "Les événements vus quittent la liste « nouveaux événements ». Ceux auxquels vous allez restent.",
+    "text": "Les événements vus quittent la liste « nouveaux événements ». Ceux qui vous intéressent restent.",
     "yes": "Oui, marquer comme vus",
     "no": "Non, juste la page suivante",
     "saving": "Enregistrement…",
@@ -72,8 +72,8 @@
   "marks": {
     "seen": "Vu",
     "seenLabel": "Vu : {title}",
-    "attend": "J'y vais",
-    "attendLabel": "J'y vais : {title}",
+    "interested": "Intéressé",
+    "interestedLabel": "Intéressé : {title}",
     "likeLabel": "J'aime {name}",
     "dislikeLabel": "Je n'aime pas {name}"
   },
@@ -140,7 +140,7 @@
     "invalid": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
     "newLink": "Recevoir un nouveau lien",
     "missingToken": "Ce lien est incomplet. Demandez-en un nouveau.",
-    "why": "Connectez-vous pour suivre les artistes que vous aimez, les événements auxquels vous assistez et les nouveaux événements à venir."
+    "why": "Connectez-vous pour suivre les artistes que vous aimez, les événements qui vous intéressent et les nouveaux événements à venir."
   },
   "profile": {
     "title": "Profil",

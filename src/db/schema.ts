@@ -49,7 +49,7 @@ export const scrapeFiles = pgTable(
   (t) => [primaryKey({ columns: [t.venueCode, t.language] })],
 );
 
-/** The language-independent part of an event. Never deleted by the import (users will like / attend them). */
+/** The language-independent part of an event. Never deleted by the import (users will mark them). */
 export const events = pgTable(
   "events",
   {
@@ -186,11 +186,11 @@ export const authVerifications = pgTable(
 );
 
 // ─── Marks of a logged-in user (task 028) ──────────────────────────────────────────────────────────────────────────
-// Two kinds of marks: "seen" / "will attend" are about an EVENT, "like" / "dislike" about an ARTIST. Both tables have
+// Two kinds of marks: "seen" / "interested" are about an EVENT, "like" / "dislike" about an ARTIST. Both tables have
 // a composite primary key: "one row per user and event / artist" is a rule of the database, so tapping twice can't
 // create two rows, and an upsert (INSERT … ON CONFLICT DO UPDATE) sets the new state.
 
-/** One row per (user, event) the user marked. No row = neither seen nor attending. */
+/** One row per (user, event) the user marked. No row = neither seen nor interested. */
 export const userEventMarks = pgTable(
   "user_event_marks",
   {
@@ -198,7 +198,7 @@ export const userEventMarks = pgTable(
     // the import never deletes events, so a mark keeps its event; cascade is for a later clean-up of old events
     eventId: text("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
     seen: boolean("seen").notNull().default(false),
-    attending: boolean("attending").notNull().default(false),
+    interested: boolean("interested").notNull().default(false),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.eventId] })],

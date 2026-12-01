@@ -8,7 +8,7 @@ import { artistKey } from "./artists";
 import type { Reaction, UserMarks } from "./types";
 
 /** Sets one column of the user's mark on an event, creating the row if needed (an "upsert"). */
-async function setEventFlag(userId: string, eventId: string, column: "seen" | "attending", value: boolean) {
+async function setEventFlag(userId: string, eventId: string, column: "seen" | "interested", value: boolean) {
   await getDb()
     .insert(userEventMarks)
     .values({ userId, eventId, [column]: value })
@@ -19,12 +19,12 @@ async function setEventFlag(userId: string, eventId: string, column: "seen" | "a
     });
 }
 
-/** "seen" on / off. A row with seen and attending both false stays: harmless, and the next tap reuses it. */
+/** "seen" on / off. A row with seen and interested both false stays: harmless, and the next tap reuses it. */
 export const setSeen = (userId: string, eventId: string, seen: boolean) => setEventFlag(userId, eventId, "seen", seen);
 
-/** "will attend" on / off, independent of "seen" (decision 4). */
-export const setAttending = (userId: string, eventId: string, attending: boolean) =>
-  setEventFlag(userId, eventId, "attending", attending);
+/** "interested" on / off, independent of "seen" (decision 4). */
+export const setInterested = (userId: string, eventId: string, interested: boolean) =>
+  setEventFlag(userId, eventId, "interested", interested);
 
 /** Like / dislike an artist by name; null clears the reaction (deletes the row). */
 export async function setArtistReaction(userId: string, name: string, reaction: Reaction | null) {
@@ -47,19 +47,19 @@ export async function setArtistReaction(userId: string, name: string, reaction: 
 
 /**
  * The "Next" pop-up's "yes" (decision 6): every event of the page marked seen, in ONE query, except the events the
- * user will attend: they stay in the "new events" list.
+ * user is interested in: they stay in the "new events" list.
  */
 export async function markPageSeen(userId: string, eventIds: string[]) {
   const ids = [...new Set(eventIds)]; // the same id twice in one INSERT … ON CONFLICT would be an error
   if (ids.length === 0) return;
   await getDb()
     .insert(userEventMarks)
-    .values(ids.map((eventId) => ({ userId, eventId, seen: true }))) // new rows: attending is false (default)
+    .values(ids.map((eventId) => ({ userId, eventId, seen: true }))) // new rows: interested is false (default)
     .onConflictDoUpdate({
       target: [userEventMarks.userId, userEventMarks.eventId],
       set: { seen: true, updatedAt: new Date() },
-      // existing rows: only those not marked "will attend" (the WHERE of ON CONFLICT DO UPDATE)
-      setWhere: eq(userEventMarks.attending, false),
+      // existing rows: only those not marked "interested" (the WHERE of ON CONFLICT DO UPDATE)
+      setWhere: eq(userEventMarks.interested, false),
     });
 }
 
@@ -70,7 +70,7 @@ export async function markPageSeen(userId: string, eventIds: string[]) {
 export async function getMarks(userId: string): Promise<UserMarks> {
   const [eventRows, artistRows] = await Promise.all([
     getDb()
-      .select({ eventId: userEventMarks.eventId, seen: userEventMarks.seen, attending: userEventMarks.attending })
+      .select({ eventId: userEventMarks.eventId, seen: userEventMarks.seen, interested: userEventMarks.interested })
       .from(userEventMarks)
       .where(eq(userEventMarks.userId, userId)),
     getDb()
@@ -79,7 +79,7 @@ export async function getMarks(userId: string): Promise<UserMarks> {
       .where(eq(userArtistReactions.userId, userId)),
   ]);
   return {
-    events: Object.fromEntries(eventRows.map((r) => [r.eventId, { seen: r.seen, attending: r.attending }])),
+    events: Object.fromEntries(eventRows.map((r) => [r.eventId, { seen: r.seen, interested: r.interested }])),
     artists: Object.fromEntries(artistRows.map((r) => [r.artistKey, r.reaction])),
   };
 }

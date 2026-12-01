@@ -358,7 +358,7 @@ And in `layout.tsx`: `title: "bel-events"` instead of "Create Next App" (the fin
 ## Not in this task (later)
 
 - YouTube play button on concert cards (search on the event title), see `documentation/specs/website-specs.md`
-- authentication, like / dislike / will attend
+- authentication, like / dislike / interested
 - date filter (`dateFrom` / `dateTo`, already in the `EventQuery` type), city filter
 - auto-apply filters on change (small client component) instead of a "Filter" button
 - pagination (only needed if the list gets long), a detail page per event, a real design

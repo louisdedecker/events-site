@@ -27,7 +27,7 @@ export default function EventPage({ params }: PageProps<"/[locale]/events/[id]">
 
 async function EventContent({ params }: Pick<PageProps<"/[locale]/events/[id]">, "params">) {
   const { id, language } = await detailParams(params);
-  // task 028: the visitor's marks, for the "seen" / "will attend" / thumbs buttons
+  // task 028: the visitor's marks, for the "seen" / "interested" / thumbs buttons
   const [event, { loggedIn, marks }] = await Promise.all([getEvent(id, language), getViewer()]);
   if (!event) notFound();
   return <EventDetails event={event} language={language} loggedIn={loggedIn} marks={marks} />;

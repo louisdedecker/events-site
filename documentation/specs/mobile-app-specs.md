@@ -5,7 +5,7 @@ the web choices made now don't have to be undone.
 
 ## Features
 - the same as the website for now (see `website-specs.md`): list of events with filters, login, like / dislike /
-  will attend
+  interested
 
 ## Tech
 - **React Native**; **Expo** is the natural fit (TypeScript like this project, one codebase for iOS + Android,

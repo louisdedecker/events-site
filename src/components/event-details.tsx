@@ -3,7 +3,7 @@
 // Task 019: the labels come from translations/<locale>.json ("details" section). The helpers below get the translate
 // function `t` as a parameter, so the tests can pass one built from the real English strings.
 import { useTranslations } from "next-intl";
-import { ArtistThumbs, AttendButton, SeenButton } from "@/components/marks/mark-buttons";
+import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { artistKey } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import type { Event, Price, Session, SessionStatus } from "@/types/events-entities";
@@ -101,7 +101,7 @@ export function detailRows(event: Event, t: Translate): [string, string][] {
 interface Props {
   event: Event;
   language: string;
-  /** Task 028: the mark buttons ("seen", "will attend", thumbs per participant); logged out they go to the login page. */
+  /** Task 028: the mark buttons ("seen", "interested", thumbs per participant); logged out they go to the login page. */
   loggedIn: boolean;
   marks: UserMarks;
 }
@@ -133,9 +133,9 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
           {[venue, address, city].filter(Boolean).join(", ")}
         </p>
         {event.subtitle && <p className="mt-1">{event.subtitle}</p>}
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-          <AttendButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+          <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
         </div>
       </header>
 

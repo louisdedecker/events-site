@@ -43,7 +43,7 @@
     "show_new": "Nieuwe evenementen",
     "show_all": "Alle evenementen",
     "show_seen": "Gezien",
-    "show_attending": "Ik ga",
+    "show_interested": "Interesse",
     "show_liked": "Leuke artiesten",
     "show_disliked": "Niet leuke artiesten"
   },
@@ -63,7 +63,7 @@
   },
   "nextPopup": {
     "title": "De evenementen van deze pagina als gezien markeren?",
-    "text": "Geziene evenementen verdwijnen uit de lijst “nieuwe evenementen”. De evenementen waar je naartoe gaat blijven.",
+    "text": "Geziene evenementen verdwijnen uit de lijst “nieuwe evenementen”. De evenementen waarin je interesse hebt blijven.",
     "yes": "Ja, als gezien markeren",
     "no": "Nee, gewoon de volgende pagina",
     "saving": "Opslaan…",
@@ -72,8 +72,8 @@
   "marks": {
     "seen": "Gezien",
     "seenLabel": "Gezien: {title}",
-    "attend": "Ik ga",
-    "attendLabel": "Ik ga: {title}",
+    "interested": "Interesse",
+    "interestedLabel": "Interesse: {title}",
     "likeLabel": "{name} vind ik leuk",
     "dislikeLabel": "{name} vind ik niet leuk"
   },
@@ -140,7 +140,7 @@
     "invalid": "Deze link is verlopen of werd al gebruikt. Vraag een nieuwe aan.",
     "newLink": "Stuur een nieuwe inloglink",
     "missingToken": "Deze link is onvolledig. Vraag een nieuwe aan.",
-    "why": "Log in om de artiesten die je leuk vindt, de evenementen waar je naartoe gaat en de nieuwe evenementen bij te houden."
+    "why": "Log in om de artiesten die je leuk vindt, de evenementen waarin je interesse hebt en de nieuwe evenementen bij te houden."
   },
   "profile": {
     "title": "Profiel",

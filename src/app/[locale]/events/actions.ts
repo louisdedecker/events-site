@@ -6,7 +6,7 @@
 // load (decision 2); the buttons already show the new state.
 import { z } from "zod";
 import { getSession } from "@/lib/login/session";
-import { markPageSeen, setArtistReaction, setAttending, setSeen } from "@/lib/marks/marks";
+import { markPageSeen, setArtistReaction, setInterested, setSeen } from "@/lib/marks/marks";
 
 const eventId = z.string().min(1).max(200);
 const artistName = z.string().trim().min(1).max(200);
@@ -22,8 +22,8 @@ export async function setSeenAction(id: string, seen: boolean) {
   await setSeen(await userId(), eventId.parse(id), z.boolean().parse(seen));
 }
 
-export async function setAttendingAction(id: string, attending: boolean) {
-  await setAttending(await userId(), eventId.parse(id), z.boolean().parse(attending));
+export async function setInterestedAction(id: string, interested: boolean) {
+  await setInterested(await userId(), eventId.parse(id), z.boolean().parse(interested));
 }
 
 export async function setArtistReactionAction(name: string, reaction: "like" | "dislike" | null) {

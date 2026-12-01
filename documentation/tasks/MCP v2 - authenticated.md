@@ -6,7 +6,7 @@
 ## What
 - **OAuth 2.1** on `/api/mcp`: the user connects their AI app (claude.ai, ChatGPT…) to bel-events, logs in with the
   magic link from task 013 and approves the AI client
-- **user tools**: `like_event`, `dislike_event`, `attend_event`, `my_events`: the same actions as the website
+- **user tools**: `like_event`, `dislike_event`, `mark_interested`, `my_events`: the same actions as the website
   (task 013), through the same functions in `src/lib`
   - `annotations: { readOnlyHint: false }`: the host asks the user before calling them
 - the read-only tools of v1 (`search_events`, `get_event`, `list_venues`) **stay open** without login; only the user

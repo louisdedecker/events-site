@@ -5,15 +5,15 @@ export type Reaction = "like" | "dislike";
 
 export interface EventMark {
   seen: boolean;
-  attending: boolean;
+  interested: boolean;
 }
 
 export interface UserMarks {
-  /** event id → its mark; an event without a row is neither seen nor attending. */
+  /** event id → its mark; an event without a row is neither seen nor interested. */
   events: Record<string, EventMark>;
   /** artist key (artistKey(name)) → like / dislike; no key = no reaction. */
   artists: Record<string, Reaction>;
 }
 
-export const NO_MARK: EventMark = { seen: false, attending: false };
+export const NO_MARK: EventMark = { seen: false, interested: false };
 export const NO_MARKS: UserMarks = { events: {}, artists: {} };

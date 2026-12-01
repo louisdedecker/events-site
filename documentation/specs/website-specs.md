@@ -43,7 +43,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 ## Authenticated users
 Same list as unauthenticated users, with extra options per event (task 028). These actions are stored in the DB.
 Logged-out visitors see the buttons too: tapping one goes to the login page, which explains (EN/FR/NL) "keep track
-of the artists you like, the events you attend and the new events coming up".
+of the artists you like, the events you’re interested in and the new events coming up".
 
 - **"seen"** button (per event)
   - on the right of the event card
@@ -55,12 +55,13 @@ of the artists you like, the events you attend and the new events coming up".
   - event card: for the headliner only (or the first participant when there is no headliner); detail overlay: for every participant; no participants = no thumbs
   - one or the other, never both; the tapped button is highlighted, tapping it again clears it
   - liking or disliking does nothing else for now (later: tell the user when a liked artist comes to town)
-- **will attend** button (per event)
-  - a toggle, independent of the others: the button turns **green** when on
-- new filter (logged-in only): **new events** (default, = not seen) / all / seen / will attend / liked artists /
+- **interested** button (per event): a **heart** icon, right of the "seen" button (icon only, no horizontal padding)
+  - a toggle, independent of the others: outlined when off, filled **red** when on
+  - the same heart in the event's info view (detail overlay / page), next to "seen"
+- new filter (logged-in only): **new events** (default, = not seen) / all / seen / interested / liked artists /
   disliked artists
 - tapping **"Next"** (logged-in only) opens a pop-up, every time: "mark all the events of this page as seen?" → yes: marked
-  seen (except the "will attend" ones), then the next events; no: next page, nothing marked
+  seen (except the "interested" ones), then the next events; no: next page, nothing marked
 
 ## brainstorm
 - suggestion feature: users suggest a venue
@@ -90,7 +91,7 @@ of the artists you like, the events you attend and the new events coming up".
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
 | authentication: Log in / Profile button, login, verify and profile pages | done ✅ · prod mail (Resend) 🔲 | 00013 |
-| seen, like / dislike artist, will attend, new filter, "mark page as seen" on Next | done ✅ | 028 |
+| seen, like / dislike artist, interested (heart), new filter, "mark page as seen" on Next | done ✅ | 028 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | venue suggestion | not started 🔲 | – |
 | dark mode theme | brainstorm 🔲 | – |

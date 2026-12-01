@@ -98,7 +98,7 @@ of the artists you like, the events you’re interested in and the new events co
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
-| authentication: Log in / Profile button, login, verify and profile pages | done ✅ · prod mail (Resend) 🔲 | 00013 |
+| authentication: Log in / Profile button, login, verify and profile pages, prod mail (Resend) | done ✅ | 00013 |
 | seen, like / dislike artist, interested (heart), new filter, "mark page as seen" on Next | done ✅ | 028 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | venue suggestion | not started 🔲 | – |

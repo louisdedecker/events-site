@@ -1,7 +1,7 @@
-# 013 - 🔲 - website - authentication
+# 013 - ✅ - website - authentication
 
-Status: **built and tested on the Mac** ✅ (2026-11-30). Resend, DNS and Coolify variables ✅ (2026-12-01). Left: step 9 E,
-test the login mail in prod 🔲.
+Status: **built and tested on the Mac** ✅ (2026-11-30) · **live in prod, login mail through Resend tested** ✅
+(2026-12-01).
 
 ## Why
 `documentation/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
@@ -416,7 +416,7 @@ Mailpit values back.
 6. env variables in `.env.example`, `.env.test`, `.env.local` ✅ · Coolify ✅ (step 9 D)
 7. tests + manual test of the full flow with Mailpit ✅
 8. docs: `documentation/database/schema.md`, `migrations.md`, `documentation/api-endpoints.md`, `website-specs.md` ✅
-9. prod 🔲 (done by hand, in this order: each part needs the one before it)
+9. prod ✅ (done by hand, in this order: each part needs the one before it)
 
    **A. Resend: add the sending domain** ✅
    - [x] Resend → **Domains** → **Add domain** → name `email.supertoaster.be`, region **EU (Ireland, `eu-west-1`)**
@@ -442,8 +442,6 @@ Mailpit values back.
    - [x] Resend → **API keys** → **Create API key** → name `bel-events-prod` → Create
      - the domain can only be chosen with the **Sending access** permission, among domains that already exist;
        without a choice the key works for **all domains** (fine, it covers `email.supertoaster.be`)
-     - later (safer): a new key with **Sending access → `email.supertoaster.be`** only, put it in Coolify, delete
-       the old one 🔲
    - [x] copy the key `re_…` straight into Coolify (step D): Resend shows it **once**; don't paste it in a file,
      a chat or a commit
 
@@ -468,15 +466,15 @@ Mailpit values back.
      `printenv | grep -E "MAIL|SMTP|BETTER_AUTH_URL" | sed 's/\(SMTP_PASSWORD=re_....\).*/\1…/'`
      (the `sed` hides the API key) → `MAIL_FROM=bel-events <login@email.supertoaster.be>`
 
-   **E. Deploy and test** 🔲
+   **E. Deploy and test** ✅
    - [x] push `main` to GitHub (Coolify builds from it), then Coolify → `bel-events-app` → **Deploy**
    - [x] deploy logs: the migrations run first (`0002_auth_tables`), then the server starts; if a migration fails
      the new container doesn't start and the old one keeps running
-   - [ ] https://bel-events.supertoaster.be → **Log in** → a real address → the mail arrives (also check spam) →
+   - [x] https://bel-events.supertoaster.be → **Log in** → a real address → the mail arrives (also check spam) →
      click the link → header shows **Profile**
-   - [ ] Resend → **Emails**: the mail is listed as **Delivered**
-   - [ ] the same link a second time → "expired or already used"; Profile → **Log out** → header shows **Log in**
-   - [ ] when all of the above is ✅: tick step 9, rename the task to ✅, update
+   - [x] Resend → **Emails**: the mail is listed as **Delivered**
+   - [x] the same link a second time → "expired or already used"; Profile → **Log out** → header shows **Log in**
+   - [x] when all of the above is ✅: tick step 9, rename the task to ✅, update
      `website-specs.md` status
 
 ### Debugging the login mail in prod
@@ -503,3 +501,5 @@ The form shows "The mail couldn't be sent" for **any** failed request, so first 
 - Google login (+ Sign in with Apple once there's an iOS app) → `google login.md`; passkeys
 - MCP authentication (OAuth for MCP clients) → `MCP v2 - authenticated.md`
 - delete my account (GDPR: needed before real users, add a later task)
+- safer Resend key: a new key with **Sending access → `email.supertoaster.be`** only, put it in Coolify
+  (`SMTP_PASSWORD`), delete the old all-domains key `bel-events-prod`

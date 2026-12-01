@@ -81,13 +81,13 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 11:16 · Execute task 012: website - results per page · [012 - ✅ - website - results per page.md](012%20-%20✅%20-%20website%20-%20results%20per%20page.md)
 - 2026-11-28 11:16 · Website event card: play button that opens a YouTube search for the event title
   Concert cards only (per CLAUDE.md): red "▶ Play" link to youtube.com/results?search_query=<title>, in src/components/event-card.tsx (+ test).
-- 2026-11-28 11:17 · Create task 013: website - authentication (analysis + plan) · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-28 11:17 · Create task 013: website - authentication (analysis + plan) · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-11-28 16:26 · Website event card: info button that opens the event details in an overlay
   ⓘ button on every card opens a native <dialog> (src/components/info-dialog.tsx, client) with the full event (src/components/event-details.tsx, server, + test).
 - 2026-11-28 16:32 · Website event card: info button on the far right of the card
   Moved the ⓘ out of the Play row into its own column at the card's right edge (text column is now flex-1), in src/components/event-card.tsx.
 - 2026-11-28 16:50 · Execute task 014: website - event detail overlay · [014 - ✅ - website - event detail overlay.md](014%20-%20✅%20-%20website%20-%20event%20detail%20overlay.md)
-- 2026-11-28 23:33 · Task 013: analyse auth for web now + mobile app later · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-28 23:33 · Task 013: analyse auth for web now + mobile app later · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-11-28 23:50 · Fill in the API, website and mobile app specs
   Moved the product sections of CLAUDE.md to documentation/specs/ (api, website, mobile app); CLAUDE.md now points to them.
 - 2026-11-28 23:53 · CLAUDE.md: About this project on top, uppercase H1 titles
@@ -133,27 +133,27 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 11:59 · Task 009: keep only the deploy-if-checks-pass part · [009 - 🔲 - deploy on push only if checks pass.md](009%20-%20🔲%20-%20deploy%20on%20push%20only%20if%20checks%20pass.md)
 - 2026-11-30 12:10 · Task 010: Drizzle Studio on the prod database through the SSH tunnel · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
 - 2026-11-30 12:25 · Task 010: Drizzle Studio on prod, easy way and better way · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
-- 2026-11-30 12:40 · Task 013: decision, start with magic link only · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 12:55 · Task 013: e-mail providers compared, decision Resend · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 13:05 · Task 013: decision, send from login@mail.supertoaster.be · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 13:15 · Task 013: decisions 30-day sessions, Google login and mobile app later · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 12:40 · Task 013: decision, start with magic link only · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 12:55 · Task 013: e-mail providers compared, decision Resend · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 13:05 · Task 013: decision, send from login@mail.supertoaster.be · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 13:15 · Task 013: decisions 30-day sessions, Google login and mobile app later · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-11-30 20:48 · Add /secrets to .gitignore
   Added the /secrets folder to .gitignore so local keys and credentials are never committed.
-- 2026-11-30 20:51 · Task 013: where things go on the site, facts and open questions · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 20:52 · Task 013: decision, Log in button right of the language button · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 20:53 · Task 013: decision, Profile button with e-mail and Log out · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 20:54 · Task 013: decision, Profile button opens a profile page · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 20:55 · Task 013: decision, login page URLs · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 20:56 · Task 013: decision, login on a separate page · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-11-30 20:57 · Task 013: decision, back to the same page after login · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:51 · Task 013: where things go on the site, facts and open questions · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:52 · Task 013: decision, Log in button right of the language button · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:53 · Task 013: decision, Profile button with e-mail and Log out · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:54 · Task 013: decision, Profile button opens a profile page · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:55 · Task 013: decision, login page URLs · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:56 · Task 013: decision, login on a separate page · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:57 · Task 013: decision, back to the same page after login · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-11-30 20:59 · Add rule: ask questions when a task is created, remove assumptions once decided
   Added to CLAUDE.md "## task documents": ask open questions at task creation, store answers as decisions,
   delete replaced assumptions (no strikethrough).
-- 2026-11-30 21:00 · Task 013: remove old assumptions and struck-through questions · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 21:00 · Task 013: remove old assumptions and struck-through questions · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-11-30 21:07 · GET /api/events: add from / to date filter
   New query params `from` / `to` (`YYYY-MM-DD`, both included, invalid → ignored, replace `when`); tests and
   `api-endpoints.md` / `api-specs.md` updated.
-- 2026-11-30 21:09 · Execute task 013: magic link login, Profile page, Mailpit · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 21:09 · Execute task 013: magic link login, Profile page, Mailpit · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-11-30 21:39 · Create MCP tasks: introduction and plan, then build tasks 025–027 · [024 - 🔲 - MCP - introduction and plan.md](024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
 - 2026-11-30 22:42 · Task 024: explain how to test and debug an MCP server with the MCP Inspector · [024 - 🔲 - MCP - introduction and plan.md](024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
 - 2026-11-30 23:05 · Task 024: MCP decisions (open server, hosts, no past events, 10/50 results, language, Connect your AI page, Node 22.23) · [024 - 🔲 - MCP - introduction and plan.md](024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
@@ -166,7 +166,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 23:04 · Fix "Invalid origin" when logging in via the LAN address (dev)
   Better Auth trustedOrigins accepts the Mac's LAN address in dev; the list moved to src/lib/dev-hosts.ts (also used by next.config.ts).
 - 2026-11-30 23:03 · Execute MCP tasks 025–027: /api/mcp with search_events, get_event, list_venues, rate limit, Connect your AI page · [025 - ✅ - MCP - search_events tool.md](025%20-%20✅%20-%20MCP%20-%20search_events%20tool.md)
-- 2026-11-30 23:15 · Task 013: add "How to log in locally (dev)" (Mailpit inbox, localhost vs LAN address) · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-11-30 23:15 · Task 013: add "How to log in locally (dev)" (Mailpit inbox, localhost vs LAN address) · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-12-01 10:11 · Move the MCP documentation to mcp-documentation.md
   Endpoint reference (from api-endpoints.md) and developer docs (from mcp-specs.md) now in documentation/mcp-documentation.md;
   both files point to it, CLAUDE.md lists it.
@@ -204,14 +204,15 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   A tap that misses play / event link / heart / eye no longer opens the overlay (`data-card-actions`).
 - 2026-12-01 12:12 · Event card: wider heart / eye tap areas, heart on the left; disliking an artist marks the event as seen
   Heart and eye: +12px tap area towards the centre. Thumbs down on an artist also marks its event as seen.
-- 2026-12-01 12:15 · Task 013: prod setup as a checklist (Resend, DNS, API key, Coolify, deploy) · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-12-01 12:15 · Task 013: prod setup as a checklist (Resend, DNS, API key, Coolify, deploy) · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-12-01 12:40 · Fix Coolify deploy: keep the empty public/ folder in git
   Removing the default icons left public/ empty, so git dropped it and the Dockerfile's COPY of public failed; added public/.gitkeep.
 - 2026-12-01 12:55 · Build without env variables again: headers() before getAuth() in getSession
   getAuth() ran before await headers(), so prerendering /profile needed DATABASE_URL; new getSessionOrNull() for header/marks.
 - 2026-12-01 12:45 · Footer: last update date on the credits line
   The "Events updated on …" date moved to the end of the credits line (after the version) in `site-footer.tsx`.
-- 2026-12-01 12:57 · Task 013: sender on email.supertoaster.be, MAIL_FROM in Coolify, prod mail debugging · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
-- 2026-12-01 13:00 · Task 013: MAIL_FROM existed in Coolify with the old domain · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-12-01 12:57 · Task 013: sender on email.supertoaster.be, MAIL_FROM in Coolify, prod mail debugging · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-12-01 13:00 · Task 013: MAIL_FROM existed in Coolify with the old domain · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-12-01 13:14 · Task 019 done: browser check OK · [019 - ✅ - website - layout, footer and multilingual EN FR NL.md](019%20-%20✅%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)
-- 2026-12-01 13:15 · Task 013: step D done, Coolify variables checked · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)
+- 2026-12-01 13:15 · Task 013: step D done, Coolify variables checked · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-12-01 13:17 · Task 013 done: login mail tested in prod · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)

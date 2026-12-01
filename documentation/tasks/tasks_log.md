@@ -179,3 +179,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 10:50 · Filter: add 25 results per page, the new default · [012 - ✅ - website - results per page.md](012%20-%20✅%20-%20website%20-%20results%20per%20page.md)
 - 2026-12-01 11:00 · Filter bar: items wrap onto a second line when they do not fit
   src/components/event-filters.tsx: the bar wraps at every width, dropdowns keep their natural width instead of shrinking.
+- 2026-12-01 11:10 · CLAUDE.md: a changed decision is rewritten in place, the old one is not kept
+  Added to "## task documents": no struck-through or "replaced" decisions; keep the info that still applies.

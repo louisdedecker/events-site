@@ -62,6 +62,10 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
   answers into the task document as decisions
 - once a decision is reached, **remove** the assumption or open question it replaces: don't keep the old version and
   don't strike it through (~~like this~~), the task document only shows what is decided now
+- the same when a decision **changes** (I answer a new question, or revise an earlier answer): rewrite the decision in
+  place with the new choice, don't keep the old decision next to it, struck through or marked "replaced"/"was"
+  - keep the relevant info: the reason for the current choice, constraints and details that still apply
+  - drop what only explained the old choice
 - `001 - 🔲 - REST API - overview.md` lists the REST API tasks in order of work, and the later tasks
 
 ## task log

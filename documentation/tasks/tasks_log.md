@@ -211,3 +211,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   getAuth() ran before await headers(), so prerendering /profile needed DATABASE_URL; new getSessionOrNull() for header/marks.
 - 2026-12-01 12:45 · Footer: last update date on the credits line
   The "Events updated on …" date moved to the end of the credits line (after the version) in `site-footer.tsx`.
+- 2026-12-01 12:57 · Task 013: sender on email.supertoaster.be, MAIL_FROM in Coolify, prod mail debugging · [013 - 🔲 - website - authentication.md](013%20-%20🔲%20-%20website%20-%20authentication.md)

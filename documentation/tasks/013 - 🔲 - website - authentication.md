@@ -46,16 +46,16 @@ Gotchas:
   - dev uses **Mailpit** (no real mails)
   - trade-off accepted: US company, so the e-mail addresses we send to pass through the US (mention it in the
     privacy policy later)
-  - sender: **`login@mail.supertoaster.be`**, a subdomain used only for sending (Resend recommends a subdomain):
+  - sender: **`login@email.supertoaster.be`**, a subdomain used only for sending (Resend recommends a subdomain):
     - no website, mailbox or VPS needed: it only exists through the DNS records Resend asks for
     - the records stay away from the normal `supertoaster.be` mailbox; roughly (Resend shows the exact ones):
 
       | Type | Name | Purpose |
       |---|---|---|
-      | TXT | `resend._domainkey.mail` | DKIM: proves the mail really comes from us |
-      | MX | `send.mail` | bounces (invalid addresses) go back to Resend |
-      | TXT | `send.mail` | SPF: Resend may send for this domain |
-      | TXT | `_dmarc.mail` (optional) | DMARC: what inboxes do with mail that fails the checks |
+      | TXT | `resend._domainkey.email` | DKIM: proves the mail really comes from us |
+      | MX | `send.email` | bounces (invalid addresses) go back to Resend |
+      | TXT | `send.email` | SPF: Resend may send for this domain |
+      | TXT | `_dmarc.email` (optional) | DMARC: what inboxes do with mail that fails the checks |
     - it can't receive mail (no-reply); add a `Reply-To` with a real address if replies are wanted
     - easy to change once the final project domain exists (`project name.md`)
   - to do at deploy (step 9): Resend account, add the sending domain, SPF + DKIM (+ DMARC) DNS records, `SMTP_*`
@@ -382,7 +382,7 @@ the event list keeps working.
 | `SMTP_PORT` | `1025` | `1025` | `465` | `1025` |
 | `SMTP_USER` | empty | – | `resend` | empty |
 | `SMTP_PASSWORD` | empty | – | **the Resend API key** `re_…` | empty |
-| `MAIL_FROM` | `bel-events <login@mail.supertoaster.be>` | same | same | same |
+| `MAIL_FROM` | `bel-events <login@email.supertoaster.be>` | same | same | same |
 
 The Resend API key **only** goes in Coolify: never in `.env.test` or `.env.example` (both committed, so it would
 end up on GitHub). To test real sending from the Mac, put the Resend values in `.env.local` only, then put the
@@ -418,36 +418,39 @@ Mailpit values back.
 8. docs: `documentation/database/schema.md`, `migrations.md`, `documentation/api-endpoints.md`, `website-specs.md` ✅
 9. prod 🔲 (done by hand, in this order: each part needs the one before it)
 
-   **A. Resend: add the sending domain** 🔲
-   - [ ] Resend → **Domains** → **Add domain** → name `mail.supertoaster.be`, region **EU (Ireland, `eu-west-1`)**
+   **A. Resend: add the sending domain** ✅
+   - [x] Resend → **Domains** → **Add domain** → name `email.supertoaster.be`, region **EU (Ireland, `eu-west-1`)**
      (users and server are in Belgium) → Add
-   - [ ] keep the page with the DNS records open (Resend shows 3–4 records: MX + TXT for SPF on `send.mail`,
-     TXT for DKIM on `resend._domainkey.mail`, optionally TXT for DMARC)
+   - [x] keep the page with the DNS records open (Resend shows 3–4 records: MX + TXT for SPF on `send.email`,
+     TXT for DKIM on `resend._domainkey.email`, optionally TXT for DMARC)
 
-   **B. DNS: add the records at the provider of `supertoaster.be`** 🔲
-   - [ ] in the DNS zone of `supertoaster.be`, add **each** record exactly as Resend shows it (type, name, value,
+   **B. DNS: add the records at the provider of `supertoaster.be` (OVH)** ✅
+   - [x] in the DNS zone of `supertoaster.be`, add **each** record exactly as Resend shows it (type, name, value,
      MX priority `10`)
-     - name field: most providers add `.supertoaster.be` themselves, so type `send.mail`, not
-       `send.mail.supertoaster.be` (otherwise it becomes `send.mail.supertoaster.be.supertoaster.be`)
+     - name field: most providers add `.supertoaster.be` themselves, so type `send.email`, not
+       `send.email.supertoaster.be` (otherwise it becomes `send.email.supertoaster.be.supertoaster.be`)
      - copy the DKIM value in one piece (long `p=MIGf…` string, no spaces / line breaks)
-     - DMARC: if Resend doesn't show one, add TXT `_dmarc.mail` = `v=DMARC1; p=none;` (only reports, blocks
+     - DMARC: if Resend doesn't show one, add TXT `_dmarc.email` = `v=DMARC1; p=none;` (only reports, blocks
        nothing; improves deliverability to Gmail / Outlook)
      - don't touch the existing records of `supertoaster.be` (the main mail keeps working: we only add records
-       under `mail.`)
-   - [ ] Resend → Domains → `mail.supertoaster.be` → **Verify DNS records**, wait until every record and the
+       under `email.`)
+   - [x] Resend → Domains → `email.supertoaster.be` → **Verify DNS records**, wait until every record and the
      domain show **Verified** (minutes, up to a few hours)
-     - check from the Mac: `dig +short TXT resend._domainkey.mail.supertoaster.be` must print the DKIM value
+     - check from the Mac: `dig +short TXT resend._domainkey.email.supertoaster.be` must print the DKIM value
 
-   **C. Resend: API key** 🔲
-   - [ ] Resend → **API keys** → **Create API key** → name `bel-events-prod`, permission **Sending access**,
-     domain **`mail.supertoaster.be`** only → Create
-   - [ ] copy the key `re_…` straight into Coolify (step D): Resend shows it **once**; don't paste it in a file,
+   **C. Resend: API key** ✅
+   - [x] Resend → **API keys** → **Create API key** → name `bel-events-prod` → Create
+     - the domain can only be chosen with the **Sending access** permission, among domains that already exist;
+       without a choice the key works for **all domains** (fine, it covers `email.supertoaster.be`)
+     - later (safer): a new key with **Sending access → `email.supertoaster.be`** only, put it in Coolify, delete
+       the old one 🔲
+   - [x] copy the key `re_…` straight into Coolify (step D): Resend shows it **once**; don't paste it in a file,
      a chat or a commit
 
    **D. Coolify: environment variables of `bel-events-app`** 🔲
-   - [ ] on the Mac: `openssl rand -hex 32` → a new secret for prod (never reuse the `.env.local` one)
-   - [ ] Coolify → project `bel-events` → `bel-events-app` → **Environment Variables** → add (runtime, not
-     "build variable"):
+   - [x] on the Mac: `openssl rand -hex 32` → a new secret for prod (never reuse the `.env.local` one)
+   - [x] Coolify → project `bel-events` → `bel-events-app` → **Environment Variables** → add (runtime, **not**
+     "build variable": the app reads them while running):
 
      | Name | Value |
      |---|---|
@@ -457,13 +460,17 @@ Mailpit values back.
      | `SMTP_PORT` | `465` |
      | `SMTP_USER` | `resend` |
      | `SMTP_PASSWORD` | the Resend API key `re_…` |
-     | `MAIL_FROM` | `bel-events <login@mail.supertoaster.be>` |
+     | `MAIL_FROM` | `bel-events <login@email.supertoaster.be>` |
 
-   - [ ] Save
+   - [ ] `MAIL_FROM` added (it was missing) → Save → **Restart** the app (a running container doesn't see new or
+     changed variables)
+   - [ ] check in Coolify → `bel-events-app` → **Terminal**:
+     `printenv | grep -E "MAIL|SMTP|BETTER_AUTH_URL" | sed 's/\(SMTP_PASSWORD=re_....\).*/\1…/'`
+     (the `sed` hides the API key) → `MAIL_FROM=bel-events <login@email.supertoaster.be>`
 
    **E. Deploy and test** 🔲
-   - [ ] push `main` to GitHub (Coolify builds from it), then Coolify → `bel-events-app` → **Deploy**
-   - [ ] deploy logs: the migrations run first (`0002_auth_tables`), then the server starts; if a migration fails
+   - [x] push `main` to GitHub (Coolify builds from it), then Coolify → `bel-events-app` → **Deploy**
+   - [x] deploy logs: the migrations run first (`0002_auth_tables`), then the server starts; if a migration fails
      the new container doesn't start and the old one keeps running
    - [ ] https://bel-events.supertoaster.be → **Log in** → a real address → the mail arrives (also check spam) →
      click the link → header shows **Profile**
@@ -471,6 +478,22 @@ Mailpit values back.
    - [ ] the same link a second time → "expired or already used"; Profile → **Log out** → header shows **Log in**
    - [ ] when all of the above is ✅: tick step 6 (Coolify) and step 9, rename the task to ✅, update
      `website-specs.md` status
+
+### Debugging the login mail in prod
+The form shows "The mail couldn't be sent" for **any** failed request, so first find out which one:
+1. browser DevTools → **Network** → the `sign-in/magic-link` request → status:
+   - **403** "Invalid origin": `BETTER_AUTH_URL` doesn't match the address in the browser exactly
+   - **429**: rate limit (5 a minute per IP), wait a minute
+   - **500**: the server failed, usually SMTP → step 2
+2. Coolify → `bel-events-app` → **Logs**, submit the form again: Better Auth logs the SMTP error
+   (`ERROR [Better Auth]: … Message failed: …`)
+3. common SMTP errors:
+   - `550 The … domain is not verified`: the `MAIL_FROM` domain isn't the one verified in Resend (2026-12-01:
+     `MAIL_FROM` was missing / on `mail.` while Resend has `email.supertoaster.be`)
+   - `535` / invalid API key: `SMTP_PASSWORD` is wrong
+   - `ETIMEDOUT` / `Greeting never received`: the VPS host blocks port 465 → `SMTP_PORT=587`
+   - `Missing environment variable …`: not set in Coolify (or set but the app wasn't restarted)
+4. Resend → **Emails / Logs**: if the attempt isn't listed, it never reached Resend (network / port)
 
 ### Out of scope (next tasks)
 - like / dislike / interested buttons + `user_event_reactions` table + the liked/disliked filter

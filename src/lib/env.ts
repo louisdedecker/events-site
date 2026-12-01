@@ -43,7 +43,7 @@ export const env = {
       password: process.env.SMTP_PASSWORD || undefined,
     };
   },
-  /** Sender of the login mails, e.g. "bel-events <login@mail.supertoaster.be>" */
+  /** Sender of the login mails, e.g. "bel-events <login@email.supertoaster.be>" */
   get mailFrom(): string {
     return required("MAIL_FROM");
   },

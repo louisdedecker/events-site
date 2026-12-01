@@ -42,6 +42,13 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 - PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed
 - dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see `documentation/tasks/003 - 🔲 - REST API - postgresql setup.md`
 
+## components
+- every list of events on the website (the `/events` list, profile lists, liked artists' events, …) renders each
+  event with the **one** `EventCard` component (`src/components/event-card.tsx`); never copy its markup into a page
+  - a new need (e.g. hide a button on one page) becomes a prop of `EventCard`, not a second card
+  - the full view of one event is `EventDetails` (`src/components/event-details.tsx`), shared by the detail page and
+    the overlay in the same way
+
 
 # TASKS
 

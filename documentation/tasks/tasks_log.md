@@ -209,3 +209,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Removing the default icons left public/ empty, so git dropped it and the Dockerfile's COPY of public failed; added public/.gitkeep.
 - 2026-12-01 12:55 · Build without env variables again: headers() before getAuth() in getSession
   getAuth() ran before await headers(), so prerendering /profile needed DATABASE_URL; new getSessionOrNull() for header/marks.
+- 2026-12-01 12:45 · Footer: last update date on the credits line
+  The "Events updated on …" date moved to the end of the credits line (after the version) in `site-footer.tsx`.

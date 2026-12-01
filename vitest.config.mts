@@ -9,7 +9,8 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     globalSetup: ["./test/global-setup.ts"], // once: create + migrate the test database
-    setupFiles: ["./test/setup-env.ts"], // every worker: load .env.test
+    // every worker: load .env.test; no-op next/cache (the data cache of task 033 only runs inside Next.js)
+    setupFiles: ["./test/setup-env.ts", "./test/setup-next-cache.ts"],
     // Integration tests share ONE test database and empty it: run test files one after the other, not in parallel.
     fileParallelism: false,
     // next-intl imports "next/navigation" without ".js", which Node's own ESM loader can't resolve (task 019).

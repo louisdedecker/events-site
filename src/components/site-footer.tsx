@@ -40,8 +40,9 @@ export async function SiteFooter() {
 }
 
 async function LastRefresh() {
-  // connection(): "this needs the live request". Without it Next would try to run the query once at build time
-  // and freeze that date into the static page. With it, the query runs on every request (inside the Suspense).
+  // connection(): "this needs the live request". Without it Next would run getLastImport() at build time (when
+  // Coolify builds there is no database) and freeze that date into the static page. With it, the date is read at
+  // request time, from the cache of the events data (task 033): the import clears it, so it changes with the list.
   await connection();
   const [t, format, at] = await Promise.all([getTranslations("footer"), getFormatter(), getLastImport()]);
   if (!at) return <span>{t("noRefresh")}</span>;

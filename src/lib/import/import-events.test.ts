@@ -1,5 +1,6 @@
 // Integration tests: they use the real test database (bel_events_test, see .env.test and test/global-setup.ts).
 import { sql } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/db";
 import { countRows, resetDatabase } from "../../../test/db";
@@ -12,7 +13,10 @@ describe("importEvents (database)", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {}); // the fixtures contain a broken file and a bad event on purpose
   });
   afterAll(() => vi.restoreAllMocks());
-  beforeEach(resetDatabase);
+  beforeEach(async () => {
+    await resetDatabase();
+    vi.mocked(revalidateTag).mockClear(); // a no-op vi.fn() in tests (test/setup-next-cache.ts)
+  });
 
   it("imports every valid file and event, and reports what it skipped", async () => {
     const result = await importEvents({ dir: FIXTURES });
@@ -79,5 +83,12 @@ describe("importEvents (database)", () => {
       await expect(importEvents({ dir: FIXTURES })).rejects.toBeInstanceOf(ImportRunningError);
     });
     expect((await countRows()).events).toBe(0); // nothing written
+    expect(revalidateTag).not.toHaveBeenCalled(); // nothing changed: the cache stays (task 033)
+  });
+
+  it("clears the events cache once, after a successful import (task 033)", async () => {
+    await importEvents({ dir: FIXTURES });
+    expect(revalidateTag).toHaveBeenCalledTimes(1);
+    expect(revalidateTag).toHaveBeenCalledWith("events", { expire: 0 });
   });
 });

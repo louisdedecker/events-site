@@ -6,11 +6,11 @@ Follow-up of the code review (task 032, recommendation 1; rule `server-cache-lru
 - plan · done ✅
 - decisions 1 and 2 · done ✅
 - open question 3 (import frequency, information only) 🔲
-- A · cached data functions (`getEvents`, `getEvent`, `getVenues`, `getLastImport`) 🔲
-- B · the import clears the cache 🔲
-- C · tests, build, dev check (import → new data shows) 🔲
+- A · cached data functions (`getEvents`, `getEvent`, `getVenues`, `getLastImport`) ✅
+- B · the import clears the cache ✅
+- C · tests, build, local check (import → new data shows) ✅
 - D · prod check on Coolify 🔲
-- docs updated (`api-endpoints.md`, `website-specs.md`, this file) 🔲
+- docs updated (`api-endpoints.md`, `website-specs.md`, `mcp-documentation.md`, this file) ✅
 
 # Why
 
@@ -130,6 +130,77 @@ pages; a full reload always asks the server.
 - `documentation/api-endpoints.md`: `GET /api/events` and `POST /api/events/fetch` (the import now clears the cache)
 - `documentation/specs/website-specs.md`: status line
 - `documentation/specs/mcp-specs.md` / `documentation/mcp-documentation.md`: one line, the tools read the same cache
+
+# How it was built (2026-12-01)
+
+## Files
+| File | Change |
+|---|---|
+| `src/lib/events/cache.ts` (new) | `EVENTS_CACHE_TAG = "events"` and `cacheEventsData()` = `cacheTag("events")` + `cacheLife("hours")` |
+| `src/lib/events/get-events.ts` | `"use cache"` + `cacheEventsData()` in `getEvents` and `getEvent` |
+| `src/lib/venues/get-venues.ts` · `src/lib/import/last-import.ts` | the same in `getVenues` and `getLastImport` |
+| `src/lib/import/import-events.ts` | `revalidateTag(EVENTS_CACHE_TAG, { expire: 0 })` after the transaction |
+| `src/components/site-footer.tsx` | comment only: `connection()` stays (no query at build time) |
+| `test/setup-next-cache.ts` (new) + `vitest.config.mts` | `next/cache` mocked in every test (see below) |
+| `src/lib/import/import-events.test.ts` | 2 tests: `revalidateTag` once after a successful import, never when the lock is taken |
+
+## A · The cached functions
+One helper, so the four functions can't drift apart (a different tag would never be cleared by the import):
+```ts
+// src/lib/events/cache.ts
+export const EVENTS_CACHE_TAG = "events";
+export function cacheEventsData() {
+  cacheTag(EVENTS_CACHE_TAG);
+  cacheLife("hours"); // decision 1
+}
+
+// src/lib/events/get-events.ts
+export async function getEvents(opts: EventQueryOptions): Promise<Event[]> {
+  "use cache";        // must be the first statement of the function
+  cacheEventsData();  // called inside the cached function: it labels THIS entry
+  const { rows, sessionRows } = await queryEvents(opts);
+  // … unchanged
+}
+```
+`getLastImport()` returns a `Date`: allowed, a cached result is serialized like data sent to a Client Component,
+which keeps `Date`s.
+
+## B · The import clears the cache
+```ts
+// src/lib/import/import-events.ts
+await getDb().transaction(async (tx) => { … });   // throws on failure / taken lock: we never get below
+revalidateTag(EVENTS_CACHE_TAG, { expire: 0 });   // decision 2
+```
+`revalidateTag` may be called in a Route Handler: `importEvents()` runs inside `POST /api/events/fetch`.
+
+## Tests: `next/cache` outside Next.js
+`cacheTag()` / `cacheLife()` throw when they run outside a `"use cache"` scope, and for vitest `"use cache"` is just
+a string (only the Next.js compiler turns it into a cache). So every test file would crash. `test/setup-next-cache.ts`
+(a vitest `setupFiles` entry, runs in every worker) replaces the module:
+```ts
+vi.mock("next/cache", () => ({ cacheTag: vi.fn(), cacheLife: vi.fn(), revalidateTag: vi.fn() }));
+```
+The tests therefore read the database every time (what they want), and the import test checks the calls:
+```ts
+expect(revalidateTag).toHaveBeenCalledWith("events", { expire: 0 });
+```
+
+## C · Checks done
+- `tsc`, `npm test` (180 ✅), `npm run lint` ✅
+- `npm run build` with an unreachable `DATABASE_URL` ✅: nothing is queried at build time
+- production build on the Mac (`next start -p 3100`, dev database), with a temporary `console.log` in
+  `queryEvents` / `getLastImport` (removed afterwards):
+
+  | step | database reads |
+  |---|---|
+  | 1st visit `/en/events` | 2 (`getLastImport`, `getEvents({ language: "en" })`) |
+  | 2nd visit `/en/events` | 0 |
+  | `GET /api/events?language=en` twice | 0 (same entry as the page) |
+  | `GET /api/events?language=fr` | 1 (its own entry) |
+  | `POST /api/events/fetch` (888 events) | – |
+  | next visit `/en/events` | 2: new list, footer "updated on … 1:50 PM" = the import's time |
+  | the visit after | 0 |
+  | MCP `search_events` twice | 0 (5–6 ms each) |
 
 # Decisions
 1. **Time limit: `cacheLife("hours")`** (2026-12-01). Without an import, an entry is refreshed in the background after

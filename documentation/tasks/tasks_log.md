@@ -224,3 +224,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 13:52 · Task 033: plan the events list cache · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
 - 2026-12-01 13:58 · Task 033: decisions (cacheLife hours, the import clears the cache) · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
 - 2026-12-01 13:48 · Execute task 031: MCP event cards (MCP Apps) and format hints · [031 - 🔲 - MCP - return format and event cards.md](031%20-%20🔲%20-%20MCP%20-%20return%20format%20and%20event%20cards.md)
+- 2026-12-01 13:51 · Execute task 033: cache the events data between imports · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)

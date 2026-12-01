@@ -1,6 +1,7 @@
 // Entry point for "give me the events": used by GET /api/events, later by the website and the MCP server
 // (they call this function directly, no HTTP round trip).
 import type { Event } from "@/types/events-entities";
+import { cacheEventsData } from "./cache";
 import { type EventQueryOptions, queryEvents } from "./query";
 import { type SessionRow, toApiEvent } from "./to-api-event";
 
@@ -12,7 +13,13 @@ function sortKey(firstStart: Date | null, sessionRows: SessionRow[]): string {
   return `${firstDay}|${firstStart?.toISOString() ?? "~"}`; // "~" sorts after any ISO string
 }
 
+/**
+ * All current events in one language (and venue), sorted by date. Cached (task 033): one entry per
+ * `{ language, venue, id }`, until the next import or 1 hour; the per-visit filters (upcoming, search…) run after.
+ */
 export async function getEvents(opts: EventQueryOptions): Promise<Event[]> {
+  "use cache";
+  cacheEventsData();
   const { rows, sessionRows } = await queryEvents(opts);
   const sessionsByEvent = Map.groupBy(sessionRows, (s) => s.eventId); // Node 21+
 
@@ -28,5 +35,7 @@ export async function getEvents(opts: EventQueryOptions): Promise<Event[]> {
 
 /** One current event, in the best available language; null when it doesn't exist (or left the venue's site). */
 export async function getEvent(id: string, language: string): Promise<Event | null> {
+  "use cache"; // its own small entry per event × language: the overlay doesn't load the whole list (task 033)
+  cacheEventsData();
   return (await getEvents({ id, language }))[0] ?? null;
 }

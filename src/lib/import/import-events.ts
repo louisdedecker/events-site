@@ -1,8 +1,10 @@
 // POST /api/events/fetch: reads every scrape file and upserts it into PostgreSQL, in ONE transaction (task 005).
 import { eq, sql } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { getDb } from "@/db";
 import { events, eventTranslations, scrapeFiles, sessions, venues } from "@/db/schema";
 import { env } from "@/lib/env";
+import { EVENTS_CACHE_TAG } from "@/lib/events/cache";
 import { FALLBACK_LANGUAGES } from "@/lib/languages";
 import type { Event } from "@/types/events-entities";
 import { invalidReason, knownCategories, mapEvent } from "./map-event";
@@ -142,6 +144,10 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
         });
     }
   });
+
+  // Only here, after the COMMIT: a failed import (rollback) or a taken lock throws before, nothing changed then.
+  // `expire: 0` (decision 2): no old list is served any more, the next visit reads PostgreSQL and sees the new events.
+  revalidateTag(EVENTS_CACHE_TAG, { expire: 0 });
 
   return {
     files: files.length - skippedFiles.length,

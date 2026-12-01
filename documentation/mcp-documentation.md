@@ -75,7 +75,8 @@ Bottom up (task 024, Part 4):
 ## The endpoint: `POST /api/mcp`
 
 - route file: `src/app/api/mcp/route.ts`; the tools' logic in `src/lib/mcp/` (`search-events.ts`, `get-event.ts`,
-  `list-venues.ts`), which reads PostgreSQL through the same `src/lib/events` code as `GET /api/events`
+  `list-venues.ts`), which reads PostgreSQL through the same `src/lib/events` code as `GET /api/events`, and so
+  the same cache (task 033: kept in memory until the next import)
 - an **MCP server** (Model Context Protocol): AI assistants (Claude, ChatGPT…) connect to it and call its tools. Not
   a REST endpoint: every request is a **JSON-RPC 2.0** message, and the answer comes as JSON-RPC too. Built with
   `mcp-handler` 2.x + `@modelcontextprotocol/server` 2.x (SDK v2)

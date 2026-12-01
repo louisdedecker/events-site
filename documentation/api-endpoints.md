@@ -56,6 +56,10 @@ curl -i http://localhost:3000/api/health
   `parseDate` in `src/lib/events/params.ts`)
 - returns the **current** events from PostgreSQL: the events seen by the latest import of their venue. Events that
   left the venue's site stay in the database but aren't returned.
+- **cached** (task 033): the list of one language (and venue) is kept in the server's memory, shared with the
+  `/events` page and the MCP tools; the import (`POST /api/events/fetch`) clears it, and without an import it is
+  refreshed after 1 hour (never older than 1 day). The filters (`category`, `q`, `when`, `from` / `to`) run on each
+  request, after the cache
 - same JSON shape as the n8n endpoint `GET /webhook/scraper/events`: a **bare array** of `Event`
   (type in `src/types/events-entities.ts`)
 - sorted by first day, then first start time, then `id`
@@ -142,6 +146,9 @@ curl -s "http://localhost:3000/api/events?venue=botanique" | jq length
   transaction. The **only** code that reads the json files. Called by n8n at the end of the scrape loop.
 - a command, not "store this resource", hence `POST` (decision D3)
 - only one import at a time (PostgreSQL advisory lock): a second call during an import gets `409`
+- after a successful import, **clears the events cache** (task 033: `revalidateTag("events", { expire: 0 })`): the
+  next visit of `/events`, `GET /api/events` or an MCP call reads PostgreSQL and sees the new events and the new
+  footer date. A failed import (`409`, `500`) leaves the cache as it was
 - may take a while: `maxDuration = 300` seconds
 - auth: `Authorization: Bearer <EVENTS_FETCH_TOKEN>` (env variable, see `.env.example`; compared in constant time)
 

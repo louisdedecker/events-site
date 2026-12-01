@@ -47,14 +47,46 @@ user: "concerts in Brussels this weekend?"
   model → "Here are 5 concerts; Arctic Monkeys at AB is almost sold out…"
 ```
 
+## Package check (2026-12-01) ✅
+Done by reading the installed packages and the npm registry; nothing installed, no code changed.
+
+| Need | Status | Where |
+|---|---|---|
+| `_meta` on a tool (`_meta.ui.resourceUri`) | ✅ supported | `registerTool(name, { …, _meta })` in `@modelcontextprotocol/server` 2.4.0 |
+| a resource for the page (`ui://…`) | ✅ supported | `registerResource(name, uri, config, callback)`, same package |
+| `structuredContent` in a tool result | ✅ supported | `CallToolResult`, same package |
+| `mcp-handler` passes them through | ✅ | `mcp-handler` 2.4.0 hands us the same `McpServer` type from `@modelcontextprotocol/server` |
+| an MCP Apps helper library | ✅ exists | **`@modelcontextprotocol/ext-apps` 2.0.4** (official, updated 2026-10-27), built for SDK v2 |
+
+`@modelcontextprotocol/ext-apps` gives two halves:
+- **server** (`@modelcontextprotocol/ext-apps/server`): `registerAppTool()` and `registerAppResource()`, thin
+  wrappers that fill `_meta.ui` and the MIME type `text/html;profile=mcp-app` (`RESOURCE_MIME_TYPE`) for us; their
+  `server` parameter is `Pick<McpServer, "registerTool">`, so the `server` mcp-handler gives us fits directly
+- **page** (`@modelcontextprotocol/ext-apps`): the `App` class (`ontoolresult`, `openLink`) and
+  `applyHostStyleVariables()` / `applyHostFonts()` for the host's theme (decision 4); `app-with-deps` is a ready-made
+  browser bundle (~540 KB unminified) we can inline in the page or bundle ourselves
+- CSP on the resource: `_meta.ui.csp.resourceDomains` (images) and `connectDomains` (fetch), as in the sketch
+
+Peer dependencies: `zod ^4.2` (we have 4.6.7 ✅), `@modelcontextprotocol/server` and `core ^2` (2.4.0 ✅),
+`@modelcontextprotocol/client ^2` (**not installed**: `npm install` adds it, the page code imports it), `react`
+optional (not needed: plain HTML page).
+
+Nothing in our stateless setup blocks it: a host without MCP Apps ignores `_meta.ui` and reads the text content, so
+we don't need to detect the client's capabilities (`getUiCapability()` exists if we ever do).
+
+Still to check while building 🔲 (can't be checked from the packages): that claude.ai shows the cards from our
+server, that the venue image domains load under the CSP, and how links open (`app.openLink`) in claude.ai.
+
 ## Implementation (sketch, to confirm while building)
 
 ### The tool points to the page
 ```ts
 // route.ts
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 const CARDS_URI = "ui://bel-events/event-cards.html";
 
-server.registerTool(
+registerAppTool(
+  server,
   "search_events",
   {
     title: "Search events",
@@ -78,14 +110,17 @@ return {
 
 ### The page is a resource
 ```ts
-server.registerResource(
+import { registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+
+registerAppResource(
+  server,
   "event-cards",
   CARDS_URI,
-  { mimeType: "text/html;profile=mcp-app" },
+  { mimeType: RESOURCE_MIME_TYPE }, // "text/html;profile=mcp-app"
   async () => ({
     contents: [{
       uri: CARDS_URI,
-      mimeType: "text/html;profile=mcp-app",
+      mimeType: RESOURCE_MIME_TYPE,
       text: EVENT_CARDS_HTML, // one HTML string: markup + <style> + <script>
       _meta: { ui: { csp: { resourceDomains: ["https://www.abconcerts.be", "…"] } } }, // images allowed
     }],
@@ -134,6 +169,7 @@ Notes:
 
 ## Done when 🔲
 - ✅ decisions written
+- ✅ packages checked: MCP Apps supported by our SDK v2 + mcp-handler, helper `@modelcontextprotocol/ext-apps` 2.0.4
 - 🔲 cards visible in claude.ai with dev / prod data
 - 🔲 hosts without MCP Apps still get a readable answer
 - 🔲 `mcp-documentation.md` and `mcp-specs.md` updated

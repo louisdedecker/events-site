@@ -220,3 +220,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   CLAUDE.md: use the bundled docs in node_modules/next/dist/docs sparingly; installed vercel-react-best-practices in .claude/skills.
 - 2026-12-01 13:20 · Task 031: plan MCP event cards, decisions (MCP Apps, both tools, venue link, neutral look) · [031 - 🔲 - MCP - return format and event cards.md](031%20-%20🔲%20-%20MCP%20-%20return%20format%20and%20event%20cards.md)
 - 2026-12-01 13:36 · Task 032: code review against the React best practices skill · [032 - 🔲 - code - review.md](032%20-%20🔲%20-%20code%20-%20review.md)
+- 2026-12-01 13:38 · Task 031: package check, MCP Apps supported (ext-apps 2.0.4) · [031 - 🔲 - MCP - return format and event cards.md](031%20-%20🔲%20-%20MCP%20-%20return%20format%20and%20event%20cards.md)

@@ -31,6 +31,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - an **event link** button opens the original event page (organiser's site) in a new tab
 - the thumbnail sits at the top of the card
 - concert events: a **play** button that opens YouTube with the event title as the search term
+- (task 029) tap ▶ plays a short preview (≈30 s) of the artist's top song on the card, without leaving the site
 
 ## Authentication
 - have an authenticate button in top bar on the right
@@ -93,6 +94,7 @@ of the artists you like, the events you’re interested in and the new events co
 | date filter: all time / this week / this month (after the venues) | done ✅ | 00021 |
 | event detail overlay | done ✅ | 00014 |
 | YouTube play button on concerts | done ✅ | – |
+| play a short preview of the artist on the card | planned 🔲 | 029 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |

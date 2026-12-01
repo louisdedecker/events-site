@@ -195,3 +195,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The thumbnail opened the venue page; it now opens the event details overlay, like the info button.
 - 2026-12-01 12:05 · Event card: tap anywhere opens the info overlay, "event link" button, thumbnail at the top
   The info button became "event link" (original event page); a tap on the card or its title opens the details.
+- 2026-12-01 12:15 · CLAUDE.md: bump the build version in every commit
+  New commit rule: `npm version patch --no-git-tag-version` before each commit (0.1.0 → 0.1.1 in this one).

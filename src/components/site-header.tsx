@@ -12,11 +12,12 @@ export function SiteHeader() {
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800">
       <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* working name, see "project name.md" */}
-        <Link href="/events" title={t("home")} className="text-lg font-semibold">
-          bel-events
+        {/* the site's title, in English in every language; same text as the tab title in layout.tsx */}
+        <Link href="/events" title={t("home")} className="text-base leading-tight font-semibold sm:text-lg">
+          Concerts in Belgium
         </Link>
-        <div className="flex items-center gap-2">
+        {/* shrink-0: on a phone the title may wrap, the buttons keep their size */}
+        <div className="flex shrink-0 items-center gap-2">
           <LanguageSwitcher />
           {/* the session is per request: "Log in" shows in the static shell, replaced by "Profile" if logged in */}
           <Suspense fallback={<LoginButton />}>

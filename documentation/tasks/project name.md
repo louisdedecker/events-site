@@ -3,6 +3,7 @@
 > **Status: later.** Final name not chosen yet. **Working name: `bel-events`** (2026-11-28), used for every
 > infrastructure name for now: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`,
 > PostgreSQL database / user `bel_events`, `package.json` name (see task 003, section "Names").
+> The website's title is **"Concerts in Belgium"** (2026-12-02); the login mails and the MCP still say `bel-events`.
 > "Eventualist" was picked first, then dropped (not convinced). Name ideas from the 2026-11-28 brainstorm below;
 > nothing has been checked yet (no trademark search, no domain lookup).
 

@@ -22,6 +22,9 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - (task 00019) one language for the whole site: the language button also sets the language of the event texts,
     the filter bar no longer has its own language dropdown (the API keeps `?language=`)
 
+## Site title
+- **"Concerts in Belgium"**, in English in every language: top bar (left) and browser tab (`Events · Concerts in Belgium`)
+
 ## Unauthenticated users
 - consult the list of events, with filters
 ### event card
@@ -96,6 +99,7 @@ of the artists you like, the events you’re interested in and the new events co
 | YouTube play button on concerts | done ✅ | – |
 | play a short preview of the artist on the card | planned 🔲 | 029 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
+| site title "Concerts in Belgium" (top bar, browser tab) | done ✅ | – |
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
 | authentication: Log in / Profile button, login, verify and profile pages, prod mail (Resend) | done ✅ | 00013 |

@@ -232,3 +232,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Added to `mcp-documentation.md`: Claude Code on localhost, a cloudflared tunnel for claude.ai, `mcp-remote` for Claude Desktop.
 - 2026-12-02 10:45 · MCP: reminder to refresh the tool list in Claude after each update
   Big warning at the top of `mcp-documentation.md`, rule in CLAUDE.md (reminder at the end of each MCP task).
+- 2026-12-02 10:46 · Site title: "Concerts in Belgium" instead of bel-events
+  Top bar and browser tab; on phones the header buttons keep their size next to the longer title.

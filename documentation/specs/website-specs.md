@@ -112,7 +112,7 @@ of the artists you like, the events you’re interested in and the new events co
 | seen, like / dislike artist, interested (heart), new filter, "mark page as seen" on Next | done ✅ | 028 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
-| visitor statistics (Umami) | planned, open questions 🔲 | 034 |
+| visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
 | venue suggestion | not started 🔲 | – |
 | dark mode theme | brainstorm 🔲 | – |
 | production deploy at https://bel-events.supertoaster.be (Coolify, Dockerfile) | image ready ✅ · live in Coolify ✅ | 008 |

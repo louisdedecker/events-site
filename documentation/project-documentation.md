@@ -40,6 +40,7 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 | Tests | Vitest 5 | unit tests and tests against a real database |
 | Lint | ESLint 9 (`eslint-config-next`) | code checks |
 | Hosting | Coolify, Docker, GitHub | build and run in production |
+| Visitor statistics | Umami (self-hosted on Coolify) | page views, clicks, filters, searches |
 | Scraping | n8n (separate project) | writes the JSON files, then starts the import |
 
 ## How each part is used
@@ -178,6 +179,13 @@ More: [`database/`](database/README.md).
 - the event cards shown in the chat are one HTML page built by esbuild (`npm run mcp:ui`, also before each build)
 - details: [`mcp-documentation.md`](mcp-documentation.md)
 
+### Umami (visitor statistics)
+- `src/components/analytics.tsx` puts Umami's tracker in every page, only when `UMAMI_SCRIPT_URL` and
+  `UMAMI_WEBSITE_ID` are set (production). URLs are sent without what follows `?` (the login token)
+- `src/components/click-analytics.tsx`: one click listener; an element with `data-track="event-name"` (+
+  `data-track-…` for data) records its clicks. Other actions call `track()` (`src/lib/analytics.ts`)
+- the list of events: [task 034](tasks/034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md)
+
 ### Tests
 - `npm test` runs `src/**/*.test.ts`. The database tests use their own database, `bel_events_test`, created and
   migrated automatically; the local PostgreSQL container must be running
@@ -195,6 +203,7 @@ More: [`database/`](database/README.md).
 | App | `npm run dev`, http://localhost:3000 | Docker container, https://bel-events.supertoaster.be |
 | Database | Docker, `localhost:5434` | `bel-events-db`, internal network only |
 | Mail | Mailpit, http://localhost:8025 | Resend (SMTP) |
+| Visitor statistics | none (variables not set) | https://umami-analytics.supertoaster.be |
 | Scraped files | `data/shared` (copied with `vps-download-shared-json.sh`) | `/data/shared`, written by n8n |
 | Variables | `.env.local` | set in the Coolify UI |
 

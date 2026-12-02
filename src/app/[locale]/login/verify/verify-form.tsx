@@ -19,7 +19,7 @@ export function VerifyForm() {
   );
 
   const newLink = (
-    <Link href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"} className="text-sm underline hover:no-underline">
+    <Link href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"} data-track="login-new-link" className="text-sm underline hover:no-underline">
       {t("newLink")}
     </Link>
   );
@@ -36,7 +36,7 @@ export function VerifyForm() {
   return (
     <form action={action} className="space-y-4">
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("verifyIntro")}</p>
-      <button type="submit" disabled={pending} className={primaryButton}>
+      <button type="submit" disabled={pending} data-track="login-confirm" className={primaryButton}>
         {pending ? t("verifying") : t("verifyButton")}
       </button>
     </form>

@@ -13,6 +13,8 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
+import { changedFilters } from "@/lib/events/changed-filters";
 import { filtersHref, type FilterValues } from "@/lib/events/filters-href";
 import { DEFAULT_PER_PAGE } from "@/lib/events/per-page";
 import { DEFAULT_SHOW } from "@/lib/marks/filter-by-show";
@@ -58,6 +60,9 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
   const router = useRouter();
   const [values, setValues] = useState(() => fromProps(current));
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // the filters last applied: what the next change is compared with, for the statistics (task 034). Not `current`: it
+  // only follows when the new list arrives, so a second quick change would send the first one again
+  const applied = useRef(fromProps(current));
   const searchRef = useRef<HTMLInputElement>(null);
 
   // The URL can also change without this bar (browser Back / Forward): show what the page is really filtered on.
@@ -65,13 +70,20 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
   const key = JSON.stringify(current);
   useEffect(() => {
     const next = fromProps(JSON.parse(key));
+    applied.current = next;
     setValues((v) => (document.activeElement === searchRef.current ? { ...next, q: v.q } : next));
   }, [key]);
 
   useEffect(() => () => clearTimeout(timer.current), []); // no pending search after leaving the page
 
   function apply(next: FilterValues) {
+    for (const { name, data } of changedFilters(applied.current, next)) track(name, data);
+    applyUntracked(next);
+  }
+
+  function applyUntracked(next: FilterValues) {
     clearTimeout(timer.current); // a dropdown change or Enter also applies the search: cancel the pending one
+    applied.current = next;
     setValues(next);
     // scroll: false → stay at the filter bar; the list under it changes
     router.push(filtersHref(next), { scroll: false });
@@ -121,6 +133,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
               apply({ ...values, q: "" });
               searchRef.current?.focus();
             }}
+            data-track="search-clear"
             aria-label={t("filters.clearSearch")}
             className={`${roundButton} absolute top-1/2 right-1.5 h-6 w-6 -translate-y-1/2`}
           >
@@ -171,7 +184,9 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
       </select>
       <button
         type="button"
-        onClick={() => apply(fromProps({ perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW }))}
+        // not apply(): one filters-reset, not one `filter` per cleared filter
+        onClick={() => applyUntracked(fromProps({ perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW }))}
+        data-track="filters-reset"
         aria-label={t("filters.reset")}
         title={t("filters.reset")}
         className={`${roundButton} h-9 w-9 border border-zinc-300 dark:border-zinc-700`}

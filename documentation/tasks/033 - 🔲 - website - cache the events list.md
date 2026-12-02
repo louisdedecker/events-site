@@ -9,7 +9,7 @@ Follow-up of the code review (task 032, recommendation 1; rule `server-cache-lru
 - A · cached data functions (`getEvents`, `getEvent`, `getVenues`, `getLastImport`) ✅
 - B · the import clears the cache ✅
 - C · tests, build, local check (import → new data shows) ✅
-- D · prod check on Coolify 🔲
+- D · prod check on Coolify: deployed ✅ · first import after the deploy 🔲
 - docs updated (`api-endpoints.md`, `website-specs.md`, `mcp-documentation.md`, this file) ✅
 
 # Why
@@ -125,6 +125,8 @@ pages; a full reload always asks the server.
 
 ## D · Prod
 - after deploy, a visit, then the next n8n import: the footer date changes on the next visit
+- 2026-12-02 20:32: prod runs v0.1.27 (task 033 is in since v0.1.22), the footer still says "December 1, 2026 at
+  12:41 PM": no import since the deploy, so the check waits for the next one
 
 ## Docs
 - `documentation/api-endpoints.md`: `GET /api/events` and `POST /api/events/fetch` (the import now clears the cache)

@@ -11,6 +11,7 @@ export function CopyButton({ text }: { text: string }) {
   return (
     <button
       type="button"
+      data-track="copy"
       className={`${headerButton} shrink-0`}
       onClick={async () => {
         await navigator.clipboard.writeText(text);

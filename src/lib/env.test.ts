@@ -27,4 +27,14 @@ describe("env", () => {
     vi.stubEnv("EVENTS_DATA_DIR", undefined);
     expect(env.eventsDataDir).toBe("/data/shared");
   });
+
+  it("has the Umami tracker only when both variables are set (task 034)", () => {
+    vi.stubEnv("UMAMI_SCRIPT_URL", "https://umami.example/script.js");
+    vi.stubEnv("UMAMI_WEBSITE_ID", "");
+    expect(env.umami).toBeUndefined();
+    vi.stubEnv("UMAMI_WEBSITE_ID", "abc");
+    expect(env.umami).toEqual({ scriptUrl: "https://umami.example/script.js", websiteId: "abc" });
+    vi.stubEnv("UMAMI_SCRIPT_URL", "");
+    expect(env.umami).toBeUndefined();
+  });
 });

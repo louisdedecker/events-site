@@ -6,6 +6,9 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Analytics } from "@/components/analytics";
+import { ClickAnalytics } from "@/components/click-analytics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
@@ -47,6 +50,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
           {children}
           <SiteFooter />
         </NextIntlClientProvider>
+        {/* visitor statistics (task 034); <Suspense>: the variables are read per request, the rest stays static */}
+        <ClickAnalytics />
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
       </body>
     </html>
   );

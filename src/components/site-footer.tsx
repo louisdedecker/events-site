@@ -15,17 +15,29 @@ export async function SiteFooter() {
     <footer className="mt-auto border-t border-zinc-200 dark:border-zinc-800">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-1 px-4 py-4 text-xs text-zinc-500 sm:px-6">
         <p>
-          <Link href="/connect-ai" className={link}>
+          <Link href="/connect-ai" data-track="connect-ai" className={link}>
             {t("connectAi")}
           </Link>
         </p>
         <p>
           {t("createdBy")}{" "}
-          <a href="https://www.linkedin.com/in/louis-de-decker-5b59444/" target="_blank" rel="noopener noreferrer" className={link}>
+          <a
+            href="https://www.linkedin.com/in/louis-de-decker-5b59444/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="footer-linkedin"
+            className={link}
+          >
             Louis de Decker
           </a>
           {" · "}
-          <a href="https://www.supertoaster.be/" target="_blank" rel="noopener noreferrer" className={link}>
+          <a
+            href="https://www.supertoaster.be/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="footer-supertoaster"
+            className={link}
+          >
             supertoaster.be
           </a>
           {` · v${APP_VERSION} · `}

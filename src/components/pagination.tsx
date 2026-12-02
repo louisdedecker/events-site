@@ -30,14 +30,14 @@ export function Pagination({ params, page, pageCount, confirmNext }: Props) {
 
   return (
     <nav aria-label={t("label")} className="my-4 flex items-center justify-between text-sm">
-      {page > 1 ? <Link href={hrefFor(params, page - 1)} className={link}>{t("previous")}</Link> : <span className={off}>{t("previous")}</span>}
+      {page > 1 ? <Link href={hrefFor(params, page - 1)} data-track="previous" className={link}>{t("previous")}</Link> : <span className={off}>{t("previous")}</span>}
       <span className="text-zinc-500">{t("page", { page, pageCount })}</span>
       {page >= pageCount ? (
         <span className={off}>{t("next")}</span>
       ) : confirmNext ? (
         <NextButton href={hrefFor(params, page + 1)} stayOnPage={confirmNext.stayOnPage} page={confirmNext.events} className={link} />
       ) : (
-        <Link href={hrefFor(params, page + 1)} className={link}>{t("next")}</Link>
+        <Link href={hrefFor(params, page + 1)} data-track="next" className={link}>{t("next")}</Link>
       )}
     </nav>
   );

@@ -8,6 +8,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import { track } from "@/lib/analytics";
 
 export function EventModal({ children }: { children: ReactNode }) {
   const t = useTranslations("details");
@@ -37,7 +38,11 @@ export function EventModal({ children }: { children: ReactNode }) {
       // (dev Strict Mode runs effects twice, or the route is shown again), the dialog is open again → ignore it
       onClose={(e) => !hidden.current && !e.currentTarget.open && router.back()}
       // a click on the backdrop has the <dialog> itself as target (clicks inside hit its children) → close
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      onClick={(e) => {
+        if (e.target !== e.currentTarget) return;
+        track("details-close");
+        e.currentTarget.close();
+      }}
       // m-auto: Tailwind's reset sets margin 0 on everything, which would pin the dialog to the top-left corner
       // overscroll-contain: when the details are scrolled to their end, the scroll stops there instead of "chaining"
       // to the list behind (task 018). The page itself is locked too, see `html:has(dialog[open])` in globals.css.
@@ -49,6 +54,7 @@ export function EventModal({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => ref.current?.close()}
+          data-track="details-close"
           aria-label={t("close")}
           className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
         >

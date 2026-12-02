@@ -13,7 +13,7 @@ export async function AccountButton() {
 
   const t = await getTranslations("header");
   return (
-    <Link href="/profile" title={session.user.email} className={headerButton}>
+    <Link href="/profile" title={session.user.email} data-track="profile-open" className={headerButton}>
       {t("profile")}
     </Link>
   );

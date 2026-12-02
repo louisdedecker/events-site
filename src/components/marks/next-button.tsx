@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { markPageSeenAction } from "@/app/[locale]/events/actions";
 import { Link, useRouter } from "@/i18n/navigation";
+import { track } from "@/lib/analytics";
 import type { EventMark } from "@/lib/marks/types";
 import { useSetPageSeen } from "./marks-context";
 
@@ -32,11 +33,13 @@ export function NextButton({ href, stayOnPage, page, className }: Props) {
   const [failed, setFailed] = useState(false);
 
   function goNext() {
+    track("mark-page-seen", { answer: "no" });
     ref.current?.close();
     router.push(href);
   }
 
   function yes() {
+    track("mark-page-seen", { answer: "yes" });
     setFailed(false);
     startTransition(async () => {
       try {
@@ -57,6 +60,11 @@ export function NextButton({ href, stayOnPage, page, className }: Props) {
     });
   }
 
+  function trackCancel() {
+    if (pending) return; // "yes" was answered and is being saved
+    track("mark-page-seen", { answer: "cancel" });
+  }
+
   return (
     <>
       <Link
@@ -66,6 +74,7 @@ export function NextButton({ href, stayOnPage, page, className }: Props) {
           setFailed(false);
           ref.current?.showModal();
         }}
+        data-track="next"
         className={className}
       >
         {tp("next")}
@@ -73,7 +82,12 @@ export function NextButton({ href, stayOnPage, page, className }: Props) {
       <dialog
         ref={ref}
         aria-labelledby="next-popup-title"
-        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()} // backdrop click = cancel
+        onCancel={trackCancel} // Escape (close() below doesn't fire this event)
+        onClick={(e) => {
+          if (e.target !== e.currentTarget) return;
+          trackCancel(); // backdrop click = cancel
+          e.currentTarget.close();
+        }}
         className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-lg bg-background p-5 text-foreground shadow-xl backdrop:bg-black/60"
       >
         <h2 id="next-popup-title" className="mb-2 font-semibold">

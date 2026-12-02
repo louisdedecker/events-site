@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { dateFormat, utcNoon } from "@/lib/intl-formats";
 import { EventCardItem, EventTitleButton } from "@/components/event-card-opener";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
+import { venueCode } from "@/lib/events/venue-code";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import type { Event } from "@/types/events-entities";
@@ -41,6 +42,7 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
     // decision 2: a seen card is grayed out. The "seen" button holds the state (it can change without the page being
     // rendered again): `has-[[data-seen=true]]` = "this <li> contains an element with data-seen="true"" (CSS :has)
     <EventCardItem
+      eventId={event.id}
       href={eventDetailHref(event.id)}
       // content-visibility: auto (code review, task 032): the browser skips layout and paint of the cards that are
       // off screen (up to 888 with "all"); contain-intrinsic-size = the height it assumes until a card is drawn
@@ -59,7 +61,7 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
       </div>
       <div className="min-w-0 flex-1">
         <h2>
-          <EventTitleButton href={eventDetailHref(event.id)} title={event.title} />
+          <EventTitleButton eventId={event.id} href={eventDetailHref(event.id)} title={event.title} />
         </h2>
         <p className="text-sm text-zinc-500">
           {date}
@@ -92,6 +94,9 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("card.playLabel", { title: event.title })}
+            data-track="play"
+            data-track-event={event.id}
+            data-track-venue={venueCode(event.id)}
             className="inline-flex h-9 w-24 items-center justify-center gap-1 rounded-full bg-red-600 text-sm font-medium text-white hover:bg-red-700"
           >
             <span aria-hidden="true">▶</span> {t("card.play")}
@@ -103,6 +108,10 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t("card.eventLinkLabel", { title: event.title })}
+          data-track="event-link"
+          data-track-event={event.id}
+          data-track-venue={venueCode(event.id)}
+          data-track-place="card"
           className="inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
         >
           {t("card.eventLink")}

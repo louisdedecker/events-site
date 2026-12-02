@@ -8,6 +8,7 @@ import { startTransition } from "react";
 import { setArtistReactionAction, setInterestedAction, setSeenAction } from "@/app/[locale]/events/actions";
 import { loginHref } from "@/components/login-button";
 import { useRouter } from "@/i18n/navigation";
+import { track } from "@/lib/analytics";
 import { artistKey } from "@/lib/marks/artists";
 import type { EventMark, Reaction } from "@/lib/marks/types";
 import { useArtistReaction, useEventMark } from "./marks-context";
@@ -65,13 +66,14 @@ export function SeenButton({ eventId, title, initial, loggedIn, className = "" }
       aria-pressed={seen}
       aria-label={t("seenLabel", { title })}
       title={hint}
-      onClick={() =>
+      onClick={() => {
+        track("seen", { event: eventId, on: !seen, loggedIn });
         save(
           () => setMark({ seen: !seen }),
           () => setMark({ seen }),
           () => setSeenAction(eventId, !seen),
-        )
-      }
+        );
+      }}
       className={`${icon} ${className} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
     >
       <EyeIcon closed={seen} />
@@ -94,13 +96,14 @@ export function InterestedButton({ eventId, title, initial, loggedIn, className 
       aria-pressed={interested}
       aria-label={t("interestedLabel", { title })}
       title={t("interested")}
-      onClick={() =>
+      onClick={() => {
+        track("interested", { event: eventId, on: !interested, loggedIn });
         save(
           () => setMark({ interested: !interested }),
           () => setMark({ interested }),
           () => setInterestedAction(eventId, !interested),
-        )
-      }
+        );
+      }}
       className={`${icon} ${className} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
     >
       <HeartIcon filled={interested} />
@@ -132,6 +135,7 @@ export function ArtistThumbs({
   function tap(target: Reaction) {
     const next = reaction === target ? null : target; // tapping the highlighted one clears it
     const seeEvent = next === "dislike" && !mark.seen;
+    track(`${target}-artist`, { artist: name, on: next !== null, loggedIn });
     save(
       () => {
         setReaction(next);

@@ -19,7 +19,7 @@ export function LogoutButton() {
   }
 
   return (
-    <button type="button" onClick={logout} disabled={pending} className={primaryButton}>
+    <button type="button" onClick={logout} disabled={pending} data-track="logout" className={primaryButton}>
       {pending ? t("loggingOut") : t("logout")}
     </button>
   );

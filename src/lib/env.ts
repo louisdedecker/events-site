@@ -52,4 +52,11 @@ export const env = {
     if (this.appEnv !== "development") return undefined;
     return process.env.DEV_LOGIN_EMAIL || undefined;
   },
+
+  /** Visitor statistics (task 034). Undefined = no tracker (dev). */
+  get umami(): { scriptUrl: string; websiteId: string } | undefined {
+    const scriptUrl = process.env.UMAMI_SCRIPT_URL;
+    const websiteId = process.env.UMAMI_WEBSITE_ID;
+    return scriptUrl && websiteId ? { scriptUrl, websiteId } : undefined;
+  },
 };

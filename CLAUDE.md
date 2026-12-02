@@ -66,8 +66,7 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 
 
 # ANALYTICS
-Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supertoaster.be`); how it works: task 034
-(planned 🔲: until it is built, a new feature only lists its events in its task document).
+Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supertoaster.be`); how it works: task 034.
 - **every (new) feature records analytics events**: each item that can be clicked (button, link, card, toggle, dropdown…)
   and each action that matters (a filter, a search…)
   - the task document of a feature lists its events (name, where, data); part of "done when"

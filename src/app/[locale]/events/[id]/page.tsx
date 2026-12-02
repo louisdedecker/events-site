@@ -14,7 +14,7 @@ export default function EventPage({ params }: PageProps<"/[locale]/events/[id]">
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       {/* the i18n Link adds the language: "/events" → "/fr/events" */}
-      <Link href="/events" className="mb-4 inline-block text-sm underline hover:no-underline">
+      <Link href="/events" data-track="details-back" className="mb-4 inline-block text-sm underline hover:no-underline">
         {t("back")}
       </Link>
       {/* params are request data: with Cache Components they must be read inside <Suspense> */}

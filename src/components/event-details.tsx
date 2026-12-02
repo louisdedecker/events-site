@@ -5,6 +5,7 @@
 import { useTranslations } from "next-intl";
 import { dateFormat, moneyFormat, utcNoon } from "@/lib/intl-formats";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
+import { venueCode } from "@/lib/events/venue-code";
 import { artistKey } from "@/lib/marks/artists";
 import { NO_MARK, type EventMark, type UserMarks } from "@/lib/marks/types";
 import type { Event, Price, Session, SessionStatus } from "@/types/events-entities";
@@ -109,7 +110,16 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
     <article className="flex flex-col gap-4">
       {image && (
         // task 020: the big image opens the event's page on the source site (same link as "View on …")
-        <a href={event.url} target="_blank" rel="noopener noreferrer" aria-label={t("viewOn", { venue })}>
+        <a
+          href={event.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t("viewOn", { venue })}
+          data-track="event-link"
+          data-track-event={event.id}
+          data-track-venue={venueCode(event.id)}
+          data-track-place="details-image"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element -- same reason as in event-card.tsx */}
           <img src={image} alt="" loading="lazy" className="max-h-72 w-full rounded object-cover hover:opacity-90" />
         </a>
@@ -173,6 +183,10 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
         href={event.url}
         target="_blank"
         rel="noopener noreferrer"
+        data-track="event-link"
+        data-track-event={event.id}
+        data-track-venue={venueCode(event.id)}
+        data-track-place="details-link"
         className="self-start text-sm font-medium underline hover:no-underline"
       >
         {t("viewOn", { venue })}
@@ -226,7 +240,15 @@ function SessionRow({ session: s, language, loggedIn, marks, eventMark }: Sessio
       )}
       {s.prices && <p className="text-zinc-500">{formatPrices(s.prices, language)}</p>}
       {s.ticketUrl && !muted && (
-        <a href={s.ticketUrl} target="_blank" rel="noopener noreferrer" className="underline hover:no-underline">
+        <a
+          href={s.ticketUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="ticket-link"
+          data-track-event={eventMark.id}
+          data-track-venue={venueCode(eventMark.id)}
+          className="underline hover:no-underline"
+        >
           {t("tickets")}
         </a>
       )}

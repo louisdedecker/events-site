@@ -4,6 +4,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 import { authClient } from "@/lib/login/auth-client";
 import { safeRedirect } from "@/lib/login/redirect";
 
@@ -23,6 +24,7 @@ export function LoginForm({ defaultEmail = "" }: { defaultEmail?: string }) {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setState("sending");
+    track("login-send"); // never the e-mail (task 034)
     // metadata travels to sendMagicLink (src/lib/login/auth.ts): mail language + where to come back to
     const { error } = await authClient.signIn.magicLink({ email, metadata: { locale, redirect } });
     setState(error ? "error" : "sent");
@@ -34,7 +36,7 @@ export function LoginForm({ defaultEmail = "" }: { defaultEmail?: string }) {
         <p role="status" className="rounded border border-green-300 bg-green-50 p-3 text-sm dark:border-green-800 dark:bg-green-950">
           {t("sent", { email })}
         </p>
-        <button type="button" onClick={() => setState("idle")} className="text-sm underline hover:no-underline">
+        <button type="button" onClick={() => setState("idle")} data-track="login-other-email" className="text-sm underline hover:no-underline">
           {t("otherEmail")}
         </button>
       </div>

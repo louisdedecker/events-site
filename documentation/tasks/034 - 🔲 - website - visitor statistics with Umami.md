@@ -8,12 +8,12 @@ Triage: ready-for-agent
 - where Umami runs, its address, filters, searches, clicks, privacy notice (decisions 5 to 10) · done ✅
 - rule in `CLAUDE.md` ("# ANALYTICS") · done ✅
 - A · Umami running, admin password changed 🔲
-- B · tracker on every page of the website 🔲
-- C · the login token never reaches Umami (checked) 🔲
-- D · every clickable item counted 🔲
-- E · filters and searches counted 🔲
+- B · tracker on every page of the website ✅ (active in prod once the variables are set, A)
+- C · the login token never reaches Umami: checked locally with the real tracker ✅ · prod 🔲
+- D · every clickable item counted: built ✅ · `error-retry` checked in the browser 🔲 (see F)
+- E · filters and searches counted ✅
 - F · prod check 🔲
-- docs updated (`.env.example`, `project-documentation.md`, `website-specs.md`) 🔲
+- docs updated (`.env.example`, `project-documentation.md`, `website-specs.md`) ✅
 
 # Why
 We don't know how many people visit the site, which events they open, or whether they click through to the venues.
@@ -111,8 +111,8 @@ The `<Suspense>` is needed because of Cache Components: the layout is a static s
 **How page views work in a single-page app:** a `<Link>` or `router.push()` doesn't load a new page. Umami's tracker
 wraps `history.pushState` / `replaceState`, so it sees those navigations by itself; we write no code for it.
 - opening the event overlay changes the URL to `/fr/events/<id>`: it counts as a page view of that event
-- closing it uses `router.back()`, which the tracker doesn't listen to: no extra page view, but opening the **same**
-  event again right after isn't counted either
+- closing it (`router.back()`) counts as a page view of `/events` again (seen in the check, 2026-12-02)
+- changing only what follows `?` (filters, next page) is no page view: the tracker sees the same URL (decision 3)
 
 ## C · Keep the login token out
 The mail link is `/fr/login/verify?token=…`. Without protection the tracker sends the token **twice**:
@@ -137,18 +137,13 @@ export function track(name: string, data?: Record<string, string | number | bool
 `window.umami` is unknown to TypeScript: declare it in `src/types/umami.d.ts`.
 
 One listener, `src/components/click-analytics.tsx` (Client Component, rendered once in the layout), so a Server
-Component like `EventCard` only needs an attribute:
+Component like `EventCard` only needs an attribute. Its logic is `trackClick(target)` in `analytics.ts`, a plain function:
+the tests run without a browser.
 
 ```tsx
 useEffect(() => {
   function onClick(e: MouseEvent) {
-    const el = (e.target as Element).closest<HTMLElement>("[data-track]");
-    if (!el) return;
-    const { track: name, ...rest } = el.dataset; // data-track-venue="ab" → dataset.trackVenue
-    const data = Object.entries(rest).flatMap(([k, v]) =>
-      k.startsWith("track") && v ? [[k[5].toLowerCase() + k.slice(6), v]] : [],
-    );
-    track(name!, Object.fromEntries(data));
+    trackClick(e.target as Element);
   }
   document.addEventListener("click", onClick, true); // true = before React's own click handlers
   return () => document.removeEventListener("click", onClick, true);
@@ -159,7 +154,23 @@ useEffect(() => {
 <a href={event.url} target="_blank" data-track="event-link" data-track-event={event.id} data-track-venue={…}>
 ```
 
+```ts
+// src/lib/analytics.ts
+export function trackClick(target: Element) {
+  const el = target.closest<HTMLElement>("[data-track]");
+  if (!el) return;
+  const { track: name, ...rest } = el.dataset; // data-track-venue="ab" → dataset.trackVenue
+  const data = Object.entries(rest).flatMap(([key, value]) =>
+    key.startsWith("track") && value ? [[key[5].toLowerCase() + key.slice(6), value]] : [],
+  );
+  track(name!, Object.fromEntries(data));
+}
+```
+
 It only listens, it never blocks the click, so `<Link>` navigation keeps working.
+
+`venue` is the venue's code, as in the `filter` event: `venueCode(event.id)` (`src/lib/events/venue-code.ts`), the part
+of the id before the first `:`. `place` is `card`, `details-image` or `details-link`.
 
 **How** below: *attribute* = `data-track` on the element; *call* = `track()` in the existing handler.
 
@@ -203,13 +214,15 @@ export function changedFilters(before: FilterValues, after: FilterValues) {
     .map(({ key, to }) => ({ name: key === "q" ? "search" : "filter", data: { [key]: to || "all" } }));
 }
 
-// in apply(), before router.push()
-for (const { name, data } of changedFilters(fromProps(current), next)) track(name, data);
+// in apply(): `applied` (a ref) = the filters last applied, or those of the URL after Back / Forward
+for (const { name, data } of changedFilters(applied.current, next)) track(name, data);
+applyUntracked(next); // what apply() did before: setValues + router.push()
 ```
 
-- compared with `current` (the filters in the URL), not `values`: `values.q` already holds the new text
+- compared with `applied`, not `values` (`values.q` already holds the new text) and not `current` (it only follows when
+  the new list arrives: a second quick change would send the first one again)
 - a filter set back to "all" sends `all`; per page is sent too (decision 8)
-- **Reset** sends `filters-reset`, not one `filter` event per cleared filter: it needs a way to skip the loop
+- **Reset** calls `applyUntracked()` directly: one `filters-reset`, not one `filter` event per cleared filter
 - the search is sent when it is applied (1 second after the last key, or Enter): a pause in the middle of a word also
   sends the partial word ("jaz", then "jazz")
 
@@ -219,12 +232,16 @@ for (const { name, data } of changedFilters(fromProps(current), next)) track(nam
 | `filter` | `category`, `venue`, `when`, `show` or `perPage` (one per event) |
 
 ## F · Tests and checks
-- 🔲 `changed-filters.test.ts`: one change, several changes, a filter back to "all", per page, an emptied search (nothing)
-- 🔲 test of the click listener: attribute → `track()` with its data, no attribute → nothing, no `window.umami` → no error
-- 🔲 every row of part D's table is checked once in the browser, and `<Link>` navigation stays client-side
-- 🔲 `env.test.ts`: `env.umami` is undefined when one variable is missing, filled when both are set
-- 🔲 `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` pass
-- 🔲 dev without the variables: no Umami `<script>` in the page
+- ✅ `changed-filters.test.ts`: one change, several changes, a filter back to "all", per page, an emptied search (nothing)
+- ✅ test of the click listener (`trackClick`): attribute → `track()` with its data, no attribute → nothing, no `window.umami` → no error
+- ✅ every row of part D's table except `error-retry` is checked once in the browser, and `<Link>` navigation stays client-side (production
+  build on the Mac, headless Chromium, the real `script.js`, requests to Umami intercepted: nothing was recorded)
+- 🔲 `error-retry` in the browser: with the database down, the footer fails outside `events/error.tsx`, so the whole page
+  is Next.js' own error page and the button never shows (existed before this task)
+- ✅ same check, login with a mail link: no token, no e-mail and no `?` in any `url` or `referrer`
+- ✅ `env.test.ts`: `env.umami` is undefined when one variable is missing, filled when both are set
+- ✅ `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` pass
+- ✅ dev without the variables: no Umami `<script>` in the page
 - 🔲 prod: a visit, an opened event and a click on an event link, a filter and a search show up in Umami
 - 🔲 prod: log in with a mail link, and look at the requests to Umami (DevTools → Network) on the verify page **and the
   next page**: no `token` in `url` or `referrer`
@@ -233,6 +250,8 @@ for (const { name, data } of changedFilters(fromProps(current), next)) track(nam
 # Known limits
 - ad blockers block many analytics scripts: the numbers are lower than reality. Serving the tracker through our own
   domain would help, left out to keep this task simple
+- a middle-click (open in a new tab) and a click before the tracker has loaded are not counted
+- a "yes" that fails and is tapped again counts as two answers; a search of more than 100 characters can be sent twice
 - when Umami is down, the site keeps working: the tracker ignores failed requests
 
 # Sources

@@ -30,6 +30,7 @@ export function LoginButton() {
         e.preventDefault();
         router.push(loginHref());
       }}
+      data-track="login-open"
       className={headerButton}
     >
       {t("login")}

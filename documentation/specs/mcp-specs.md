@@ -48,6 +48,7 @@ How it is built, how to connect a client, test and debug, and the endpoint's ref
 - deploy on Coolify, Inspector against prod · to do 🔲 · task 027
 - claude.ai answers with prod data · to do 🔲 · task 027
 - ChatGPT tried once (nice to have) · to do 🔲 · task 027
+- venue names and cities in the instructions, venue by name, `city` filter · planned 🔲 · task 030
 - event cards in the chat (MCP Apps) + format hints · built ✅, claude.ai check with prod data 🔲 · task 031
 - auth v1: open, no login · decided ✅ · task 024
 - MCP v2: OAuth 2.1 + user tools (like, dislike, interested) · later 🔲 · `MCP v2 - authenticated.md`

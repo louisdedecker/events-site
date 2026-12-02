@@ -120,9 +120,58 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
 - commit on the current branch; **don't push** unless I ask
 - never commit secrets: `.env.local` and other `.env*` files stay ignored (only `.env.example` is committed)
 
+# SKILLS
+
+The Matt Pocock skills are a plugin of this project (`.claude/settings.json`); their commands start with
+`/mattpocock-skills:` (left out below). 👤 = only I can start it, by typing it: Claude Code **suggests** the next one at
+the end of its answer. The others Claude Code can start itself.
+
+## Order: from idea to done
+1. `grill-with-docs` 👤: interview about the idea, **one question per message**, in plain text
+   - only when a question needs something to look at or try: `handoff` 👤 → `prototype` in a new session → `handoff` 👤 back
+2. does the work fit in this session?
+   - **yes**: step 3 right away
+   - **no**: `to-spec` 👤, then `to-tickets` 👤 (steps 1–2 in the same session), then `/clear`
+3. `implement` 👤, one ticket per session, blockers first (`/clear` between tickets); it uses:
+   - `tdd`: one test, then the code that makes it pass
+   - `vercel-react-best-practices` when it writes components, pages or data fetching
+   - `mattpocock-skills:code-review` (always with the prefix: `/code-review` alone is Claude Code's own). It must also
+     cover uncommitted work: `git diff <fixed point>`, not `<fixed point>...HEAD`
+4. `retro` 👤: before `/clear`, after a bigger task or one that went wrong
+
+`implement-spec` 👤 (parallel agents on a separate branch) only when I ask: I want to follow the work ticket by ticket.
+
+## Other starting points
+- something is broken: `diagnosing-bugs` → fix with a regression test → `retro` 👤
+- a raw bug report or request: `triage` 👤 → `implement` 👤 (not for tickets made by `to-tickets`)
+- too big and unclear for one session: `wayfinder` 👤 → `to-spec` 👤 → `to-tickets` 👤 → `implement` 👤
+- facts to look up first: `research` → `grill-with-docs` 👤
+- upkeep of the code: `improve-codebase-architecture` 👤 → `grill-with-docs` 👤
+- small edit, question or documentation change: no flow needed
+- not sure which one: `ask-matt` 👤
+
+## Superpowers
+Where both cover the same step, use the Matt Pocock skill: not `superpowers:brainstorming`, `writing-plans`,
+`executing-plans`, `subagent-driven-development`, `test-driven-development`, `systematic-debugging` or
+`requesting-code-review`. The other Superpowers skills still apply (e.g. `verification-before-completion`).
+
+The rules in this file (tasks, log, commits, documentation) win over any skill.
+
+## Agent skills
+
+### Issue tracker
+Specs and tickets are the task documents in `documentation/tasks/`. See `documentation/agents/issue-tracker.md`.
+
+### Triage labels
+The five default labels, on a `Triage:` line in the task document. See `documentation/agents/triage-labels.md`.
+
+### Domain docs
+Single-context: `GLOSSARY.md` at the root, ADRs in `documentation/adr/`. See `documentation/agents/domain.md`.
+
 # Documentation
 - `documentation/specs/`: product specs per part (API, website, mobile app), see "## Parts and specs"
 - `documentation/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# TASKS"
+- `documentation/agents/`: how the Matt Pocock skills use this repo (issue tracker, labels, domain docs), see "# SKILLS"
 - `documentation/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
   - `local-database.md`: the dev database in Docker (ports, commands, DBeaver, reset, troubleshooting)

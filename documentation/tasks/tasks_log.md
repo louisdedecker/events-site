@@ -238,3 +238,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Created `documentation/project-documentation.md`: the tech stack, how each part is used, dev vs prod, commands, folders.
 - 2026-12-02 12:54 · Project documentation: how Drizzle is used
   Expanded "PostgreSQL and Drizzle" in `documentation/project-documentation.md`: schema, connection, queries, migrations, login.
+- 2026-12-02 13:38 · Set up Matt Pocock's skills + order of use in CLAUDE.md
+  Plugin installed for this project, config in `documentation/agents/`, "# SKILLS" in CLAUDE.md (order, Superpowers overlap).

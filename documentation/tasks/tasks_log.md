@@ -234,3 +234,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Big warning at the top of `mcp-documentation.md`, rule in CLAUDE.md (reminder at the end of each MCP task).
 - 2026-12-02 10:46 · Site title: "Concerts in Belgium" instead of bel-events
   Top bar and browser tab; on phones the header buttons keep their size next to the longer title.
+- 2026-12-02 11:12 · Project documentation: main tech stack
+  Created `documentation/project-documentation.md`: the tech stack, how each part is used, dev vs prod, commands, folders.

@@ -236,3 +236,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Top bar and browser tab; on phones the header buttons keep their size next to the longer title.
 - 2026-12-02 11:12 · Project documentation: main tech stack
   Created `documentation/project-documentation.md`: the tech stack, how each part is used, dev vs prod, commands, folders.
+- 2026-12-02 12:54 · Project documentation: how Drizzle is used
+  Expanded "PostgreSQL and Drizzle" in `documentation/project-documentation.md`: schema, connection, queries, migrations, login.

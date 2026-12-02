@@ -66,11 +66,100 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 - links use `Link` / `useRouter` from `src/i18n/navigation.ts`, which add the language
 
 ### PostgreSQL and Drizzle
-- `src/db/schema.ts` describes the tables, `src/db/index.ts` holds the connection pool (`getDb()`)
-- change the structure: edit `schema.ts` → `npm run db:generate` (writes SQL in `drizzle/`) → `npm run db:migrate`
-- in production the migrations run before the server starts (`scripts/migrate.mjs`)
-- the import writes everything in one transaction, with a lock so two imports can't run together
-- details: [`database/`](database/README.md)
+Drizzle sits between the TypeScript code and PostgreSQL: it describes the tables in TypeScript, and it lets us write
+SQL as typed function calls. It's a thin layer: we still think in SQL (select, join, where).
+
+| Package | Role | Where it runs |
+|---|---|---|
+| `drizzle-orm` | queries, applying migrations | in the app (dev, test, prod) |
+| `drizzle-kit` | command line: generate and apply migrations, Drizzle Studio | on the Mac only (not in the Docker image) |
+| `pg` | the driver that talks to PostgreSQL | in the app |
+
+```
+src/db/schema.ts ──(db:generate)──▶ drizzle/000X.sql ──(migrate)──▶ PostgreSQL
+       │                                                               ▲
+       └── imported by the query files ──▶ getDb().select()… ──▶ pg ───┘
+```
+
+#### Schema: `src/db/schema.ts`
+One `pgTable` per table:
+
+```ts
+export const venues = pgTable("venues", {
+  code: text("code").primaryKey(),
+  sourceUrl: text("source_url").notNull(), // sourceUrl in TypeScript, source_url in SQL
+  categories: eventCategory("categories").array().notNull(),
+});
+```
+
+- **migrations**: drizzle-kit compares this file with the last snapshot (`drizzle/meta/`)
+- **queries**: `events.id` refers to a column, so a typo is a TypeScript error
+- **types and values**: `typeof events.$inferSelect` is the type of a row (`src/lib/events/to-api-event.ts`),
+  `eventCategory.enumValues` the list of categories (`src/lib/events/categories.ts`)
+
+Tables: events (`venues`, `scrapeFiles`, `events`, `eventTranslations`, `sessions`), login (`users`, `authSessions`,
+`authAccounts`, `authVerifications`), marks (`userEventMarks`, `userArtistReactions`).
+
+#### Connection: `src/db/index.ts`
+- `getDb()` wraps a `pg` pool of up to 10 connections
+- created on the first call: `next build` loads the route files without a `DATABASE_URL`
+- in dev the pool is kept on `globalThis`, so a hot reload doesn't open a new one
+
+#### Queries
+A query runs when it's awaited. The samples are simplified.
+
+**Select and join** (`src/lib/events/query.ts`); `and()` ignores `undefined`, which makes a filter optional:
+
+```ts
+await getDb()
+  .selectDistinctOn([events.id], { event: events, text: { title: eventTranslations.title } })
+  .from(events)
+  .innerJoin(eventTranslations, eq(eventTranslations.eventId, events.id))
+  .where(and(gte(events.lastSeenAt, latestImport), venue ? eq(events.venueCode, venue) : undefined));
+```
+
+**Upsert** (`src/lib/marks/marks.ts`): inserts the row, or updates it when its key already exists:
+
+```ts
+await getDb()
+  .insert(userEventMarks)
+  .values({ userId, eventId, seen: true })
+  .onConflictDoUpdate({
+    target: [userEventMarks.userId, userEventMarks.eventId],
+    set: { seen: true, updatedAt: new Date() },
+  });
+```
+
+**Transaction** (`src/lib/import/import-events.ts`): `getDb().transaction(async (tx) => …)`. The queries inside use
+`tx`, not `getDb()`. If anything throws, everything is rolled back: a failed import changes nothing. A lock stops two
+imports from running together.
+
+**Raw SQL**: `` sql`…` `` for what the query builder doesn't have (`array_position`, `mode()`, `excluded.title`, the
+import's lock). A plain value in `${…}` is sent as a parameter (`$1`), so it can't cause an SQL injection; a table or
+column becomes its SQL name.
+
+Drizzle's "relational" style (`db.query.events.findMany(…)`) is not used.
+
+#### Migrations
+1. edit `schema.ts`
+2. `npm run db:generate -- --name short_description` writes `drizzle/000X_short_description.sql`
+3. **read the SQL**: a rename is ambiguous (rename, or drop and create?), so `0004` was written by hand to keep the
+   users' marks
+4. apply it:
+
+| Database | How |
+|---|---|
+| Dev | by hand: `npm run db:migrate` |
+| Test | automatic in `npm test` (`test/global-setup.ts`) |
+| Production | automatic: the container runs `scripts/migrate.mjs` before the server starts |
+
+Drizzle records what it applied in the table `drizzle.__drizzle_migrations`.
+
+#### Login
+Better Auth runs its own queries through `drizzleAdapter` (`src/lib/login/auth.ts`), which maps its names to our tables
+(`session` → `authSessions`, …).
+
+More: [`database/`](database/README.md).
 
 ### Better Auth and Nodemailer
 - `src/lib/login/auth.ts`: magic link valid 15 minutes, session of 30 days; the first login creates the user

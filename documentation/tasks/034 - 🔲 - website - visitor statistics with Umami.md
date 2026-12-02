@@ -1,0 +1,242 @@
+# 034 · Visitor statistics with Umami
+
+Category: enhancement
+Triage: ready-for-agent
+
+# Status
+- plan · done ✅
+- where Umami runs, its address, filters, searches, clicks, privacy notice (decisions 5 to 10) · done ✅
+- rule in `CLAUDE.md` ("# ANALYTICS") · done ✅
+- A · Umami running, admin password changed 🔲
+- B · tracker on every page of the website 🔲
+- C · the login token never reaches Umami (checked) 🔲
+- D · every clickable item counted 🔲
+- E · filters and searches counted 🔲
+- F · prod check 🔲
+- docs updated (`.env.example`, `project-documentation.md`, `website-specs.md`) 🔲
+
+# Why
+We don't know how many people visit the site, which events they open, or whether they click through to the venues.
+**Umami** is open-source web analytics: page views, visitors, referrers, countries, devices and custom events (clicks).
+
+# High-level overview
+
+```
+browser ── GET script.js ─────────────▶ Umami ──▶ its own PostgreSQL
+   │        (the "tracker")                ▲
+   └── POST page view / click ─────────────┘
+bel-events (Next.js): only puts the <script> tag in the page
+```
+
+1. **Run Umami** and create a "website" in it, which gives a **website id** (public: it is in the page's HTML).
+2. **Add the tracker** to the root layout, only when the two `UMAMI_*` variables are set (so nothing in dev).
+3. **Keep the login token out** of the statistics.
+4. **Count every click** (an HTML attribute read by one listener), filter change and search.
+5. Check in production.
+
+What isn't measured: the REST API and the MCP server (the tracker runs in a browser; they have no page).
+
+# Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | Umami | your choice |
+| 2 | `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID`, read when a page is requested (not `NEXT_PUBLIC_…`) | `NEXT_PUBLIC_` values are frozen into the code at `npm run build`, so Coolify would need them as build arguments. Same pattern as the other variables (`src/lib/env.ts`) |
+| 3 | `data-exclude-search="true"`: the part of the URL after `?` is never sent | `/login/verify?token=…` holds a login token, see part C. The filters and the search are in that part too, so they are sent as events instead (decision 7) |
+| 4 | No e-mail, user id or `umami.identify()` | we add nothing that says who the visitor is (the search text can still contain anything a visitor types) |
+| 5 | Self-hosted, as a Coolify service on the VPS | the visitor data stays with us, no subscription, and Coolify already runs everything else. In exchange: two more containers, one more database to back up and update |
+| 6 | Address: `https://umami-analytics.supertoaster.be` | your choice |
+| 7 | The filters **and the search text** are measured, as custom events (part E) | shows which venues and categories people look for, and what they want and can't find. `utm_…` campaign parameters stay lost (decision 3) |
+| 8 | **Every item that can be clicked** records an event (part D), and every new feature does too (`CLAUDE.md`, "# ANALYTICS") | complete usage statistics, kept complete as the site grows |
+| 9 | Our own click listener (`data-track`), not Umami's `data-umami-event` | on a same-tab link Umami's attribute causes a full page load, which breaks `<Link>` navigation, and the version we run only handles `<a>` and `<button>` ancestors |
+| 10 | No privacy notice or consent banner for now | your choice. The tracker sets no cookies, but Umami receives the visitor's IP address and browser, and stores the search text, opened events and taps per visit. Whether Belgian rules require a notice or consent is not checked |
+
+# Implementation
+
+## A · Run Umami (Coolify)
+Coolify has a ready-made Umami service. Its current template (checked 2026-12-02) starts two containers: Umami 3.5.0
+and **its own** PostgreSQL 16, with generated passwords. `bel-events-db` is not touched. The template in our Coolify
+(4.7.9) may hold another version.
+
+**Checked 2026-12-02:** `https://umami-analytics.supertoaster.be` answers (`/script.js` and `/api/heartbeat`: 200). The
+installed version is older than 3.5.0. Admin password change: not confirmed yet.
+
+1. ✅ DNS: the address leads to Umami
+2. ✅ Umami runs on its domain, over HTTPS
+3. 🔲 Log in with `admin` / `umami` and **change the password at once**: the address is public
+4. ✅ Umami → website id `9a484982-f6ea-474a-809e-f45b61064416` (public, not a secret)
+5. 🔲 Coolify → `bel-events-app` → Environment Variables: the two variables below, then redeploy
+
+```
+UMAMI_SCRIPT_URL=https://umami-analytics.supertoaster.be/script.js
+UMAMI_WEBSITE_ID=9a484982-f6ea-474a-809e-f45b61064416
+```
+
+Backups: Umami's database is a new one to back up, see `postgresql backups on coolify.md`.
+
+## B · The tracker
+
+`src/lib/env.ts` (optional, so no `required()`):
+
+```ts
+/** Visitor statistics (task 034). Undefined = no tracker (dev). */
+get umami(): { scriptUrl: string; websiteId: string } | undefined {
+  const scriptUrl = process.env.UMAMI_SCRIPT_URL;
+  const websiteId = process.env.UMAMI_WEBSITE_ID;
+  return scriptUrl && websiteId ? { scriptUrl, websiteId } : undefined;
+},
+```
+
+`src/components/analytics.tsx`, a Server Component:
+
+```tsx
+export async function Analytics() {
+  await connection(); // read the variables per request, not at build time (like LastRefresh in the footer)
+  const umami = env.umami;
+  if (!umami) return null;
+  return (
+    <Script
+      src={umami.scriptUrl}
+      data-website-id={umami.websiteId}
+      data-exclude-search="true"
+      strategy="afterInteractive"
+    />
+  );
+}
+```
+
+In `src/app/[locale]/layout.tsx`, at the end of `<body>`: `<Suspense fallback={null}><Analytics /></Suspense>`.
+The `<Suspense>` is needed because of Cache Components: the layout is a static shell, this part streams in.
+
+**How page views work in a single-page app:** a `<Link>` or `router.push()` doesn't load a new page. Umami's tracker
+wraps `history.pushState` / `replaceState`, so it sees those navigations by itself; we write no code for it.
+- opening the event overlay changes the URL to `/fr/events/<id>`: it counts as a page view of that event
+- closing it uses `router.back()`, which the tracker doesn't listen to: no extra page view, but opening the **same**
+  event again right after isn't counted either
+
+## C · Keep the login token out
+The mail link is `/fr/login/verify?token=…`. Without protection the tracker sends the token **twice**:
+1. as the `url` of that page view
+2. as the `referrer` of the **next** page (the tracker remembers the previous URL)
+
+Skipping the verify page alone would leave leak 2 open. `data-exclude-search` cuts everything after `?` from both
+(read on 2026-12-02 in the tracker our Umami serves, and in the 3.5.0 source: `normalize()`). Tokens are single use and
+valid 15 minutes, but they don't belong in another database.
+
+## D · Count every click
+
+One helper, `src/lib/analytics.ts`, is the only code that talks to Umami:
+
+```ts
+/** Records an event. Does nothing without the tracker (dev, ad blocker): the site must work the same. */
+export function track(name: string, data?: Record<string, string | number | boolean>) {
+  window.umami?.track(name, data);
+}
+```
+
+`window.umami` is unknown to TypeScript: declare it in `src/types/umami.d.ts`.
+
+One listener, `src/components/click-analytics.tsx` (Client Component, rendered once in the layout), so a Server
+Component like `EventCard` only needs an attribute:
+
+```tsx
+useEffect(() => {
+  function onClick(e: MouseEvent) {
+    const el = (e.target as Element).closest<HTMLElement>("[data-track]");
+    if (!el) return;
+    const { track: name, ...rest } = el.dataset; // data-track-venue="ab" → dataset.trackVenue
+    const data = Object.entries(rest).flatMap(([k, v]) =>
+      k.startsWith("track") && v ? [[k[5].toLowerCase() + k.slice(6), v]] : [],
+    );
+    track(name!, Object.fromEntries(data));
+  }
+  document.addEventListener("click", onClick, true); // true = before React's own click handlers
+  return () => document.removeEventListener("click", onClick, true);
+}, []);
+```
+
+```tsx
+<a href={event.url} target="_blank" data-track="event-link" data-track-event={event.id} data-track-venue={…}>
+```
+
+It only listens, it never blocks the click, so `<Link>` navigation keeps working.
+
+**How** below: *attribute* = `data-track` on the element; *call* = `track()` in the existing handler.
+
+| event | where | data | how |
+|---|---|---|---|
+| `event-open` | `event-card-opener.tsx`: tap on the card | event | call (a tap in the buttons column must not count) |
+| `event-open` | `event-card-opener.tsx`: title | event | attribute |
+| `play` | `event-card.tsx` | event, venue | attribute |
+| `event-link` | `event-card.tsx`, `event-details.tsx` (image, "View on …") | event, venue, place | attribute |
+| `ticket-link` | `event-details.tsx` | event, venue | attribute |
+| `details-close` | `event-modal.tsx`: ×, tap on the backdrop | – | attribute, call |
+| `details-back` | `events/[id]/page.tsx` | – | attribute |
+| `interested`, `seen` | `mark-buttons.tsx` | event, on, loggedIn | call |
+| `like-artist`, `dislike-artist` | `mark-buttons.tsx` | artist, on, loggedIn | call |
+| `previous`, `next` | `pagination.tsx`, `next-button.tsx` | – | attribute |
+| `mark-page-seen` | `next-button.tsx`: pop-up | answer: yes / no / cancel | call |
+| `language` | `language-switcher.tsx` | from, to | call |
+| `home` | `site-header.tsx` | – | attribute |
+| `login-open`, `profile-open` | `login-button.tsx`, `account-button.tsx` | – | attribute |
+| `login-send`, `login-other-email` | `login-form.tsx` | – (never the e-mail) | call, attribute |
+| `login-confirm`, `login-new-link` | `verify-form.tsx` | – (never the token) | attribute |
+| `logout` | `logout-button.tsx` | – | attribute |
+| `connect-ai`, `footer-linkedin`, `footer-supertoaster` | `site-footer.tsx` | – | attribute |
+| `copy` | `copy-button.tsx` | – | attribute |
+| `error-retry` | `events/error.tsx` | – | attribute |
+| `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
+
+Task 029 replaces the ▶ button: keep the `play` event there.
+
+## E · Count filters and searches
+Every filter change goes through `apply()` in `event-filters.tsx`: the one place to send it. A small pure function says
+what changed (easy to test):
+
+```ts
+// src/lib/events/changed-filters.ts
+export function changedFilters(before: FilterValues, after: FilterValues) {
+  return (Object.keys(after) as (keyof FilterValues)[])
+    .map((key) => ({ key, from: before[key].trim(), to: after[key].trim() }))
+    .filter(({ from, to }) => from !== to)
+    .filter(({ key, to }) => key !== "q" || to) // an emptied search is not a search
+    .map(({ key, to }) => ({ name: key === "q" ? "search" : "filter", data: { [key]: to || "all" } }));
+}
+
+// in apply(), before router.push()
+for (const { name, data } of changedFilters(fromProps(current), next)) track(name, data);
+```
+
+- compared with `current` (the filters in the URL), not `values`: `values.q` already holds the new text
+- a filter set back to "all" sends `all`; per page is sent too (decision 8)
+- **Reset** sends `filters-reset`, not one `filter` event per cleared filter: it needs a way to skip the loop
+- the search is sent when it is applied (1 second after the last key, or Enter): a pause in the middle of a word also
+  sends the partial word ("jaz", then "jazz")
+
+| event | data |
+|---|---|
+| `search` | `q` |
+| `filter` | `category`, `venue`, `when`, `show` or `perPage` (one per event) |
+
+## F · Tests and checks
+- 🔲 `changed-filters.test.ts`: one change, several changes, a filter back to "all", per page, an emptied search (nothing)
+- 🔲 test of the click listener: attribute → `track()` with its data, no attribute → nothing, no `window.umami` → no error
+- 🔲 every row of part D's table is checked once in the browser, and `<Link>` navigation stays client-side
+- 🔲 `env.test.ts`: `env.umami` is undefined when one variable is missing, filled when both are set
+- 🔲 `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` pass
+- 🔲 dev without the variables: no Umami `<script>` in the page
+- 🔲 prod: a visit, an opened event and a click on an event link, a filter and a search show up in Umami
+- 🔲 prod: log in with a mail link, and look at the requests to Umami (DevTools → Network) on the verify page **and the
+  next page**: no `token` in `url` or `referrer`
+- 🔲 prod: the visitor's country is right (Umami gets the real IP through Coolify's proxy, not the proxy's own)
+
+# Known limits
+- ad blockers block many analytics scripts: the numbers are lower than reality. Serving the tracker through our own
+  domain would help, left out to keep this task simple
+- when Umami is down, the site keeps working: the tracker ignores failed requests
+
+# Sources
+- [Umami tracker source, v3.5.0](https://github.com/umami-software/umami/blob/v3.5.0/src/tracker/index.ts)
+- [Umami tracker configuration](https://docs.umami.is/docs/tracker-configuration)
+- [Coolify's Umami template](https://github.com/coollabsio/coolify/blob/v4.x/templates/compose/umami.yaml)
+- Next.js: `01-app/02-guides/environment-variables.md` (runtime variables), `script.md`

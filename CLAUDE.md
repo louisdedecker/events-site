@@ -65,6 +65,18 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
   - update it with `npx skills update vercel-react-best-practices`
 
 
+# ANALYTICS
+Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supertoaster.be`); how it works: task 034
+(planned 🔲: until it is built, a new feature only lists its events in its task document).
+- **every (new) feature records analytics events**: each item that can be clicked (button, link, card, toggle, dropdown…)
+  and each action that matters (a filter, a search…)
+  - the task document of a feature lists its events (name, where, data); part of "done when"
+  - a changed or removed feature: update or remove its events in the same task
+- how: `data-track="event-name"` (+ `data-track-…` for data) on the element, or `track()` from `src/lib/analytics.ts`
+  in an existing handler; never Umami's own `data-umami-event` (it reloads the page on a `<Link>`)
+- names: kebab-case, what the user did (`event-link`, `ticket-link`)
+- **never send** an e-mail, a user id, or a token; URLs are sent without what follows `?`
+
 # TASKS
 
 ## task documents

@@ -240,3 +240,6 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Expanded "PostgreSQL and Drizzle" in `documentation/project-documentation.md`: schema, connection, queries, migrations, login.
 - 2026-12-02 13:38 · Set up Matt Pocock's skills + order of use in CLAUDE.md
   Plugin installed for this project, config in `documentation/agents/`, "# SKILLS" in CLAUDE.md (order, Superpowers overlap).
+- 2026-12-02 20:13 · Task 034: visitor statistics with Umami (plan) · [034 - 🔲 - website - visitor statistics with Umami.md](034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md)
+- 2026-12-02 20:19 · CLAUDE.md: every (new) feature records analytics events
+  Added "# ANALYTICS" (Umami, `data-track` / `track()`, what is never sent); visitor statistics in `website-specs.md`.

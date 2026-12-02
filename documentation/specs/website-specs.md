@@ -73,6 +73,12 @@ of the artists you like, the events you’re interested in and the new events co
 - tapping **"Next"** (logged-in only) opens a pop-up, every time: "mark all the events of this page as seen?" → yes: marked
   seen (except the "interested" ones), then the next events; no: next page, nothing marked
 
+## Visitor statistics
+- (task 034) visits and clicks are recorded in Umami (self-hosted): page views, **every item that can be clicked**,
+  the filters and the search text
+- never sent: e-mail, user id, login token; URLs are sent without what follows `?`
+- every new feature records its events
+
 ## brainstorm
 - suggestion feature: users suggest a venue
 - theme: site should have a dark mode theme
@@ -106,6 +112,7 @@ of the artists you like, the events you’re interested in and the new events co
 | seen, like / dislike artist, interested (heart), new filter, "mark page as seen" on Next | done ✅ | 028 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
+| visitor statistics (Umami) | planned, open questions 🔲 | 034 |
 | venue suggestion | not started 🔲 | – |
 | dark mode theme | brainstorm 🔲 | – |
 | production deploy at https://bel-events.supertoaster.be (Coolify, Dockerfile) | image ready ✅ · live in Coolify ✅ | 008 |

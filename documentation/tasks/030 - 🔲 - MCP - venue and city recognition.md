@@ -170,3 +170,12 @@ A city we have no venue in (e.g. "Ghent" today) → empty result plus a `hint`: 
 - ✅ tests
 - ✅ checked by hand with Claude Code (dev)
 - ✅ docs updated (`mcp-documentation.md`, `mcp-specs.md`)
+
+### To do (found in the review, 2026-12-02)
+- 🔲 `venue` also accepts the names shown in the results: "Vorst Nationaal" (93 of the 98 Forest National events),
+  off-site places ("KMSKA", "Orangerie"); today: an error that lists the valid venues
+- 🔲 `city: "Brussels, Belgium"` → finds Brussels (today: no events and a misleading hint)
+- 🔲 an empty venue list (before the first import) is not kept for 24 h
+- 🔲 an unreachable database doesn't make `initialize` / `tools/list` wait (e.g. a connection timeout)
+- 🔲 check whether Trix lists its shows twice (Dutch and English pages), noticed by Claude in the Antwerpen answer;
+  if so, fix it in the scraper

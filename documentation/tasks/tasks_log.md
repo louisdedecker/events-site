@@ -228,3 +228,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 13:51 · Execute task 033: cache the events data between imports · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
 - 2026-12-02 07:52 · Execute task 030: MCP venue and city recognition · [030 - 🔲 - MCP - venue and city recognition.md](030%20-%20🔲%20-%20MCP%20-%20venue%20and%20city%20recognition.md)
 - 2026-12-02 10:35 · Task 030: to-dos from the review · [030 - 🔲 - MCP - venue and city recognition.md](030%20-%20🔲%20-%20MCP%20-%20venue%20and%20city%20recognition.md)
+- 2026-12-02 10:40 · MCP docs: connect to localhost
+  Added to `mcp-documentation.md`: Claude Code on localhost, a cloudflared tunnel for claude.ai, `mcp-remote` for Claude Desktop.

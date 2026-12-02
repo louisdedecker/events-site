@@ -53,7 +53,8 @@ Change the page: edit `src/lib/mcp/ui/event-cards.page.ts` (or the CSS in `scrip
 `npm run mcp:ui`, commit the regenerated `event-cards.generated.ts`. The page is ~650 KB (the `App` class pulls in
 the MCP client and zod); the host reads it once, not per call.
 
-Test it without claude.ai: the resource with curl (below); claude.ai needs the prod URL (it can't reach `localhost`).
+Test it without claude.ai: the resource with curl (below). claude.ai needs a public URL: prod, or a tunnel to dev
+(see "Connect to localhost").
 
 ## Connect a client (developers)
 Prod URL: `https://bel-events.supertoaster.be/api/mcp` · dev URL: `http://localhost:3000/api/mcp` (`npm run dev`).
@@ -61,12 +62,45 @@ Prod URL: `https://bel-events.supertoaster.be/api/mcp` · dev URL: `http://local
 | Host | How |
 |---|---|
 | **Claude Code** | `claude mcp add --transport http bel-events https://bel-events.supertoaster.be/api/mcp` (dev: name it `bel-events-local`, with the dev URL); in Claude Code, `/mcp` shows its status and tools |
-| **claude.ai / Claude Desktop** | Settings → Connectors → Add custom connector → the prod URL (claude.ai can't reach `localhost`) |
+| **claude.ai / Claude Desktop** | Settings → Connectors → Add custom connector → the prod URL (claude.ai can't reach `localhost`, see "Connect to localhost") |
 | **ChatGPT** (paid plans) | Settings → Apps & Connectors → developer mode → create a connector → the prod URL, "No authentication" |
 | **stdio-only clients** | `npx -y mcp-remote https://bel-events.supertoaster.be/api/mcp` |
 | **one-off, without changing your Claude config** | `claude -p "concerts this week?" --strict-mcp-config --mcp-config '{"mcpServers":{"bel-events-local":{"type":"http","url":"http://localhost:3000/api/mcp"}}}' --allowedTools "mcp__bel-events-local__search_events,mcp__bel-events-local__get_event,mcp__bel-events-local__list_venues"` |
 
 Users get the same steps, without the jargon, on the website's **"Connect your AI"** page (`/en/connect-ai`).
+
+### Connect to localhost
+Needs `npm run db:up` and `npm run dev`. Claude Code connects from the Mac, so it reaches `localhost` directly:
+```bash
+claude mcp add --transport http bel-events-local http://localhost:3000/api/mcp
+```
+claude.ai connects from Anthropic's servers: *"Claude connects from Anthropic's servers, so it can't reach a local
+address like this one. Enter a public https:// URL."* Two ways around it (neither tried with this project yet 🔲):
+
+**A temporary public URL (tunnel), for claude.ai.** In a second terminal, next to `npm run dev`:
+```bash
+brew install cloudflared
+cloudflared tunnel --url http://localhost:3000   # prints https://some-random-words.trycloudflare.com
+```
+Add a custom connector in claude.ai with that address **+ `/api/mcp`**:
+`https://some-random-words.trycloudflare.com/api/mcp`.
+- the address changes at each restart of the tunnel: update the connector
+- while it runs, the **whole dev site is public** (login page and `/api/events/fetch` included): stop it with Ctrl+C
+  when done
+
+**Claude Desktop, without a public URL.** `mcp-remote` runs on the Mac, so it reaches `localhost`. Settings →
+Developer → Edit Config, add this to the existing config, then restart Claude Desktop:
+```json
+{
+  "mcpServers": {
+    "bel-events-local": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://localhost:3000/api/mcp"]
+    }
+  }
+}
+```
+Not known yet: whether the event cards show through `mcp-remote` 🔲.
 
 ## Test and debug
 Bottom up (task 024, Part 4):

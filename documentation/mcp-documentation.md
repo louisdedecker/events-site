@@ -7,6 +7,14 @@ way is in task 024 (tasks 025–027 for the build).
 - prod: `https://bel-events.supertoaster.be/api/mcp` · dev: `http://localhost:3000/api/mcp` (`npm run dev`)
 - for users (not developers): the website's **"Connect your AI"** page, `/en/connect-ai`
 
+> # ⚠️ MCP UPDATED? REFRESH THE TOOL LIST IN CLAUDE
+> Claude keeps the tool list it got earlier: after a deploy it can still use the **old** tools (no new argument, no
+> event cards), while the server is fine. After **every** change to the MCP (tool, argument, description,
+> `_meta`, cards page, instructions):
+> 1. deploy, and check that the new version is live (`serverInfo.version` of `initialize`, see "curl")
+> 2. in Claude, hit **refresh tool list** on the bel-events connector
+> 3. test in a **new conversation**
+
 ---
 
 ## Code
@@ -206,6 +214,12 @@ Every tool call is logged: `[mcp] search_events {"q":"jazz",…} ok 12ms`.
 The answer comes as a Server-Sent Event: `event: message` + `data: {json}`.
 
 ```bash
+# the version that is live (serverInfo.version)
+curl -s https://bel-events.supertoaster.be/api/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}' \
+  | sed -n 's/^data: //p' | jq '.result.serverInfo'
+
 # list the tools
 curl -s http://localhost:3000/api/mcp \
   -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \

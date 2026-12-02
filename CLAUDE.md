@@ -141,6 +141,9 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
   - when an endpoint is removed, remove it from this file too
 - `documentation/mcp-documentation.md`: the MCP server **as it is now** (code, connect a client, test and debug, the
   `/api/mcp` methods and tools); when a tool changes, update it in the same task (`api-endpoints.md` only points to it)
+  - ⚠️ **whenever a task changes the MCP** (tool, argument, description, `_meta`, cards page, instructions), Claude Code
+    ends its answer with a **big reminder**: after the deploy, hit **refresh tool list** on the bel-events connector in
+    Claude and test in a new conversation (Claude keeps the old tool list)
 
 
 

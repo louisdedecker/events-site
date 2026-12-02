@@ -230,3 +230,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-02 10:35 · Task 030: to-dos from the review · [030 - 🔲 - MCP - venue and city recognition.md](030%20-%20🔲%20-%20MCP%20-%20venue%20and%20city%20recognition.md)
 - 2026-12-02 10:40 · MCP docs: connect to localhost
   Added to `mcp-documentation.md`: Claude Code on localhost, a cloudflared tunnel for claude.ai, `mcp-remote` for Claude Desktop.
+- 2026-12-02 10:45 · MCP: reminder to refresh the tool list in Claude after each update
+  Big warning at the top of `mcp-documentation.md`, rule in CLAUDE.md (reminder at the end of each MCP task).

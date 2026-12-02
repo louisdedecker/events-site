@@ -216,7 +216,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 13:14 · Task 019 done: browser check OK · [019 - ✅ - website - layout, footer and multilingual EN FR NL.md](019%20-%20✅%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)
 - 2026-12-01 13:15 · Task 013: step D done, Coolify variables checked · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-12-01 13:17 · Task 013 done: login mail tested in prod · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
-- 2026-12-01 13:19 · Task 030: plan MCP venue and city recognition · [030 - 🔲 - MCP - venue and city recognition.md](030%20-%20🔲%20-%20MCP%20-%20venue%20and%20city%20recognition.md)
+- 2026-12-01 13:19 · Task 030: plan MCP venue and city recognition · [030 - ✅ - MCP - venue and city recognition.md](030%20-%20✅%20-%20MCP%20-%20venue%20and%20city%20recognition.md)
 - 2026-12-01 13:20 · Task 031: plan MCP event cards, decisions (MCP Apps, both tools, venue link, neutral look) · [031 - 🔲 - MCP - return format and event cards.md](031%20-%20🔲%20-%20MCP%20-%20return%20format%20and%20event%20cards.md)
 - 2026-12-01 13:32 · Add Next.js docs rule and react-best-practices skill
   CLAUDE.md: use the bundled docs in node_modules/next/dist/docs sparingly; installed vercel-react-best-practices in .claude/skills.
@@ -226,3 +226,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-01 13:58 · Task 033: decisions (cacheLife hours, the import clears the cache) · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
 - 2026-12-01 13:48 · Execute task 031: MCP event cards (MCP Apps) and format hints · [031 - 🔲 - MCP - return format and event cards.md](031%20-%20🔲%20-%20MCP%20-%20return%20format%20and%20event%20cards.md)
 - 2026-12-01 13:51 · Execute task 033: cache the events data between imports · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
+- 2026-12-02 07:52 · Execute task 030: MCP venue and city recognition · [030 - ✅ - MCP - venue and city recognition.md](030%20-%20✅%20-%20MCP%20-%20venue%20and%20city%20recognition.md)

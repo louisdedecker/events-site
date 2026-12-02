@@ -6,11 +6,14 @@ import { RESOURCE_MIME_TYPE, registerAppResource, registerAppTool } from "@model
 import { createMcpHandler } from "mcp-handler";
 import { ToolInputError } from "@/lib/mcp/common";
 import { getEventDetails, getEventInput } from "@/lib/mcp/get-event";
+import { createHandlerCache } from "@/lib/mcp/handler-cache";
 import { imageOrigins } from "@/lib/mcp/image-origins";
+import { buildInstructions } from "@/lib/mcp/instructions";
 import { listVenues } from "@/lib/mcp/list-venues";
 import { searchEvents, searchEventsInput } from "@/lib/mcp/search-events";
 import { EVENT_CARDS_HTML } from "@/lib/mcp/ui/event-cards.generated";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { getVenues } from "@/lib/venues/get-venues";
 import { APP_VERSION } from "@/lib/version";
 
 type ToolResult = {
@@ -56,89 +59,91 @@ async function run(
   }
 }
 
-const handler = createMcpHandler(
-  (server) => {
-    // registerAppTool = server.registerTool + `_meta.ui` filled in for MCP Apps (task 031)
-    registerAppTool(
-      server,
-      "search_events",
-      {
-        title: "Search events",
-        description:
-          "Search UPCOMING events (concerts, movies, theatre, comedy, dance, exhibitions, festivals, workshops…) at " +
-          "venues in Belgium (Brussels, …): today and later only, never past events. All arguments are optional " +
-          "and combine (AND). Convert relative dates ('this weekend', 'next Friday') to from / to yourself. When the " +
-          "user names a venue, call list_venues first to get its code. Returns `total` (all matches) and at most " +
-          "`limit` short events, sorted by date; if total > the events returned, narrow the search or raise limit. " +
-          "Use get_event for the full details (description, all dates, prices, tickets) of one event.",
-        inputSchema: searchEventsInput,
-        annotations: { readOnlyHint: true, openWorldHint: false },
-        _meta: { ui: { resourceUri: CARDS_URI } },
-      },
-      async (args) => run("search_events", args, () => searchEvents(args), { cards: true }),
-    );
+type Venues = Awaited<ReturnType<typeof getVenues>>;
 
-    registerAppTool(
-      server,
-      "get_event",
-      {
-        title: "Get event details",
-        description:
-          "Full details of ONE upcoming event, by its id from search_events: description (shortened), tags, " +
-          "address, every date still to come with its status (available, sold_out, cancelled…), prices, ticket " +
-          "link and performers when known, and the event's web page. Past events are not found.",
-        inputSchema: getEventInput,
-        annotations: { readOnlyHint: true, openWorldHint: false },
-        _meta: { ui: { resourceUri: CARDS_URI } },
-      },
-      async (args) => run("get_event", args, () => getEventDetails(args), { cards: true }),
-    );
+/** The MCP server, with these venues in its instructions and their cities in search_events' description. */
+function makeHandler(venues: Venues) {
+  const cities = [...new Set(venues.map((v) => v.city))].join(", ") || "Brussels, …";
+  return createMcpHandler(
+    (server) => {
+      // registerAppTool = server.registerTool + `_meta.ui` filled in for MCP Apps (task 031)
+      registerAppTool(
+        server,
+        "search_events",
+        {
+          title: "Search events",
+          description:
+            "Search UPCOMING events (concerts, movies, theatre, comedy, dance, exhibitions, festivals, workshops…) at " +
+            `venues in Belgium (${cities}): today and later only, never past events. All arguments are optional ` +
+            "and combine (AND). Convert relative dates ('this weekend', 'next Friday') to from / to yourself. When the " +
+            "user names a venue or a city, pass it as `venue` or `city`. Returns `total` (all matches) and at most " +
+            "`limit` short events, sorted by date; if total > the events returned, narrow the search or raise limit. " +
+            "Use get_event for the full details (description, all dates, prices, tickets) of one event.",
+          inputSchema: searchEventsInput,
+          annotations: { readOnlyHint: true, openWorldHint: false },
+          _meta: { ui: { resourceUri: CARDS_URI } },
+        },
+        async (args) => run("search_events", args, () => searchEvents(args), { cards: true }),
+      );
 
-    server.registerTool(
-      "list_venues",
-      {
-        title: "List venues and categories",
-        description:
-          "The venues that have upcoming events, as { code, name } (e.g. { code: 'ab', name: 'Ancienne Belgique' }), " +
-          "and the valid categories. Call it before search_events when the user names a venue: search_events " +
-          "takes the venue's code, not its name.",
-        annotations: { readOnlyHint: true, openWorldHint: false },
-      },
-      async () => run("list_venues", {}, () => listVenues()),
-    );
+      registerAppTool(
+        server,
+        "get_event",
+        {
+          title: "Get event details",
+          description:
+            "Full details of ONE upcoming event, by its id from search_events: description (shortened), tags, " +
+            "address, every date still to come with its status (available, sold_out, cancelled…), prices, ticket " +
+            "link and performers when known, and the event's web page. Past events are not found.",
+          inputSchema: getEventInput,
+          annotations: { readOnlyHint: true, openWorldHint: false },
+          _meta: { ui: { resourceUri: CARDS_URI } },
+        },
+        async (args) => run("get_event", args, () => getEventDetails(args), { cards: true }),
+      );
 
-    // The page itself (task 031). The CSP lists the image origins, read from the database: without them the
-    // sandboxed iframe shows no venue image. Read by the host once per page load, not per tool call.
-    registerAppResource(
-      server,
-      "event-cards",
-      CARDS_URI,
-      { description: "Event cards for search_events and get_event results." },
-      async () => ({
-        contents: [
-          {
-            uri: CARDS_URI,
-            mimeType: RESOURCE_MIME_TYPE, // "text/html;profile=mcp-app"
-            text: EVENT_CARDS_HTML,
-            _meta: { ui: { csp: { resourceDomains: await imageOrigins() }, prefersBorder: false } },
-          },
-        ],
-      }),
-    );
-  },
-  {
-    serverInfo: { name: "bel-events", version: APP_VERSION },
-    // shown to the model once, when the host connects: what this server is for
-    instructions:
-      "bel-events: upcoming cultural events (concerts, movies, theatre, exhibitions…) scraped from venues' " +
-      "websites in Belgium. Read-only. Typical flow: list_venues (if a venue is named) → search_events → get_event. " +
-      "Give the user the event's url so they can check it and buy tickets on the venue's site. " +
-      // format hints (task 031): MCP Apps hosts show the results as cards; the others get a consistent list
-      "If the host shows search_events / get_event results as event cards, don't repeat every event: comment on " +
-      "them (highlights, sold out, what fits the request). Otherwise list each event on one line as: " +
-      "**title** · date and time · venue (city) · url.",
-  },
-);
+      server.registerTool(
+        "list_venues",
+        {
+          title: "List venues and categories",
+          description:
+            "The venues that have upcoming events, as { code, name, city } (e.g. { code: 'ab', name: " +
+            "'Ancienne Belgique', city: 'Brussels' }), and the valid categories. For questions about the venues " +
+            "themselves; search_events takes a venue's name or code directly, no need to call this first.",
+          annotations: { readOnlyHint: true, openWorldHint: false },
+        },
+        async () => run("list_venues", {}, () => listVenues()),
+      );
+
+      // The page itself (task 031). The CSP lists the image origins, read from the database: without them the
+      // sandboxed iframe shows no venue image. Read by the host once per page load, not per tool call.
+      registerAppResource(
+        server,
+        "event-cards",
+        CARDS_URI,
+        { description: "Event cards for search_events and get_event results." },
+        async () => ({
+          contents: [
+            {
+              uri: CARDS_URI,
+              mimeType: RESOURCE_MIME_TYPE, // "text/html;profile=mcp-app"
+              text: EVENT_CARDS_HTML,
+              _meta: { ui: { csp: { resourceDomains: await imageOrigins() }, prefersBorder: false } },
+            },
+          ],
+        }),
+      );
+    },
+    {
+      serverInfo: { name: "bel-events", version: APP_VERSION },
+      // shown to the model once, when the host connects: what this server is for, and its venues
+      instructions: buildInstructions(venues),
+    },
+  );
+}
+
+/** Task 030: the venues in the instructions are checked at most every 24 h (decision 1). */
+const getHandler = createHandlerCache({ load: getVenues, make: makeHandler, maxAgeMs: 24 * 60 * 60_000 });
 
 /**
  * Open server = rate limited per IP (task 027). 60 requests / minute: a conversation makes a few calls per question,
@@ -156,7 +161,7 @@ async function limited(request: Request): Promise<Response> {
       { status: 429, headers: { "Retry-After": String(verdict.retryAfter) } },
     );
   }
-  return handler(request);
+  return (await getHandler())(request);
 }
 
 // GET: 405 from mcp-handler (stateless, no event stream to open); MCP messages are POSTs

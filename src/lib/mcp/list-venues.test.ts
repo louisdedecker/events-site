@@ -12,12 +12,12 @@ describe("listVenues (database)", () => {
   });
   afterAll(() => vi.restoreAllMocks());
 
-  it("returns the venues with current events (code + name, by name) and every category", async () => {
+  it("returns the venues with current events (code + name + city, by name) and every category", async () => {
     const r = await listVenues();
     expect(r.venues).toEqual([
-      { code: "ab", name: "Ancienne Belgique" },
-      { code: "botanique", name: "Botanique" },
-      { code: "trix", name: "Trix" },
+      { code: "ab", name: "Ancienne Belgique", city: "Brussels" },
+      { code: "botanique", name: "Botanique", city: "Brussels" },
+      { code: "trix", name: "Trix", city: "Antwerp" },
     ]);
     expect(r.categories).toEqual(eventCategory.enumValues);
   });

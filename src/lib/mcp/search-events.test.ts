@@ -42,9 +42,29 @@ describe("searchEvents (database)", () => {
     expect(ids(await search({ from: "2027-03-01", to: "2027-03-31" }))).toEqual(["trix:expo-posters", "ab:lorde"]);
   });
 
-  it("an unknown venue code is an error the model can act on", async () => {
-    await expect(search({ venue: "ancienne-belgique" })).rejects.toThrow(ToolInputError);
-    await expect(search({ venue: "ancienne-belgique" })).rejects.toThrow(/list_venues/);
+  it("takes the venue's full name as well as its code (task 030)", async () => {
+    expect(ids(await search({ venue: "Ancienne Belgique" }))).toEqual(["ab:jazz-night", "ab:lorde"]);
+  });
+
+  it("an unknown venue is an error the model can act on: it lists the venues", async () => {
+    await expect(search({ venue: "Vooruit" })).rejects.toThrow(ToolInputError);
+    await expect(search({ venue: "Vooruit" })).rejects.toThrow(
+      "No venue 'Vooruit'. Venues: Ancienne Belgique, Botanique, Trix.",
+    );
+  });
+
+  it("filters on city, in any language (task 030)", async () => {
+    expect(ids(await search({ city: "Antwerpen" }))).toEqual(["trix:expo-posters"]);
+    expect(ids(await search({ city: "bruxelles" }))).toEqual(["ab:jazz-night", "ab:lorde", "botanique:two-nights"]);
+    expect(ids(await search({ city: "Brussels", q: "jazz" }))).toEqual(["ab:jazz-night"]);
+  });
+
+  it("a city without venues: no events, and a hint with the cities we have", async () => {
+    expect(await search({ city: "Ghent" })).toEqual({
+      total: 0, events: [], hint: "No venues in Ghent yet. Cities: Brussels, Antwerp.",
+    });
+    // a known city where nothing matches: simply nothing, no hint
+    expect(await search({ city: "Antwerp", q: "jazz" })).toEqual({ total: 0, events: [] });
   });
 
   it("never returns past events, also with a `from` before today", async () => {

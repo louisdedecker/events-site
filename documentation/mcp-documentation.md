@@ -14,11 +14,23 @@ way is in task 024 (tasks 025–027 for the build).
 |---|---|
 | `src/app/api/mcp/route.ts` | the endpoint: registers the tools and the event cards page with `mcp-handler`, rate limit, one log line per call |
 | `src/lib/mcp/search-events.ts` · `get-event.ts` · `list-venues.ts` | the tools' logic and zod input schemas, unit tested without HTTP |
-| `src/lib/mcp/common.ts` | `language` argument, "never past events" helper, `ToolInputError` (an error the model can fix → `isError: true`) |
+| `src/lib/mcp/instructions.ts` · `handler-cache.ts` | the server `instructions` with the venues from the database, and the handler that carries them, see "Instructions" |
+| `src/lib/mcp/cities.ts` | city names in other languages ("Anvers" → Antwerp) for the `city` argument |
+| `src/lib/mcp/common.ts` | `language` argument, `resolveVenue()` (venue name → code), "never past events" helper, `ToolInputError` (an error the model can fix → `isError: true`) |
 | `src/lib/mcp/image-origins.ts` | the image origins of every event, for the cards page's CSP |
 | `src/lib/mcp/ui/event-cards.page.ts` | the event cards page (browser code, runs in the host's iframe), see "Event cards" |
 | `scripts/build-mcp-ui.mjs` → `src/lib/mcp/ui/event-cards.generated.ts` | `npm run mcp:ui`: bundles the page into one HTML string (generated, committed, rebuilt by `prebuild`) |
 | `src/app/api/mcp/route.test.ts` | the protocol: JSON-RPC messages POSTed to the handler |
+
+## Instructions (task 030)
+The host shows the model the server's `instructions` once, when it connects. They name **the venues with current
+events, by city** (`Venues: Antwerp: AFAS Dome, …; Brussels: …`), so the model knows that "anything at Reflektor?" is
+for this server; the description of `search_events` names the cities.
+- built from the database (`getVenues()` → `buildInstructions()`): a new venue needs no code change
+- `createHandlerCache()` keeps the handler in memory and checks the venues when a request arrives, at most every
+  **24 h** (no cron); the handler is rebuilt when they changed. A restart empties the cache
+- database down: the old handler, or one without the venue list; the next request tries again
+- a client sees new instructions when it reconnects
 
 ## Event cards (MCP Apps, task 031)
 Hosts that support **MCP Apps** (claude.ai, Claude Desktop, ChatGPT, VS Code…) show `search_events` and
@@ -111,7 +123,8 @@ Bottom up (task 024, Part 4):
 |---|---|---|---|---|
 | `q` | string (≤ 200) | no | – | free-text words, all must be in title / subtitle / description / tags (case and accents ignored) |
 | `category` | string | no | – | `concert`, `movie`, `theatre`, `comedy`, `dance`, `exhibition`, `festival`, `workshop`, `other` |
-| `venue` | string (≤ 50) | no | – | a venue code from `list_venues` (`ab`; case ignored). Unknown code → `isError` |
+| `venue` | string (≤ 50) | no | – | a venue's name or code (`Ancienne Belgique`, `ab`, `the AB`; whole words, case and accents ignored). Unknown, or several venues match → `isError` |
+| `city` | string (≤ 50) | no | – | a city, also by its French / Dutch / German name (`Antwerp`, `Antwerpen`, `Anvers`) |
 | `from` / `to` | string | no | – | `YYYY-MM-DD`, both days included; days before today are ignored |
 | `language` | string | no | `en` | `en`, `fr`, `nl`: the texts' language, with fallback per event (en → fr → nl) |
 | `limit` | integer | no | `10` | 1–50 |
@@ -119,7 +132,8 @@ Bottom up (task 024, Part 4):
 Result (the `text` of the result's first `content` item, as JSON, and the same object in `structuredContent` for the
 event cards): `total` = all matches; `events` = at most `limit`; `dates` = the first 3 sessions not over yet (the
 scraper's `start`, `"start → end"` when there is an end), `moreDates` when there are more; `thumbnail` = the card's
-image (the small version, else the big one).
+image (the small version, else the big one); `hint` only when the city has no venues and nothing is found
+(`"No venues in Ghent yet. Cities: Antwerp, Brussels, Liège."`).
 ```json
 { "total": 63, "events": [ { "id": "botanique:50058", "title": "Imperial Triumphant + Knoll",
   "subtitle": "The New York avant-garde jazz metal trio…", "category": "concert", "venue": "Botanique",
@@ -139,14 +153,14 @@ Result: `id`, `title`, `subtitle`, `category`, `description` (cut to 500 charact
 participants…), `details` (category-specific), `image` (the big version, else the small one), `url`. Keys without a
 value are left out. Also in `structuredContent` (the big event card).
 
-**`list_venues`**: no arguments. `{ "venues": [{ "code": "ab", "name": "Ancienne Belgique" }, …], "categories": [ … ] }`;
+**`list_venues`**: no arguments. `{ "venues": [{ "code": "ab", "name": "Ancienne Belgique", "city": "Brussels" }, …], "categories": [ … ] }`;
 only venues with current events, sorted by name. No `structuredContent`, no card.
 
 ### Errors
 
 | Where | When | What the client gets |
 |---|---|---|
-| tool result, `isError: true` | invalid arguments (zod), unknown venue, unknown / past event id | a sentence the model can act on: `"No venue with the code 'x'. Call list_venues for the valid codes."` |
+| tool result, `isError: true` | invalid arguments (zod), unknown venue, unknown / past event id | a sentence the model can act on: `"No venue 'x'. Venues: AFAS Dome, Ancienne Belgique, …."` |
 | tool result, `isError: true` | database down, unexpected error | `"The events service is unavailable, try again later."` (details in the server log) |
 | JSON-RPC `error` | unknown method / tool | e.g. `{ "code": -32601, "message": "Method not found" }` |
 | HTTP `429` | over the rate limit | see above |

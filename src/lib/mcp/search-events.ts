@@ -6,7 +6,8 @@ import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
 import { getVenues } from "@/lib/venues/get-venues";
 import type { IsoDate } from "@/types/events-entities";
-import { dayOf, languageInput, ToolInputError, upcomingSessions } from "./common";
+import { normalizeCity } from "./cities";
+import { dayOf, languageInput, resolveVenue, ToolInputError, upcomingSessions } from "./common";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use the format YYYY-MM-DD, e.g. 2026-12-05");
 
@@ -24,7 +25,15 @@ export const searchEventsInput = z.object({
     .string()
     .max(50)
     .optional()
-    .describe("Venue code from list_venues, e.g. 'ab' for Ancienne Belgique. Not the venue's name."),
+    .describe("Venue name or code, e.g. 'Ancienne Belgique' or 'ab' (any case, accents ignored)."),
+  city: z
+    .string()
+    .max(50)
+    .optional()
+    .describe(
+      "Only events in this city, e.g. 'Antwerp'; its French, Dutch or German name works too ('Anvers', 'Antwerpen'). " +
+        "Put a city here, not in `q`.",
+    ),
   from: isoDate
     .optional()
     .describe("First day, YYYY-MM-DD, included. Days before today are ignored (only upcoming events)."),
@@ -41,15 +50,22 @@ const MAX_DATES = 3;
 
 export async function searchEvents(args: SearchEventsArgs, today?: IsoDate) {
   const day = dayOf(today);
-  const venue = args.venue?.trim().toLowerCase() || undefined; // "AB" → "ab", like GET /api/events
-  if (venue && !(await getVenues()).some((v) => v.code === venue)) {
-    throw new ToolInputError(`No venue with the code '${args.venue}'. Call list_venues for the valid codes.`);
+  const city = normalizeCity(args.city ?? ""); // "" = no city filter
+  const venues = args.venue?.trim() || city ? await getVenues() : [];
+  // the venue's code, from its name or code (task 030): getEvents() only knows codes
+  const venue = args.venue?.trim() ? resolveVenue(args.venue, venues) : undefined;
+  if (args.venue?.trim() && !venue) {
+    throw new ToolInputError(`No venue '${args.venue}'. Venues: ${venues.map((v) => v.name).join(", ")}.`);
   }
   const all = await getEvents({ language: args.language, venue });
   // Two passes, like the website (task 022): first "from today on", THEN the model's filters. In one call `from` /
   // `to` would replace `upcoming` (filterEvents: from/to win), and from: "2026-01-01" would bring back the past.
   const upcoming = filterEvents(all, { upcoming: true, today: day });
-  const found = filterEvents(upcoming, { category: args.category, q: args.q, from: args.from, to: args.to, today: day });
+  const inCity = city ? upcoming.filter((e) => normalizeCity(e.location.city) === city) : upcoming;
+  const found = filterEvents(inCity, { category: args.category, q: args.q, from: args.from, to: args.to, today: day });
+  // a city we don't cover: say so, the model would otherwise answer "nothing is on there"
+  const unknownCity = found.length === 0 && city && !venues.some((v) => normalizeCity(v.city) === city);
+  const cities = [...new Set(venues.map((v) => v.city))].join(", ");
 
   return {
     total: found.length, // all matches: the model knows when there are more than it got
@@ -70,5 +86,6 @@ export async function searchEvents(args: SearchEventsArgs, today?: IsoDate) {
         url: e.url,
       };
     }),
+    ...(unknownCity && { hint: `No venues in ${args.city?.trim()} yet. Cities: ${cities}.` }),
   };
 }

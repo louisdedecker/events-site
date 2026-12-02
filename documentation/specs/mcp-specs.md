@@ -11,9 +11,12 @@ model is in the user's client.
 
 ## Features
 - first version: **simple and read-only**
-  - `search_events`: search events with the website's filters (free text, category, venue, date range, language)
+  - `search_events`: search events with the website's filters (free text, category, venue by name or
+    code, city, date range, language)
   - `get_event`: the full details of one event
-  - `list_venues`: the venue codes and categories, so the model uses valid values
+  - `list_venues`: the venues (code, name, city) and categories
+- the **instructions name the venues and cities**, from the database (task 030), so the model recognises a question
+  about a venue; a city is accepted in English, French, Dutch or German
 - **event cards** (task 031): in hosts that support MCP Apps (claude.ai, Claude Desktop, ChatGPT…), `search_events`
   shows small cards and `get_event` one big card (image, title, dates, venue, link to the venue's site), following
   the host's theme; other hosts get the JSON text, and the instructions give the model a one-line format
@@ -48,7 +51,7 @@ How it is built, how to connect a client, test and debug, and the endpoint's ref
 - deploy on Coolify, Inspector against prod · to do 🔲 · task 027
 - claude.ai answers with prod data · to do 🔲 · task 027
 - ChatGPT tried once (nice to have) · to do 🔲 · task 027
-- venue names and cities in the instructions, venue by name, `city` filter · planned 🔲 · task 030
+- venue names and cities in the instructions, venue by name, `city` filter · done ✅ · task 030
 - event cards in the chat (MCP Apps) + format hints · built ✅, claude.ai check with prod data 🔲 · task 031
 - auth v1: open, no login · decided ✅ · task 024
 - MCP v2: OAuth 2.1 + user tools (like, dislike, interested) · later 🔲 · `MCP v2 - authenticated.md`

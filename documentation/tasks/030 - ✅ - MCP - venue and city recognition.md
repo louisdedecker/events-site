@@ -58,7 +58,7 @@ Four small changes, all in the MCP (`src/lib/mcp/`, `src/app/api/mcp/route.ts`):
   after:  search_events(city:"Antwerpen", category:"concert") → Trix, Lotto Arena, AFAS Dome
 ```
 
-## Implementation
+## How it was built (2026-12-02)
 
 ### 1. Instructions built from the database
 The host reads `instructions` **once**, when it connects (the `initialize` call). Today they are a constant string in
@@ -81,52 +81,43 @@ request arrives at /api/mcp
 instructions it got until it reconnects anyway. A restart of the container empties the cache: the first request fills
 it.
 
+- `src/lib/mcp/instructions.ts`: `buildInstructions(venues)` groups the venues by city (`Map.groupBy`) and returns the
+  text; with an empty list it leaves the "Venues: …" sentence out
+- `src/lib/mcp/handler-cache.ts`: the lazy cache. Its clock and its database read are parameters, so the tests can
+  jump 24 h ahead or make the database fail:
 ```ts
-// src/lib/mcp/instructions.ts (sketch)
-export function buildInstructions(venues: { name: string; city: string }[]): string {
-  // group by city: "Brussels: Ancienne Belgique, Botanique, …; Antwerp: Trix, …"
-  const byCity = Map.groupBy(venues, (v) => v.city);
-  const list = [...byCity].map(([city, vs]) => `${city}: ${vs.map((v) => v.name).join(", ")}`).join("; ");
-  return (
-    "bel-events: upcoming cultural events (concerts, movies, theatre, exhibitions…) scraped from venues' websites " +
-    `in Belgium. Venues: ${list}. Read-only. Typical flow: search_events → get_event. ` +
-    "Give the user the event's url so they can check it and buy tickets on the venue's site."
-  );
+export function createHandlerCache<V, H>({ load, make, maxAgeMs, now = Date.now }: Options<V, H>) {
+  let cached: { key: string; handler: H; checkedAt: number } | undefined;
+  return async function get(): Promise<H> {
+    if (cached && now() - cached.checkedAt < maxAgeMs) return cached.handler;
+    let venues: V[];
+    try { venues = await load(); }
+    catch (err) { return cached?.handler ?? make([]); }      // database down: old handler, or the generic text
+    const key = JSON.stringify(venues);                      // code, name or city changed → other key
+    cached = { key, handler: cached?.key === key ? cached.handler : make(venues), checkedAt: now() };
+    return cached.handler;
+  };
 }
+// route.ts
+const getHandler = createHandlerCache({ load: getVenues, make: makeHandler, maxAgeMs: 24 * 60 * 60_000 });
 ```
-
-```ts
-// src/app/api/mcp/route.ts (sketch): one handler per venue list, checked at most every 24 h
-let cached: { key: string; handler: (r: Request) => Promise<Response>; at: number } | undefined;
-
-async function getHandler() {
-  if (cached && Date.now() - cached.at < 24 * 60 * 60_000) return cached.handler;   // 24 h
-  const venues = await getVenues();                       // now with `city`
-  const key = venues.map((v) => v.code).join(",");
-  if (cached?.key !== key) cached = { key, handler: makeHandler(buildInstructions(venues)), at: 0 };
-  cached.at = Date.now();
-  return cached.handler;
-}
-```
-
-If the DB is down, `getVenues()` throws: we keep the old handler, or use the generic text (no venue list) when there
-is none yet, so the server still answers.
+After a database failure nothing is marked as checked: the next request asks for the venues again.
 
 ### 2. Venue full name or code
 **No REST API change.** The MCP tools don't call `GET /api/events` over HTTP: they call the same functions in
 `src/lib` (spec D5, "a tool is a thin wrapper"). The MCP turns the name into the code **before** calling
 `getEvents({ venue: code })`, so `getEvents()`, the REST API (`venue` = code) and the website stay as they are.
 
+`resolveVenue()` (`src/lib/mcp/common.ts`) compares **whole words**, not substrings: "De Roma" contains the letters
+"om" but is not the venue OM.
 ```ts
-// src/lib/mcp/common.ts (sketch)
-/** "AB", "ab", "Ancienne Belgique", "ancienne belgique" → "ab"; unknown → undefined. */
-export function resolveVenue(input: string, venues: { code: string; name: string }[]): string | undefined {
-  const x = fold(input.trim());                           // lowercase, no accents (filter-events.ts)
-  return (
-    venues.find((v) => v.code === x || fold(v.name) === x)?.code ??
-    venues.find((v) => fold(v.name).includes(x) || x.includes(fold(v.name)))?.code   // "the AB" , "OM Liège"
-  );
-}
+const wordsOf = (text: string) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);   // "OM Liège" → ["om", "liege"]
+
+const exact = venues.find((v) => same(v.code) || same(v.name));                 // "ab", "ancienne-belgique"
+const matches = venues.filter((v) => allIn(name, words)                         // "OM Liège" has all of "OM"
+  || allIn(wordsOf(v.code), words)                                              // "the AB" has the code "ab"
+  || allIn(words, name));                                                       // "Lotto" is in "Lotto Arena"
+return matches.length === 1 ? matches[0].code : undefined;                      // several venues → an error, no guess
 ```
 The error for no match lists the valid names, so the model can retry without calling `list_venues`:
 `No venue 'Vooruit'. Venues: Ancienne Belgique, Botanique, …`
@@ -135,23 +126,19 @@ The error for no match lists the valid names, so the model can retry without cal
 `events.city` exists in the database (`src/db/schema.ts`), in one spelling ("Brussels", "Antwerp", "Liège"). Users
 write it in their language, so we map the usual names to that spelling:
 
+`src/lib/mcp/cities.ts` holds the aliases in a `Map` (keys already folded: "Lüttich" is looked up as "luttich"):
 ```ts
-// src/lib/mcp/cities.ts (sketch)
-const CITY_ALIASES: Record<string, string> = {
-  bruxelles: "brussels", brussel: "brussels",
-  antwerpen: "antwerp", anvers: "antwerp",
-  luik: "liege", lüttich: "liege",
-  gent: "ghent", gand: "ghent",
-};
-export const normalizeCity = (input: string) => CITY_ALIASES[fold(input)] ?? fold(input);
-// filter: events where normalizeCity(e.location.city) === normalizeCity(args.city)
+const CITY_ALIASES = new Map([["bruxelles", "brussels"], ["anvers", "antwerp"], ["luttich", "liege"], …]);
+// search-events.ts
+const inCity = city ? upcoming.filter((e) => normalizeCity(e.location.city) === city) : upcoming;
 ```
-A city we have no venue in (e.g. "Ghent" today) → empty result plus a hint: `No venues in Ghent yet. Cities: …`.
+A city we have no venue in (e.g. "Ghent" today) → empty result plus a `hint`: `No venues in Ghent yet. Cities: …`.
 
 ### 4. `list_venues` and descriptions
-- `getVenues()` also returns `city` (from the venue's events); the website dropdown ignores the extra field
+- `getVenues()` also returns `city`: the most frequent city of the venue's current events (SQL `mode()`), as an event
+  can take place elsewhere; the website dropdown ignores the extra field
 - `list_venues`: `{ code, name, city }`
-- `search_events` description: "venues in Brussels, Antwerp and Liège"; `venue` arg: "venue name or code"; new
+- `search_events` description: "venues in Belgium (Antwerp, Brussels, Liège)", the cities from the database; `venue` arg: "venue name or code"; new
   `city` arg
 
 ### Tests
@@ -159,8 +146,11 @@ A city we have no venue in (e.g. "Ghent" today) → empty result plus a hint: `N
 - `normalizeCity`: the aliases, unknown city kept as is
 - `searchEvents`: `city` filter, venue by name, error message on an unknown venue
 - `buildInstructions`: the list grouped by city
-- by hand, with Claude Code connected to dev: "anything at Reflektor?" and "concerts in Antwerpen" → the right tool
-  call, without `list_venues`
+- `createHandlerCache`: 24 h, changed venues, database down
+- by hand, with Claude Code (`claude -p`) connected to dev: one tool call each, without `list_venues`:
+  - "anything at Reflektor?" → `search_events {"venue":"Reflektor", …}`, 31 events
+  - "concerts in Antwerpen" → `search_events {"category":"concert","city":"Antwerpen", …}`, 224 events
+  - "anything on in Ghent?" → `search_events {"city":"Ghent", …}`, the answer says which cities are covered
 
 ### Documentation
 - `documentation/mcp-documentation.md`: new `city` arg, venue by name, dynamic instructions
@@ -172,14 +162,11 @@ A city we have no venue in (e.g. "Ghent" today) → empty result plus a hint: `N
 2. **The MCP accepts the venue's full name** ("Ancienne Belgique") as well as its code ("ab"), any case, with or
    without accents. Resolved inside the MCP (`resolveVenue()`): no change to the REST API or `getEvents()`.
 
-## Open questions
-(asked one by one in the chat, answers written here as decisions)
-
 ## Steps
-- 🔲 instructions built from the database (+ fallback)
-- 🔲 `search_events`: venue by name or code
-- 🔲 `search_events`: `city` filter with aliases
-- 🔲 `list_venues` returns the city; descriptions updated
-- 🔲 tests
-- 🔲 checked by hand with Claude Code (dev)
-- 🔲 docs updated (`mcp-documentation.md`, `mcp-specs.md`)
+- ✅ instructions built from the database (+ fallback)
+- ✅ `search_events`: venue by name or code
+- ✅ `search_events`: `city` filter with aliases
+- ✅ `list_venues` returns the city; descriptions updated
+- ✅ tests
+- ✅ checked by hand with Claude Code (dev)
+- ✅ docs updated (`mcp-documentation.md`, `mcp-specs.md`)

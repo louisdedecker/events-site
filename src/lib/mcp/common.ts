@@ -1,7 +1,8 @@
-// Shared bits of the MCP tools (tasks 025–026): the `language` argument, the "never past events" rule, and the
-// error a tool returns to the model.
+// Shared bits of the MCP tools (tasks 025–026): the `language` argument, the "never past events" rule, the venue by
+// name or code (task 030), and the error a tool returns to the model.
 import { z } from "zod";
 import { todayInBelgium } from "@/lib/events/date-range";
+import { fold } from "@/lib/events/filter-events";
 import type { IsoDate, Session } from "@/types/events-entities";
 
 /** `language` argument of every tool (task 024): the user's language, filled in by the model. */
@@ -30,4 +31,27 @@ export function dayOf(today?: IsoDate): IsoDate {
  */
 export function upcomingSessions(sessions: Session[], today: IsoDate): Session[] {
   return sessions.filter((s) => (s.end ? s.end.slice(0, 10) : s.date) >= today);
+}
+
+/** "OM Liège" → ["om", "liege"], "ancienne-belgique" → ["ancienne", "belgique"]. */
+const wordsOf = (text: string) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/**
+ * "AB", "Ancienne Belgique", "the AB" → "ab". First the exact code or name; else by whole words: all the words of
+ * the venue (name or code) are in the input, or the other way round ("Lotto"). Not by substring: "De Roma" contains
+ * "om". Nothing, or several venues → undefined.
+ */
+export function resolveVenue(input: string, venues: { code: string; name: string }[]): string | undefined {
+  const words = wordsOf(input);
+  if (words.length === 0) return undefined;
+  const same = (text: string) => wordsOf(text).join(" ") === words.join(" ");
+  const exact = venues.find((v) => same(v.code) || same(v.name));
+  if (exact) return exact.code;
+
+  const allIn = (a: string[], b: string[]) => a.every((w) => b.includes(w));
+  const matches = venues.filter((v) => {
+    const name = wordsOf(v.name);
+    return allIn(name, words) || allIn(wordsOf(v.code), words) || allIn(words, name);
+  });
+  return matches.length === 1 ? matches[0].code : undefined;
 }

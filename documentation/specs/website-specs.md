@@ -35,6 +35,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - the thumbnail sits at the top of the card
 - concert events: a **play** button that opens YouTube with the event title as the search term
 - (task 029) tap ▶ plays a short preview (≈30 s) of the artist's top song on the card, without leaving the site
+- (task 035) the button becomes **▶ Preview**: on tap it opens the preview of the artist's top tracks (Deezer widget,
+  else iTunes clips, else a YouTube link)
 
 ## Authentication
 - have an authenticate button in top bar on the right
@@ -104,6 +106,7 @@ of the artists you like, the events you’re interested in and the new events co
 | event detail overlay | done ✅ | 00014 |
 | YouTube play button on concerts | done ✅ | – |
 | play a short preview of the artist on the card | planned 🔲 | 029 |
+| Preview button: opens the artist's top tracks (Deezer → iTunes → YouTube) | planned 🔲 | 035 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | site title "Concerts in Belgium" (top bar, browser tab) | done ✅ | – |
 | last refresh timestamp (footer) | done ✅ | 00019 |

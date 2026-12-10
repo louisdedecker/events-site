@@ -244,3 +244,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-02 20:19 · CLAUDE.md: every (new) feature records analytics events
   Added "# ANALYTICS" (Umami, `data-track` / `track()`, what is never sent); visitor statistics in `website-specs.md`.
 - 2026-12-02 20:33 · Execute task 034: visitor statistics with Umami (built), task 033 prod check · [034 - 🔲 - website - visitor statistics with Umami.md](034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md) · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
+- 2026-12-10 16:16 · Create task 035: preview artist music · [035 - 🔲 - website - preview artist music.md](035%20-%20🔲%20-%20website%20-%20preview%20artist%20music.md)

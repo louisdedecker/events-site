@@ -55,11 +55,25 @@
   },
   "card": {
     "moreDates": "{count, plural, one {+# date} other {+# dates}}",
-    "play": "Play",
-    "playLabel": "Play {title} on YouTube",
+    "preview": "Preview",
+    "previewLabel": "Preview {artist}",
     "eventLink": "Event link",
     "eventLinkLabel": "{title} on the organiser's site",
     "infoLabel": "Info: {title}"
+  },
+  "preview": {
+    "dialogLabel": "Preview of {artist}",
+    "close": "Close",
+    "loading": "Loading previews…",
+    "error": "The previews couldn't be loaded.",
+    "noPreview": "No preview found for {artist}.",
+    "deezerTitle": "{artist}: top tracks on Deezer",
+    "deezerConsent": "The top tracks play in Deezer's player, which sets cookies from Deezer.",
+    "deezerLoad": "Load the Deezer player",
+    "appleMusic": "Listen on Apple Music",
+    "itunesCredit": "Previews provided courtesy of iTunes",
+    "youtubeSearch": "Search {artist} on YouTube",
+    "youtubeMore": "More on YouTube"
   },
   "nextPopup": {
     "title": "Mark the events of this page as seen?",

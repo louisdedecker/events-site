@@ -3,17 +3,13 @@
 // ("seen", "interested", thumbs: marks/mark-buttons.tsx).
 import { useTranslations } from "next-intl";
 import { dateFormat, utcNoon } from "@/lib/intl-formats";
+import { ArtistPreview } from "@/components/artist-preview";
 import { EventCardItem, EventTitleButton } from "@/components/event-card-opener";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { venueCode } from "@/lib/events/venue-code";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import type { Event } from "@/types/events-entities";
-
-/** YouTube search for the event title, e.g. "Arctic Monkeys" → …/results?search_query=Arctic%20Monkeys */
-export function youtubeSearchUrl(title: string): string {
-  return `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
-}
 
 /** "ab:123" → "/events/ab%3A123". No language: the i18n router puts it in front ("/fr/events/…", task 019). */
 export function eventDetailHref(id: string): string {
@@ -87,20 +83,10 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
       {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-24) so they line up;
           data-card-actions: a tap in this column, between or next to the buttons, doesn't open the details */}
       <div data-card-actions className="flex shrink-0 cursor-default flex-col items-end gap-2">
-        {/* concerts only (documentation/specs/website-specs.md): listen to the artist before buying a ticket */}
+        {/* concerts only (documentation/specs/website-specs.md): listen to the artist before buying a ticket.
+            Task 035: the preview of the card's artist (no participants: the event title), on our site */}
         {event.category === "concert" && (
-          <a
-            href={youtubeSearchUrl(event.title)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t("card.playLabel", { title: event.title })}
-            data-track="play"
-            data-track-event={event.id}
-            data-track-venue={venueCode(event.id)}
-            className="inline-flex h-9 w-24 items-center justify-center gap-1 rounded-full bg-red-600 text-sm font-medium text-white hover:bg-red-700"
-          >
-            <span aria-hidden="true">▶</span> {t("card.play")}
-          </a>
+          <ArtistPreview artist={artist?.name ?? event.title} eventId={event.id} venue={venueCode(event.id)} />
         )}
         {/* the original event page, on the organiser's site (the details open with a tap on the card) */}
         <a

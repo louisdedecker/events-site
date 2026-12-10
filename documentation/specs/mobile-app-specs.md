@@ -14,6 +14,12 @@ the web choices made now don't have to be undone.
   Actions): see `api-specs.md`
 - one backend: no separate auth server or second users table (D1)
 
+## Artist previews (from task 035)
+- the app calls the same `GET /api/artist-audio?name=…` as the website (one contract, the caching and the
+  Deezer / iTunes logic stay on the server)
+- `deezer` → `react-native-webview` with `widgetUrl`; `itunes` → `expo-audio`, one clip at a time, with the
+  "Listen on Apple Music" links and the iTunes credit; sample code in `documentation/artist-audio-previews.md` §5
+
 ## Login (from task 013)
 - the session is a **token** kept in secure storage (iOS Keychain / Android Keystore), sent as
   `Authorization: Bearer …` (Better Auth `bearer` plugin, turned on when the app arrives)

@@ -55,11 +55,25 @@
   },
   "card": {
     "moreDates": "{count, plural, one {+# datum} other {+# data}}",
-    "play": "Luister",
-    "playLabel": "Luister naar {title} op YouTube",
+    "preview": "Preview",
+    "previewLabel": "Preview van {artist}",
     "eventLink": "Link",
     "eventLinkLabel": "{title} op de site van de organisator",
     "infoLabel": "Info: {title}"
+  },
+  "preview": {
+    "dialogLabel": "Preview van {artist}",
+    "close": "Sluiten",
+    "loading": "Previews laden…",
+    "error": "De previews konden niet geladen worden.",
+    "noPreview": "Geen preview gevonden voor {artist}.",
+    "deezerTitle": "{artist}: toptracks op Deezer",
+    "deezerConsent": "De toptracks spelen in de speler van Deezer, die cookies van Deezer plaatst.",
+    "deezerLoad": "Deezer-speler laden",
+    "appleMusic": "Luister op Apple Music",
+    "itunesCredit": "Previews aangeboden door iTunes",
+    "youtubeSearch": "{artist} zoeken op YouTube",
+    "youtubeMore": "Meer op YouTube"
   },
   "nextPopup": {
     "title": "De evenementen van deze pagina als gezien markeren?",

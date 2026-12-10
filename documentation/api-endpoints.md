@@ -12,6 +12,7 @@ Base URL in the examples: dev = `http://localhost:3000` (`npm run dev`). In prod
 | POST   | `/api/events/fetch` | Bearer token | import the scraped json files into PostgreSQL   |
 | *      | `/api/auth/*`       | session cookie | login (Better Auth): send login mail, verify, session, log out |
 | POST   | `/api/mcp`          | none (rate limited) | the MCP server: tools `search_events`, `get_event`, `list_venues` for AI assistants |
+| GET    | `/api/artist-audio` | none (rate limited) | where to listen to an artist's top tracks: Deezer widget, iTunes clips or YouTube link |
 
 Errors are JSON `{ "error": "<short message>" }`. The details go to the server log only, never to the caller.
 
@@ -274,6 +275,63 @@ Deletes the session row and the cookie. `200` `{ "success": true }`.
 ```bash
 curl -i -X POST http://localhost:3000/api/auth/sign-out \
   -H "Origin: http://localhost:3000" -H "Cookie: better-auth.session_token=<value>"
+```
+
+---
+
+## `GET /api/artist-audio`
+
+- route file: `src/app/api/artist-audio/route.ts` (task 035; logic in `src/lib/previews/artist-audio.ts`, upstream
+  calls cached in `src/lib/previews/cached-json.ts`)
+- tells where to listen to an artist's top tracks, with a fallback chain (all server-side):
+  1. **Deezer** (no key): the artist id → Deezer's embedded player (`widgetUrl`). Deezer's audio plays only inside
+     that widget (Deezer's terms), never in our own player
+  2. **iTunes Search API** (no key, store `BE`): up to 10 songs with a 30 s clip each (`songs`), when Deezer has no
+     matching artist or fails (quota, network)
+  3. **YouTube**: only a search link, when nobody matches
+- the artist must match **exactly** after normalising (case, accents, look-alike letters like Я / ø, a leading
+  "The", punctuation): "Korn" finds Deezer's "KoЯn", never "Korn Tribute Band"
+- **cached**: each upstream answer is kept in the server's memory (`"use cache"`): name → artist 1 week, an artist's
+  iTunes songs 1 day. A failed call is not cached. The answer itself may be reused by browsers for 1 day
+  (`Cache-Control: public, max-age=86400, stale-while-revalidate=604800`)
+- no audio file goes through our server: the browser streams the clips from Apple / plays them in Deezer's widget
+- auth: none; rate limited to **30 requests / minute per IP** (the upstream quotas: Deezer ~50 / 5 s, iTunes ~20 / min)
+- used by the ▶ Preview button of the event card (`src/components/artist-preview.tsx`), later by the mobile app
+
+### Query parameters
+
+| Name   | Type   | Required | Default | Allowed values / behaviour                     |
+|--------|--------|----------|---------|------------------------------------------------|
+| `name` | string | yes      | –       | the artist's name, 1 to 200 characters (trimmed) |
+
+### Response
+
+- `200`: one of three shapes, told apart by `source`; every shape has `youtubeSearchUrl`
+  ```ts
+  type ArtistAudio =
+    | { source: "deezer"; artist: string; deezerArtistId: number; widgetUrl: string; youtubeSearchUrl: string }
+    | { source: "itunes"; artist: string; songs: Song[]; appleMusicArtistUrl?: string; youtubeSearchUrl: string }
+    | { source: "youtube"; artist: string; youtubeSearchUrl: string };
+  type Song = { title: string; album: string; previewUrl: string; appleMusicUrl: string; artwork: string };
+  ```
+  `artist` is the name as the source writes it (`"KoЯn"`); for `youtube` it is the name asked for.
+  ```json
+  {
+    "source": "deezer",
+    "artist": "KoЯn",
+    "deezerArtistId": 1327,
+    "widgetUrl": "https://widget.deezer.com/widget/dark/artist/1327/top_tracks",
+    "youtubeSearchUrl": "https://www.youtube.com/results?search_query=Korn%20official"
+  }
+  ```
+- `400` `{ "error": "name required (1 to 200 characters)" }`: no `name`, only spaces, or too long
+- `429` `{ "error": "Too many requests" }` + `Retry-After` (seconds)
+
+### curl
+
+```bash
+curl "http://localhost:3000/api/artist-audio?name=Korn"
+curl "http://localhost:3000/api/artist-audio?name=zzqxqzz"   # → source "youtube"
 ```
 
 ---

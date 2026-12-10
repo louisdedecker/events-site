@@ -40,6 +40,12 @@ endpoint lives in `documentation/api-endpoints.md`.
 - the **only** code that reads the JSON files
 - called by n8n at the end of the scrape loop
 
+### `GET /api/artist-audio` (task 035)
+- param `name`: where to listen to the artist's top tracks: Deezer widget, else iTunes 30 s clips, else a YouTube
+  search link (`documentation/api-endpoints.md`)
+- no key; upstream answers cached in memory; rate limited per IP (JSON `429`); no audio stored or proxied
+- used by the website's ▶ Preview button, later by the mobile app
+
 ### Planned
 - endpoints for the logged-in user's reactions (like / dislike / interested), e.g. `/api/me/reactions`, needed by
   the mobile app (see `mobile-app-specs.md`); the logic lives in plain functions in `src/lib` shared by the

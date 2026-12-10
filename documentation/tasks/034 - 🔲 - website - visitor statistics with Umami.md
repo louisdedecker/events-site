@@ -178,7 +178,8 @@ of the id before the first `:`. `place` is `card`, `details-image` or `details-l
 |---|---|---|---|
 | `event-open` | `event-card-opener.tsx`: tap on the card | event | call (a tap in the buttons column must not count) |
 | `event-open` | `event-card-opener.tsx`: title | event | attribute |
-| `play` | `event-card.tsx` | event, venue | attribute |
+| `preview` | `artist-preview.tsx`: the card's ▶ Preview button (task 035, was `play`) | event, venue | attribute |
+| `preview-source`, `deezer-load`, `preview-clip`, `apple-music-link`, `youtube-link`, `preview-close` | `artist-preview.tsx`: the preview (task 035) | source (`preview-source`, `youtube-link`) | call, attribute |
 | `event-link` | `event-card.tsx`, `event-details.tsx` (image, "View on …") | event, venue, place | attribute |
 | `ticket-link` | `event-details.tsx` | event, venue | attribute |
 | `details-close` | `event-modal.tsx`: ×, tap on the backdrop | – | attribute, call |
@@ -198,7 +199,7 @@ of the id before the first `:`. `place` is `card`, `details-image` or `details-l
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
 
-Task 029 replaces the ▶ button: keep the `play` event there.
+Task 035 replaced the ▶ Play button with ▶ Preview: the `play` event became `preview` (same data).
 
 ## E · Count filters and searches
 Every filter change goes through `apply()` in `event-filters.tsx`: the one place to send it. A small pure function says

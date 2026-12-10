@@ -55,11 +55,25 @@
   },
   "card": {
     "moreDates": "{count, plural, one {+# date} other {+# dates}}",
-    "play": "Écouter",
-    "playLabel": "Écouter {title} sur YouTube",
+    "preview": "Aperçu",
+    "previewLabel": "Aperçu : {artist}",
     "eventLink": "Lien",
     "eventLinkLabel": "{title} sur le site de l'organisateur",
     "infoLabel": "Info : {title}"
+  },
+  "preview": {
+    "dialogLabel": "Aperçu : {artist}",
+    "close": "Fermer",
+    "loading": "Chargement des extraits…",
+    "error": "Les extraits n'ont pas pu être chargés.",
+    "noPreview": "Aucun extrait trouvé pour {artist}.",
+    "deezerTitle": "{artist} : titres phares sur Deezer",
+    "deezerConsent": "Les titres phares sont lus dans le lecteur de Deezer, qui dépose des cookies de Deezer.",
+    "deezerLoad": "Charger le lecteur Deezer",
+    "appleMusic": "Écouter sur Apple Music",
+    "itunesCredit": "Extraits fournis par iTunes",
+    "youtubeSearch": "Chercher {artist} sur YouTube",
+    "youtubeMore": "Plus sur YouTube"
   },
   "nextPopup": {
     "title": "Marquer les événements de cette page comme vus ?",

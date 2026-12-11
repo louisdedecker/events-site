@@ -294,3 +294,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Repo user.email = the noreply address; the 26 unpushed commits rewritten with it (push was blocked by GH007).
 - 2026-12-11 14:30 · Spec Kit skills replace the Matt Pocock skills
   Plugin off, docs/agents/ and spec-driven-development.md removed; CLAUDE.md "# SKILLS" points to project_methodology.md.
+- 2026-12-11 15:00 · Methodology: one folder per feature
+  project_methodology.md: docs/features/NNN-name/ (briefing, specs, tasks), docs/features.md index, numbers from 038.

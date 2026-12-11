@@ -9,8 +9,8 @@ Step 1 of `docs/project-methodology.md`: open the feature → its folder `docs/f
 `briefing.md` with the user's own explanation, and its line in `docs/features.md`. The user refines the briefing
 afterwards; `/sdd-briefing-to-specs` turns it into a spec later.
 
-This skill records what the user says. The analysis, the questions and the proposals come later (in the briefing
-with 🔲 marks, or with `superpowers:brainstorming` when the user asks for it).
+Two ways, the user picks: **record** their explanation as it is, or **brainstorm** it first with
+`superpowers:brainstorming` (questions, approaches), its result written into the briefing.
 
 ## Asking the user
 
@@ -30,11 +30,20 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
      → `my-artists`. Say the folder name you'll use.
    - An existing feature or an unplanned idea with the same subject: say so, and ask whether to continue that one or
      create a new feature. An unplanned idea in `001-v1/tasks/` becomes this feature: its content goes into the
-     briefing (see step 3), and the old file is removed in the same commit.
-2. **Explanation**: ask "Explain the feature in a few sentences: what should it do, for whom, why?". Given in the
-   request already → use it, no question. One follow-up question at most, only when the part is unclear (website,
-   API, MCP, mobile app).
-3. **Create** `docs/features/NNN-feature-name/briefing.md`:
+     briefing (see step 4), and the old file is removed in the same commit.
+2. **Brainstorm?** Ask "Do you want to brainstorm this feature first? (yes / no)". Recommend **yes** for a vague
+   idea, **no** when the user already knows what they want.
+3. **Explanation**: ask "Explain the feature in a few sentences: what should it do, for whom, why?". Given in the
+   request already → use it, no question. This is the briefing's input in both ways.
+   - **No brainstorm**: one follow-up question at most, only when the part is unclear (website, API, MCP, mobile
+     app). Then step 4.
+   - **Brainstorm**: run `superpowers:brainstorming` with the explanation as the user's starting point (they've
+     already said what they want: build on it, don't ask it again). Its conversation as usual: one question at a
+     time, then the approaches for the user to pick. These project rules replace its ending (`CLAUDE.md`'s rules win
+     over any skill):
+     - no `docs/superpowers/specs/` design doc: the result goes into the briefing (step 4)
+     - no `superpowers:writing-plans` afterwards: the next step stays `/sdd-briefing-to-specs`
+4. **Create** `docs/features/NNN-feature-name/briefing.md`:
    - **NNN**: the highest number in `docs/features/` + 1, 3 digits (`001-v1` exists → the first new one is `002`).
      A number is never reused.
    - content, in this shape:
@@ -50,12 +59,23 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
      - <only what the user said beyond the explanation (examples, constraints, ideas); empty: leave the heading>
      ```
    - The user's own words need no ✅ / 🔲 mark (see "Validation marks" in the methodology): they are decided.
-4. **Index**: add the feature's line at the bottom of `docs/features.md`:
+   - **After a brainstorm**, add before `## Notes`:
+     ```markdown
+     ## From the brainstorm
+     - ✅ <what the user decided or answered during the brainstorm>
+     - 🔲 <a proposal of yours the user didn't decide>
+
+     ### Approaches
+     - ✅ <the approach the user picked>: <what it means, its trade-offs>
+     - 🔲 <another approach, kept for the spec step>: <trade-offs>
+     ```
+     `/sdd-briefing-to-specs` asks the user about every 🔲 before writing the spec.
+5. **Index**: add the feature's line at the bottom of `docs/features.md`:
    `- NNN · [<name>](features/NNN-feature-name/) · <part> · briefing 🔲`.
-5. **Commit** as `CLAUDE.md` says: `npm version patch --no-git-tag-version`, one `docs/tasks-log.md` entry with a
+6. **Commit** as `CLAUDE.md` says: `npm version patch --no-git-tag-version`, one `docs/tasks-log.md` entry with a
    link to the folder, message = the log title: `Feature NNN: new feature, <name>`. Stage only the new folder,
    `docs/features.md`, `docs/tasks-log.md`, `package.json`, `package-lock.json` (and the removed idea file).
-6. **Report**, then stop:
+7. **Report**, then stop:
    - the folder and the link to `briefing.md`
    - next: the user completes the briefing (screens, examples, rules) when they want; then `/sdd-briefing-to-specs`
      (it asks about anything unclear before writing the spec)
@@ -65,6 +85,8 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
 | Thought | Do instead |
 |---|---|
 | "I'll add a few requirements to make the briefing complete" | Only the user's words. The spec step asks the questions. |
-| "I'll ask about screens, data and edge cases now" | Name and explanation only. The rest is the briefing's job, later. |
+| "I'll ask about screens, data and edge cases now" | Without a brainstorm: name and explanation only. The spec step asks the rest. |
+| "The idea is clear, I'll skip the brainstorm question" | Ask it: the user picks. Recommend no when the idea is clear. |
+| "Brainstorm done, I'll write its design doc and the plan" | The result goes into `briefing.md`; then stop. |
 | "Number 002 looks free" | Take the highest number in `docs/features/` + 1. |
 | "Briefing done, I'll write the spec" | Stop. The user refines the briefing first. |

@@ -31,11 +31,21 @@ Requirements: Node.js 22 (`.nvmrc`), Docker.
 npm install
 cp .env.example .env.local      # then fill in the values (see the comments in the file)
 npm run db:up                   # PostgreSQL in Docker
+docker compose up -d mailpit    # Mailpit: catches the login mails (see below)
 npm run db:migrate              # create the tables
 npm run dev                     # http://localhost:3000
 ```
 
-Login mails in dev go to Mailpit (`docker compose up -d mailpit`), inbox at http://localhost:8025.
+### Mails in dev: Mailpit
+
+The site logs you in with a link sent by e-mail. In dev, those mails never reach a real inbox: they go to
+[Mailpit](https://mailpit.axllent.org), a fake mail server in Docker (`docker-compose.yml`) that catches every mail
+the app sends.
+
+- inbox: **http://localhost:8025**: open it, click the mail, click the login link
+- the app sends to Mailpit's SMTP port `1025` (`SMTP_HOST=localhost`, `SMTP_PORT=1025` in `.env.example`, no user /
+  password)
+- production sends through Resend instead: only the `SMTP_*` variables change
 
 | Command | What it does |
 |---|---|

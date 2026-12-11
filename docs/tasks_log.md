@@ -324,3 +324,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 18:00 · Apply docker-images.md to the Dockerfile
   .dockerignore + docs_ignored, secrets…; only migrate.mjs copied; `exec node`; shadcn to devDependencies; fix: GET /api/events
   read EVENTS_API_TOKEN before the request, so `next build` failed without it.
+- 2026-12-11 18:10 · README: Mailpit explained
+  Mailpit added to the setup steps, with a short section (what it is, inbox URL, SMTP settings).

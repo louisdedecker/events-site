@@ -74,7 +74,7 @@ Project `bel-events` → `production` → **+ New → Git Repository (with GitHu
 
 | Field | Value |
 |---|---|
-| Repository | `louisdedecker/bel-events` → **Load Repository** |
+| Repository | `louisdedecker/events-site` → **Load Repository** |
 
 (Repo missing from the list? **+ Add GitHub App**, or on GitHub → Settings → Applications → the Coolify app →
 Configure → give it access to `bel-events`.)

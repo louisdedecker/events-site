@@ -196,7 +196,7 @@ More: [`database/`](database/README.md).
   migrated automatically; the local PostgreSQL container must be running
 
 ### Hosting
-- code on GitHub (`git@github.com:louisdedecker/bel-events.git`, remote `origin`, branch `main`); Coolify (v4.7.9,
+- code on GitHub (`git@github.com:louisdedecker/events-site.git`, remote `origin`, branch `main`); Coolify (v4.7.9,
   self-hosted on the VPS; apps, databases and n8n are its resources) builds the `Dockerfile` (Next.js `standalone`
   output) and runs it at https://bel-events.supertoaster.be
 - Coolify's proxy handles the domain and HTTPS; the database is its own Coolify resource (`bel-events-db`)

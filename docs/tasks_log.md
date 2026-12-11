@@ -317,3 +317,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   git filter-branch on main: author and committer personal e-mail → GitHub noreply address (189 commits, files unchanged).
 - 2026-12-11 17:15 · Clean the local repo before the new GitHub repo
   Backup branches deleted (old e-mail, nothing unique), origin remote removed, old objects purged (gc).
+- 2026-12-11 17:25 · New GitHub repo: louisdedecker/events-site
+  Remote origin set to git@github.com:louisdedecker/events-site.git (SSH); repo URL updated in project-documentation.md and task 008.

@@ -14,8 +14,11 @@ skills can use.
 ## The feature folder
 
 Every path below without `docs/` in front is inside the feature's folder `docs/features/NNN-feature-name/` (the
-**feature folder**). Which feature: the one the user names ("feature 002"); none named → the one `docs/features.md`
-shows at `tasks 🔲`; several or none → ask.
+**feature folder**). Which feature: the one the user names ("feature 002"). None named → **always ask first**, before
+reading or asking anything else, and suggest the **latest** feature (highest number) whose folder has a `briefing.md`
+and a `specs.md` but no `tasks.md` yet; name the other candidates too (at `tasks 🔲` in `docs/features.md`). Never
+pick one silently, even when only one fits. Once the user answers, name the feature (number + name) in your first
+message.
 
 ## Asking the user
 

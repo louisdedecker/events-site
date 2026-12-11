@@ -33,26 +33,34 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
 
 ## Task 2: the event card on a phone
 - Spec: M1, M2, M3, M4, M20, §Screens/Event card
-- 🔲 `EventCard` below 640 px: the image ~96 px wide (`max-sm:w-24`, 160 px from 640 px); the button column becomes
+- ✅ `EventCard` below 640 px: the image ~96 px wide (`max-sm:w-24`, 160 px from 640 px); the button column becomes
   one horizontal line under the artist line, in this order: 👁, ⓘ, [Link], [▶ Preview] (▶ Preview on the far right,
   no ▶ in the preview's card); from 640 px the column on the right stays as today
-- 🔲 the line keeps `data-card-actions` (a tap between the buttons opens nothing); a seen card stays greyed out;
+- ✅ the line keeps `data-card-actions` (a tap between the buttons opens nothing); a seen card stays greyed out;
   `contain-intrinsic-size` follows the card's new height on a phone
-- 🔲 tap areas on a phone (`mark-buttons.tsx`): the heart, the eye and the two thumbs get an invisible ~44 × 44 px
+- ✅ tap areas on a phone (`mark-buttons.tsx`): the heart, the eye and the two thumbs get an invisible ~44 × 44 px
   area (e.g. a `before:` pseudo-element or negative margins with padding), the icons keep their size; the thumbs get
   enough space between them that their areas don't overlap
-- 🔲 the profile has no event list yet: the one `EventCard` brings this layout to any list later (M3)
-- 🔲 analytics: no new element; the existing events of the card (`preview`, `event-link`, `details`, `interested`,
+- ✅ the profile has no event list yet: the one `EventCard` brings this layout to any list later (M3)
+- ✅ analytics: no new element; the existing events of the card (`preview`, `event-link`, `details`, `interested`,
   `seen`, `like-artist`, `dislike-artist`) keep their names and data
 - **STOP**:
-  - 🔲 `npm test` and `npm run build` pass
-  - 🔲 at 375 px on `/events`: the image is narrow, titles break normally (not every word or two), the button line
-    under the artist reads 👁 ⓘ [Link] [▶ Preview] and fits the card's width
+  - ✅ (checked: `npm test` 243 tests pass, `npm run build` ok) `npm test` and `npm run build` pass
+  - ✅ (checked: headless Chrome at 375 px, measured + screenshot: image 96 px, title column 217 px, line
+    👁 ⓘ [Event link] [▶ Preview] 217 px wide in a 217 px column, no sideways scroll) at 375 px on `/events`: the
+    image is narrow, titles break normally (not every word or two), the button line under the artist reads
+    👁 ⓘ [Link] [▶ Preview] and fits the card's width
   - 🔲 at 375 px: each button does what it did (eye greys the card, ⓘ opens the details, Link opens the venue's page,
     ▶ opens the preview); a tap between the buttons opens nothing; a tap elsewhere on the card opens the preview
   - 🔲 at 375 px (or on a phone): the heart, eye and thumbs are easy to hit; tapping just next to a thumb still hits
     it, and 👍 / 👎 never hit each other
-  - 🔲 at 1024 px: the card looks exactly as before (160 px image, buttons in a column on the right)
+  - ✅ (checked: headless Chrome at 1024 px, the position and size of every card, image and button measured before
+    and after the change: identical) at 1024 px: the card looks exactly as before (160 px image, buttons in a column
+    on the right)
+- ⚠️ **Questions**:
+  - 🔲 to fit 👁 ⓘ [Event link] [▶ Preview] next to the 96 px image at 375 px, the two buttons have smaller text on a
+    phone (12 px instead of 14 px) and are as wide as their text; ok, or rename the English "Event link" to "Link"
+    (as in FR "Lien" / NL "Link") and keep the bigger text?
 
 ## Task 3: the event details full screen on a phone
 - Spec: M5, M6, M13, §Screens/Event details pop-up, §Screens/"Mark this page as seen?" confirmation

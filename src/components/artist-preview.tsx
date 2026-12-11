@@ -22,6 +22,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react
 import { useTranslations } from "next-intl";
 import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
 import { useMarkSeen } from "@/components/marks/mark-buttons";
+import { phoneButton } from "@/components/event-card-styles";
 import { useCloseOnBack } from "@/components/use-close-on-back";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -276,9 +277,9 @@ export function PreviewButton({ eventId, artist, venue }: { eventId: string; art
       data-track="preview"
       data-track-event={eventId}
       data-track-venue={venue}
-      className="h-9 w-24 rounded-full"
+      className={cn("h-9 w-24 rounded-full", phoneButton)}
     >
-      <PlayIcon aria-hidden="true" fill="currentColor" /> {tCard("preview")}
+      <PlayIcon aria-hidden="true" fill="currentColor" className="max-sm:size-3.5" /> {tCard("preview")}
     </Button>
   );
 }

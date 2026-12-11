@@ -42,6 +42,13 @@ function useSave(loggedIn: boolean) {
 const icon = "inline-flex h-9 shrink-0 items-center justify-center transition-colors";
 const iconSmall = "inline-flex h-6 shrink-0 items-center justify-center transition-colors";
 
+/** Feature 002 (M20): on a phone (below 640px), an invisible 44 × 44px tap area centred on the button (a `::before`
+ *  pseudo-element: it belongs to the button, so a tap on it is a tap on the button); the icon keeps its size. Buttons
+ *  that sit side by side need ≥ 24px between their icons (thumbs: `max-sm:gap-4` with 28px buttons) so their areas
+ *  don't overlap. From 640px: nothing, a mouse is precise. */
+const tapArea =
+  "relative max-sm:before:absolute max-sm:before:top-1/2 max-sm:before:left-1/2 max-sm:before:size-11 max-sm:before:-translate-x-1/2 max-sm:before:-translate-y-1/2";
+
 interface EventButtonProps {
   eventId: string;
   title: string;
@@ -79,7 +86,7 @@ export function SeenButton({ eventId, title, initial, loggedIn, className = "", 
           () => setSeenAction(eventId, !seen),
         );
       }}
-      className={`${small ? iconSmall : icon} ${className} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
+      className={`${small ? iconSmall : icon} ${tapArea} ${className} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
     >
       {seen ? (
         <EyeClosedIcon aria-hidden="true" className={small ? "size-5" : "size-6"} />
@@ -113,7 +120,7 @@ export function InterestedButton({ eventId, title, initial, loggedIn, className 
           () => setInterestedAction(eventId, !interested),
         );
       }}
-      className={`${small ? iconSmall : icon} ${className} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
+      className={`${small ? iconSmall : icon} ${tapArea} ${className} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
     >
       <HeartIcon aria-hidden="true" fill={interested ? "currentColor" : "none"} className={small ? "size-5" : "size-6"} />
     </button>
@@ -161,9 +168,10 @@ export function ArtistThumbs({
     );
   }
 
-  const thumb = "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors";
+  const thumb = `inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${tapArea}`;
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 align-middle">
+    // gap-1, on a phone gap-4: 28px thumbs + 16px = 44px apart, so their 44px tap areas touch but don't overlap (M20)
+    <span className="inline-flex shrink-0 items-center gap-1 align-middle max-sm:gap-4">
       <button
         type="button"
         aria-pressed={reaction === "like"}

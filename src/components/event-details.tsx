@@ -130,7 +130,8 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
             (event-card.tsx): a long title wraps and the icons follow its last line. 28px tall = the title's line */}
         <div>
           <h2 className="inline text-xl font-semibold">{event.title}</h2>
-          <span className="ml-3 inline-flex h-7 items-center gap-4 align-top">
+          {/* on a phone gap-6: the two 44px tap areas (mark-buttons.tsx, M20 of feature 002) don't overlap */}
+          <span className="ml-3 inline-flex h-7 items-center gap-4 align-top max-sm:gap-6">
             <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
             <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
           </span>

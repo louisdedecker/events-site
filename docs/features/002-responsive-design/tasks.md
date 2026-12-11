@@ -12,23 +12,23 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
 
 ## Task 1: the Back gesture closes the preview
 - Spec: M11, §Screens/Artist preview, §Data, §Limits and edge cases
-- 🔲 a small hook `useCloseOnBack(open, close)` (`src/components/use-close-on-back.ts`): when the pop-up opens it
+- ✅ a small hook `useCloseOnBack(open, close)` (`src/components/use-close-on-back.ts`): when the pop-up opens it
   adds one history step (`history.pushState`, same URL); the phone's Back gesture or the browser's Back button
   (`popstate`) closes it; closing it another way (×, backdrop, Escape) removes that step again (`history.back()`), so
   no dead step is left behind
-- 🔲 the hook is used by the preview (`artist-preview.tsx`), on every screen size; it works alongside the Next.js
+- ✅ the hook is used by the preview (`artist-preview.tsx`), on every screen size; it works alongside the Next.js
   router: the filters' URL, the arrows' page loads (`router.push`) and the event overlay's `router.back()` keep working
-- 🔲 ⓘ in the preview (closes the preview, then opens the details): the preview's history step is removed first, so
-  Back from the details goes to the list, not to a closed preview
-- 🔲 analytics: closing with Back records nothing; `preview-close` (×, backdrop) unchanged
+- ✅ ⓘ in the preview (closes the preview, then opens the details): the details take the place of the preview's
+  history step (`router.replace`), so Back from the details goes to the list, not to a closed preview
+- ✅ analytics: closing with Back records nothing; `preview-close` (×, backdrop) unchanged
 - **STOP**:
-  - 🔲 `npm test` and `npm run build` pass
-  - 🔲 on `/events`, open a preview (▶), then press the browser's Back button: the preview closes, the list stays at
+  - ✅ (checked: `npm test` 243 tests pass, `npm run build` ok) `npm test` and `npm run build` pass
+  - ✅ (checked: script in Chrome, dev server) on `/events`, open a preview (▶), then press the browser's Back button: the preview closes, the list stays at
     the same scroll position and the same filters / page
-  - 🔲 open a preview, close it with ×, press Back: the browser leaves `/events` as it did before the feature (no
+  - ✅ (checked: script in Chrome, dev server) open a preview, close it with ×, press Back: the browser leaves `/events` as it did before the feature (no
     extra Back press needed)
-  - 🔲 open a preview, go to the next page with › past the last event, press Back: the preview closes
-  - 🔲 open a preview, tap ⓘ: the details open; press Back: the details close and the list is shown
+  - ✅ (checked: script in Chrome, dev server) open a preview, go to the next page with › past the last event, press Back: the preview closes
+  - ✅ (checked: script in Chrome, dev server) open a preview, tap ⓘ: the details open; press Back: the details close and the list is shown
   - 🔲 on a phone: the Back gesture closes the preview
 
 ## Task 2: the event card on a phone

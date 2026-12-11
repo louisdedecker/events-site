@@ -16,10 +16,13 @@
 // Past the first / last event of the page, the arrows load the previous / next page of the list behind the pop-up
 // and go on with its last / first event.
 // Opened by the ▶ button, or a tap anywhere on an event's card (event-card-opener.tsx).
+// While open, the pop-up adds one step to the browser history (useCloseOnBack, feature 002): the phone's Back gesture
+// or the browser's Back button closes it and the list stays as it was.
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
 import { useMarkSeen } from "@/components/marks/mark-buttons";
+import { useCloseOnBack } from "@/components/use-close-on-back";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useRouter } from "@/i18n/navigation";
@@ -40,10 +43,11 @@ export interface PreviewItem {
   card: ReactNode;
 }
 
-/** What the ▶ button, a tap on a card and "More info" need: open the pop-up at an event, close it. */
+/** What the ▶ button, a tap on a card and "More info" need: open the pop-up at an event, or close it and open an
+ *  event's details. */
 interface PreviewControls {
   open: (eventId: string) => void;
-  close: () => void;
+  openDetails: (href: string) => void;
 }
 const PreviewContext = createContext<PreviewControls | null>(null);
 
@@ -79,6 +83,8 @@ export function PreviewProvider({
   const [answers, setAnswers] = useState<Record<string, State>>({});
   const inFlight = useRef(new Set<string>()); // artists being asked now: no second request for the same one
   const markSeen = useMarkSeen(loggedIn);
+  // Back closes the pop-up (dialog.close() → onClose below, like ×); no analytics event for it
+  const handOverHistoryStep = useCloseOnBack(shown !== null, () => dialog.current?.close());
 
   async function load(artist: string) {
     if (inFlight.current.has(artist)) return;
@@ -114,6 +120,16 @@ export function PreviewProvider({
     if (!item) return;
     dialog.current?.showModal();
     setShown(item);
+  }
+
+  // ⓘ in the pop-up: close it and open the details overlay. The details take the place of the pop-up's history step
+  // (router.replace), so Back from the details goes to the list, not to a closed pop-up. If the arrows loaded
+  // another page meanwhile, the step is no longer the current entry: push as before
+  function openDetails(href: string) {
+    const replace = handOverHistoryStep();
+    dialog.current?.close();
+    if (replace) router.replace(href, { scroll: false });
+    else router.push(href, { scroll: false });
   }
 
   const index = shown ? items.findIndex((it) => it.eventId === shown.eventId) : -1;
@@ -163,7 +179,7 @@ export function PreviewProvider({
     "absolute top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-black/10 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50 sm:h-14 sm:w-14 dark:ring-white/15 dark:hover:bg-zinc-800";
 
   return (
-    <PreviewContext value={{ open, close: () => dialog.current?.close() }}>
+    <PreviewContext value={{ open, openDetails }}>
       {children}
       <dialog
         ref={dialog}

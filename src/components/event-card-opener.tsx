@@ -74,7 +74,8 @@ export function EventTitleButton({ eventId, href, title }: { eventId: string; hr
 }
 
 /** ⓘ "More info": the event's details (the overlay of task 014), an icon on the card's title line, right of the eye,
- *  20px like the heart and the eye. In the preview pop-up it closes the pop-up first. */
+ *  20px like the heart and the eye. In the preview pop-up, the pop-up closes and opens the details (openDetails: the
+ *  details replace the pop-up's history step, feature 002). */
 export function MoreInfoButton({ eventId, href, place }: { eventId: string; href: string; place: "card" | "preview" }) {
   const t = useTranslations("card");
   const router = useRouter();
@@ -83,8 +84,8 @@ export function MoreInfoButton({ eventId, href, place }: { eventId: string; href
     <button
       type="button"
       onClick={() => {
-        if (place === "preview") preview?.close();
-        router.push(href, { scroll: false });
+        if (place === "preview" && preview) preview.openDetails(href);
+        else router.push(href, { scroll: false });
       }}
       data-track="event-open"
       data-track-event={eventId}

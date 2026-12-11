@@ -191,5 +191,10 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
 
 
 # MD styling
+## File names
+- `.md` files are named in **kebab-case**: lowercase words joined with `-` (`docker-images.md`, `tasks-log.md`), no
+  `_`, no spaces, no extra dots. Exceptions: `README.md`, `CLAUDE.md`, `AGENTS.md`, `SKILL.md` (tools look for these
+  names) and the old task documents of feature 001
+
 ## Emojis
 - Whenever you write a Markdown file with a status that is either to do or done (sent, answered, finished, checked...), show it with emojis: ✅ for done, 🔲 for to do. Example: `sent ✅ · answered 🔲`.

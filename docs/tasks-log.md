@@ -336,3 +336,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Under the event link, ⓘ (details) now comes first, then the eye.
 - 2026-12-11 19:20 · Doc files renamed to kebab-case, naming rule in CLAUDE.md
   project_methodology → project-methodology, tasks_log → tasks-log, api.specs → api-reference; every link updated.
+- 2026-12-11 19:30 · CLAUDE.md: .md files are named in kebab-case
+  New "## File names" rule under "# MD styling".

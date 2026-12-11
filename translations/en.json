@@ -206,5 +206,17 @@
     "cancel": "Cancel",
     "saving": "Saving…",
     "error": "The events couldn't be marked. Try again."
+  },
+  "siteTitle": {
+    "all": "Events in Belgium",
+    "concert": "Concerts in Belgium",
+    "movie": "Movies in Belgium",
+    "theatre": "Theatre in Belgium",
+    "comedy": "Comedy in Belgium",
+    "dance": "Dance in Belgium",
+    "exhibition": "Exhibitions in Belgium",
+    "festival": "Festivals in Belgium",
+    "workshop": "Workshops in Belgium",
+    "other": "Other events in Belgium"
   }
 }

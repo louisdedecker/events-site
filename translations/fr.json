@@ -206,5 +206,17 @@
     "cancel": "Annuler",
     "saving": "Enregistrement…",
     "error": "Les événements n'ont pas pu être marqués. Réessayez."
+  },
+  "siteTitle": {
+    "all": "Événements en Belgique",
+    "concert": "Concerts en Belgique",
+    "movie": "Films en Belgique",
+    "theatre": "Théâtre en Belgique",
+    "comedy": "Humour en Belgique",
+    "dance": "Danse en Belgique",
+    "exhibition": "Expositions en Belgique",
+    "festival": "Festivals en Belgique",
+    "workshop": "Ateliers en Belgique",
+    "other": "Autres événements en Belgique"
   }
 }

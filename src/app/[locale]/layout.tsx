@@ -30,10 +30,12 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("metadata");
+  const [t, tTitle] = await Promise.all([getTranslations("metadata"), getTranslations("siteTitle")]);
+  const site = tTitle("all");
   return {
     // the list's own title follows the category filter (events/page.tsx); other pages: "<page> · Events in Belgium"
-    title: { default: "Events in Belgium", template: "%s · Events in Belgium" },
+    // (in the site's language: "Se connecter · Événements en Belgique")
+    title: { default: site, template: `%s · ${site}` },
     description: t("description"),
   };
 }

@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { siteTitle } from "./site-title";
+import { siteTitleKey } from "./site-title";
 
-describe("siteTitle", () => {
-  it("is 'Events in Belgium' without a category", () => {
-    expect(siteTitle(undefined)).toBe("Events in Belgium");
-    expect(siteTitle(null)).toBe("Events in Belgium");
-    expect(siteTitle("")).toBe("Events in Belgium");
+// the key of the title in translations/*.json ("siteTitle.<key>"): the texts are translated, the choice is tested here
+describe("siteTitleKey", () => {
+  it("is 'all' without a category", () => {
+    expect(siteTitleKey(undefined)).toBe("all");
+    expect(siteTitleKey(null)).toBe("all");
+    expect(siteTitleKey("")).toBe("all");
   });
 
-  it("names the category", () => {
-    expect(siteTitle("concert")).toBe("Concerts in Belgium");
-    expect(siteTitle("comedy")).toBe("Comedy in Belgium");
-    expect(siteTitle("other")).toBe("Other events in Belgium");
+  it("is the category", () => {
+    expect(siteTitleKey("concert")).toBe("concert");
+    expect(siteTitleKey("other")).toBe("other");
   });
 
   it("ignores an unknown category (a hand-typed URL), like the list does", () => {
-    expect(siteTitle("opera")).toBe("Events in Belgium");
-    expect(siteTitle("toString")).toBe("Events in Belgium");
+    expect(siteTitleKey("opera")).toBe("all");
+    expect(siteTitleKey("toString")).toBe("all");
   });
 });

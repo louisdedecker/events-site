@@ -206,5 +206,17 @@
     "cancel": "Annuleren",
     "saving": "Opslaan…",
     "error": "De evenementen konden niet gemarkeerd worden. Probeer opnieuw."
+  },
+  "siteTitle": {
+    "all": "Evenementen in België",
+    "concert": "Concerten in België",
+    "movie": "Films in België",
+    "theatre": "Theater in België",
+    "comedy": "Comedy in België",
+    "dance": "Dans in België",
+    "exhibition": "Tentoonstellingen in België",
+    "festival": "Festivals in België",
+    "workshop": "Workshops in België",
+    "other": "Andere evenementen in België"
   }
 }

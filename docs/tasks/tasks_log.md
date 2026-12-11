@@ -267,3 +267,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 17:30 · Execute task 036: shadcn/ui controls, lucide icons, icons in the "show" dropdown · [036 - ✅ - website - shadcn filters with icons.md](036%20-%20✅%20-%20website%20-%20shadcn%20filters%20with%20icons.md)
 - 2026-12-11 18:00 · Category names with a capital letter, site title following the category filter
   "Events in Belgium" / "Concerts in Belgium"… in the top bar and the tab (`src/lib/site-title.ts`, `site-title.tsx`); website spec updated.
+- 2026-12-11 18:20 · Site title translated (FR / NL)
+  "Concerts en Belgique", "Concerten in België"… in the top bar and the tab (`translations/*.json`, `siteTitle`); website spec updated.

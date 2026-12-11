@@ -23,9 +23,10 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
     the filter bar no longer has its own language dropdown (the API keeps `?language=`)
 
 ## Site title
-- English in every language, top bar (left) and browser tab, it follows the category filter (2026-12-11):
-  **"Events in Belgium"** with all categories, otherwise the category's: "Concerts in Belgium", "Comedy in Belgium",
-  "Movies in Belgium"… (`src/lib/site-title.ts`). Other pages' tabs: `Log in · Events in Belgium`
+- top bar (left) and browser tab, in the site's language, it follows the category filter (2026-12-11):
+  **"Events in Belgium"** / "Événements en Belgique" / "Evenementen in België" with all categories, otherwise the
+  category's: "Concerts in Belgium" / "Concerts en Belgique" / "Concerten in België"… (`translations/*.json`,
+  `siteTitle`; the key: `src/lib/site-title.ts`). Other pages' tabs: `Se connecter · Événements en Belgique`
 - category names start with a capital letter (EN / FR / NL): "Concert", "Théâtre", "Tentoonstelling"…
 
 ## Unauthenticated users
@@ -131,7 +132,7 @@ of the artists you like, the events you’re interested in and the new events co
 | ⓘ icon on the card (event details) | done ✅ | 035 |
 | shadcn/ui controls + lucide icons, icons in the "show" dropdown | done ✅ | 036 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
-| site title following the category ("Events in Belgium", "Concerts in Belgium"…; top bar, browser tab) | done ✅ | – |
+| site title following the category, translated ("Concerts in Belgium", "Concerts en Belgique"…; top bar, tab) | done ✅ | – |
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
 | authentication: Log in / Profile button, login, verify and profile pages, prod mail (Resend) | done ✅ | 00013 |

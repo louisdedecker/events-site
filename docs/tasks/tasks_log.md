@@ -280,3 +280,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Thumbs 16 px in 32 px buttons (were 20 / 36); eye / ⓘ gap 12 → 20 px.
 - 2026-12-11 13:59 · Thumbs up / down closer together
   No gap between the two thumb buttons, the 👎 pulled 4 px left (icons 20 → 12 px apart).
+- 2026-12-11 13:59 · Thumbs up / down: a little more space
+  The 👎 no longer pulled left: icons 12 → 16 px apart.

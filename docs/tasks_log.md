@@ -313,3 +313,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Rotation cancelled: its log entry removed; the old token values were overwritten in the env files (no backup).
 - 2026-12-11 17:15 · Rules for lightweight Docker images
   docs/docker-images.md: alpine, multi-stage, standalone, .dockerignore, size check (~350 MB); linked from CLAUDE.md.
+- 2026-12-11 15:54 · Rewrite the commit e-mail to the GitHub noreply address
+  git filter-branch on main: author and committer personal e-mail → GitHub noreply address (189 commits, files unchanged).

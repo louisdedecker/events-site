@@ -361,3 +361,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 17:12 · Feature 002: specs from briefing · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-11 17:13 · sdd-specs-to-tasks: always ask which feature
   When none is named, it asks first and suggests the highest-numbered feature with briefing.md and specs.md but no tasks.md.
+- 2026-12-11 21:40 · sdd-implement-task(s): always ask which feature
+  Both ask first, suggesting the latest feature with open tasks; implement-tasks defaults to all open tasks with STOPs at the end, confirmed first.

@@ -101,7 +101,7 @@ All paths are inside the feature's folder `docs/features/NNN-feature-name/`.
 | 3. Plan | `/sdd-specs-to-tasks` | `specs.md` | `tasks.md` |
 | 4. Cross-check | `/sdd-cross-check-tasks` | `specs.md`, `tasks.md` | a report, then the fixes the user picks |
 | 5. Implement | `/sdd-implement-task` | one task in `tasks.md` | the code, ✅ in `tasks.md`, one commit |
-| 5. Implement (several) | `/sdd-implement-tasks` | the next tasks in `tasks.md` | one subagent and one commit per task; pauses when the user has to test or answer |
+| 5. Implement (several) | `/sdd-implement-tasks` | all open tasks of a feature (asked, then confirmed) | one subagent and one commit per task; the STOP steps tested at the end (or at each task, when asked) |
 
 ### Helper skills (in `./.claude/skills/`, loaded by `/sdd-implement-task`)
 

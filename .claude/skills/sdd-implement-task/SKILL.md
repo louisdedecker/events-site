@@ -11,9 +11,12 @@ Step 5 of `docs/project-methodology.md`: build one task from the feature's `task
 ## The feature folder
 
 Every path below without `docs/` or `src/` in front is inside the feature's folder `docs/features/NNN-feature-name/`
-(the **feature folder**). Which feature: the one the user names ("feature 002, task 3"); none named → the one
-`docs/features.md` shows at `tasks …🔲`; several or none → ask. Which task: the one named, otherwise the first task
-with a 🔲 item.
+(the **feature folder**). Which feature: the one the user names ("feature 002, task 3"). None named → **always ask
+first**, before reading or asking anything else, and suggest the **latest** feature (highest number) whose `tasks.md`
+still has open tasks (a 🔲 item or STOP step; `tasks …🔲` in `docs/features.md`); name the other candidates too.
+Feature 001 (the old work) only when the user names it. Never pick one silently, even when only one fits. Once the
+user answers, name the feature (number + name) in your first message. Which task: the one named, otherwise the first
+task with a 🔲 item.
 
 ## Asking the user
 

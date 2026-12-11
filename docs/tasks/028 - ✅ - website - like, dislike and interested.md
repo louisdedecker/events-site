@@ -173,10 +173,9 @@ not rendered again (decision 2): the button would flip back. So the state lives 
 4. **"Interested"**, per event: a **heart** icon toggle, independent of the others; outlined when off, filled
    **red** when on, saved in the database, tap again to turn it off.
    The user flags an event they like the look of, without committing to go.
-   - event card: icon only, **left of the "seen" eye**, both **right after the event title**, in its line of text,
-     not next to the ▶ Preview button, followed by an **ⓘ** icon that opens the details (Louis, 2026-12-11). 20px
-     icons, 24px tall like the title's line, so they line up with it; a long title wraps and the icons follow its
-     last line
+   - event card (Louis, 2026-12-11): icon only, 20px. The heart **right after the event title**, in its line of
+     text (24px tall like the line, so it lines up; a long title wraps and the heart follows its last line). The
+     "seen" eye and an **ⓘ** icon (opens the details) **under the "Event link" button**, in the buttons column
    - info view (detail overlay / page): the same heart and eye, the same way: small, right after the title (Louis,
      2026-12-11)
 5. **New filter** (a dropdown in the filter bar, only shown to logged-in users; in the URL like the other filters,
@@ -221,7 +220,7 @@ not rendered again (decision 2): the button would flip back. So the state lives 
 - [x] ✅ list query: marks of the logged-in user on every event, `show` filter (new / all / seen / interested /
   liked / disliked), tests
 - [x] ✅ event card: "seen" eye (grays out the card), thumbs for the headliner (or first participant),
-  "interested" heart left of the eye (red when on), both right after the title
+  "interested" heart (red when on) right after the title, the eye and ⓘ under "Event link"
 - [x] ✅ detail overlay: thumbs for every participant, heart, "seen" eye
 - [x] ✅ logged out: the buttons link to the login page (back to the same page after login), login page text
 - [x] ✅ filter bar: "show" dropdown, logged-in only

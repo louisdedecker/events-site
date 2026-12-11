@@ -31,7 +31,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - per event: thumbnail, title of the event, …
 - tap anywhere on the card (thumbnail, text): opens the event's **preview** pop-up (task 035); its own buttons keep
   their action, and a tap in the buttons column (between or next to the buttons) does nothing
-- the event details overlay opens with the **ⓘ** icon after the title, or the title itself
+- the event details overlay opens with the **ⓘ** icon (under "Event link"), or the title itself
 - buttons on the right, stacked: **▶ Preview**,
   **Event link** (the original event page, organiser's site, in a new tab)
 - the thumbnail sits at the top of the card
@@ -63,7 +63,7 @@ Logged-out visitors see the buttons too: tapping one goes to the login page, whi
 of the artists you like, the events you’re interested in and the new events coming up".
 
 - **"seen"** button (per event)
-  - on the event card, **right after the title**, after the heart: an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
+  - on the event card, **under the "Event link" button**, left of the ⓘ icon: an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
   - hovering shows what a tap does: "Mark event as seen" (or "Mark event as not seen" when it is seen)
   - a toggle: a seen event is hidden from the list (when the right filter is selected)
   - on tap the card grays out and stays on the page until the next page load
@@ -76,11 +76,11 @@ of the artists you like, the events you’re interested in and the new events co
     doesn't un-see it
   - liking does nothing else for now (later: tell the user when a liked artist comes to town)
 - **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only)
-  - event card: the heart and the eye **right after the event title** (in its line of text, not next to the
-    buttons, small: 20px, lined up with the title), then an **ⓘ** icon that opens the details; a long title wraps
-    and they follow its last line
+  - event card: the heart **right after the event title** (in its line of text, small: 20px, lined up with the
+    title; a long title wraps and it follows its last line); the eye and an **ⓘ** icon (opens the details) under
+    the "Event link" button
   - a toggle, independent of the others: outlined when off, filled **red** when on
-  - the same heart and eye in the event's info view (detail overlay / page), the same way: right after the title
+  - the same heart and eye in the event's info view (detail overlay / page): both right after the title
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
   liked artists / disliked artists
 - **"Mark all as seen"** button left of "Next" (logged-in only), with a closed eye: after a yes / cancel question it

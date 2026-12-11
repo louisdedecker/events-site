@@ -262,3 +262,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   `ml-2 → ml-3` before the heart, `gap-2 → gap-4` between heart, eye and ⓘ (`event-card.tsx`).
 - 2026-12-11 15:20 · Task 035: remove the "More info" button (the ⓘ icon stays) · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
 - 2026-12-11 15:30 · Task 028: heart + eye right after the title in the event details too · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
+- 2026-12-11 15:45 · Task 028: card: heart after the title, eye + ⓘ under "Event link" · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)

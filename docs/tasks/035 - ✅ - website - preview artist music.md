@@ -44,7 +44,7 @@ can be revised.
    pop-up leave the list, so "next" renders the **same** page number again. Hidden only at the very start / end.
 12. **Every event has a preview** (Louis, 2026-12-11): not only concerts (a comedian has tracks too, and the
    YouTube link always helps). A **tap anywhere on a card** opens its preview.
-13. **ⓘ "More info" icon** on the card (Louis, 2026-12-11), after the title's heart and eye: opens the event details
+13. **ⓘ "More info" icon** on the card (Louis, 2026-12-11), under "Event link", right of the eye: opens the event details
    (the overlay of task 014), which a tap on the card no longer does; the title opens them too. No "More info"
    button in the buttons column. In the pop-up's card, ⓘ closes the pop-up first.
 14. **No "no preview found" text** (Louis, 2026-12-11): when nothing is found, the pop-up only shows the YouTube

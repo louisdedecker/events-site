@@ -3,10 +3,10 @@ import type { Event } from "@/types/events-entities";
 import { artistKey } from "./artists";
 import type { Reaction, UserMarks } from "./types";
 
-/** "new" is the default (the plain URL, no ?show=). */
-export const SHOW_OPTIONS = ["new", "all", "seen", "interested", "liked", "disliked"] as const;
+/** "all" is the default (the plain URL, no ?show=); "new" = not seen yet, `?show=new`. */
+export const SHOW_OPTIONS = ["all", "new", "seen", "interested", "liked", "disliked"] as const;
 export type Show = (typeof SHOW_OPTIONS)[number];
-export const DEFAULT_SHOW: Show = "new";
+export const DEFAULT_SHOW: Show = "all";
 
 /** True when any participant of the event is an artist the user gave this reaction. */
 function hasArtistWith(event: Event, marks: UserMarks, reaction: Reaction): boolean {

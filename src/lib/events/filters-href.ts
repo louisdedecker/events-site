@@ -12,7 +12,7 @@ export interface FilterValues {
   /** "", "week" or "month" (task 021) */
   when: string;
   perPage: string;
-  /** "new" (default, left out of the URL), "all", "seen"… (task 028, logged-in users) */
+  /** "all" (default, left out of the URL), "new", "seen"… (task 028, logged-in users) */
   show: string;
 }
 

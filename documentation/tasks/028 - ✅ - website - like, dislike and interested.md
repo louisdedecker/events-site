@@ -177,8 +177,9 @@ not rendered again (decision 2): the button would flip back. So the state lives 
    - info view (detail overlay / page): the same heart, left of the eye
 5. **New filter** (a dropdown in the filter bar, only shown to logged-in users; in the URL like the other filters,
    the default is the plain URL):
-   - **new events** (default): every event the user hasn't marked seen
-   - **all**: seen ones included, grayed out
+   - **all** (default, Louis 2026-12-11): seen ones included, grayed out; a seen event stays in the list, so
+     opening its preview (task 035) doesn't make it disappear
+   - **new events** (`?show=new`): every event the user hasn't marked seen
    - **seen**
    - **interested**
    - **liked artists**: events where any participant is an artist the user liked

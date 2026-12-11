@@ -74,8 +74,8 @@ of the artists you like, the events you’re interested in and the new events co
     24px icon plus 12px (half the icon) towards the centre
   - a toggle, independent of the others: outlined when off, filled **red** when on
   - the same heart and eye in the event's info view (detail overlay / page)
-- new filter (logged-in only): **new events** (default, = not seen) / all / seen / interested / liked artists /
-  disliked artists
+- new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
+  liked artists / disliked artists
 - tapping **"Next"** (logged-in only) opens a pop-up, every time: "mark all the events of this page as seen?" → yes: marked
   seen (except the "interested" ones), then the next events; no: next page, nothing marked
 

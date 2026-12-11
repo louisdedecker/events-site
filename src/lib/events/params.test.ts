@@ -101,8 +101,9 @@ describe("parseShow (task 028)", () => {
     expect(show("show=interested")).toBe("interested");
   });
 
-  it("defaults to new for a missing or unknown value", () => {
-    expect(show("")).toBe("new");
-    expect(show("show=everything")).toBe("new");
+  it("defaults to all for a missing or unknown value", () => {
+    expect(show("")).toBe("all");
+    expect(show("show=everything")).toBe("all");
+    expect(show("show=new")).toBe("new");
   });
 });

@@ -307,3 +307,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   CLAUDE.md "# TECH" keeps only the rules and points to it; repo URL, Coolify version and mobile app moved there.
 - 2026-12-11 16:40 · Prepare the repo for going public: MIT license, README
   LICENSE (MIT) + "license" in package.json, README rewritten for visitors; history scanned for private info.
+- 2026-12-11 15:46 · Rotate EVENTS_FETCH_TOKEN
+  New random values (`openssl rand -hex 32`) in `.env.local` (dev) and `.env.prod` (prod); Coolify and n8n to update by hand.

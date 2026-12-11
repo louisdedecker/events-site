@@ -62,7 +62,7 @@ Logged-out visitors see the buttons too: tapping one goes to the login page, whi
 of the artists you like, the events you’re interested in and the new events coming up".
 
 - **"seen"** button (per event)
-  - on the event card, **left of the title**, after the heart: an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
+  - on the event card, **right after the title**, after the heart: an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
   - hovering shows what a tap does: "Mark event as seen" (or "Mark event as not seen" when it is seen)
   - a toggle: a seen event is hidden from the list (when the right filter is selected)
   - on tap the card grays out and stays on the page until the next page load
@@ -75,7 +75,8 @@ of the artists you like, the events you’re interested in and the new events co
     doesn't un-see it
   - liking does nothing else for now (later: tell the user when a liked artist comes to town)
 - **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only)
-  - event card: the heart and the eye **left of the event title**; a long title wraps below them (narrow phone)
+  - event card: the heart and the eye **right after the event title** (in its line of text, not next to the
+    buttons); a long title wraps and they follow its last line
   - a toggle, independent of the others: outlined when off, filled **red** when on
   - the same heart and eye in the event's info view (detail overlay / page)
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /

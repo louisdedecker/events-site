@@ -66,21 +66,21 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         )}
       </div>
       <div className="min-w-0 flex-1">
-        {/* the title, with the "interested" heart and the "seen" eye (grays the card out) left of it (task 028).
-            The icons float left: the title flows right of them, a long one wraps below them instead of overlapping
-            (narrow phone); -my-1.5: they keep their 36px tap height without making the title line taller */}
+        {/* the title, with the "interested" heart and the "seen" eye (grays the card out) right after it (task 028),
+            in the same line of text: a long title wraps and the icons follow its last line. -my-1.5: the icons keep
+            their 36px tap height without making the line taller */}
         <div>
-          <span className="float-left -my-1.5 mr-2 flex items-center gap-2">
-            <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-            <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-          </span>
-          <h2>
+          <h2 className="inline">
             {inPreview ? (
               <span className="font-semibold">{event.title}</span>
             ) : (
               <EventTitleButton eventId={event.id} href={eventDetailHref(event.id)} title={event.title} />
             )}
           </h2>
+          <span className="-my-1.5 ml-2 inline-flex items-center gap-2 align-middle">
+            <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+            <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+          </span>
         </div>
         <p className="text-sm text-zinc-500">
           {date}

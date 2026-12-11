@@ -68,8 +68,6 @@
     "error": "Les extraits n'ont pas pu être chargés.",
     "noPreview": "Aucun extrait trouvé pour {artist}.",
     "deezerTitle": "{artist} : titres phares sur Deezer",
-    "deezerConsent": "Les titres phares sont lus dans le lecteur de Deezer, qui dépose des cookies de Deezer.",
-    "deezerLoad": "Charger le lecteur Deezer",
     "appleMusic": "Écouter sur Apple Music",
     "itunesCredit": "Extraits fournis par iTunes",
     "youtubeSearch": "Chercher {artist} sur YouTube",

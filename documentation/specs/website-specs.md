@@ -35,9 +35,11 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - the thumbnail sits at the top of the card
 - concert events: a **▶ Preview** button (task 035): on tap a pop-up opens with the top tracks of the card's artist
   (headliner / first participant, else the event title), without leaving the site:
-  - Deezer's player, loaded after a second tap that accepts Deezer's cookies
+  - Deezer's player, loaded as soon as the pop-up opens (80% of the screen height)
   - else up to 10 iTunes 30 s clips (one plays at a time, "Listen on Apple Music" links, iTunes credit)
-  - else a link to a YouTube search; every preview also has a "More on YouTube" link
+  - else a link to a YouTube search; every preview also has a "More on YouTube" link with YouTube's icon
+  - right of the artist name: thumbs up / down (the artist) and the heart (interested), synced with the card
+  - opening the pop-up marks the event as seen (logged in only)
   - closing the pop-up stops the music
 
 ## Authentication

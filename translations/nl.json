@@ -68,8 +68,6 @@
     "error": "De previews konden niet geladen worden.",
     "noPreview": "Geen preview gevonden voor {artist}.",
     "deezerTitle": "{artist}: toptracks op Deezer",
-    "deezerConsent": "De toptracks spelen in de speler van Deezer, die cookies van Deezer plaatst.",
-    "deezerLoad": "Deezer-speler laden",
     "appleMusic": "Luister op Apple Music",
     "itunesCredit": "Previews aangeboden door iTunes",
     "youtubeSearch": "{artist} zoeken op YouTube",

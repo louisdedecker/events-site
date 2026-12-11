@@ -68,8 +68,6 @@
     "error": "The previews couldn't be loaded.",
     "noPreview": "No preview found for {artist}.",
     "deezerTitle": "{artist}: top tracks on Deezer",
-    "deezerConsent": "The top tracks play in Deezer's player, which sets cookies from Deezer.",
-    "deezerLoad": "Load the Deezer player",
     "appleMusic": "Listen on Apple Music",
     "itunesCredit": "Previews provided courtesy of iTunes",
     "youtubeSearch": "Search {artist} on YouTube",

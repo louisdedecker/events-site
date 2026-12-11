@@ -15,15 +15,26 @@ Now the button is **▶ Preview**, and a tap **opens the preview**: the artist's
 The defaults below were chosen by Claude Code when the task was executed (2026-12-10), from the source spec; they
 can be revised.
 1. **Where the preview opens:** a pop-up (native `<dialog>`) over the list, like the event details overlay (task
-   014). Closing it (×, Escape, tap on the backdrop) stops the music.
-2. **Deezer cookies:** click-to-load. The pop-up says that Deezer's player sets cookies; the widget loads only after
-   a tap on "Load the Deezer player". That consent holds for that card until the page reloads.
+   014), **80% of the screen height** (Louis, 2026-12-11): the Deezer player grows to fill it. Closing it (×,
+   Escape, tap on the backdrop) stops the music.
+2. **Deezer player loads straight away** (Louis, 2026-12-11): no consent step, the widget loads as soon as the
+   pop-up opens, so one tap on ▶ Preview is enough. Known trade-off: the widget sets Deezer's cookies without asking,
+   which the EU / Belgian cookie rules require consent for.
 3. **Artist:** the card's artist (the headliner, else the first participant: `cardArtist`, task 028), else the event
    title. Only that one artist, even when the event has several.
 4. **Labels:** EN "Preview", FR "Aperçu", NL "Preview".
 5. **Matching:** exact after normalising, with look-alike letters folded (see "What we learned").
 6. **Rate limit:** 30 lookups / minute per IP on the route (an open route that spends Deezer's / iTunes' quota).
-7. **Task 029 dropped:** task 035 replaces it. Task 029 planned the same need with one snippet playing on the card
+7. **YouTube icon:** the "More on YouTube" / "Search on YouTube" link shows YouTube's logo (inline SVG, no request
+   to YouTube) (Louis, 2026-12-11).
+8. **Marks in the pop-up** (Louis, 2026-12-11): right of the artist name, the card's thumbs up / down (the artist;
+   only when it is a real artist, not the event title) and the heart (interested). They are the same components as
+   on the card (`ArtistThumbs`, `InterestedButton`, task 028) and read the same shared state, so a tap in the pop-up
+   updates the card at once.
+9. **Opening the pop-up marks the event as seen** (Louis, 2026-12-11): the user looked at it. Logged in only
+   (logged out: nothing, no trip to the login page); an event already seen stays as it is. The card grays out
+   behind the pop-up; the pop-up itself (browser top layer) is not grayed.
+10. **Task 029 dropped:** task 035 replaces it. Task 029 planned the same need with one snippet playing on the card
    (▶ becomes ⏸); the pop-up of task 035 covers it, so task 029 was deleted (2026-12-11).
 
 ## How it was built
@@ -34,8 +45,9 @@ can be revised.
 | `src/lib/previews/artist-audio.ts` | `norm`, `pickDeezerArtist`, `itunesSongs`, `tryDeezer`, `tryItunes`, `findArtistAudio` (the chain) |
 | `src/lib/previews/cached-json.ts` | `cachedJson(url, life)`: the upstream calls, `"use cache"` |
 | `src/app/api/artist-audio/route.ts` | `GET /api/artist-audio?name=…`: checks `name`, rate limit, calls the chain |
-| `src/components/artist-preview.tsx` | the ▶ Preview button + the `<dialog>` (Deezer / iTunes / YouTube) |
-| `src/components/event-card.tsx` | uses `ArtistPreview` instead of the YouTube link (`youtubeSearchUrl` moved to the previews lib) |
+| `src/components/artist-preview.tsx` | the ▶ Preview button + the `<dialog>` (Deezer / iTunes / YouTube), `YoutubeIcon` |
+| `src/components/event-card.tsx` | uses `ArtistPreview` instead of the YouTube link (`youtubeSearchUrl` moved to the previews lib); passes it the marks |
+| `src/components/marks/mark-buttons.tsx` | `useMarkSeenOnOpen`: marks the event as seen when the pop-up opens (decision 9) |
 | `translations/{en,fr,nl}.json` | `card.preview`, `card.previewLabel`, the `preview.*` strings (`card.play*` removed) |
 
 ### 1. The chain: `findArtistAudio(name, getJson)`
@@ -99,16 +111,21 @@ export async function cachedJson(url: string, life: "days" | "weeks"): Promise<u
 ### Checked (2026-12-10)
 - route, live: Korn → Deezer "KoЯn" 1327; MØ, Sigur Rós, Stromae, "Unsafe Space Garden" → Deezer; `zzqxqzz` →
   youtube; empty name → 400; iTunes path live (Stromae: songs with clips and BE Apple Music links)
-- browser (Playwright, production build): the pop-up opens without opening the details; no iframe before the
-  consent tap; Deezer widget after it; Escape closes and removes the iframe; iTunes list (route mocked with real
-  iTunes data) in FR: one clip at a time, credits and links shown
+- browser (Playwright, production build): the pop-up opens without opening the details; Escape closes and removes
+  the iframe; iTunes list (route mocked with real iTunes data) in FR: one clip at a time, credits and links shown
+- 2026-12-11, after decisions 1, 2, 7: the Deezer widget loads on the first tap (no consent button); pop-up 720 px
+  high in a 900 px window, 640 px in an 800 px phone, the player fills it; YouTube icon on the link
+- 2026-12-11, after decisions 8, 9 (dev server, a test user logged in through Mailpit, deleted afterwards): opening
+  the pop-up set the card's eye to seen and saved `seen = true` in `user_event_marks`; the heart tapped in the
+  pop-up turned the card's heart on too, and off again
 
 ### Analytics (Umami)
 | event | where | data |
 |---|---|---|
 | `preview` (was `play`) | the ▶ Preview button on the card | event, venue |
 | `preview-source` | the route answered | source (`deezer` / `itunes` / `youtube`) |
-| `deezer-load` | "Load the Deezer player" | – |
+| `seen` (data `via: preview`) | the pop-up opened and marked the event as seen (decision 9) | event, on, loggedIn, via |
+| `like-artist` / `dislike-artist`, `interested` | the thumbs and heart in the pop-up (same as on the card, task 028) | as on the card |
 | `preview-clip` | an iTunes clip starts playing | – |
 | `apple-music-link` | "Listen on Apple Music" | – |
 | `youtube-link` | the YouTube link in the pop-up | source (`deezer` / `itunes` / `youtube` / `error`) |
@@ -122,11 +139,12 @@ clips), noted in `mobile-app-specs.md`.
 - ✅ open questions answered and written here as decisions
 - ✅ `GET /api/artist-audio` with the Deezer → iTunes → YouTube chain and server-side caching
 - ✅ the card's Play button is now **Preview** and opens the preview on tap
-- ✅ Deezer widget behind consent; iTunes credits + Apple Music links; one clip at a time; no autoplay
+- ✅ Deezer widget on open; iTunes credits + Apple Music links; one clip at a time; no autoplay
 - ✅ no wrong artist: exact match only (look-alike letters folded), otherwise the YouTube link
 - ✅ unit tests: `norm`, `pickDeezerArtist`, `itunesSongs`, the chain with a fake `getJson` (match, no match, Deezer
   error), the route (400, answer + `Cache-Control`)
 - ✅ analytics events above; `play` removed
+- ✅ thumbs + heart right of the artist name in the pop-up; opening it marks the event as seen (logged in)
 - ✅ translations EN / FR / NL
 - ✅ `documentation/api-endpoints.md` documents the route
 - ✅ `website-specs.md` (event card + status), `api-specs.md` and `mobile-app-specs.md` updated

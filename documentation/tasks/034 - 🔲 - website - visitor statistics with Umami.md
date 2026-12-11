@@ -179,7 +179,7 @@ of the id before the first `:`. `place` is `card`, `details-image` or `details-l
 | `event-open` | `event-card-opener.tsx`: tap on the card | event | call (a tap in the buttons column must not count) |
 | `event-open` | `event-card-opener.tsx`: title | event | attribute |
 | `preview` | `artist-preview.tsx`: the card's ▶ Preview button (task 035, was `play`) | event, venue | attribute |
-| `preview-source`, `deezer-load`, `preview-clip`, `apple-music-link`, `youtube-link`, `preview-close` | `artist-preview.tsx`: the preview (task 035) | source (`preview-source`, `youtube-link`) | call, attribute |
+| `preview-source`, `preview-clip`, `apple-music-link`, `youtube-link`, `preview-close` | `artist-preview.tsx`: the preview (task 035) | source (`preview-source`, `youtube-link`) | call, attribute |
 | `event-link` | `event-card.tsx`, `event-details.tsx` (image, "View on …") | event, venue, place | attribute |
 | `ticket-link` | `event-details.tsx` | event, venue | attribute |
 | `details-close` | `event-modal.tsx`: ×, tap on the backdrop | – | attribute, call |

@@ -247,3 +247,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-10 16:16 · Create task 035: preview artist music · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
 - 2026-12-10 16:28 · Execute task 035: preview artist music (built) · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
 - 2026-12-11 11:05 · Task 035: drop task 029, task 035 done · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
+- 2026-12-11 11:40 · Task 035: Deezer player without consent step, pop-up 80% high, YouTube icon, marks in the pop-up · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)

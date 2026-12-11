@@ -4,15 +4,19 @@
 //
 // Tap → a native <dialog> opens (backdrop, Escape, focus trap, like the event overlay of task 014) and our route
 // GET /api/artist-audio answers with one of three sources:
-// - deezer: Deezer's widget, after a second tap that accepts Deezer's cookies (GDPR: the iframe sets them)
+// - deezer: Deezer's widget, loaded as soon as the pop-up opens (it sets Deezer's cookies, no consent step)
 // - itunes: up to 10 songs with a 30 s clip each, one plays at a time, + Apple's credits and links
 // - youtube: nothing to play here, a link to a YouTube search
 // The lookup runs in the click handler, not in an effect: nothing is fetched for the cards nobody taps.
 //
 // The <dialog> stays inside the card's buttons column (data-card-actions): a tap in it doesn't open the event details.
+// Right of the artist name: the card's thumbs (artist) and heart (event), the same buttons as on the card (task 028),
+// so a tap here updates the card too. Opening the pop-up marks the event as seen (logged in only).
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { ArtistThumbs, InterestedButton, useMarkSeenOnOpen } from "@/components/marks/mark-buttons";
 import { track } from "@/lib/analytics";
+import type { EventMark, Reaction } from "@/lib/marks/types";
 import { youtubeSearchUrl, type ArtistAudio } from "@/lib/previews/artist-audio";
 
 type State = { status: "idle" } | { status: "loading" } | { status: "error" } | { status: "ready"; audio: ArtistAudio };
@@ -20,18 +24,24 @@ type State = { status: "idle" } | { status: "loading" } | { status: "error" } | 
 interface Props {
   /** The artist to preview: the card's headliner / first participant, else the event title. */
   artist: string;
+  /** true when `artist` is a real artist (headliner / participant), false when it is the event title: no thumbs */
+  isArtist: boolean;
   eventId: string;
+  title: string;
   venue: string;
+  loggedIn: boolean;
+  /** the event's mark (seen, interested) and the artist's reaction, as the server sent them */
+  mark: EventMark;
+  artistReaction: Reaction | null;
 }
 
-export function ArtistPreview({ artist, eventId, venue }: Props) {
+export function ArtistPreview({ artist, isArtist, eventId, title, venue, loggedIn, mark, artistReaction }: Props) {
   const t = useTranslations("preview");
   const tCard = useTranslations("card");
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<State>({ status: "idle" });
   const [open, setOpen] = useState(false);
-  // a tap on "Load the Deezer player" = consent to Deezer's cookies, for the rest of this page
-  const [deezerConsent, setDeezerConsent] = useState(false);
+  const markSeen = useMarkSeenOnOpen(eventId, mark, loggedIn);
 
   async function load() {
     setState({ status: "loading" });
@@ -49,6 +59,7 @@ export function ArtistPreview({ artist, eventId, venue }: Props) {
   function onOpen() {
     dialog.current?.showModal();
     setOpen(true);
+    markSeen();
     // the answer is kept: opening the same preview again doesn't ask the server again (except after an error)
     if (state.status === "idle" || state.status === "error") void load();
   }
@@ -78,46 +89,43 @@ export function ArtistPreview({ artist, eventId, venue }: Props) {
           track("preview-close");
           e.currentTarget.close();
         }}
-        className="m-auto max-h-[calc(100%-2rem)] w-[min(32rem,calc(100%-2rem))] overscroll-contain rounded-lg bg-background p-0 text-left text-foreground shadow-xl backdrop:bg-black/60"
+        className="m-auto h-[80dvh] max-h-[calc(100%-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-hidden rounded-lg bg-background p-0 text-left text-foreground shadow-xl backdrop:bg-black/60"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-background px-4 pt-3 pb-2">
-          <h2 className="truncate font-semibold">{artist}</h2>
-          <button
-            type="button"
-            onClick={() => dialog.current?.close()}
-            data-track="preview-close"
-            aria-label={t("close")}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-          >
-            <span aria-hidden="true">×</span>
-          </button>
-        </div>
-        <div className="px-4 pb-4 text-sm">
-          {open && (
-            <PreviewContent
-              artist={artist}
-              state={state}
-              deezerConsent={deezerConsent}
-              onDeezerConsent={() => setDeezerConsent(true)}
-            />
-          )}
+        {/* 80% of the screen height: the header on top, the content fills the rest (the Deezer player grows with it) */}
+        <div className="flex h-full flex-col">
+          <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <h2 className="truncate font-semibold">{artist}</h2>
+              {isArtist && (
+                <ArtistThumbs
+                  name={artist}
+                  initial={artistReaction}
+                  loggedIn={loggedIn}
+                  event={{ id: eventId, initial: mark }}
+                />
+              )}
+              <InterestedButton eventId={eventId} title={title} initial={mark} loggedIn={loggedIn} />
+            </div>
+            <button
+              type="button"
+              onClick={() => dialog.current?.close()}
+              data-track="preview-close"
+              aria-label={t("close")}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pb-4 text-sm">
+            {open && <PreviewContent artist={artist} state={state} />}
+          </div>
         </div>
       </dialog>
     </>
   );
 }
 
-function PreviewContent({
-  artist,
-  state,
-  deezerConsent,
-  onDeezerConsent,
-}: {
-  artist: string;
-  state: State;
-  deezerConsent: boolean;
-  onDeezerConsent: () => void;
-}) {
+function PreviewContent({ artist, state }: { artist: string; state: State }) {
   const t = useTranslations("preview");
   if (state.status === "idle" || state.status === "loading") return <p className="text-zinc-500">{t("loading")}</p>;
   if (state.status === "error") {
@@ -132,27 +140,14 @@ function PreviewContent({
   const { audio } = state;
   return (
     <>
-      {audio.source === "deezer" &&
-        (deezerConsent ? (
-          <iframe
-            title={t("deezerTitle", { artist: audio.artist })}
-            src={audio.widgetUrl}
-            className="h-[300px] w-full rounded"
-            allow="encrypted-media; clipboard-write"
-          />
-        ) : (
-          <div className="flex flex-col items-start gap-2 rounded bg-zinc-100 p-4 dark:bg-zinc-900">
-            <p>{t("deezerConsent")}</p>
-            <button
-              type="button"
-              onClick={onDeezerConsent}
-              data-track="deezer-load"
-              className="inline-flex h-9 items-center gap-1 rounded-full bg-red-600 px-4 font-medium text-white hover:bg-red-700"
-            >
-              <span aria-hidden="true">▶</span> {t("deezerLoad")}
-            </button>
-          </div>
-        ))}
+      {audio.source === "deezer" && (
+        <iframe
+          title={t("deezerTitle", { artist: audio.artist })}
+          src={audio.widgetUrl}
+          className="min-h-[300px] w-full flex-1 rounded"
+          allow="encrypted-media; clipboard-write"
+        />
+      )}
 
       {audio.source === "itunes" && <ItunesSongs songs={audio.songs} />}
 
@@ -216,9 +211,22 @@ function YoutubeLink({ href, source, label }: { href: string; source: string; la
       rel="noopener noreferrer"
       data-track="youtube-link"
       data-track-source={source}
-      className="mt-4 inline-flex h-9 items-center rounded-full border border-zinc-300 px-4 font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      className="mt-4 inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-full border border-zinc-300 px-4 font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
     >
-      {label} ↗
+      <YoutubeIcon /> {label} ↗
     </a>
+  );
+}
+
+/** YouTube's logo (the red rounded rectangle + white ▶), inline SVG: no image file, no request to YouTube. */
+function YoutubeIcon() {
+  return (
+    <svg viewBox="0 0 28 20" aria-hidden="true" className="h-4 w-auto shrink-0">
+      <path
+        fill="#FF0000"
+        d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9Z"
+      />
+      <path fill="#FFFFFF" d="m11.2 14.3 7.3-4.3-7.3-4.3v8.6Z" />
+    </svg>
   );
 }

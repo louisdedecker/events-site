@@ -86,7 +86,16 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
         {/* concerts only (documentation/specs/website-specs.md): listen to the artist before buying a ticket.
             Task 035: the preview of the card's artist (no participants: the event title), on our site */}
         {event.category === "concert" && (
-          <ArtistPreview artist={artist?.name ?? event.title} eventId={event.id} venue={venueCode(event.id)} />
+          <ArtistPreview
+            artist={artist?.name ?? event.title}
+            isArtist={artist !== undefined}
+            eventId={event.id}
+            title={event.title}
+            venue={venueCode(event.id)}
+            loggedIn={loggedIn}
+            mark={mark}
+            artistReaction={artist ? (marks.artists[artistKey(artist.name)] ?? null) : null}
+          />
         )}
         {/* the original event page, on the organiser's site (the details open with a tap on the card) */}
         <a

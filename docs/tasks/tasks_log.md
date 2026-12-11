@@ -171,7 +171,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Endpoint reference (from api-endpoints.md) and developer docs (from mcp-specs.md) now in docs/mcp-documentation.md;
   both files point to it, CLAUDE.md lists it.
 - 2026-12-01 10:13 · Remove the Next.js default icons, add later task "website default icon"
-  Deleted src/app/favicon.ico and the unused starter SVGs in public/; [website default icon.md](website%20default%20icon.md)
+  Deleted src/app/favicon.ico and the unused starter SVGs in public/; [037 - ✅ - website - logo and site icon.md](037%20-%20✅%20-%20website%20-%20logo%20and%20site%20icon.md)
 - 2026-12-01 10:30 · Create task 029: play a short preview of the artist · (deleted 2026-12-11, replaced by task 035)
 - 2026-12-01 10:27 · CLAUDE.md: unplanned tasks are named without a `LATER` prefix
   Rule changed: a planned task gets the next free number, an unplanned one is just `[task name].md`.
@@ -269,3 +269,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   "Events in Belgium" / "Concerts in Belgium"… in the top bar and the tab (`src/lib/site-title.ts`, `site-title.tsx`); website spec updated.
 - 2026-12-11 18:20 · Site title translated (FR / NL)
   "Concerts en Belgique", "Concerten in België"… in the top bar and the tab (`translations/*.json`, `siteTitle`); website spec updated.
+- 2026-12-11 18:45 · Task 037: ticket logo (tab icon, top bar), brand colour #0E7C78 · [037 - ✅ - website - logo and site icon.md](037%20-%20✅%20-%20website%20-%20logo%20and%20site%20icon.md)

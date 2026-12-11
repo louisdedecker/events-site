@@ -29,6 +29,10 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   `siteTitle`; the key: `src/lib/site-title.ts`). Other pages' tabs: `Se connecter · Événements en Belgique`
 - category names start with a capital letter (EN / FR / NL): "Concert", "Théâtre", "Tentoonstelling"…
 
+## Logo and colour (task 037)
+- the teal ticket logo (`docs/design/ticket-logo-teal.svg`): tab icon, home-screen icon, top bar (left of the title)
+- brand colour **#0E7C78**: primary buttons (▶ Preview, confirmations), focus rings
+
 ## Unauthenticated users
 - consult the list of events, with filters
 ### event card
@@ -131,6 +135,7 @@ of the artists you like, the events you’re interested in and the new events co
 | ▶ Preview on every event (button, tap on the card): the artist's top tracks (Deezer → iTunes → YouTube) | done ✅ | 035 |
 | ⓘ icon on the card (event details) | done ✅ | 035 |
 | shadcn/ui controls + lucide icons, icons in the "show" dropdown | done ✅ | 036 |
+| logo (tab icon, top bar), brand colour #0E7C78 | done ✅ | 037 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | site title following the category, translated ("Concerts in Belgium", "Concerts en Belgique"…; top bar, tab) | done ✅ | – |
 | last refresh timestamp (footer) | done ✅ | 00019 |

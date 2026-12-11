@@ -36,6 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // the list's own title follows the category filter (events/page.tsx); other pages: "<page> · Events in Belgium"
     // (in the site's language: "Se connecter · Événements en Belgique")
     title: { default: site, template: `%s · ${site}` },
+    // task 037: the ticket logo (public/, from docs/design/ticket-logo-teal.svg), the same in every language
+    icons: { icon: { url: "/icon.svg", type: "image/svg+xml" }, apple: "/apple-icon.png" },
     description: t("description"),
   };
 }

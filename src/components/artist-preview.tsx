@@ -251,7 +251,7 @@ export function PreviewButton({ eventId, artist, venue }: { eventId: string; art
   const preview = use(PreviewContext);
   if (!preview) throw new Error("PreviewButton must be inside <PreviewProvider> (events/page.tsx)");
   return (
-    // task 036: shadcn's Button, kept red and round (the card's main action)
+    // task 036: shadcn's Button (default variant: the brand teal, task 037), round: the card's main action
     <Button
       type="button"
       onClick={() => preview.open(eventId)}
@@ -260,7 +260,7 @@ export function PreviewButton({ eventId, artist, venue }: { eventId: string; art
       data-track="preview"
       data-track-event={eventId}
       data-track-venue={venue}
-      className="h-9 w-24 rounded-full bg-red-600 text-white hover:bg-red-700"
+      className="h-9 w-24 rounded-full"
     >
       <PlayIcon aria-hidden="true" fill="currentColor" /> {tCard("preview")}
     </Button>

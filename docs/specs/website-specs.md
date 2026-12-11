@@ -48,6 +48,14 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - showing an event in the pop-up marks it as seen (logged in only)
   - closing the pop-up stops the music
 
+### look (task 036)
+- the controls are **shadcn/ui** components (`src/components/ui/`): the top bar (language dropdown, Log in /
+  Profile), the filter bar (search, dropdowns, reset), the pagination (Previous / Next / Mark all as seen, its
+  confirmation), the card's buttons (▶ Preview, Event link)
+- icons: **lucide** everywhere (heart, eye, thumbs, ⓘ, ×, arrows); YouTube's logo is its own
+- the "show" dropdown has an icon on each option: all (list), new (sparkles), seen (eye), interested (heart), liked
+  / disliked artists (thumbs up / down); the other dropdowns are text only
+
 ## Authentication
 - have an authenticate button in top bar on the right
   - (task 013) order `[EN ▾] [Log in]`: Log in on the far right; once logged in it becomes **"Profile"**
@@ -118,6 +126,7 @@ of the artists you like, the events you’re interested in and the new events co
 | event detail overlay | done ✅ | 00014 |
 | ▶ Preview on every event (button, tap on the card): the artist's top tracks (Deezer → iTunes → YouTube) | done ✅ | 035 |
 | ⓘ icon on the card (event details) | done ✅ | 035 |
+| shadcn/ui controls + lucide icons, icons in the "show" dropdown | done ✅ | 036 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | site title "Concerts in Belgium" (top bar, browser tab) | done ✅ | – |
 | last refresh timestamp (footer) | done ✅ | 00019 |

@@ -5,9 +5,13 @@
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { withoutLocale } from "@/components/language-switcher";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export const headerButton =
-  "inline-flex h-8 items-center rounded border border-zinc-300 px-3 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
+/** Task 036: the top bar's buttons are links styled as shadcn's outline Button (buttonVariants: just the classes).
+ *  cn() (tailwind-merge) keeps one class per property: buttonVariants alone gives both `border-transparent` (base)
+ *  and `border-border` (outline), and the CSS order, not the intent, would pick one. */
+export const headerButton = cn(buttonVariants({ variant: "outline" }));
 
 /**
  * "/login?redirect=<this page>": after logging in, the user comes back here. Read at click time (browser only).

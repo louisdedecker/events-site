@@ -5,6 +5,8 @@
 import { useTranslations } from "next-intl";
 import { dateFormat, utcNoon } from "@/lib/intl-formats";
 import { PreviewButton, type PreviewItem } from "@/components/artist-preview";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { EventCardItem, EventTitleButton, MoreInfoButton } from "@/components/event-card-opener";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { venueCode } from "@/lib/events/venue-code";
@@ -116,7 +118,8 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           data-track-event={event.id}
           data-track-venue={venueCode(event.id)}
           data-track-place={inPreview ? "preview" : "card"}
-          className="inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+          // task 036: shadcn's outline Button look (buttonVariants: its classes, on an <a>), round like ▶ Preview
+          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full")}
         >
           {t("card.eventLink")}
         </a>

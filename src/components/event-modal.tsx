@@ -5,6 +5,8 @@
 // Native <dialog> + showModal(): backdrop, focus trap, Escape and an inert page behind it, no library.
 // Every way to close it (Escape, ×, backdrop click) ends in the dialog's "close" event → router.back(),
 // so the URL goes from /events/<id> back to /events?… and the @modal slot renders nothing again.
+import { XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -51,15 +53,17 @@ export function EventModal({ children }: { children: ReactNode }) {
       {/* the × gets its own row above the content (task 018): it no longer covers the image. sticky: the row
           stays at the top of the dialog while the details scroll under it, so × is always reachable */}
       <div className="sticky top-0 z-10 flex justify-end bg-background px-3 pt-3 pb-2">
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="icon"
           onClick={() => ref.current?.close()}
           data-track="details-close"
           aria-label={t("close")}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+          className="rounded-full"
         >
-          <span aria-hidden="true">×</span>
-        </button>
+          <XIcon aria-hidden="true" />
+        </Button>
       </div>
       <div className="px-5 pb-5">{children}</div>
     </dialog>

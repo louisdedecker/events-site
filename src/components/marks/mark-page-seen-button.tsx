@@ -1,19 +1,30 @@
 "use client";
-// "Mark all events as seen", left of "Next" in the pagination, for a logged-in user (task 028, decision 6).
-// - a tap asks first (a small pop-up, native <dialog>): yes → the events of this page are marked seen (except the
+// "Mark all as seen", left of "Next" in the pagination, for a logged-in user (task 028, decision 6).
+// - a tap asks first (shadcn's AlertDialog, task 036): yes → the events of this page are marked seen (except the
 //   "interested" ones), saved, the cards gray out at once. With the "new events" filter the seen events leave the
 //   list: the page is rendered again, so the next events move up
 // - once every event of the page is seen (usePageSeen, the interested ones left out), the button inverts:
-//   "Mark all events as not seen", which puts every event of the page back to not seen, after the same question
+//   "Mark all as not seen", which puts every event of the page back to not seen, after the same question
 // - the eye icon shows what a tap does: a closed eye on "Mark all as seen" (the events become seen), an open eye on
 //   "Mark all as not seen"
+import { EyeClosedIcon, EyeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { markPageSeenAction } from "@/app/[locale]/events/actions";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import type { EventMark } from "@/lib/marks/types";
-import { EyeIcon } from "./mark-buttons";
 import { usePageSeen } from "./marks-context";
 
 interface Props {
@@ -21,31 +32,31 @@ interface Props {
   page: Record<string, EventMark>;
   /** true with the "new events" filter: render the page again, the seen events leave it */
   refresh: boolean;
-  className: string;
 }
 
-export function MarkPageSeenButton({ page, refresh, className }: Props) {
+export function MarkPageSeenButton({ page, refresh }: Props) {
   const t = useTranslations("markPageSeen");
   const router = useRouter();
-  const dialog = useRef<HTMLDialogElement>(null);
   const { allSeen, setPageSeen, setPageNotSeen } = usePageSeen(page);
+  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   // what the pop-up asks: fixed when it opens (allSeen flips once "yes" is saved, the question must not change)
   const [asking, setAsking] = useState<"seen" | "notSeen">("seen");
 
-  function ask() {
-    setAsking(allSeen ? "notSeen" : "seen");
-    setFailed(false);
-    dialog.current?.showModal();
+  function onOpenChange(next: boolean) {
+    if (next) {
+      setAsking(allSeen ? "notSeen" : "seen");
+      setFailed(false);
+    } else {
+      if (pending) return; // "yes" was answered and is being saved: stay open
+      track("mark-page-seen", { to: asking, answer: "cancel" }); // Cancel, Escape
+    }
+    setOpen(next);
   }
 
-  function cancel() {
-    if (pending) return; // "yes" was answered and is being saved
-    track("mark-page-seen", { to: asking, answer: "cancel" });
-  }
-
-  function yes() {
+  function yes(e: React.MouseEvent) {
+    e.preventDefault(); // AlertDialogAction closes the dialog by itself: stay open until it is saved
     const seen = asking === "seen";
     track("mark-page-seen", { to: asking, answer: "yes" });
     setFailed(false);
@@ -59,7 +70,7 @@ export function MarkPageSeenButton({ page, refresh, className }: Props) {
       }
       if (seen) setPageSeen(page);
       else setPageNotSeen(Object.keys(page));
-      dialog.current?.close();
+      setOpen(false);
       if (refresh) {
         router.refresh(); // same URL, rendered again: the seen events are gone (or back), the list moves
         window.scrollTo({ top: 0 });
@@ -67,51 +78,27 @@ export function MarkPageSeenButton({ page, refresh, className }: Props) {
     });
   }
 
+  const Icon = allSeen ? EyeIcon : EyeClosedIcon;
   return (
-    <>
-      <button type="button" onClick={ask} className={`${className} inline-flex items-center gap-1.5`}>
-        <EyeIcon closed={!allSeen} className="h-4 w-4" />
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <Button type="button" variant="outline" onClick={() => onOpenChange(true)}>
+        <Icon aria-hidden="true" />
         {allSeen ? t("notSeen") : t("seen")}
-      </button>
-      <dialog
-        ref={dialog}
-        aria-labelledby="mark-page-seen-title"
-        onCancel={cancel} // Escape (close() below doesn't fire this event)
-        onClick={(e) => {
-          if (e.target !== e.currentTarget) return;
-          cancel(); // backdrop click = cancel
-          e.currentTarget.close();
-        }}
-        className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-lg bg-background p-5 text-foreground shadow-xl backdrop:bg-black/60"
-      >
-        <h2 id="mark-page-seen-title" className="mb-2 font-semibold">
-          {asking === "seen" ? t("confirmSeen") : t("confirmNotSeen")}
-        </h2>
-        {asking === "seen" && <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">{t("confirmSeenText")}</p>}
-        {failed && <p className="mb-3 text-sm text-red-600">{t("error")}</p>}
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              cancel();
-              dialog.current?.close();
-            }}
-            disabled={pending}
-            className="rounded border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            {t("cancel")}
-          </button>
-          <button
-            type="button"
-            onClick={yes}
-            disabled={pending}
-            autoFocus
-            className="rounded bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-          >
+      </Button>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{asking === "seen" ? t("confirmSeen") : t("confirmNotSeen")}</AlertDialogTitle>
+          {/* the description is always there (screen readers read it with the title); empty for "not seen" */}
+          <AlertDialogDescription>{asking === "seen" ? t("confirmSeenText") : ""}</AlertDialogDescription>
+        </AlertDialogHeader>
+        {failed && <p className="text-sm text-red-600">{t("error")}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>{t("cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={yes} disabled={pending}>
             {pending ? t("saving") : t("yes")}
-          </button>
-        </div>
-      </dialog>
-    </>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

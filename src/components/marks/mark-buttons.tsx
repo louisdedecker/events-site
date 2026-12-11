@@ -3,6 +3,8 @@
 // Optimistic: a tap changes the button at once (marks-context.tsx), then the Server Action saves it; if saving
 // fails, the button goes back to what it was. Logged out (decision 7): the same buttons, a tap goes to the login
 // page (and back here after logging in); nothing is saved.
+// Task 036: lucide icons (the same as in the "show" filter), no hand-drawn SVGs.
+import { EyeClosedIcon, EyeIcon, HeartIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { startTransition } from "react";
 import { setArtistReactionAction, setInterestedAction, setSeenAction } from "@/app/[locale]/events/actions";
@@ -79,7 +81,11 @@ export function SeenButton({ eventId, title, initial, loggedIn, className = "", 
       }}
       className={`${small ? iconSmall : icon} ${className} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
     >
-      <EyeIcon closed={seen} className={small ? "h-5 w-5" : "h-6 w-6"} />
+      {seen ? (
+        <EyeClosedIcon aria-hidden="true" className={small ? "size-5" : "size-6"} />
+      ) : (
+        <EyeIcon aria-hidden="true" className={small ? "size-5" : "size-6"} />
+      )}
     </button>
   );
 }
@@ -109,7 +115,7 @@ export function InterestedButton({ eventId, title, initial, loggedIn, className 
       }}
       className={`${small ? iconSmall : icon} ${className} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
     >
-      <HeartIcon filled={interested} className={small ? "h-5 w-5" : "h-6 w-6"} />
+      <HeartIcon aria-hidden="true" fill={interested ? "currentColor" : "none"} className={small ? "size-5" : "size-6"} />
     </button>
   );
 }
@@ -166,7 +172,7 @@ export function ArtistThumbs({
         onClick={() => tap("like")}
         className={`${thumb} ${reaction === "like" ? "bg-blue-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
       >
-        <ThumbIcon />
+        <ThumbsUpIcon aria-hidden="true" className="size-4" />
       </button>
       <button
         type="button"
@@ -176,7 +182,7 @@ export function ArtistThumbs({
         onClick={() => tap("dislike")}
         className={`${thumb} ${reaction === "dislike" ? "bg-red-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
       >
-        <ThumbIcon down />
+        <ThumbsDownIcon aria-hidden="true" className="size-4" />
       </button>
     </span>
   );
@@ -202,64 +208,4 @@ export function useMarkSeen(loggedIn: boolean): (eventId: string, initial: Event
       }
     });
   };
-}
-
-/** Open eye; `closed`: the eye shut (an arc with lashes), for a seen event. Also on "Mark all as seen / not seen". */
-export function EyeIcon({ closed = false, className = "h-6 w-6" }: { closed?: boolean; className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {closed ? (
-        <path d="M2 10s3.5 5 10 5 10-5 10-5M4.5 12.5 3 15M9 14.6 8.3 17.5M15 14.6l.7 2.9M19.5 12.5 21 15" />
-      ) : (
-        <>
-          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-          <circle cx="12" cy="12" r="3" />
-        </>
-      )}
-    </svg>
-  );
-}
-
-function HeartIcon({ filled, className }: { filled: boolean; className: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill={filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 4.5 6.9 4.5c2.2 0 3.7 1.2 5.1 3 1.4-1.8 2.9-3 5.1-3 3.9 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z" />
-    </svg>
-  );
-}
-
-/** Thumbs up; `down` turns it upside down (same drawing, rotated). */
-function ThumbIcon({ down = false }: { down?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={`h-4 w-4 ${down ? "rotate-180" : ""}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M7 10v11H3V10h4z" />
-      <path d="M7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7" />
-    </svg>
-  );
 }

@@ -50,6 +50,9 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
   - a new need (e.g. hide a button on one page) becomes a prop of `EventCard`, not a second card
   - the full view of one event is `EventDetails` (`src/components/event-details.tsx`), shared by the detail page and
     the overlay in the same way
+- controls (buttons, dropdowns, inputs, confirmations) are **shadcn/ui** components (`src/components/ui/`, added with
+  `npx shadcn@latest add <name>`, task 036); a link that looks like a button: `cn(buttonVariants({ variant }))`
+- icons: **lucide-react** (`import { HeartIcon } from "lucide-react"`), no hand-drawn SVG (YouTube's logo excepted)
 
 ## writing Next.js / React code
 - **Next.js docs of the installed version**: `node_modules/next/dist/docs/` holds the docs that match the installed

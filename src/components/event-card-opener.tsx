@@ -7,6 +7,7 @@
 // nothing for the browser to follow; React 19 records a click that happens before hydration and replays it once
 // the component is hydrated, and only then router.push() runs (a client-side navigation, which the @modal slot
 // intercepts → overlay).
+import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePreview } from "@/components/artist-preview";
 // the i18n router adds the language in front of href: "/events/ab%3A1" → "/fr/events/ab%3A1" (task 019)
@@ -92,25 +93,7 @@ export function MoreInfoButton({ eventId, href, place }: { eventId: string; href
       title={t("moreInfo")}
       className="inline-flex h-6 shrink-0 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
     >
-      <InfoIcon />
+      <InfoIcon aria-hidden="true" className="size-5" />
     </button>
-  );
-}
-
-/** ⓘ: a circle with an "i", drawn like the eye and the heart (stroke 2). */
-function InfoIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M12 11v6M12 7.5v.01" />
-    </svg>
   );
 }

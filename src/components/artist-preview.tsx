@@ -16,9 +16,12 @@
 // Past the first / last event of the page, the arrows load the previous / next page of the list behind the pop-up
 // and go on with its last / first event.
 // Opened by the ▶ button, or a tap anywhere on an event's card (event-card-opener.tsx).
+import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
 import { useMarkSeen } from "@/components/marks/mark-buttons";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import type { EventMark } from "@/lib/marks/types";
@@ -154,8 +157,6 @@ export function PreviewProvider({
   useEffect(() => onEmptyPage(), [items]);
 
   const item = shown;
-  const close =
-    "inline-flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700";
   // the big ‹ › buttons, outside the pop-up, close to its left / right border, vertically centred. On a phone there is
   // no room outside (16px margin): 12px out, the rest over the pop-up
   const arrow =
@@ -198,7 +199,7 @@ export function PreviewProvider({
                 title={t("previous")}
                 className={`${arrow} -left-3 sm:-left-4 sm:-translate-x-full`}
               >
-                <Chevron direction="left" />
+                <ChevronLeftIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
               </button>
             )}
             {hasNext && (
@@ -210,21 +211,23 @@ export function PreviewProvider({
                 title={t("next")}
                 className={`${arrow} -right-3 sm:-right-4 sm:translate-x-full`}
               >
-                <Chevron direction="right" />
+                <ChevronRightIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
               </button>
             )}
             {/* 80% of the screen height: × and the card on top, the player fills the rest */}
             <div className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl">
               <div className="flex shrink-0 justify-end px-4 pt-3 pb-2">
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="icon"
                   onClick={() => dialog.current?.close()}
                   data-track="preview-close"
                   aria-label={t("close")}
-                  className={close}
+                  className="rounded-full"
                 >
-                  <span aria-hidden="true">×</span>
-                </button>
+                  <XIcon aria-hidden="true" />
+                </Button>
               </div>
               <div className="shrink-0 px-4">{item.card}</div>
               {/* key: another event = a new Deezer iframe / new clips (the previous one stops) */}
@@ -248,7 +251,8 @@ export function PreviewButton({ eventId, artist, venue }: { eventId: string; art
   const preview = use(PreviewContext);
   if (!preview) throw new Error("PreviewButton must be inside <PreviewProvider> (events/page.tsx)");
   return (
-    <button
+    // task 036: shadcn's Button, kept red and round (the card's main action)
+    <Button
       type="button"
       onClick={() => preview.open(eventId)}
       aria-label={tCard("previewLabel", { artist })}
@@ -256,28 +260,10 @@ export function PreviewButton({ eventId, artist, venue }: { eventId: string; art
       data-track="preview"
       data-track-event={eventId}
       data-track-venue={venue}
-      className="inline-flex h-9 w-24 items-center justify-center gap-1 rounded-full bg-red-600 text-sm font-medium text-white hover:bg-red-700"
+      className="h-9 w-24 rounded-full bg-red-600 text-white hover:bg-red-700"
     >
-      <span aria-hidden="true">▶</span> {tCard("preview")}
-    </button>
-  );
-}
-
-/** The arrows' chevron (‹ ›), drawn: a text character is too thin at this size. */
-function Chevron({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-7 w-7"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={direction === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
-    </svg>
+      <PlayIcon aria-hidden="true" fill="currentColor" /> {tCard("preview")}
+    </Button>
   );
 }
 
@@ -365,7 +351,7 @@ function YoutubeLink({ href, source, label }: { href: string; source: string; la
       rel="noopener noreferrer"
       data-track="youtube-link"
       data-track-source={source}
-      className="mt-4 inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-full border border-zinc-300 px-4 font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4 self-start rounded-full px-4")}
     >
       <YoutubeIcon /> {label} ↗
     </a>

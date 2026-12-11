@@ -10,6 +10,8 @@
 // Task 028: "show" (new events / all / seen / interested / liked / disliked artists), logged-in users only.
 // Task 019: no language dropdown any more (the language button in the top bar sets it), translated strings,
 // and the i18n router, which keeps the URL's language: "/events?q=jazz" → "/fr/events?q=jazz".
+// Task 036: shadcn/ui components (Input, Select, Button, src/components/ui/), lucide icons on the "show" options.
+import { EyeIcon, HeartIcon, ListIcon, SparklesIcon, ThumbsDownIcon, ThumbsUpIcon, XIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -17,7 +19,10 @@ import { track } from "@/lib/analytics";
 import { changedFilters } from "@/lib/events/changed-filters";
 import { filtersHref, type FilterValues } from "@/lib/events/filters-href";
 import { DEFAULT_PER_PAGE } from "@/lib/events/per-page";
-import { DEFAULT_SHOW } from "@/lib/marks/filter-by-show";
+import { DEFAULT_SHOW, type Show } from "@/lib/marks/filter-by-show";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Props {
   venues: { code: string; name: string }[];
@@ -31,10 +36,55 @@ interface Props {
 
 const SEARCH_DELAY_MS = 1000;
 // flex-auto: a dropdown keeps its natural width (it wraps to the next line rather than being squashed) and,
-// on a phone, grows to fill its line; from 640 px (sm:) it stays at its natural width
-const field = "h-9 min-w-0 flex-auto sm:flex-none rounded border border-zinc-300 bg-transparent px-2 text-sm dark:border-zinc-700";
-const roundButton =
-  "inline-flex shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+// on a phone, grows to fill its line; from 640 px (sm:) it stays at its natural width. data-[size=default]:h-9:
+// shadcn's trigger is 32px tall by default, the bar's fields are 36px
+const field = "min-w-0 flex-auto sm:flex-none data-[size=default]:h-9";
+
+/** A Radix Select can't have "" as a value (it means "nothing chosen"): "all categories / venues / time" use this
+ *  in the dropdown, "" everywhere else (state, URL). */
+const ALL = "_all";
+
+/** Task 036: the icon of each "show" option (lucide, the same icons as the cards' buttons). */
+const SHOW_ICONS: Record<Show, LucideIcon> = {
+  all: ListIcon,
+  new: SparklesIcon,
+  seen: EyeIcon,
+  interested: HeartIcon,
+  liked: ThumbsUpIcon,
+  disliked: ThumbsDownIcon,
+};
+
+/** One dropdown of the bar: shadcn's Select, options as { value, label, icon? }. */
+function FilterSelect({
+  value,
+  onChange,
+  label,
+  options,
+  className = "",
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  options: { value: string; label: string; icon?: LucideIcon }[];
+  className?: string;
+}) {
+  return (
+    <Select value={value === "" ? ALL : value} onValueChange={(v) => onChange(v === ALL ? "" : v)}>
+      <SelectTrigger aria-label={label} className={`${field} ${className}`}>
+        <SelectValue />
+      </SelectTrigger>
+      {/* position="popper": the list opens under the field (shadcn's default puts the chosen option over it) */}
+      <SelectContent position="popper">
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value === "" ? ALL : o.value}>
+            {o.icon && <o.icon aria-hidden="true" />}
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 function fromProps(current: Props["current"]): FilterValues {
   return {
@@ -45,14 +95,6 @@ function fromProps(current: Props["current"]): FilterValues {
     perPage: current.perPage,
     show: current.show,
   };
-}
-
-function XIcon({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  );
 }
 
 export function EventFilters({ venues, categories, whenOptions, perPageOptions, showOptions, current }: Props) {
@@ -96,10 +138,8 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
     timer.current = setTimeout(() => apply(next), SEARCH_DELAY_MS);
   }
 
-  // one handler for the dropdowns: the <select>'s data-filter attribute says which value it changes
-  function onSelectChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    apply({ ...values, [e.target.dataset.filter as keyof FilterValues]: e.target.value });
-  }
+  // one handler for the dropdowns: which value it changes, then the new value
+  const onSelect = (filter: keyof FilterValues) => (value: string) => apply({ ...values, [filter]: value });
 
   return (
     // still a <form>: Enter in the search submits it; onSubmit applies at once instead of a page load
@@ -115,7 +155,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
           15rem). When everything does not fit on one line, the items that don't fit wrap onto a second line */}
       <div className="relative min-w-0 basis-full sm:flex-1 sm:basis-60">
         {/* type="text", not "search": Chrome and Safari draw their own (x) in a search input, we draw ours */}
-        <input
+        <Input
           ref={searchRef}
           type="text"
           inputMode="search"
@@ -124,75 +164,81 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={t("filters.search")}
           aria-label={t("filters.search")}
-          className={`${field} w-full pr-8`}
+          className="h-9 pr-8"
         />
         {values.q && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => {
               apply({ ...values, q: "" });
               searchRef.current?.focus();
             }}
             data-track="search-clear"
             aria-label={t("filters.clearSearch")}
-            className={`${roundButton} absolute top-1/2 right-1.5 h-6 w-6 -translate-y-1/2`}
+            className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full text-muted-foreground"
           >
-            <XIcon className="h-4 w-4" />
-          </button>
+            <XIcon />
+          </Button>
         )}
       </div>
-      <select data-filter="category" value={values.category} onChange={onSelectChange} aria-label={t("filters.category")} className={field}>
-        <option value="">{t("filters.allCategories")}</option>
-        {categories.map((c) => (
-          <option key={c} value={c}>
-            {t(`categories.${c}`)}
-          </option>
-        ))}
-      </select>
-      <select data-filter="venue" value={values.venue} onChange={onSelectChange} aria-label={t("filters.venue")} className={`${field} max-w-40`}>
-        <option value="">{t("filters.allVenues")}</option>
-        {venues.map((v) => (
-          <option key={v.code} value={v.code}>
-            {v.name}
-          </option>
-        ))}
-      </select>
+      <FilterSelect
+        value={values.category}
+        onChange={onSelect("category")}
+        label={t("filters.category")}
+        options={[
+          { value: "", label: t("filters.allCategories") },
+          ...categories.map((c) => ({ value: c, label: t(`categories.${c}`) })),
+        ]}
+      />
+      <FilterSelect
+        value={values.venue}
+        onChange={onSelect("venue")}
+        label={t("filters.venue")}
+        options={[{ value: "", label: t("filters.allVenues") }, ...venues.map((v) => ({ value: v.code, label: v.name }))]}
+        className="max-w-40"
+      />
       {/* task 021: all time / today (task 023) / this week / this month */}
-      <select data-filter="when" value={values.when} onChange={onSelectChange} aria-label={t("filters.when")} className={field}>
-        <option value="">{t("filters.allTime")}</option>
-        {whenOptions.map((w) => (
-          <option key={w} value={w}>
-            {t(`filters.when_${w}`)}
-          </option>
-        ))}
-      </select>
+      <FilterSelect
+        value={values.when}
+        onChange={onSelect("when")}
+        label={t("filters.when")}
+        options={[
+          { value: "", label: t("filters.allTime") },
+          ...whenOptions.map((w) => ({ value: w, label: t(`filters.when_${w}`) })),
+        ]}
+      />
       {showOptions && (
-        <select data-filter="show" value={values.show} onChange={onSelectChange} aria-label={t("filters.show")} className={field}>
-          {showOptions.map((o) => (
-            <option key={o} value={o}>
-              {t(`filters.show_${o}`)}
-            </option>
-          ))}
-        </select>
+        <FilterSelect
+          value={values.show}
+          onChange={onSelect("show")}
+          label={t("filters.show")}
+          options={showOptions.map((o) => ({ value: o, label: t(`filters.show_${o}`), icon: SHOW_ICONS[o as Show] }))}
+        />
       )}
-      <select data-filter="perPage" value={values.perPage} onChange={onSelectChange} aria-label={t("filters.perPage")} className={field}>
-        {perPageOptions.map((n) => (
-          <option key={n} value={n}>
-            {n === "all" ? t("filters.allPages") : t("filters.perPageOption", { n })}
-          </option>
-        ))}
-      </select>
-      <button
+      <FilterSelect
+        value={values.perPage}
+        onChange={onSelect("perPage")}
+        label={t("filters.perPage")}
+        options={perPageOptions.map((n) => ({
+          value: n,
+          label: n === "all" ? t("filters.allPages") : t("filters.perPageOption", { n }),
+        }))}
+      />
+      <Button
         type="button"
+        variant="outline"
+        size="icon-lg"
         // not apply(): one filters-reset, not one `filter` per cleared filter
         onClick={() => applyUntracked(fromProps({ perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW }))}
         data-track="filters-reset"
         aria-label={t("filters.reset")}
         title={t("filters.reset")}
-        className={`${roundButton} h-9 w-9 border border-zinc-300 dark:border-zinc-700`}
+        className="rounded-full text-muted-foreground"
       >
-        <XIcon className="h-5 w-5" />
-      </button>
+        <XIcon className="size-5" />
+      </Button>
     </form>
   );
 }

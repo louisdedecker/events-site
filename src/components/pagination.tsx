@@ -1,7 +1,10 @@
 // Previous / next links under the /events list (task 012). Each one is the current URL with only `page` changed,
 // so the filters (q, category, venue, per_page) are kept. Task 019: the i18n Link (an <a> that also works without
 // JavaScript) adds the language in front: "/events?page=2" → "/fr/events?page=2".
+// Task 036: the links look like shadcn's outline Button (buttonVariants: its classes, on a <Link>).
 import { useTranslations } from "next-intl";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { MarkPageSeenButton } from "@/components/marks/mark-page-seen-button";
 import { Link } from "@/i18n/navigation";
 import type { EventMark } from "@/lib/marks/types";
@@ -25,19 +28,20 @@ export function hrefFor(params: URLSearchParams, page: number): string {
 
 export function Pagination({ params, page, pageCount, markSeen }: Props) {
   const t = useTranslations("pagination");
-  const link = "rounded border border-zinc-300 px-3 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900";
-  const off = "rounded border border-zinc-200 px-3 py-1 text-zinc-400 dark:border-zinc-800";
-  const markButton = markSeen && <MarkPageSeenButton page={markSeen.events} refresh={markSeen.refresh} className={link} />;
+  const link = cn(buttonVariants({ variant: "outline" })); // cn: one class per property (see login-button.tsx)
+  // no previous / next page: the same look, grayed out like a disabled shadcn Button
+  const off = `${link} pointer-events-none opacity-50`;
+  const markButton = markSeen && <MarkPageSeenButton page={markSeen.events} refresh={markSeen.refresh} />;
   if (pageCount <= 1) return markButton ? <nav className="my-4 flex justify-end text-sm">{markButton}</nav> : null;
 
   return (
     <nav aria-label={t("label")} className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-      {page > 1 ? <Link href={hrefFor(params, page - 1)} data-track="previous" className={link}>{t("previous")}</Link> : <span className={off}>{t("previous")}</span>}
-      <span className="text-zinc-500">{t("page", { page, pageCount })}</span>
+      {page > 1 ? <Link href={hrefFor(params, page - 1)} data-track="previous" className={link}>{t("previous")}</Link> : <span aria-disabled="true" className={off}>{t("previous")}</span>}
+      <span className="text-muted-foreground">{t("page", { page, pageCount })}</span>
       <span className="flex items-center gap-2">
         {markButton}
         {page >= pageCount ? (
-          <span className={off}>{t("next")}</span>
+          <span aria-disabled="true" className={off}>{t("next")}</span>
         ) : (
           <Link href={hrefFor(params, page + 1)} data-track="next" className={link}>{t("next")}</Link>
         )}

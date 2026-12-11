@@ -278,3 +278,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Under "Event link", the two icons are centred with a small gap instead of pushed to both ends.
 - 2026-12-11 13:58 · Card: smaller thumbs, a little more space between eye + ⓘ
   Thumbs 16 px in 32 px buttons (were 20 / 36); eye / ⓘ gap 12 → 20 px.
+- 2026-12-11 13:59 · Thumbs up / down closer together
+  No gap between the two thumb buttons, the 👎 pulled 4 px left (icons 20 → 12 px apart).

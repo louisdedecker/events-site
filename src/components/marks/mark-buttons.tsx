@@ -163,7 +163,7 @@ export function ArtistThumbs({
 
   const thumb = "inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors";
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 align-middle">
+    <span className="inline-flex shrink-0 items-center align-middle">
       <button
         type="button"
         aria-pressed={reaction === "like"}
@@ -180,7 +180,7 @@ export function ArtistThumbs({
         aria-label={t("dislikeLabel", { name })}
         title={t("dislikeLabel", { name })}
         onClick={() => tap("dislike")}
-        className={`${thumb} ${reaction === "dislike" ? "bg-red-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
+        className={`${thumb} -ml-1 ${reaction === "dislike" ? "bg-red-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
       >
         <ThumbsDownIcon aria-hidden="true" className="size-4" />
       </button>

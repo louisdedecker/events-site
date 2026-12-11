@@ -35,8 +35,8 @@ function useSave(loggedIn: boolean) {
   };
 }
 
-/** The two event toggles (heart, eye): icon only, as wide as the icon. Default: 24px icon, 36px tall (the detail
- *  view); `small` (the card, next to the title): 20px icon, 24px tall = the title's line, so they line up with it. */
+/** The two event toggles (heart, eye): icon only, as wide as the icon. Default: 24px icon, 36px tall; `small` (next
+ *  to the title, on the card and in the details): 20px icon, 24px tall, in a row as tall as the title's line. */
 const icon = "inline-flex h-9 shrink-0 items-center justify-center transition-colors";
 const iconSmall = "inline-flex h-6 shrink-0 items-center justify-center transition-colors";
 

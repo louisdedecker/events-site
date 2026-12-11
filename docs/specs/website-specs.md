@@ -80,7 +80,7 @@ of the artists you like, the events you’re interested in and the new events co
     buttons, small: 20px, lined up with the title), then an **ⓘ** icon that opens the details; a long title wraps
     and they follow its last line
   - a toggle, independent of the others: outlined when off, filled **red** when on
-  - the same heart and eye in the event's info view (detail overlay / page)
+  - the same heart and eye in the event's info view (detail overlay / page), the same way: right after the title
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
   liked artists / disliked artists
 - **"Mark all as seen"** button left of "Next" (logged-in only), with a closed eye: after a yes / cancel question it

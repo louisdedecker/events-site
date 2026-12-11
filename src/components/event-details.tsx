@@ -126,7 +126,15 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
       )}
       {/* task 020: title, then date, then "type – location" */}
       <header>
-        <h2 className="text-xl font-semibold">{event.title}</h2>
+        {/* the "interested" heart and the "seen" eye right after the title, in its line of text, like on the card
+            (event-card.tsx): a long title wraps and the icons follow its last line. 28px tall = the title's line */}
+        <div>
+          <h2 className="inline text-xl font-semibold">{event.title}</h2>
+          <span className="ml-3 inline-flex h-7 items-center gap-4 align-top">
+            <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
+            <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
+          </span>
+        </div>
         <p className="font-medium">{headerDate(event.sessions, language, t)}</p>
         <p className="text-sm text-zinc-500">
           <span className="capitalize">{tc(event.category)}</span>
@@ -134,10 +142,6 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
           {[venue, address, city].filter(Boolean).join(", ")}
         </p>
         {event.subtitle && <p className="mt-1">{event.subtitle}</p>}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-        </div>
       </header>
 
       {event.description && <p className="text-sm whitespace-pre-line">{event.description}</p>}

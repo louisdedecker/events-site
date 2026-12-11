@@ -57,14 +57,16 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
 
   const content = (
     <>
-      {/* the thumbnail, at the top of the card; a tap on it opens the preview like the rest of the card */}
-      <div className="shrink-0">
+      {/* the thumbnail, against the card's top, bottom and left borders: -my-4 -ml-4 cancel the card's padding,
+          self-stretch makes it as tall as the card (the card's overflow-hidden rounds its left corners); a tap on it
+          opens the preview like the rest of the card */}
+      <div className="-my-4 -ml-4 w-24 shrink-0 self-stretch">
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="" loading="lazy" className="h-24 w-24 rounded object-cover" />
+          <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <div className="h-24 w-24 rounded bg-zinc-100 dark:bg-zinc-900" />
+          <div className="h-full w-full bg-zinc-100 dark:bg-zinc-900" />
         )}
       </div>
       <div className="min-w-0 flex-1">
@@ -135,7 +137,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
 
   if (inPreview) {
     return (
-      <div className="flex items-start gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">{content}</div>
+      <div className="flex items-start gap-4 overflow-hidden rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">{content}</div>
     );
   }
   return (
@@ -147,7 +149,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       // content-visibility: auto (code review, task 032): the browser skips layout and paint of the cards that are
       // off screen (up to 888 with "all"); contain-intrinsic-size = the height it assumes until a card is drawn
       // (~146px: the buttons column + padding + border), "auto" = it remembers the real height once drawn
-      className="flex items-start gap-4 rounded-lg border border-zinc-200 p-4 transition-opacity [contain-intrinsic-size:auto_146px] [content-visibility:auto] has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
+      className="flex items-start gap-4 overflow-hidden rounded-lg border border-zinc-200 p-4 transition-opacity [contain-intrinsic-size:auto_146px] [content-visibility:auto] has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
     >
       {content}
     </EventCardItem>

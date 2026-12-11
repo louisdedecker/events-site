@@ -292,3 +292,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The image is absolute inside its box: it fills the card's height without setting it.
 - 2026-12-11 14:05 · Commits authored with the GitHub noreply address
   Repo user.email = the noreply address; the 26 unpushed commits rewritten with it (push was blocked by GH007).
+- 2026-12-11 14:30 · Spec Kit skills replace the Matt Pocock skills
+  Plugin off, docs/agents/ and spec-driven-development.md removed; CLAUDE.md "# SKILLS" points to project_methodology.md.

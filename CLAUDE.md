@@ -1,5 +1,11 @@
 # ABOUT THIS PROJECT
 
+## Project docs
+- What each part must do: `docs/specs/` (see "## Parts and specs"). Read the relevant file before a task.
+- Tech stack and how each part is used: [docs/project-documentation.md](docs/project-documentation.md). Use the
+  libraries it lists; don't add one that isn't there without asking.
+- How we work: [docs/project_methodology.md](docs/project_methodology.md) (see "# SKILLS").
+
 ## Name
 Working name: **bel-events** (2026-11-28; the final name is still open, see `docs/tasks/project name.md`).
 Infrastructure names: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`, `package.json` name
@@ -138,56 +144,24 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
 
 # SKILLS
 
-The Matt Pocock skills are a plugin of this project (`.claude/settings.json`); their commands start with
-`/mattpocock-skills:` (left out below). 👤 = only I can start it, by typing it: Claude Code **suggests** the next one at
-the end of its answer. The others Claude Code can start itself.
-
-## Order: from idea to done
-1. `grill-with-docs` 👤: interview about the idea, **one question per message**, in plain text
-   - only when a question needs something to look at or try: `handoff` 👤 → `prototype` in a new session → `handoff` 👤 back
-2. does the work fit in this session?
-   - **yes**: step 3 right away
-   - **no**: `to-spec` 👤, then `to-tickets` 👤 (steps 1–2 in the same session), then `/clear`
-3. `implement` 👤, one ticket per session, blockers first (`/clear` between tickets); it uses:
-   - `tdd`: one test, then the code that makes it pass
-   - `vercel-react-best-practices` when it writes components, pages or data fetching
-   - `mattpocock-skills:code-review` (always with the prefix: `/code-review` alone is Claude Code's own). It must also
-     cover uncommitted work: `git diff <fixed point>`, not `<fixed point>...HEAD`
-4. `retro` 👤: before `/clear`, after a bigger task or one that went wrong
-
-`implement-spec` 👤 (parallel agents on a separate branch) only when I ask: I want to follow the work ticket by ticket.
-
-## Other starting points
-- something is broken: `diagnosing-bugs` → fix with a regression test → `retro` 👤
-- a raw bug report or request: `triage` 👤 → `implement` 👤 (not for tickets made by `to-tickets`)
-- too big and unclear for one session: `wayfinder` 👤 → `to-spec` 👤 → `to-tickets` 👤 → `implement` 👤
-- facts to look up first: `research` → `grill-with-docs` 👤
-- upkeep of the code: `improve-codebase-architecture` 👤 → `grill-with-docs` 👤
-- small edit, question or documentation change: no flow needed
-- not sure which one: `ask-matt` 👤
-
-## Superpowers
-Where both cover the same step, use the Matt Pocock skill: not `superpowers:brainstorming`, `writing-plans`,
-`executing-plans`, `subagent-driven-development`, `test-driven-development`, `systematic-debugging` or
-`requesting-code-review`. The other Superpowers skills still apply (e.g. `verification-before-completion`).
+How we work, step by step, and which skill runs each step: [docs/project_methodology.md](docs/project_methodology.md)
+(GitHub Spec Kit's order: briefing → spec → tasks → cross-check → implement → review → verify → ship).
+- step skills, in `.claude/skills/`: `/briefing-to-specs`, `/specs-to-tasks`, `/cross-check-tasks`, `/implement-task`
+  (one task, ends at its STOP), `/implement-tasks` (several in a row, one subagent per task)
+- helper skills, in `.claude/skills/`, loaded while building: `codebase-design`, `vercel-react-best-practices`,
+  `web-design-guidelines`
+- Superpowers: only the ones the methodology names (`brainstorming` for the analysis, `test-driven-development`,
+  `systematic-debugging`, `verification-before-completion`, `finishing-a-development-branch`); the step skills replace
+  `writing-plans`, `executing-plans` and `subagent-driven-development`
+- small edit, question or documentation change: no step skill needed
 
 The rules in this file (tasks, log, commits, documentation) win over any skill.
 
-## Agent skills
-
-### Issue tracker
-Specs and tickets are the task documents in `docs/tasks/`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-The five default labels, on a `Triage:` line in the task document. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-Single-context: `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
-
 # Documentation
+- `docs/project_methodology.md`: how we work (steps and skills), see "# SKILLS"
+- `docs/project-documentation.md`: the tech stack and how each part is used, **as it is now**
 - `docs/specs/`: product specs per part (API, website, mobile app), see "## Parts and specs"
 - `docs/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# TASKS"
-- `docs/agents/`: how the Matt Pocock skills use this repo (issue tracker, labels, domain docs), see "# SKILLS"
 - `docs/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
   - `local-database.md`: the dev database in Docker (ports, commands, DBeaver, reset, troubleshooting)

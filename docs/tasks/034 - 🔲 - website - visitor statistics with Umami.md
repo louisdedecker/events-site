@@ -1,8 +1,5 @@
 # 034 · Visitor statistics with Umami
 
-Category: enhancement
-Triage: ready-for-agent
-
 # Status
 - plan · done ✅
 - where Umami runs, its address, filters, searches, clicks, privacy notice (decisions 5 to 10) · done ✅

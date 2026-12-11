@@ -309,3 +309,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   LICENSE (MIT) + "license" in package.json, README rewritten for visitors; history scanned for private info.
 - 2026-12-11 15:46 · Rotate EVENTS_FETCH_TOKEN
   New random values (`openssl rand -hex 32`) in `.env.local` (dev) and `.env.prod` (prod); Coolify and n8n to update by hand.
+- 2026-12-11 17:00 · Remove private info from the git history
+  git filter-branch: dump-notes.md and events-api.paw dropped from every commit, VPS hostname replaced by <vps-host>.

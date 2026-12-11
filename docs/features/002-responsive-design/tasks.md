@@ -80,27 +80,37 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
   - 🔲 at 375 px, logged in: "mark this page as seen" shows a small centred confirmation, not a full screen
   - ✅ (checked: headless Chrome at 1024 px: 672 px wide box, centred, 10 px rounded corners; the classes from
     640 px are unchanged) at 1024 px: the details are the centred box as before
+- ⏱️ Agent time: 3 min
 
 ## Task 4: the artist preview full screen on a phone, with its bottom bar
 - Spec: M7, M8, M12, M23 (the hint), §Screens/Artist preview
-- 🔲 `artist-preview.tsx` below 640 px: the `<dialog>` fills the whole screen; top to bottom: ×, the event card, the
+- ✅ `artist-preview.tsx` below 640 px: the `<dialog>` fills the whole screen; top to bottom: ×, the event card, the
   Deezer player / clips / YouTube link (fills the rest and scrolls), a bottom bar
-- 🔲 the bottom bar (phone only): ‹ on the left, › on the right, the hint "swipe for more events" between them (small,
+- ✅ the bottom bar (phone only): ‹ on the left, › on the right, the hint "swipe for more events" between them (small,
   grey, always visible); an arrow that has nothing further is hidden (its place stays empty) and is disabled while a
   page loads, as today; the arrows outside the pop-up are not shown below 640 px
-- 🔲 from 640 px: the box 80 % of the screen tall, the arrows outside it, no bottom bar, no hint, as today
-- 🔲 translations: `preview.swipeHint` in `en.json` ("swipe for more events"), `fr.json`, `nl.json`
-- 🔲 analytics: the bar's ‹ › record `preview-prev` / `preview-next` (same data as the arrows today); `preview-close`
+- ✅ from 640 px: the box 80 % of the screen tall, the arrows outside it, no bottom bar, no hint, as today
+- ✅ translations: `preview.swipeHint` in `en.json` ("swipe for more events"), `fr.json`, `nl.json`
+- ✅ analytics: the bar's ‹ › record `preview-prev` / `preview-next` (same data as the arrows today); `preview-close`
   unchanged
 - **STOP**:
-  - 🔲 `npm test` and `npm run build` pass
-  - 🔲 at 375 px, tap ▶ Preview: the preview fills the screen, × at the top, the card under it, the songs fill the
+  - ✅ (checked: `npm test` 243 tests pass, `npm run build` ok) `npm test` and `npm run build` pass
+  - ✅ (checked: headless Chrome at 375 × 700 px, measured + screenshot: dialog 375 × 700 at 0,0, no rounded corners;
+    × at the top, the card under it, the song area fills 226–639 px, the bar 61 px at the bottom with an empty ‹
+    place, "swipe for more events", ›; the outside arrows hidden) at 375 px, tap ▶ Preview: the preview fills the screen, × at the top, the card under it, the songs fill the
     rest, the bottom bar with ‹ "swipe for more events" › at the bottom
-  - 🔲 at 375 px: the songs scroll between the card and the bar; the bar stays at the bottom
-  - 🔲 at 375 px: › and ‹ in the bar go to the next / previous event, and past the last event to the next page; on
+  - ✅ (checked: headless Chrome at 375 × 500 px, Deezer event: song area 213 px tall with 384 px of content,
+    scrolled 171 px, the bar stays at 439–500 px) at 375 px: the songs scroll between the card and the bar; the bar
+    stays at the bottom
+  - ✅ (checked: headless Chrome at 375 px: › in the bar → the 2nd event, ‹ → back to the 1st; on the 1st event of
+    page 1 the ‹ place is empty; › on the last event → `?page=2` loads, its first event shown, pop-up still open)
+    at 375 px: › and ‹ in the bar go to the next / previous event, and past the last event to the next page; on
     the first event of page 1 there is no ‹
-  - 🔲 the hint is translated in `/fr/events` and `/nl/events`
-  - 🔲 at 1024 px: the preview looks as before (box, arrows outside, no hint)
+  - ✅ (checked: headless Chrome at 375 px: "glissez pour plus d’événements" on `/fr/events`, "veeg voor meer
+    evenementen" on `/nl/events`) the hint is translated in `/fr/events` and `/nl/events`
+  - ✅ (checked: headless Chrome at 1024 × 800 px: box 768 × 640 centred, 10 px rounded corners, 56 px ‹ › outside
+    it, no bar; the classes from 640 px are unchanged) at 1024 px: the preview looks as before (box, arrows outside,
+    no hint)
 
 ## Task 5: swipe between events in the preview
 - Spec: M9, M10, M21, §Screens/Artist preview, §Limits and edge cases

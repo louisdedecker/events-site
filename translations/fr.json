@@ -73,7 +73,8 @@
     "youtubeSearch": "Chercher {artist} sur YouTube",
     "youtubeMore": "Plus sur YouTube",
     "previous": "Événement précédent",
-    "next": "Événement suivant"
+    "next": "Événement suivant",
+    "swipeHint": "glissez pour plus d’événements"
   },
   "marks": {
     "markSeen": "Marquer l’événement comme vu",

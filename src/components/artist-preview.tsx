@@ -18,6 +18,8 @@
 // Opened by the ▶ button, or a tap anywhere on an event's card (event-card-opener.tsx).
 // While open, the pop-up adds one step to the browser history (useCloseOnBack, feature 002): the phone's Back gesture
 // or the browser's Back button closes it and the list stays as it was.
+// On a phone (below 640 px, feature 002 task 4) the pop-up fills the whole screen and the ‹ › arrows move from outside
+// the box into a bar at its bottom, with the hint "swipe for more events" between them. From 640 px: as before.
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
@@ -174,10 +176,10 @@ export function PreviewProvider({
   useEffect(() => onEmptyPage(), [items]);
 
   const item = shown;
-  // the big ‹ › buttons, outside the pop-up, close to its left / right border, vertically centred. On a phone there is
-  // no room outside (16px margin): 12px out, the rest over the pop-up
+  // the big ‹ › buttons, outside the pop-up, close to its left / right border, vertically centred. Not on a phone
+  // (max-sm:hidden): no room outside the full-screen pop-up, the bottom bar has its own ‹ ›
   const arrow =
-    "absolute top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-black/10 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50 sm:h-14 sm:w-14 dark:ring-white/15 dark:hover:bg-zinc-800";
+    "absolute top-1/2 z-10 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-black/10 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50 max-sm:hidden dark:ring-white/15 dark:hover:bg-zinc-800";
 
   return (
     <PreviewContext value={{ open, openDetails }}>
@@ -202,8 +204,9 @@ export function PreviewProvider({
           e.currentTarget.close();
         }}
         // the <dialog> itself is transparent and doesn't clip (overflow-visible), so the arrows can sit outside the box;
-        // the white box is the inner div
-        className="m-auto h-[80dvh] max-h-[calc(100%-2rem)] w-[min(48rem,calc(100%-2rem))] overflow-visible bg-transparent p-0 text-left text-foreground backdrop:bg-black/60"
+        // the white box is the inner div. max-sm: on a phone the dialog fills the whole screen (no margin, the height
+        // of the visible screen without the address bar: dvh); max-w/max-h-none drop the browser's own limits
+        className="m-auto h-[80dvh] max-h-[calc(100%-2rem)] w-[min(48rem,calc(100%-2rem))] overflow-visible bg-transparent p-0 text-left text-foreground backdrop:bg-black/60 max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none"
       >
         {item && (
           <>
@@ -214,7 +217,7 @@ export function PreviewProvider({
                 disabled={loadingPage}
                 aria-label={t("previous")}
                 title={t("previous")}
-                className={`${arrow} -left-3 sm:-left-4 sm:-translate-x-full`}
+                className={`${arrow} -left-4 -translate-x-full`}
               >
                 <ChevronLeftIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
               </button>
@@ -226,13 +229,14 @@ export function PreviewProvider({
                 disabled={loadingPage}
                 aria-label={t("next")}
                 title={t("next")}
-                className={`${arrow} -right-3 sm:-right-4 sm:translate-x-full`}
+                className={`${arrow} -right-4 translate-x-full`}
               >
                 <ChevronRightIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
               </button>
             )}
-            {/* 80% of the screen height: × and the card on top, the player fills the rest */}
-            <div className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl">
+            {/* 80% of the screen height (the whole screen on a phone): × and the card on top, the player fills the
+                rest, on a phone the bottom bar under it */}
+            <div className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl max-sm:rounded-none max-sm:shadow-none">
               <div className="flex shrink-0 justify-end px-4 pt-3 pb-2">
                 <Button
                   type="button"
@@ -254,11 +258,66 @@ export function PreviewProvider({
               >
                 <PreviewContent artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
               </div>
+              <PhoneBar hasPrev={hasPrev} hasNext={hasNext} disabled={loadingPage} step={step} />
             </div>
           </>
         )}
       </dialog>
     </PreviewContext>
+  );
+}
+
+/** The bottom bar of the pop-up, on a phone only (sm:hidden): ‹ on the left, the hint "swipe for more events" in the
+ *  middle, › on the right. An arrow with nothing further is not shown, its place stays empty (the hint doesn't move).
+ *  The arrows call the same step() as the big arrows on a computer: same events (preview-prev / preview-next), same
+ *  page loads, disabled while a page loads. */
+function PhoneBar({
+  hasPrev,
+  hasNext,
+  disabled,
+  step,
+}: {
+  hasPrev: boolean;
+  hasNext: boolean;
+  disabled: boolean;
+  step: (delta: -1 | 1) => void;
+}) {
+  const t = useTranslations("preview");
+  const arrow = "size-11 rounded-full disabled:cursor-wait";
+  return (
+    <div className="flex shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:hidden">
+      {hasPrev ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => step(-1)}
+          disabled={disabled}
+          aria-label={t("previous")}
+          className={arrow}
+        >
+          <ChevronLeftIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
+        </Button>
+      ) : (
+        <span aria-hidden="true" className="size-11 shrink-0" />
+      )}
+      <p className="text-center text-xs text-zinc-500">{t("swipeHint")}</p>
+      {hasNext ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => step(1)}
+          disabled={disabled}
+          aria-label={t("next")}
+          className={arrow}
+        >
+          <ChevronRightIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
+        </Button>
+      ) : (
+        <span aria-hidden="true" className="size-11 shrink-0" />
+      )}
+    </div>
   );
 }
 
@@ -368,7 +427,11 @@ function YoutubeLink({ href, source, label }: { href: string; source: string; la
       rel="noopener noreferrer"
       data-track="youtube-link"
       data-track-source={source}
-      className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4 self-start rounded-full px-4")}
+      // max-sm: on a phone a long artist name wraps inside the button instead of running off the screen
+      className={cn(
+        buttonVariants({ variant: "outline", size: "lg" }),
+        "mt-4 self-start rounded-full px-4 max-sm:h-auto max-sm:min-h-10 max-sm:max-w-full max-sm:py-2 max-sm:whitespace-normal",
+      )}
     >
       <YoutubeIcon /> {label} ↗
     </a>

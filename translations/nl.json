@@ -73,7 +73,8 @@
     "youtubeSearch": "{artist} zoeken op YouTube",
     "youtubeMore": "Meer op YouTube",
     "previous": "Vorig evenement",
-    "next": "Volgend evenement"
+    "next": "Volgend evenement",
+    "swipeHint": "veeg voor meer evenementen"
   },
   "marks": {
     "markSeen": "Evenement als gezien markeren",

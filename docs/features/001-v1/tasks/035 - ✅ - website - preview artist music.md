@@ -175,7 +175,7 @@ card: <EventCard event={event} language={language} loggedIn={loggedIn} marks={ma
 | `preview-clip` | an iTunes clip starts playing | – |
 | `apple-music-link` | "Listen on Apple Music" | – |
 | `youtube-link` | the YouTube link in the pop-up | source (`deezer` / `itunes` / `youtube` / `error`) |
-| `preview-prev` / `preview-next` | the big ‹ › arrows (and ← → keys) | event (the one shown next), or page (`previous` / `next`) when crossing a page |
+| `preview-prev` / `preview-next` | the big ‹ › arrows (and ← → keys); on a phone the ‹ › of the bottom bar (feature 002) | event (the one shown next), or page (`previous` / `next`) when crossing a page |
 | `event-link` (data `place: preview`) | the card's "Event link" in the pop-up | event, venue, place |
 | `preview-close` | × or tap on the backdrop | – |
 

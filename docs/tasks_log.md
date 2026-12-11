@@ -298,3 +298,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   project_methodology.md: docs/features/NNN-name/ (briefing, specs, tasks), docs/features.md index, numbers from 038.
 - 2026-12-11 15:20 · Old specs and tasks moved into feature 001-v1 · [001-v1](features/001-v1/)
   docs/specs/ and docs/tasks/ → docs/features/001-v1/; log now docs/tasks_log.md; docs/features.md index; next feature 002.
+- 2026-12-11 15:35 · Feature 001: specs.md and tasks.md index the old specs and tasks · [001-v1](features/001-v1/)

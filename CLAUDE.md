@@ -110,7 +110,7 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
 - the work before the feature folders, in `docs/features/001-v1/tasks/`, named `[number] - [status emoji] - [task name].md`
   (`013 - ✅ - website - authentication.md`); refer to one by its number: "task 013"
 - status emoji: ✅ when **all** its items are done, 🔲 otherwise; when it changes, rename the file and update every link
-  to it (`tasks_log.md`, other tasks, specs, docs)
+  to it (`docs/features/001-v1/tasks.md`, `tasks_log.md`, other tasks, specs, docs)
 - ideas not planned yet have no number: `google login.md`; when one gets planned, it becomes a new feature folder
 - no new task documents here: new work is a feature
 

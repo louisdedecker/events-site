@@ -154,40 +154,49 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
   - ✅ (checked: `npm run build` ok, `npm test` 248 tests pass) `npm run build` passes
   - 🔲 logged in, open "Show": ♡ is red, 👍 blue, 👎 red, ☰ ✨ 👁 grey; the texts stay in the normal colour
   - 🔲 pick "Interested": the closed dropdown shows the red ♡ next to "Interested"; same check at 375 px
+- ⏱️ Agent time: 1 min
 
 ## Task 7: the filters on a phone: search + Filters panel
 - Spec: M15, M16, M17, M18, M19, M22, M23, §Screens/Filter bar, §Screens/Filters panel, §Limits and edge cases
-- 🔲 a pure function `activeFilterCount(values)` (`src/lib/events/active-filter-count.ts`): counts show (off "All
+- ✅ a pure function `activeFilterCount(values)` (`src/lib/events/active-filter-count.ts`): counts show (off "All
   events"), category, venue and time when they are not their default; results per page and the search don't count
-- 🔲 tests (`active-filter-count.test.ts`, written first): nothing on → 0, each filter on its own → 1, all four → 4,
+- ✅ tests (`active-filter-count.test.ts`, written first): nothing on → 0, each filter on its own → 1, all four → 4,
   results per page or a search alone → 0
-- 🔲 add shadcn's Sheet: `npx shadcn@latest add sheet` (`src/components/ui/sheet.tsx`)
-- 🔲 `event-filters.tsx` below 640 px: one line, the search (rest of the line), then a "Filters" button with
+- ✅ add shadcn's Sheet: `npx shadcn@latest add sheet` (`src/components/ui/sheet.tsx`)
+- ✅ `event-filters.tsx` below 640 px: one line, the search (rest of the line), then a "Filters" button with
   "· N" when N > 0 (lucide `SlidersHorizontalIcon`); the dropdowns and the reset are hidden there; from 640 px the bar
   is unchanged
-- 🔲 the Filters panel (Sheet from the bottom, full screen): title "Filters", × at the top right, the dropdowns one
+- ✅ the Filters panel (Sheet from the bottom, full screen): title "Filters", × at the top right, the dropdowns one
   under the other at full width (show when logged in, category, venue, time, results per page), the reset, and
   "Show results" at the bottom; each dropdown applies at once (`apply()`, as on a computer), the counter follows;
   "Show results" and × only close the panel; the same `FilterSelect` components as the bar, not a copy of their logic
-- 🔲 the panel uses `useCloseOnBack` (task 1): the Back gesture closes it and stays on the list; closing with × or
+- ✅ the panel uses `useCloseOnBack` (task 1): the Back gesture closes it and stays on the list; closing with × or
   "Show results" leaves no dead history step; the counter follows Back / Forward and the reset
-- 🔲 translations in `en.json`, `fr.json`, `nl.json`: `filters.filters` ("Filters"), `filters.showResults` ("Show
+- ✅ translations in `en.json`, `fr.json`, `nl.json`: `filters.filters` ("Filters"), `filters.showResults` ("Show
   results"), and the screen-reader labels of the new buttons (the Filters button with its count, the panel's ×)
-- 🔲 analytics: `filters-open` on the Filters button (data `active` = N), `filters-show-results` on "Show results",
+- ✅ analytics: `filters-open` on the Filters button (data `active` = N), `filters-show-results` on "Show results",
   `filters-close` on the panel's ×; nothing on Back; the dropdowns and the reset keep `filter` / `filters-reset`;
   add the three to the events table of task 034
 - **STOP**:
-  - 🔲 `npm test` passes (`active-filter-count.test.ts`) and `npm run build` passes
-  - 🔲 at 375 px on `/events`: one line, the search and "Filters"; the first event comes right under it
-  - 🔲 pick a category and a venue in the panel: the list behind updates at once, the button reads "Filters · 2"
+  - ✅ (checked: `npm test` 252 tests pass, 4 in `active-filter-count.test.ts`; `npm run build` ok) `npm test` passes
+    (`active-filter-count.test.ts`) and `npm run build` passes
+  - ✅ (checked: headless Chrome at 375 px, measured + screenshot: the bar is one 36 px line, the search and
+    "Filters", then the count line and the first event; no sideways scroll) at 375 px on `/events`: one line, the search and "Filters"; the first event comes right under it
+  - ✅ (checked: headless Chrome at 375 px: concert → 711 events behind the open panel, AFAS Dome → 22, button
+    "Filters · 2"; 100 results per page → still "Filters · 2") pick a category and a venue in the panel: the list behind updates at once, the button reads "Filters · 2"
     after closing; change results per page: the number stays 2
-  - 🔲 "Show results" closes the panel, the list is filtered; × closes it too; the Back gesture closes it and stays
+  - ✅ (checked: headless Chrome at 375 px: "Show results" → panel closed, list filtered; × → closed; a filter
+    changed then `history.back()` → panel closed, still on the filtered `/events`, and the next Back goes to the
+    previous filters as on a computer) "Show results" closes the panel, the list is filtered; × closes it too; the Back gesture closes it and stays
     on `/events`
-  - 🔲 reset in the panel: every filter goes back, the button reads "Filters"
+  - ✅ (checked: headless Chrome at 375 px: reset → `/en/events`, 775 events, button "Filters") reset in the panel: every filter goes back, the button reads "Filters"
   - 🔲 logged in: the "show" dropdown is in the panel, with its coloured icons; logged out: it isn't
-  - 🔲 type in the search: it still applies 1 second after the last key, or on Enter
-  - 🔲 the texts are translated in `/fr/events` and `/nl/events`
-  - 🔲 at 1024 px: the filter bar is as before, no "Filters" button
+  - ✅ (checked: headless Chrome at 375 px: "jazz" typed → URL unchanged after 0.4 s, `?q=jazz` after 1 s; Enter
+    applies at once) type in the search: it still applies 1 second after the last key, or on Enter
+  - ✅ (checked: headless Chrome at 375 px: "Filtres · 1", "Fermer les filtres", "Voir les résultats" on `/fr`;
+    "Filters · 1", "Filters sluiten", "Toon resultaten" on `/nl`) the texts are translated in `/fr/events` and `/nl/events`
+  - ✅ (checked: headless Chrome at 1024 px: position and size of every field and button of the bar measured before
+    and after the change: identical; no "Filters" button) at 1024 px: the filter bar is as before, no "Filters" button
 
 ## After the line
 

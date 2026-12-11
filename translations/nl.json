@@ -45,7 +45,11 @@
     "show_seen": "Gezien",
     "show_interested": "Interesse",
     "show_liked": "Leuke artiesten",
-    "show_disliked": "Niet leuke artiesten"
+    "show_disliked": "Niet leuke artiesten",
+    "filters": "Filters",
+    "openFilters": "{count, plural, =0 {Filters} one {Filters, # actief} other {Filters, # actief}}",
+    "closeFilters": "Filters sluiten",
+    "showResults": "Toon resultaten"
   },
   "pagination": {
     "label": "Pagina's",

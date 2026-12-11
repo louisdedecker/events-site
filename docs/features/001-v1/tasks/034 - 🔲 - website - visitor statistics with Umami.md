@@ -196,6 +196,7 @@ of the id before the first `:`. `place` is `card`, `details-image` or `details-l
 | `copy` | `copy-button.tsx` | – | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
+| `filters-open`, `filters-show-results`, `filters-close` | `event-filters.tsx`: the phone's "Filters" button and its panel's "Show results" and × (feature 002) | active (`filters-open`: the number of filters on) | attribute |
 
 Task 035 replaced the ▶ Play button with ▶ Preview: the `play` event became `preview` (same data).
 

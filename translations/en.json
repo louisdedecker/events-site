@@ -45,7 +45,11 @@
     "show_seen": "Seen",
     "show_interested": "Interested",
     "show_liked": "Liked artists",
-    "show_disliked": "Disliked artists"
+    "show_disliked": "Disliked artists",
+    "filters": "Filters",
+    "openFilters": "{count, plural, =0 {Filters} one {Filters, # active} other {Filters, # active}}",
+    "closeFilters": "Close filters",
+    "showResults": "Show results"
   },
   "pagination": {
     "label": "Pages",

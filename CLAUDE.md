@@ -171,7 +171,7 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
   - `schema.md`: table structure (deliverable of task 004)
   - any new database-related reference doc goes in this folder and gets a line in its `README.md`
   - when the database changes (setup, ports, names, tables), update these documents in the same task
-- `docs/api-endpoints.md`: reference of every API endpoint, describing them **as they are now**
+- `docs/api.specs.md`: reference of every API endpoint, describing them **as they are now**
   - every time Claude Code creates or changes an API endpoint, it documents it in this file **in the same task**
   - per endpoint:
     - method + path (e.g. `GET /api/events`) and the route file (`src/app/api/.../route.ts`)
@@ -182,7 +182,7 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
     - a `curl` example, for dev (`http://localhost:3000`) and, when relevant, with the auth header
   - when an endpoint is removed, remove it from this file too
 - `docs/mcp-documentation.md`: the MCP server **as it is now** (code, connect a client, test and debug, the
-  `/api/mcp` methods and tools); when a tool changes, update it in the same task (`api-endpoints.md` only points to it)
+  `/api/mcp` methods and tools); when a tool changes, update it in the same task (`api.specs.md` only points to it)
   - ⚠️ **whenever a task changes the MCP** (tool, argument, description, `_meta`, cards page, instructions), Claude Code
     ends its answer with a **big reminder**: after the deploy, hit **refresh tool list** on the bel-events connector in
     Claude and test in a new conversation (Claude keeps the old tool list)

@@ -16,6 +16,20 @@ Base URL in the examples: dev = `http://localhost:3000` (`npm run dev`). In prod
 
 Errors are JSON `{ "error": "<short message>" }`. The details go to the server log only, never to the caller.
 
+## Who uses the API
+
+The website's own pages don't go through the API: they read PostgreSQL directly through the functions in `src/lib`.
+The API is for the programs that can't: anything outside this Next.js app, or running in the visitor's browser.
+
+| Endpoint | Called by | Why over HTTP |
+|---|---|---|
+| `POST /api/events/fetch` | n8n, at the end of each scrape | n8n is a separate program: "new JSON files are ready, import them" |
+| `POST /api/mcp` | AI assistants (Claude, ChatGPT…) | lets someone ask an assistant about the events (the bel-events connector) |
+| `/api/auth/*` | the visitor's browser (login form, link in the mail) | the login runs in the browser |
+| `GET /api/artist-audio` | the visitor's browser (▶ Preview button) | the audio is asked for on click, not at page load |
+| `GET /api/health` | Coolify | checks the app is up and reaches the database |
+| `GET /api/events` | nobody yet: meant for the future mobile app; today only `curl` tests | a phone app can't read PostgreSQL directly |
+
 ---
 
 ## `GET /api/health`

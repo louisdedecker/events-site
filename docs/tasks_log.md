@@ -71,8 +71,8 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-28 11:15 · Gitignore vps-download-shared-json.sh
   Added /vps-download-shared-json.sh (renamed from download-shared.sh) to .gitignore and untracked it (git rm --cached); the file stays on disk.
 - 2026-11-28 11:00 · Add API endpoint documentation rule to CLAUDE.md
-  Every new or changed API endpoint must be documented in docs/api-endpoints.md (path, params, response, curl example).
-- 2026-11-28 11:00 · Document existing API endpoints in docs/api-endpoints.md
+  Every new or changed API endpoint must be documented in docs/api.specs.md (path, params, response, curl example).
+- 2026-11-28 11:00 · Document existing API endpoints in docs/api.specs.md
   GET /api/health, GET /api/events, POST /api/events/fetch: route file, auth, params, responses, curl examples.
 - 2026-11-28 11:05 · Create later task: Bruno collection for the API · [bruno collection.md](features/001-v1/tasks/bruno%20collection.md)
 - 2026-11-28 11:20 · Execute task 011: setup website - display items · [011 - ✅ - setup website - display items.md](features/001-v1/tasks/011%20-%20✅%20-%20setup%20website%20-%20display%20items.md)
@@ -105,7 +105,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-29 01:10 · Task 021: website - date filter this week this month · [021 - ✅ - website - date filter this week this month.md](features/001-v1/tasks/021%20-%20✅%20-%20website%20-%20date%20filter%20this%20week%20this%20month.md)
 - 2026-11-29 01:20 · Task 022: website - hide past events · [022 - ✅ - website - hide past events.md](features/001-v1/tasks/022%20-%20✅%20-%20website%20-%20hide%20past%20events.md)
 - 2026-11-29 01:30 · Task 023: website - date filter today option
-  Added "Today" to the date dropdown and `?when=today` (site + API); translations, tests, api-endpoints.md and spec updated.
+  Added "Today" to the date dropdown and `?when=today` (site + API); translations, tests, api.specs.md and spec updated.
 - 2026-11-29 01:40 · Rename task files to 3-digit numbers with a status emoji
   `00021 - x.md` → `021 - ✅ - x.md` (🔲 if a subtask is open); all links and "task 000NN" mentions updated, rule in CLAUDE.md.
 - 2026-11-29 00:47 · Add GitHub remote origin
@@ -152,7 +152,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 21:00 · Task 013: remove old assumptions and struck-through questions · [013 - ✅ - website - authentication.md](features/001-v1/tasks/013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-11-30 21:07 · GET /api/events: add from / to date filter
   New query params `from` / `to` (`YYYY-MM-DD`, both included, invalid → ignored, replace `when`); tests and
-  `api-endpoints.md` / `api-specs.md` updated.
+  `api.specs.md` / `api-specs.md` updated.
 - 2026-11-30 21:09 · Execute task 013: magic link login, Profile page, Mailpit · [013 - ✅ - website - authentication.md](features/001-v1/tasks/013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-11-30 21:39 · Create MCP tasks: introduction and plan, then build tasks 025–027 · [024 - 🔲 - MCP - introduction and plan.md](features/001-v1/tasks/024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
 - 2026-11-30 22:42 · Task 024: explain how to test and debug an MCP server with the MCP Inspector · [024 - 🔲 - MCP - introduction and plan.md](features/001-v1/tasks/024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
@@ -168,7 +168,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-11-30 23:03 · Execute MCP tasks 025–027: /api/mcp with search_events, get_event, list_venues, rate limit, Connect your AI page · [025 - ✅ - MCP - search_events tool.md](features/001-v1/tasks/025%20-%20✅%20-%20MCP%20-%20search_events%20tool.md)
 - 2026-11-30 23:15 · Task 013: add "How to log in locally (dev)" (Mailpit inbox, localhost vs LAN address) · [013 - ✅ - website - authentication.md](features/001-v1/tasks/013%20-%20✅%20-%20website%20-%20authentication.md)
 - 2026-12-01 10:11 · Move the MCP documentation to mcp-documentation.md
-  Endpoint reference (from api-endpoints.md) and developer docs (from mcp-specs.md) now in docs/mcp-documentation.md;
+  Endpoint reference (from api.specs.md) and developer docs (from mcp-specs.md) now in docs/mcp-documentation.md;
   both files point to it, CLAUDE.md lists it.
 - 2026-12-01 10:13 · Remove the Next.js default icons, add later task "website default icon"
   Deleted src/app/favicon.ico and the unused starter SVGs in public/; [037 - ✅ - website - logo and site icon.md](features/001-v1/tasks/037%20-%20✅%20-%20website%20-%20logo%20and%20site%20icon.md)
@@ -299,3 +299,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 15:20 · Old specs and tasks moved into feature 001-v1 · [001-v1](features/001-v1/)
   docs/specs/ and docs/tasks/ → docs/features/001-v1/; log now docs/tasks_log.md; docs/features.md index; next feature 002.
 - 2026-12-11 15:35 · Feature 001: specs.md and tasks.md index the old specs and tasks · [001-v1](features/001-v1/)
+- 2026-12-11 15:50 · api-endpoints.md renamed to api.specs.md, with who uses the API
+  Every link updated; new section "Who uses the API" (caller of each endpoint and why it goes over HTTP).

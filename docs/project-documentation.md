@@ -171,7 +171,7 @@ More: [`database/`](database/README.md).
 ### REST API
 - `GET /api/events` is public; `POST /api/events/fetch` needs `Authorization: Bearer <EVENTS_FETCH_TOKEN>`
 - `GET /api/health` checks the app and the database
-- details: [`api-endpoints.md`](api-endpoints.md)
+- details: [`api.specs.md`](api.specs.md)
 
 ### MCP server
 - `src/app/api/mcp/route.ts`: three read-only tools (`search_events`, `get_event`, `list_venues`), no login,

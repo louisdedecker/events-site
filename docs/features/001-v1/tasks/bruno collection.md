@@ -2,7 +2,7 @@
 
 > **Status: later.** Not planned yet. Decided 2026-11-28: replace the Paw file (`docs/events-api.paw`) with
 > a **Bruno** collection, because Paw stores its requests in a binary Core Data file that Claude Code can't safely
-> edit and git can't diff. Source for the requests: `docs/api-endpoints.md`.
+> edit and git can't diff. Source for the requests: `docs/api.specs.md`.
 
 ## High-level overview
 
@@ -13,13 +13,13 @@ file per request. So:
 - the collection lives in the repo and is committed, like the code
 - git shows readable diffs when a request changes
 - Claude Code can create and update the requests every time it creates or changes an endpoint, in the same task as
-  `api-endpoints.md`
+  `api.specs.md`
 
 What this task will do:
 
 1. create the collection folder (proposal: `bruno/` at the repo root) with `bruno.json`
 2. one environment per place the app runs: `local` (`http://localhost:3000`) and `production` (Coolify domain)
-3. one request per endpoint in `api-endpoints.md`: `GET /api/health`, `GET /api/events` (with its params),
+3. one request per endpoint in `api.specs.md`: `GET /api/health`, `GET /api/events` (with its params),
    `POST /api/events/fetch` (with the Bearer token)
 4. keep the token **out of git** (Bruno secrets / a gitignored `.env` in the collection folder)
 5. add a rule to `CLAUDE.md`: every new or changed endpoint also gets its `.bru` request updated

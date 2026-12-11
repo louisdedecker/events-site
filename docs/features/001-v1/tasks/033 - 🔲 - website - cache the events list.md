@@ -10,7 +10,7 @@ Follow-up of the code review (task 032, recommendation 1; rule `server-cache-lru
 - B · the import clears the cache ✅
 - C · tests, build, local check (import → new data shows) ✅
 - D · prod check on Coolify: deployed ✅ · first import after the deploy 🔲
-- docs updated (`api-endpoints.md`, `website-specs.md`, `mcp-documentation.md`, this file) ✅
+- docs updated (`api.specs.md`, `website-specs.md`, `mcp-documentation.md`, this file) ✅
 
 # Why
 
@@ -129,7 +129,7 @@ pages; a full reload always asks the server.
   12:41 PM": no import since the deploy, so the check waits for the next one
 
 ## Docs
-- `docs/api-endpoints.md`: `GET /api/events` and `POST /api/events/fetch` (the import now clears the cache)
+- `docs/api.specs.md`: `GET /api/events` and `POST /api/events/fetch` (the import now clears the cache)
 - `docs/features/001-v1/specs/website-specs.md`: status line
 - `docs/features/001-v1/specs/mcp-specs.md` / `docs/mcp-documentation.md`: one line, the tools read the same cache
 

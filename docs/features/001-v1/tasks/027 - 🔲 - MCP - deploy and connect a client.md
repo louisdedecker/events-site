@@ -92,7 +92,7 @@ from the hosts' current menus; to re-check once claude.ai is connected for real.
 - footer: a "Connect your AI" link above the credits
 
 **Docs:** everything for developers in `docs/mcp-documentation.md`: code map, how to connect each host,
-test and debug, and the endpoint's reference (`api-endpoints.md` points to it).
+test and debug, and the endpoint's reference (`api.specs.md` points to it).
 
 ## Still to do (needs the deploy, and you)
 1. push `main` → Coolify deploys (task 008)
@@ -107,5 +107,5 @@ test and debug, and the endpoint's reference (`api-endpoints.md` points to it).
 - ✅ protection in place, as decided in task 024 (60 requests / minute per IP)
 - 🔲 claude.ai answers a question with prod data
 - 🔲 ChatGPT tried once (nice to have): result written down here, works or not
-- ✅ how to connect documented in `docs/mcp-documentation.md`; `api-endpoints.md` points to it
+- ✅ how to connect documented in `docs/mcp-documentation.md`; `api.specs.md` points to it
 - 🔲 "Connect your AI" page live in EN / FR / NL, linked from the footer (built ✅, live in prod 🔲); `website-specs.md` status updated ✅

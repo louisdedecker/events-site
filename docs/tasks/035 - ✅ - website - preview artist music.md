@@ -44,9 +44,9 @@ can be revised.
    pop-up leave the list, so "next" renders the **same** page number again. Hidden only at the very start / end.
 12. **Every event has a preview** (Louis, 2026-12-11): not only concerts (a comedian has tracks too, and the
    YouTube link always helps). A **tap anywhere on a card** opens its preview.
-13. **"More info" button** on the card (Louis, 2026-12-11), under ▶ Preview: opens the event details (the overlay of
-   task 014), which a tap on the card no longer does; the title opens them too. In the pop-up's card, it closes the
-   pop-up first.
+13. **ⓘ "More info" icon** on the card (Louis, 2026-12-11), after the title's heart and eye: opens the event details
+   (the overlay of task 014), which a tap on the card no longer does; the title opens them too. No "More info"
+   button in the buttons column. In the pop-up's card, ⓘ closes the pop-up first.
 14. **No "no preview found" text** (Louis, 2026-12-11): when nothing is found, the pop-up only shows the YouTube
    search link.
 
@@ -61,7 +61,7 @@ can be revised.
 | `src/components/artist-preview.tsx` | `PreviewProvider` (the one `<dialog>` of the list: arrows, card, Deezer / iTunes / YouTube), `PreviewButton` (▶ on the card), `YoutubeIcon` |
 | `src/components/event-card.tsx` | `PreviewButton` instead of the YouTube link (`youtubeSearchUrl` moved to the previews lib); `inPreview` (the card in the pop-up); `eventPreviewItem` |
 | `src/app/[locale]/events/page.tsx` | `<PreviewProvider>` around the list, with the page's events and the previous / next page URLs |
-| `src/components/event-card-opener.tsx` | a tap on the card opens the preview (`usePreview`); `MoreInfoButton` |
+| `src/components/event-card-opener.tsx` | a tap on the card opens the preview (`usePreview`); `MoreInfoButton` (ⓘ) |
 | `src/components/marks/mark-buttons.tsx`, `marks-context.tsx` | `useMarkSeen` (decision 9) on top of `useEventMarks` (read / set any event's mark) |
 | `translations/{en,fr,nl}.json` | `card.preview`, `card.previewLabel`, the `preview.*` strings (`card.play*` removed) |
 
@@ -169,7 +169,7 @@ card: <EventCard event={event} language={language} loggedIn={loggedIn} marks={ma
 | event | where | data |
 |---|---|---|
 | `preview` (was `play`) | the ▶ Preview button on the card; a tap on the card (data `place: card`) | event, venue / place |
-| `event-open` (data `place`) | "More info" / the ⓘ icon, on the card or in the pop-up | event, place (`card` / `preview` / `card-icon` / `preview-icon`) |
+| `event-open` (data `place`) | the ⓘ icon, on the card or in the pop-up | event, place (`card` / `preview`) |
 | `preview-source` | the route answered | source (`deezer` / `itunes` / `youtube`) |
 | `seen` (data `via: preview`) | an event shown in the pop-up was marked as seen (decision 9) | event, on, loggedIn, via |
 | `like-artist` / `dislike-artist`, `interested`, `seen` | the card's buttons in the pop-up (task 028) | as on the card |
@@ -195,7 +195,7 @@ clips), noted in `mobile-app-specs.md`.
 - ✅ analytics events above; `play` removed
 - ✅ the event's card on top of the pop-up; showing an event marks it as seen (logged in); ‹ › arrows through the
   page's events, crossing to the next / previous page; a preview on every event, a tap on the card opens it;
-  "More info" button
+  ⓘ icon for the details
 - ✅ translations EN / FR / NL
 - ✅ `docs/api-endpoints.md` documents the route
 - ✅ `website-specs.md` (event card + status), `api-specs.md` and `mobile-app-specs.md` updated

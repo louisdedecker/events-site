@@ -31,8 +31,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - per event: thumbnail, title of the event, …
 - tap anywhere on the card (thumbnail, text): opens the event's **preview** pop-up (task 035); its own buttons keep
   their action, and a tap in the buttons column (between or next to the buttons) does nothing
-- buttons on the right, stacked: **▶ Preview**, **More info** (the event details overlay; the title and the ⓘ icon
-  open it too),
+- the event details overlay opens with the **ⓘ** icon after the title, or the title itself
+- buttons on the right, stacked: **▶ Preview**,
   **Event link** (the original event page, organiser's site, in a new tab)
 - the thumbnail sits at the top of the card
 - every event: a **▶ Preview** button (task 035): on tap a pop-up opens with the top tracks of the card's artist
@@ -41,8 +41,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - else up to 10 iTunes 30 s clips (one plays at a time, "Listen on Apple Music" links, iTunes credit)
   - else only a link to a YouTube search (no "no preview found" text); every preview also has a "More on YouTube"
     link with YouTube's icon
-  - on top: the event's card (the same component, with its thumbs, heart, eye, More info and Event link, synced with
-    the list; More info closes the pop-up and opens the details); big ‹ › buttons outside the pop-up, left and right
+  - on top: the event's card (the same component, with its thumbs, heart, eye, ⓘ and Event link, synced with
+    the list; ⓘ closes the pop-up and opens the details); big ‹ › buttons outside the pop-up, left and right
     (and the ← → keys), to the previous / next event; past the last / first event of the page they load the next /
     previous page behind the pop-up and go on there
   - showing an event in the pop-up marks it as seen (logged in only)
@@ -117,7 +117,7 @@ of the artists you like, the events you’re interested in and the new events co
 | date filter: all time / this week / this month (after the venues) | done ✅ | 00021 |
 | event detail overlay | done ✅ | 00014 |
 | ▶ Preview on every event (button, tap on the card): the artist's top tracks (Deezer → iTunes → YouTube) | done ✅ | 035 |
-| "More info" button on the card (event details) | done ✅ | 035 |
+| ⓘ icon on the card (event details) | done ✅ | 035 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | site title "Concerts in Belgium" (top bar, browser tab) | done ✅ | – |
 | last refresh timestamp (footer) | done ✅ | 00019 |

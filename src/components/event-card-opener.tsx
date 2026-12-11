@@ -13,7 +13,7 @@ import { usePreview } from "@/components/artist-preview";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 
-/** The card's <li>: a tap anywhere opens the event's preview (task 035; "More info" and the title open the details), except on its own links and buttons (play, event link,
+/** The card's <li>: a tap anywhere opens the event's preview (task 035; ⓘ and the title open the details), except on its own links and buttons (play, event link,
  *  seen, interested, thumbs), which keep their action, and in the buttons column (`data-card-actions`), where a tap
  *  that just misses a button would otherwise open the details. `className` is the card's styling (event-card.tsx). */
 export function EventCardItem({
@@ -72,19 +72,9 @@ export function EventTitleButton({ eventId, href, title }: { eventId: string; hr
   );
 }
 
-/** "More info": the event's details (the overlay of task 014). In the preview pop-up it closes the pop-up first.
- *  `icon`: an ⓘ icon only (the card's title line, right of the eye), 20px like the heart and the eye. */
-export function MoreInfoButton({
-  eventId,
-  href,
-  place,
-  icon = false,
-}: {
-  eventId: string;
-  href: string;
-  place: "card" | "preview";
-  icon?: boolean;
-}) {
+/** ⓘ "More info": the event's details (the overlay of task 014), an icon on the card's title line, right of the eye,
+ *  20px like the heart and the eye. In the preview pop-up it closes the pop-up first. */
+export function MoreInfoButton({ eventId, href, place }: { eventId: string; href: string; place: "card" | "preview" }) {
   const t = useTranslations("card");
   const router = useRouter();
   const preview = usePreview();
@@ -97,16 +87,12 @@ export function MoreInfoButton({
       }}
       data-track="event-open"
       data-track-event={eventId}
-      data-track-place={icon ? `${place}-icon` : place}
-      aria-label={icon ? t("moreInfo") : undefined}
-      title={icon ? t("moreInfo") : undefined}
-      className={
-        icon
-          ? "inline-flex h-6 shrink-0 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
-          : "inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
-      }
+      data-track-place={place}
+      aria-label={t("moreInfo")}
+      title={t("moreInfo")}
+      className="inline-flex h-6 shrink-0 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
     >
-      {icon ? <InfoIcon /> : t("moreInfo")}
+      <InfoIcon />
     </button>
   );
 }

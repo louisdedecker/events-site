@@ -80,7 +80,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           <span className="ml-3 inline-flex h-6 items-center gap-4 align-top">
             <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
             <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
-            <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} icon />
+            <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} />
           </span>
         </div>
         <p className="text-sm text-zinc-500">
@@ -109,8 +109,6 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       <div data-card-actions className="flex shrink-0 cursor-default flex-col items-end gap-2">
         {/* task 035: every event: the preview of the card's artist (no participants: the event title), on our site */}
         {!inPreview && <PreviewButton eventId={event.id} artist={previewArtist(event)} venue={venueCode(event.id)} />}
-        {/* the details (the overlay of task 014); a tap on the card opens the preview */}
-        <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} />
         {/* the original event page, on the organiser's site */}
         <a
           href={event.url}

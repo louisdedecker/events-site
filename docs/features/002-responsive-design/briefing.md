@@ -11,6 +11,8 @@ Part: website
 - Same for the event card in the preview.
 - The event details (the content) look OK as they are.
 - In the full-screen preview, tell the user they can swipe left / right: "swipe for more events".
+- In the "Show" dropdown, each icon takes the same colour as in the UI: the interested heart red, the thumbs' outline
+  blue (liked) or red (disliked).
 
 ## From the brainstorm
 
@@ -72,6 +74,11 @@ Part: website
 - ✅ On a phone, heart, eye and thumbs get a larger invisible tap area (~44 px); the icons keep their size. The two
   thumbs get a bit more space so their areas don't overlap.
 
+### "Show" dropdown icons
+- ✅ Only the icon takes the colour, not the text, in the list and in the closed dropdown: ♡ `text-red-600`,
+  👍 `text-blue-600`, 👎 `text-red-600` (as in `marks/mark-buttons.tsx`). 👁, ✨ and ☰ stay grey (no colour in the
+  cards either). On every screen size, not only phones.
+
 ### Analytics
 - ✅ Swiping in the preview records `preview-swipe` (with the direction), apart from the arrows' clicks.
 - ✅ The Filters button and the panel's "Show results" record their own events (names at the spec step).
@@ -86,5 +93,3 @@ Part: website
   everything twice, breaks the one-`EventCard` rule, and needs JavaScript to pick the version (a flash on load).
 
 ## Notes
-- Slightly unrelated, done apart as a small fix (not in this feature): in the "Show" dropdown, the icons take the
-  colour they have in the UI: the interested heart red, the thumbs' outline blue (liked) or red (disliked).

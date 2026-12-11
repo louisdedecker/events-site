@@ -270,3 +270,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 18:20 · Site title translated (FR / NL)
   "Concerts en Belgique", "Concerten in België"… in the top bar and the tab (`translations/*.json`, `siteTitle`); website spec updated.
 - 2026-12-11 18:45 · Task 037: ticket logo (tab icon, top bar), brand colour #0E7C78 · [037 - ✅ - website - logo and site icon.md](037%20-%20✅%20-%20website%20-%20logo%20and%20site%20icon.md)
+- 2026-12-11 19:00 · Filter bar: dropdowns on line 1 ("All events" first), search + results on line 2, "25 results"
+  Per-page options renamed "25 results" / "25 résultats" / "25 resultaten", "All results"; website spec updated.

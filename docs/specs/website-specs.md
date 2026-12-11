@@ -56,6 +56,11 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - showing an event in the pop-up marks it as seen (logged in only)
   - closing the pop-up stops the music
 
+### filter bar layout (2026-12-11)
+- line 1: "All events" (the "show" dropdown, logged in only), then category, venue, time
+- line 2: the search (takes the rest of the line), then the number of results ("25 results" / "25 résultats" /
+  "25 resultaten", "All results"), then (x) reset
+
 ### look (task 036)
 - the controls are **shadcn/ui** components (`src/components/ui/`): the top bar (language dropdown, Log in /
   Profile), the filter bar (search, dropdowns, reset), the pagination (Previous / Next / Mark all as seen, its

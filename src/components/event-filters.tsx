@@ -149,96 +149,101 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
         e.preventDefault();
         apply(values);
       }}
-      className="flex flex-wrap items-center gap-2"
+      className="flex flex-col gap-2"
     >
-      {/* on a phone the search gets its own line; from 640 px wide (sm:) it takes what is left of the line (at least
-          15rem). When everything does not fit on one line, the items that don't fit wrap onto a second line */}
-      <div className="relative min-w-0 basis-full sm:flex-1 sm:basis-60">
-        {/* type="text", not "search": Chrome and Safari draw their own (x) in a search input, we draw ours */}
-        <Input
-          ref={searchRef}
-          type="text"
-          inputMode="search"
-          enterKeyHint="search"
-          value={values.q}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t("filters.search")}
-          aria-label={t("filters.search")}
-          className="h-9 pr-8"
-        />
-        {values.q && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            onClick={() => {
-              apply({ ...values, q: "" });
-              searchRef.current?.focus();
-            }}
-            data-track="search-clear"
-            aria-label={t("filters.clearSearch")}
-            className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full text-muted-foreground"
-          >
-            <XIcon />
-          </Button>
+      {/* line 1: what to show (logged in: "All events", "New events"…), then category, venue, time */}
+      <div className="flex flex-wrap items-center gap-2">
+        {showOptions && (
+          <FilterSelect
+            value={values.show}
+            onChange={onSelect("show")}
+            label={t("filters.show")}
+            options={showOptions.map((o) => ({ value: o, label: t(`filters.show_${o}`), icon: SHOW_ICONS[o as Show] }))}
+          />
         )}
-      </div>
-      <FilterSelect
-        value={values.category}
-        onChange={onSelect("category")}
-        label={t("filters.category")}
-        options={[
-          { value: "", label: t("filters.allCategories") },
-          ...categories.map((c) => ({ value: c, label: t(`categories.${c}`) })),
-        ]}
-      />
-      <FilterSelect
-        value={values.venue}
-        onChange={onSelect("venue")}
-        label={t("filters.venue")}
-        options={[{ value: "", label: t("filters.allVenues") }, ...venues.map((v) => ({ value: v.code, label: v.name }))]}
-        className="max-w-40"
-      />
-      {/* task 021: all time / today (task 023) / this week / this month */}
-      <FilterSelect
-        value={values.when}
-        onChange={onSelect("when")}
-        label={t("filters.when")}
-        options={[
-          { value: "", label: t("filters.allTime") },
-          ...whenOptions.map((w) => ({ value: w, label: t(`filters.when_${w}`) })),
-        ]}
-      />
-      {showOptions && (
         <FilterSelect
-          value={values.show}
-          onChange={onSelect("show")}
-          label={t("filters.show")}
-          options={showOptions.map((o) => ({ value: o, label: t(`filters.show_${o}`), icon: SHOW_ICONS[o as Show] }))}
+          value={values.category}
+          onChange={onSelect("category")}
+          label={t("filters.category")}
+          options={[
+            { value: "", label: t("filters.allCategories") },
+            ...categories.map((c) => ({ value: c, label: t(`categories.${c}`) })),
+          ]}
         />
-      )}
-      <FilterSelect
-        value={values.perPage}
-        onChange={onSelect("perPage")}
-        label={t("filters.perPage")}
-        options={perPageOptions.map((n) => ({
-          value: n,
-          label: n === "all" ? t("filters.allPages") : t("filters.perPageOption", { n }),
-        }))}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        size="icon-lg"
-        // not apply(): one filters-reset, not one `filter` per cleared filter
-        onClick={() => applyUntracked(fromProps({ perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW }))}
-        data-track="filters-reset"
-        aria-label={t("filters.reset")}
-        title={t("filters.reset")}
-        className="rounded-full text-muted-foreground"
-      >
-        <XIcon className="size-5" />
-      </Button>
+        <FilterSelect
+          value={values.venue}
+          onChange={onSelect("venue")}
+          label={t("filters.venue")}
+          options={[{ value: "", label: t("filters.allVenues") }, ...venues.map((v) => ({ value: v.code, label: v.name }))]}
+          className="max-w-40"
+        />
+        {/* task 021: all time / today (task 023) / this week / this month */}
+        <FilterSelect
+          value={values.when}
+          onChange={onSelect("when")}
+          label={t("filters.when")}
+          options={[
+            { value: "", label: t("filters.allTime") },
+            ...whenOptions.map((w) => ({ value: w, label: t(`filters.when_${w}`) })),
+          ]}
+        />
+      </div>
+      {/* line 2: the search takes what is left, then the number of results per page and (x) reset */}
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          {/* type="text", not "search": Chrome and Safari draw their own (x) in a search input, we draw ours */}
+          <Input
+            ref={searchRef}
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
+            value={values.q}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder={t("filters.search")}
+            aria-label={t("filters.search")}
+            className="h-9 pr-8"
+          />
+          {values.q && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => {
+                apply({ ...values, q: "" });
+                searchRef.current?.focus();
+              }}
+              data-track="search-clear"
+              aria-label={t("filters.clearSearch")}
+              className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full text-muted-foreground"
+            >
+              <XIcon />
+            </Button>
+          )}
+        </div>
+        <FilterSelect
+          value={values.perPage}
+          onChange={onSelect("perPage")}
+          label={t("filters.perPage")}
+          options={perPageOptions.map((n) => ({
+            value: n,
+            label: n === "all" ? t("filters.allPages") : t("filters.perPageOption", { n }),
+          }))}
+          className="flex-none"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-lg"
+          // not apply(): one filters-reset, not one `filter` per cleared filter
+          onClick={() => applyUntracked(fromProps({ perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW }))}
+          data-track="filters-reset"
+          aria-label={t("filters.reset")}
+          title={t("filters.reset")}
+          className="rounded-full text-muted-foreground"
+        >
+          <XIcon className="size-5" />
+        </Button>
+      </div>
     </form>
   );
 }

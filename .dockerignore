@@ -7,3 +7,9 @@ node_modules
 data
 coverage
 *.tsbuildinfo
+# local-only, never in the build context (secrets, private notes, editor / OS files)
+docs_ignored
+secrets
+.claude
+.DS_Store
+vps-download-shared-json.sh

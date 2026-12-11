@@ -321,3 +321,6 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Remote origin set to git@github.com:louisdedecker/events-site.git (SSH); repo URL updated in project-documentation.md and task 008.
 - 2026-12-11 17:40 · GET /api/events behind a Bearer token (EVENTS_API_TOKEN)
   401 without the token; own variable in .env.example (empty) / .env.local; Cache-Control private; docs and spec updated.
+- 2026-12-11 18:00 · Apply docker-images.md to the Dockerfile
+  .dockerignore + docs_ignored, secrets…; only migrate.mjs copied; `exec node`; shadcn to devDependencies; fix: GET /api/events
+  read EVENTS_API_TOKEN before the request, so `next build` failed without it.

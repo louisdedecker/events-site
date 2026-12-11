@@ -13,11 +13,13 @@ import { parseCategory, parseDate, parseLanguage, parseSearch, parseWhen, saniti
 // Auth: `Authorization: Bearer <EVENTS_API_TOKEN>`, else 401. (A missing EVENTS_API_TOKEN on the server throws: 500,
 // never an open endpoint.)
 export async function GET(request: NextRequest) {
+  // Read the request FIRST: that tells Next this route runs per request. Reading env.eventsApiToken first would make
+  // `next build` try to prerender it, without the token (Docker / Coolify build) → "Missing environment variable".
+  const params = request.nextUrl.searchParams;
   if (!hasValidToken(request, env.eventsApiToken)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const params = request.nextUrl.searchParams;
   const language = parseLanguage(params);
   const venue = sanitize(params.get("venue"));
   const category = parseCategory(params);

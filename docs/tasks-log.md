@@ -338,3 +338,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   project_methodology → project-methodology, tasks_log → tasks-log, api.specs → api-reference; every link updated.
 - 2026-12-11 19:30 · CLAUDE.md: .md files are named in kebab-case
   New "## File names" rule under "# MD styling".
+- 2026-12-11 19:35 · CLAUDE.md: naming rule only under MD styling
+  The "# Documentation" bullet merged into "## File names" (also covers the folders in docs/).

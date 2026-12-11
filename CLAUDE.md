@@ -155,9 +155,6 @@ How we work, step by step, and which skill runs each step: [docs/project-methodo
 The rules in this file (tasks, log, commits, documentation) win over any skill.
 
 # Documentation
-- **file and folder names**: lowercase words joined with `-` (kebab-case): `docker-images.md`, `002-my-artists/`;
-  no `_`, no spaces, no extra dots. Exceptions: names a tool fixes (`README.md`, `CLAUDE.md`, `SKILL.md`), React
-  components and Next.js files follow their own conventions, and the old task documents of feature 001
 - `docs/project-methodology.md`: how we work (steps and skills), see "# SKILLS"
 - `docs/project-documentation.md`: the tech stack and how each part is used, **as it is now**
   - a task that adds or removes a library, a folder or a command, or changes how a part works, updates it **in the
@@ -192,9 +189,10 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
 
 # MD styling
 ## File names
-- `.md` files are named in **kebab-case**: lowercase words joined with `-` (`docker-images.md`, `tasks-log.md`), no
-  `_`, no spaces, no extra dots. Exceptions: `README.md`, `CLAUDE.md`, `AGENTS.md`, `SKILL.md` (tools look for these
-  names) and the old task documents of feature 001
+- `.md` files and the folders in `docs/` are named in **kebab-case**: lowercase words joined with `-`
+  (`docker-images.md`, `tasks-log.md`, `002-my-artists/`), no `_`, no spaces, no extra dots
+  - exceptions: `README.md`, `CLAUDE.md`, `AGENTS.md`, `SKILL.md` (tools look for these names) and the old task
+    documents of feature 001
 
 ## Emojis
 - Whenever you write a Markdown file with a status that is either to do or done (sent, answered, finished, checked...), show it with emojis: ✅ for done, 🔲 for to do. Example: `sent ✅ · answered 🔲`.

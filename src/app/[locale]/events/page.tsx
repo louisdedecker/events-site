@@ -1,6 +1,7 @@
 // GET /<locale>/events (task 011; language in the URL since task 019): the public list of current events,
 // filters in the query string. Calls getEvents() directly (same app, no HTTP round trip to /api/events).
 import { useTranslations } from "next-intl";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PreviewProvider } from "@/components/artist-preview";
@@ -17,10 +18,15 @@ import { filterByShow, SHOW_OPTIONS } from "@/lib/marks/filter-by-show";
 import { NO_MARK } from "@/lib/marks/types";
 import { getViewer } from "@/lib/marks/viewer";
 import { getVenues } from "@/lib/venues/get-venues";
+import { siteTitle } from "@/lib/site-title";
 
-export async function generateMetadata() {
-  const t = await getTranslations("events");
-  return { title: t("title") };
+// The browser tab: the same title as the top bar, "Events in Belgium" or the category's ("Concerts in Belgium"),
+// absolute: without the layout's "%s · Events in Belgium" template. Reading searchParams makes the metadata wait for
+// the request; the list does too (inside its <Suspense>), so it streams in with it (docs: generateMetadata, "With
+// Cache Components")
+export async function generateMetadata({ searchParams }: PageProps<"/[locale]/events">): Promise<Metadata> {
+  const category = (await searchParams).category;
+  return { title: { absolute: siteTitle(typeof category === "string" ? category : undefined) } };
 }
 
 // Static shell: rendered once per language, served instantly. With Cache Components, reading searchParams is request

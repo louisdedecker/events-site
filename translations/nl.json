@@ -85,15 +85,15 @@
     "dislikeLabel": "{name} vind ik niet leuk"
   },
   "categories": {
-    "concert": "concert",
-    "movie": "film",
-    "theatre": "theater",
-    "comedy": "comedy",
-    "dance": "dans",
-    "exhibition": "tentoonstelling",
-    "festival": "festival",
-    "workshop": "workshop",
-    "other": "andere"
+    "concert": "Concert",
+    "movie": "Film",
+    "theatre": "Theater",
+    "comedy": "Comedy",
+    "dance": "Dans",
+    "exhibition": "Tentoonstelling",
+    "festival": "Festival",
+    "workshop": "Workshop",
+    "other": "Andere"
   },
   "details": {
     "back": "← Alle evenementen",

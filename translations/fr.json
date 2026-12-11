@@ -85,15 +85,15 @@
     "dislikeLabel": "Je n'aime pas {name}"
   },
   "categories": {
-    "concert": "concert",
-    "movie": "film",
-    "theatre": "théâtre",
-    "comedy": "humour",
-    "dance": "danse",
-    "exhibition": "exposition",
-    "festival": "festival",
-    "workshop": "atelier",
-    "other": "autre"
+    "concert": "Concert",
+    "movie": "Film",
+    "theatre": "Théâtre",
+    "comedy": "Humour",
+    "dance": "Danse",
+    "exhibition": "Exposition",
+    "festival": "Festival",
+    "workshop": "Atelier",
+    "other": "Autre"
   },
   "details": {
     "back": "← Tous les événements",

@@ -85,15 +85,15 @@
     "dislikeLabel": "Dislike {name}"
   },
   "categories": {
-    "concert": "concert",
-    "movie": "movie",
-    "theatre": "theatre",
-    "comedy": "comedy",
-    "dance": "dance",
-    "exhibition": "exhibition",
-    "festival": "festival",
-    "workshop": "workshop",
-    "other": "other"
+    "concert": "Concert",
+    "movie": "Movie",
+    "theatre": "Theatre",
+    "comedy": "Comedy",
+    "dance": "Dance",
+    "exhibition": "Exhibition",
+    "festival": "Festival",
+    "workshop": "Workshop",
+    "other": "Other"
   },
   "details": {
     "back": "← All events",

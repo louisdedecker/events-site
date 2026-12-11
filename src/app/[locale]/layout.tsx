@@ -32,7 +32,8 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
   return {
-    title: { default: "Concerts in Belgium", template: "%s · Concerts in Belgium" },
+    // the list's own title follows the category filter (events/page.tsx); other pages: "<page> · Events in Belgium"
+    title: { default: "Events in Belgium", template: "%s · Events in Belgium" },
     description: t("description"),
   };
 }

@@ -1,46 +1,62 @@
 # bel-events
 
-Belgian events (scraped by n8n), searchable in EN / FR / NL.
+Upcoming cultural events in Belgium (concerts, theatre, exhibitions…), scraped from the venues' own websites and
+searchable in English, French and Dutch.
 
-- **Production**: https://bel-events.supertoaster.be (Coolify on the VPS, built from the `Dockerfile`, task 008)
-- **Dev**: `npm run db:up` (local PostgreSQL in Docker) then `npm run dev` → http://localhost:3000
-- Docs: `docs/` (specs, tasks, database, API endpoints)
+- **Live**: https://bel-events.supertoaster.be
+- **Venues**: Antwerp (AFAS Dome, Lotto Arena, Trix), Brussels (Ancienne Belgique, Botanique, Cirque Royal,
+  Forest National, La Madeleine), Liège (OM, Reflektor)
 
----
+One Next.js app serves three things from the same PostgreSQL database:
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+- the **website** (`/en/events`, `/fr/events`, `/nl/events`): filters, search, magic-link login, mark events as
+  seen / interested, like artists
+- a **REST API** (`GET /api/events`)
+- an **MCP server** (`/api/mcp`): lets AI assistants such as Claude search the events
 
-## Getting Started
+The scraping itself (n8n) is a separate project: it writes JSON files and calls `POST /api/events/fetch`, which
+imports them into the database.
 
-First, run the development server:
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 + shadcn/ui · next-intl · PostgreSQL 18 +
+Drizzle ORM · Better Auth · Nodemailer · Zod · Vitest · Docker / Coolify.
+Details: [docs/project-documentation.md](docs/project-documentation.md).
+
+## Run it locally
+
+Requirements: Node.js 22 (`.nvmrc`), Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local      # then fill in the values (see the comments in the file)
+npm run db:up                   # PostgreSQL in Docker
+npm run db:migrate              # create the tables
+npm run dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Login mails in dev go to Mailpit (`docker compose up -d mailpit`), inbox at http://localhost:8025.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `npm run dev` | development server |
+| `npm test` | tests (needs the database container running) |
+| `npm run lint` / `npm run typecheck` | checks |
+| `npm run build` | production build |
+| `npm run db:generate` | new migration from `src/db/schema.ts` |
+| `npm run db:studio` | browse the database |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Documentation
 
-## Learn More
+- [docs/project-documentation.md](docs/project-documentation.md): stack, folders, how each part works
+- [docs/api.specs.md](docs/api.specs.md): REST API endpoints
+- [docs/mcp-documentation.md](docs/mcp-documentation.md): the MCP server
+- [docs/database/](docs/database/README.md): the database
+- [docs/features.md](docs/features.md): features, specs and tasks
 
-To learn more about Next.js, take a look at the following resources:
+This project is also a learning exercise: it is built with [Claude Code](https://claude.com/claude-code), and the
+`docs/` folder records the decisions and steps along the way.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE)

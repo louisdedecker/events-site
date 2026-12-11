@@ -1,7 +1,8 @@
 {
   "name": "bel-events",
-  "version": "0.1.67",
+  "version": "0.1.68",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

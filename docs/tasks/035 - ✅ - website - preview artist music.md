@@ -15,8 +15,9 @@ Now the button is **▶ Preview**, and a tap **opens the preview**: the artist's
 The defaults below were chosen by Claude Code when the task was executed (2026-12-10), from the source spec; they
 can be revised.
 1. **Where the preview opens:** a pop-up (native `<dialog>`) over the list, like the event details overlay (task
-   014), **80% of the screen height** (Louis, 2026-12-11): the Deezer player grows to fill it. Closing it (×,
-   Escape, tap on the backdrop) stops the music.
+   014), **80% of the screen height** (Louis, 2026-12-11). Top to bottom (Louis, 2026-12-11): ×, the **event's card**
+   (decision 8), then Deezer (or the iTunes clips), then the YouTube link; the Deezer player
+   grows to fill the space left. Closing it (×, Escape, tap on the backdrop) stops the music.
 2. **Deezer player loads straight away** (Louis, 2026-12-11): no consent step, the widget loads as soon as the
    pop-up opens, so one tap on ▶ Preview is enough. Known trade-off: the widget sets Deezer's cookies without asking,
    which the EU / Belgian cookie rules require consent for.
@@ -27,15 +28,27 @@ can be revised.
 6. **Rate limit:** 30 lookups / minute per IP on the route (an open route that spends Deezer's / iTunes' quota).
 7. **YouTube icon:** the "More on YouTube" / "Search on YouTube" link shows YouTube's logo (inline SVG, no request
    to YouTube) (Louis, 2026-12-11).
-8. **Marks in the pop-up** (Louis, 2026-12-11): right of the artist name, the card's thumbs up / down (the artist;
-   only when it is a real artist, not the event title) and the heart (interested). They are the same components as
-   on the card (`ArtistThumbs`, `InterestedButton`, task 028) and read the same shared state, so a tap in the pop-up
-   updates the card at once.
-9. **Opening the pop-up marks the event as seen** (Louis, 2026-12-11): the user looked at it. Logged in only
-   (logged out: nothing, no trip to the login page); an event already seen stays as it is. The card grays out
-   behind the pop-up; the pop-up itself (browser top layer) is not grayed.
+8. **The event's card in the pop-up** (Louis, 2026-12-11): the same `EventCard` as in the list, with `inPreview`:
+   its thumbs, heart, eye and event link work and are synced with the list (shared marks state, task 028); no ▶
+   button, not grayed out when seen, and its title doesn't open the details (the user is already looking at it).
+9. **Showing an event in the pop-up marks it as seen** (Louis, 2026-12-11): the user looked at it, also when they
+   reach it with the arrows. Logged in only (logged out: nothing, no trip to the login page); an event already seen
+   stays as it is. The card in the list grays out behind the pop-up.
 10. **Task 029 dropped:** task 035 replaces it. Task 029 planned the same need with one snippet playing on the card
    (▶ becomes ⏸); the pop-up of task 035 covers it, so task 029 was deleted (2026-12-11).
+11. **Arrows to the previous / next event** (Louis, 2026-12-11): big round ‹ › buttons **outside** the pop-up, close
+   to its left / right border, vertically centred (on a phone, with no room outside: half over the pop-up's border);
+   no counter. Also the ← → keys, except in an iTunes player where they seek. They go through the events of the page
+   in list order; past the last / first one they **load the next / previous page** of the list behind the pop-up and
+   go on with its first / last event (Louis, 2026-12-11). With "new events" (logged in), the events seen in the
+   pop-up leave the list, so "next" renders the **same** page number again. Hidden only at the very start / end.
+12. **Every event has a preview** (Louis, 2026-12-11): not only concerts (a comedian has tracks too, and the
+   YouTube link always helps). A **tap anywhere on a card** opens its preview.
+13. **"More info" button** on the card (Louis, 2026-12-11), under ▶ Preview: opens the event details (the overlay of
+   task 014), which a tap on the card no longer does; the title opens them too. In the pop-up's card, it closes the
+   pop-up first.
+14. **No "no preview found" text** (Louis, 2026-12-11): when nothing is found, the pop-up only shows the YouTube
+   search link.
 
 ## How it was built
 
@@ -45,9 +58,11 @@ can be revised.
 | `src/lib/previews/artist-audio.ts` | `norm`, `pickDeezerArtist`, `itunesSongs`, `tryDeezer`, `tryItunes`, `findArtistAudio` (the chain) |
 | `src/lib/previews/cached-json.ts` | `cachedJson(url, life)`: the upstream calls, `"use cache"` |
 | `src/app/api/artist-audio/route.ts` | `GET /api/artist-audio?name=…`: checks `name`, rate limit, calls the chain |
-| `src/components/artist-preview.tsx` | the ▶ Preview button + the `<dialog>` (Deezer / iTunes / YouTube), `YoutubeIcon` |
-| `src/components/event-card.tsx` | uses `ArtistPreview` instead of the YouTube link (`youtubeSearchUrl` moved to the previews lib); passes it the marks |
-| `src/components/marks/mark-buttons.tsx` | `useMarkSeenOnOpen`: marks the event as seen when the pop-up opens (decision 9) |
+| `src/components/artist-preview.tsx` | `PreviewProvider` (the one `<dialog>` of the list: arrows, card, Deezer / iTunes / YouTube), `PreviewButton` (▶ on the card), `YoutubeIcon` |
+| `src/components/event-card.tsx` | `PreviewButton` instead of the YouTube link (`youtubeSearchUrl` moved to the previews lib); `inPreview` (the card in the pop-up); `eventPreviewItem` |
+| `src/app/[locale]/events/page.tsx` | `<PreviewProvider>` around the list, with the page's events and the previous / next page URLs |
+| `src/components/event-card-opener.tsx` | a tap on the card opens the preview (`usePreview`); `MoreInfoButton` |
+| `src/components/marks/mark-buttons.tsx`, `marks-context.tsx` | `useMarkSeen` (decision 9) on top of `useEventMarks` (read / set any event's mark) |
 | `translations/{en,fr,nl}.json` | `card.preview`, `card.previewLabel`, the `preview.*` strings (`card.play*` removed) |
 
 ### 1. The chain: `findArtistAudio(name, getJson)`
@@ -87,15 +102,46 @@ export async function cachedJson(url: string, life: "days" | "weeks"): Promise<u
   "nothing found" for a week
 - `cacheLife("days")` and not `cacheLife(life)`: its TypeScript types only accept the preset names as literals
 
-### 3. The button and the pop-up (`"use client"`)
-- the lookup runs **in the click handler**, not in a `useEffect`: nothing is fetched for the 25 cards nobody taps
-  (rule `rerender-move-effect-to-event` of the React best-practices skill). The answer is kept in state: opening
-  the same preview again doesn't ask the server again
-- the `<dialog>` stays **inside** the card's buttons column (`data-card-actions`): the card's click handler ignores
-  taps there, so a tap in the pop-up doesn't open the event details. (With a React portal, the click would still
-  bubble to the card through the React tree.)
-- the content is rendered only while the dialog is open (`open && <PreviewContent …/>`): closing **unmounts** the
-  Deezer iframe and the `<audio>` elements, which is what stops the music
+### 3. One pop-up for the list, the ▶ buttons open it (`"use client"`)
+The arrows need the pop-up to know the **other** events of the page, so there is one pop-up for the whole list,
+not one per card. `page.tsx` wraps the list in `<PreviewProvider items={…}>`: the page's events in list order,
+each with its card already rendered by the server (`eventPreviewItem`, event-card.tsx). The ▶ button of a card is a
+small Client Component that reads `open(eventId)` from a React context:
+```tsx
+// page.tsx (Server Component): the cards for the pop-up are built on the server, passed as props
+<PreviewProvider items={events.map((e) => eventPreviewItem({ event: e, language, loggedIn, marks }))} prevHref={…} nextHref={…}>
+  <ul>{events.map((e) => <EventCard … />)}</ul>
+</PreviewProvider>
+
+// event-card.tsx: a Server Component can be passed to a Client Component as a prop (a ReactNode)
+card: <EventCard event={event} language={language} loggedIn={loggedIn} marks={marks} inPreview />
+```
+- a Client Component can't import a Server Component, but it can **receive** one already rendered, as a prop: that
+  is how the pop-up shows the real `EventCard` without copying its markup (CLAUDE.md: one card component)
+- cost: each card is in the page's data twice (the list + the pop-up copy), only its HTML once (the
+  pop-up's content is rendered only while it is open)
+- nothing is fetched for the events nobody opens; the answers are kept per artist. The lookup (and "mark as seen")
+  runs in an effect on the event shown, not in the click handlers: after "next" on the last event, the event to
+  show is only known once the next page has arrived from the server
+- crossing a page: the arrow does `router.push(nextHref)` in a transition and remembers "show the first event";
+  when the new `items` arrive, the provider picks it **while rendering** (React's way to adjust state to new props,
+  not an effect that sets state):
+  ```tsx
+  const [seenItems, setSeenItems] = useState(items);
+  if (items !== seenItems) {            // the server sent another page
+    setSeenItems(items);
+    if (goingTo) { setGoingTo(null); setShown(items[goingTo === "first" ? 0 : items.length - 1]); }
+  }
+  ```
+  The provider stays mounted during the navigation (same route, only the query string changes), so the
+  `<dialog>` stays open. It keeps the **item** shown, not its index: while the page loads, the old event stays on
+  screen
+- the arrows sit outside the white box: the `<dialog>` itself is transparent and doesn't clip (`overflow-visible`),
+  the white box is a div inside it, and the arrows are `absolute` children of the dialog pushed out with
+  `-left-4 -translate-x-full` (16px + their own width to the left)
+- the content is rendered only while an event is shown (`shown !== null`), and keyed by the event id: closing or
+  going to another event **unmounts** the Deezer iframe and the `<audio>` elements, which is what stops the music
+- the pop-up is no longer inside a card, so a tap in it can't reach the card's "open the details" handler
 - iTunes: `<audio controls preload="none">`, nothing is downloaded before the tap; a ref remembers the clip playing
   and `onPlay` pauses it when another starts (one at a time)
 
@@ -122,13 +168,16 @@ export async function cachedJson(url: string, life: "days" | "weeks"): Promise<u
 ### Analytics (Umami)
 | event | where | data |
 |---|---|---|
-| `preview` (was `play`) | the ▶ Preview button on the card | event, venue |
+| `preview` (was `play`) | the ▶ Preview button on the card; a tap on the card (data `place: card`) | event, venue / place |
+| `event-open` (data `place`) | "More info" on the card or in the pop-up | event, place (`card` / `preview`) |
 | `preview-source` | the route answered | source (`deezer` / `itunes` / `youtube`) |
-| `seen` (data `via: preview`) | the pop-up opened and marked the event as seen (decision 9) | event, on, loggedIn, via |
-| `like-artist` / `dislike-artist`, `interested` | the thumbs and heart in the pop-up (same as on the card, task 028) | as on the card |
+| `seen` (data `via: preview`) | an event shown in the pop-up was marked as seen (decision 9) | event, on, loggedIn, via |
+| `like-artist` / `dislike-artist`, `interested`, `seen` | the card's buttons in the pop-up (task 028) | as on the card |
 | `preview-clip` | an iTunes clip starts playing | – |
 | `apple-music-link` | "Listen on Apple Music" | – |
 | `youtube-link` | the YouTube link in the pop-up | source (`deezer` / `itunes` / `youtube` / `error`) |
+| `preview-prev` / `preview-next` | the big ‹ › arrows (and ← → keys) | event (the one shown next), or page (`previous` / `next`) when crossing a page |
+| `event-link` (data `place: preview`) | the card's "Event link" in the pop-up | event, venue, place |
 | `preview-close` | × or tap on the backdrop | – |
 
 ### Mobile app (later)
@@ -144,7 +193,9 @@ clips), noted in `mobile-app-specs.md`.
 - ✅ unit tests: `norm`, `pickDeezerArtist`, `itunesSongs`, the chain with a fake `getJson` (match, no match, Deezer
   error), the route (400, answer + `Cache-Control`)
 - ✅ analytics events above; `play` removed
-- ✅ thumbs + heart right of the artist name in the pop-up; opening it marks the event as seen (logged in)
+- ✅ the event's card on top of the pop-up; showing an event marks it as seen (logged in); ‹ › arrows through the
+  page's events, crossing to the next / previous page; a preview on every event, a tap on the card opens it;
+  "More info" button
 - ✅ translations EN / FR / NL
 - ✅ `docs/api-endpoints.md` documents the route
 - ✅ `website-specs.md` (event card + status), `api-specs.md` and `mobile-app-specs.md` updated

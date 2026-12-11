@@ -59,27 +59,21 @@
     "previewLabel": "Preview van {artist}",
     "eventLink": "Link",
     "eventLinkLabel": "{title} op de site van de organisator",
-    "infoLabel": "Info: {title}"
+    "infoLabel": "Info: {title}",
+    "moreInfo": "Meer info"
   },
   "preview": {
     "dialogLabel": "Preview van {artist}",
     "close": "Sluiten",
     "loading": "Previews laden…",
     "error": "De previews konden niet geladen worden.",
-    "noPreview": "Geen preview gevonden voor {artist}.",
     "deezerTitle": "{artist}: toptracks op Deezer",
     "appleMusic": "Luister op Apple Music",
     "itunesCredit": "Previews aangeboden door iTunes",
     "youtubeSearch": "{artist} zoeken op YouTube",
-    "youtubeMore": "Meer op YouTube"
-  },
-  "nextPopup": {
-    "title": "De evenementen van deze pagina als gezien markeren?",
-    "text": "Geziene evenementen verdwijnen uit de lijst “nieuwe evenementen”. De evenementen waarin je interesse hebt blijven.",
-    "yes": "Ja, als gezien markeren",
-    "no": "Nee, gewoon de volgende pagina",
-    "saving": "Opslaan…",
-    "error": "De evenementen konden niet gemarkeerd worden. Probeer opnieuw."
+    "youtubeMore": "Meer op YouTube",
+    "previous": "Vorig evenement",
+    "next": "Volgend evenement"
   },
   "marks": {
     "markSeen": "Evenement als gezien markeren",
@@ -201,5 +195,16 @@
       "venue": "Wat is er zaterdag in de Botanique? Vertel me meer over het eerste."
     },
     "note": "Gratis, geen account nodig. Alleen komende evenementen. Je AI-assistent doet het denkwerk: bel-events stuurt hem alleen de evenementen."
+  },
+  "markPageSeen": {
+    "seen": "Alles als gezien markeren",
+    "notSeen": "Alles als niet gezien markeren",
+    "confirmSeen": "De evenementen van deze pagina als gezien markeren?",
+    "confirmSeenText": "Geziene evenementen verdwijnen uit de lijst “nieuwe evenementen”. De evenementen die je interesseren blijven.",
+    "confirmNotSeen": "De evenementen van deze pagina als niet gezien markeren?",
+    "yes": "Ja",
+    "cancel": "Annuleren",
+    "saving": "Opslaan…",
+    "error": "De evenementen konden niet gemarkeerd worden. Probeer opnieuw."
   }
 }

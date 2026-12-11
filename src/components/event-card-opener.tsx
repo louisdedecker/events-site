@@ -8,11 +8,12 @@
 // the component is hydrated, and only then router.push() runs (a client-side navigation, which the @modal slot
 // intercepts → overlay).
 import { useTranslations } from "next-intl";
+import { usePreview } from "@/components/artist-preview";
 // the i18n router adds the language in front of href: "/events/ab%3A1" → "/fr/events/ab%3A1" (task 019)
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 
-/** The card's <li>: a tap anywhere opens the details, except on its own links and buttons (play, event link,
+/** The card's <li>: a tap anywhere opens the event's preview (task 035; "More info" and the title open the details), except on its own links and buttons (play, event link,
  *  seen, interested, thumbs), which keep their action, and in the buttons column (`data-card-actions`), where a tap
  *  that just misses a button would otherwise open the details. `className` is the card's styling (event-card.tsx). */
 export function EventCardItem({
@@ -27,6 +28,7 @@ export function EventCardItem({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const openPreview = usePreview(); // null outside the list's <PreviewProvider>
   return (
     <li
       className={`cursor-pointer ${className}`}
@@ -36,6 +38,11 @@ export function EventCardItem({
         if ((e.target as Element).closest("a, button, [data-card-actions]")) return;
         // the user dragged to select text (e.g. to copy the venue): not a tap
         if (window.getSelection()?.toString()) return;
+        if (openPreview) {
+          track("preview", { event: eventId, place: "card" });
+          openPreview.open(eventId);
+          return;
+        }
         // task 034: a call, not data-track on the <li>: a missed tap in the buttons column must not count
         track("event-open", { event: eventId });
         // scroll: false → don't jump to the top of the list when the overlay opens
@@ -61,6 +68,28 @@ export function EventTitleButton({ eventId, href, title }: { eventId: string; hr
       className="text-left font-semibold hover:underline"
     >
       {title}
+    </button>
+  );
+}
+
+/** "More info": the event's details (the overlay of task 014). In the preview pop-up it closes the pop-up first. */
+export function MoreInfoButton({ eventId, href, place }: { eventId: string; href: string; place: "card" | "preview" }) {
+  const t = useTranslations("card");
+  const router = useRouter();
+  const preview = usePreview();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (place === "preview") preview?.close();
+        router.push(href, { scroll: false });
+      }}
+      data-track="event-open"
+      data-track-event={eventId}
+      data-track-place={place}
+      className="inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+    >
+      {t("moreInfo")}
     </button>
   );
 }

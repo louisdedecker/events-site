@@ -5,7 +5,7 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { importEvents } from "@/lib/import/import-events";
 import { resetDatabase } from "../../../test/db";
-import { getMarks, markPageSeen, setArtistReaction, setInterested, setSeen } from "./marks";
+import { getMarks, markPageNotSeen, markPageSeen, setArtistReaction, setInterested, setSeen } from "./marks";
 
 const ALICE = "user-alice";
 const BOB = "user-bob";
@@ -69,6 +69,26 @@ describe("marks (database)", () => {
 
   it("markPageSeen with no events does nothing", async () => {
     await markPageSeen(ALICE, []);
+    expect((await getMarks(ALICE)).events).toEqual({});
+  });
+
+  it("markPageNotSeen: every event of the page back to not seen, interested ones included; other events untouched", async () => {
+    await markPageSeen(ALICE, ["ab:lorde", "ab:jazz-night"]);
+    await setSeen(ALICE, "botanique:two-nights", true);
+    await setInterested(ALICE, "ab:jazz-night", true);
+    await setSeen(ALICE, "ab:jazz-night", true);
+    await setSeen(BOB, "ab:lorde", true);
+    await markPageNotSeen(ALICE, ["ab:lorde", "ab:jazz-night"]);
+    expect((await getMarks(ALICE)).events).toEqual({
+      "ab:lorde": { seen: false, interested: false },
+      "ab:jazz-night": { seen: false, interested: true },
+      "botanique:two-nights": { seen: true, interested: false }, // not on the page
+    });
+    expect((await getMarks(BOB)).events["ab:lorde"].seen).toBe(true); // another user
+  });
+
+  it("markPageNotSeen with no events does nothing", async () => {
+    await markPageNotSeen(ALICE, []);
     expect((await getMarks(ALICE)).events).toEqual({});
   });
 

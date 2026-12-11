@@ -11,7 +11,7 @@ import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import { artistKey } from "@/lib/marks/artists";
 import type { EventMark, Reaction } from "@/lib/marks/types";
-import { useArtistReaction, useEventMark } from "./marks-context";
+import { useArtistReaction, useEventMark, useEventMarks } from "./marks-context";
 
 /** Runs the save in a transition; on error, puts the previous state back. Logged out: to the login page. */
 function useSave(loggedIn: boolean) {
@@ -180,32 +180,33 @@ export function ArtistThumbs({
 }
 
 /**
- * Task 035: opening the artist preview of an event marks it as seen (the user looked at it). Logged out: nothing
- * (no trip to the login page for a preview). Already seen: nothing. Saving fails: the event goes back to not seen.
+ * Task 035: showing an event in the preview pop-up marks it as seen (the user looked at it). Returns the function to
+ * call with the event shown. Logged out: nothing (no trip to the login page for a preview). Already seen: nothing.
+ * Saving fails: the event goes back to not seen.
  */
-export function useMarkSeenOnOpen(eventId: string, initial: EventMark, loggedIn: boolean): () => void {
-  const [mark, setMark] = useEventMark(eventId, initial);
-  return () => {
-    if (!loggedIn || mark.seen) return;
+export function useMarkSeen(loggedIn: boolean): (eventId: string, initial: EventMark) => void {
+  const marks = useEventMarks();
+  return (eventId, initial) => {
+    if (!loggedIn || marks.read(eventId, initial).seen) return;
     track("seen", { event: eventId, on: true, loggedIn, via: "preview" });
-    setMark({ seen: true });
+    marks.set(eventId, { seen: true });
     startTransition(async () => {
       try {
         await setSeenAction(eventId, true);
       } catch (err) {
         console.error("[marks] not saved", err);
-        setMark({ seen: false });
+        marks.set(eventId, { seen: false });
       }
     });
   };
 }
 
-/** Open eye; `closed`: the eye shut (an arc with lashes), for a seen event. */
-function EyeIcon({ closed = false }: { closed?: boolean }) {
+/** Open eye; `closed`: the eye shut (an arc with lashes), for a seen event. Also on "Mark all as seen / not seen". */
+export function EyeIcon({ closed = false, className = "h-6 w-6" }: { closed?: boolean; className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-6 w-6"
+      className={className}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"

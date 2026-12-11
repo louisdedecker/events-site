@@ -186,8 +186,8 @@ of the id before the first `:`. `place` is `card`, `details-image` or `details-l
 | `details-back` | `events/[id]/page.tsx` | – | attribute |
 | `interested`, `seen` | `mark-buttons.tsx` | event, on, loggedIn | call |
 | `like-artist`, `dislike-artist` | `mark-buttons.tsx` | artist, on, loggedIn | call |
-| `previous`, `next` | `pagination.tsx`, `next-button.tsx` | – | attribute |
-| `mark-page-seen` | `next-button.tsx`: pop-up | answer: yes / no / cancel | call |
+| `previous`, `next` | `pagination.tsx` | – | attribute |
+| `mark-page-seen` | `mark-page-seen-button.tsx`: the answer to "Mark all as seen / not seen" | to: seen / notSeen, answer: yes / cancel | call |
 | `language` | `language-switcher.tsx` | from, to | call |
 | `home` | `site-header.tsx` | – | attribute |
 | `login-open`, `profile-open` | `login-button.tsx`, `account-button.tsx` | – | attribute |

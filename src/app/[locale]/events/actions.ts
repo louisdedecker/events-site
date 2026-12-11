@@ -6,7 +6,7 @@
 // load (decision 2); the buttons already show the new state.
 import { z } from "zod";
 import { getSession } from "@/lib/login/session";
-import { markPageSeen, setArtistReaction, setInterested, setSeen } from "@/lib/marks/marks";
+import { markPageNotSeen, markPageSeen, setArtistReaction, setInterested, setSeen } from "@/lib/marks/marks";
 
 const eventId = z.string().min(1).max(200);
 const artistName = z.string().trim().min(1).max(200);
@@ -30,6 +30,9 @@ export async function setArtistReactionAction(name: string, reaction: "like" | "
   await setArtistReaction(await userId(), artistName.parse(name), z.enum(["like", "dislike"]).nullable().parse(reaction));
 }
 
-export async function markPageSeenAction(ids: string[]) {
-  await markPageSeen(await userId(), z.array(eventId).max(500).parse(ids)); // a page with a "Next" has at most 200 events
+/** "Mark all events as seen" (seen = true) or "… as not seen" (false), for the events of one page. */
+export async function markPageSeenAction(ids: string[], seen: boolean) {
+  const page = z.array(eventId).max(1000).parse(ids); // a page has at most 200 events, ~900 with "all"
+  if (z.boolean().parse(seen)) await markPageSeen(await userId(), page);
+  else await markPageNotSeen(await userId(), page);
 }

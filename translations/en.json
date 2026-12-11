@@ -59,27 +59,21 @@
     "previewLabel": "Preview {artist}",
     "eventLink": "Event link",
     "eventLinkLabel": "{title} on the organiser's site",
-    "infoLabel": "Info: {title}"
+    "infoLabel": "Info: {title}",
+    "moreInfo": "More info"
   },
   "preview": {
     "dialogLabel": "Preview of {artist}",
     "close": "Close",
     "loading": "Loading previews…",
     "error": "The previews couldn't be loaded.",
-    "noPreview": "No preview found for {artist}.",
     "deezerTitle": "{artist}: top tracks on Deezer",
     "appleMusic": "Listen on Apple Music",
     "itunesCredit": "Previews provided courtesy of iTunes",
     "youtubeSearch": "Search {artist} on YouTube",
-    "youtubeMore": "More on YouTube"
-  },
-  "nextPopup": {
-    "title": "Mark the events of this page as seen?",
-    "text": "Seen events leave the “new events” list. The events you’re interested in stay.",
-    "yes": "Yes, mark as seen",
-    "no": "No, just the next page",
-    "saving": "Saving…",
-    "error": "The events couldn't be marked. Try again."
+    "youtubeMore": "More on YouTube",
+    "previous": "Previous event",
+    "next": "Next event"
   },
   "marks": {
     "markSeen": "Mark event as seen",
@@ -201,5 +195,16 @@
       "venue": "What's on at the Botanique on Saturday? Tell me more about the first one."
     },
     "note": "Free, no account needed. Only upcoming events. Your AI assistant does the thinking: bel-events only sends it the events."
+  },
+  "markPageSeen": {
+    "seen": "Mark all as seen",
+    "notSeen": "Mark all as not seen",
+    "confirmSeen": "Mark the events of this page as seen?",
+    "confirmSeenText": "Seen events leave the “new events” list. The events you’re interested in stay.",
+    "confirmNotSeen": "Mark the events of this page as not seen?",
+    "yes": "Yes",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "error": "The events couldn't be marked. Try again."
   }
 }

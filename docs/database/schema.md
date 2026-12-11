@@ -223,7 +223,7 @@ The row is deleted when the link is used; expired rows are deleted by Better Aut
 
 What a logged-in user marked. Two kinds of marks: "seen" / "interested" are about an **event**, "like" /
 "dislike" about an **artist**. Written by `src/lib/marks/marks.ts` (`setSeen`, `setInterested`, `setArtistReaction`,
-`markPageSeen`), read by `getMarks`. Both tables have a **composite primary key**: one row per user and event /
+`markPageSeen`, `markPageNotSeen`), read by `getMarks`. Both tables have a **composite primary key**: one row per user and event /
 artist is a rule of the database, so a write is an upsert (`INSERT … ON CONFLICT DO UPDATE`).
 
 `user_event_marks`: one row per event the user marked. No row = neither seen nor interested.

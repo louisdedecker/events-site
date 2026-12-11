@@ -1,10 +1,11 @@
 // One event in the /events list (task 011). A Server Component (no "use client"): just markup.
 // Only some parts are Client Components: the <li> and the title, which open the details (event-card-opener.tsx) and the marks of task 028
-// ("seen", "interested", thumbs: marks/mark-buttons.tsx).
+// ("seen", "interested", thumbs: marks/mark-buttons.tsx) and the ▶ Preview button (artist-preview.tsx).
+// `inPreview` (task 035): the same card at the top of the preview pop-up.
 import { useTranslations } from "next-intl";
 import { dateFormat, utcNoon } from "@/lib/intl-formats";
-import { ArtistPreview } from "@/components/artist-preview";
-import { EventCardItem, EventTitleButton } from "@/components/event-card-opener";
+import { PreviewButton, type PreviewItem } from "@/components/artist-preview";
+import { EventCardItem, EventTitleButton, MoreInfoButton } from "@/components/event-card-opener";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { venueCode } from "@/lib/events/venue-code";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
@@ -22,9 +23,27 @@ interface Props {
   /** Logged out, the mark buttons go to the login page (task 028, decision 7). */
   loggedIn: boolean;
   marks: UserMarks;
+  /** Task 035: the copy of the card at the top of the preview pop-up: no ▶ button, not grayed out when seen, the
+   *  title doesn't open the details (it is a plain <div>, not the list's <li>). */
+  inPreview?: boolean;
 }
 
-export function EventCard({ event, language, loggedIn, marks }: Props) {
+/** The artist an event's ▶ Preview plays: the headliner / first participant, else the event title (decision 3). */
+function previewArtist(event: Event): string {
+  return cardArtist(event)?.name ?? event.title;
+}
+
+/** Task 035: an event of the page as the preview pop-up shows it, with its card (every category has a preview). */
+export function eventPreviewItem({ event, language, loggedIn, marks }: Props): PreviewItem {
+  return {
+    eventId: event.id,
+    artist: previewArtist(event),
+    mark: marks.events[event.id] ?? NO_MARK,
+    card: <EventCard event={event} language={language} loggedIn={loggedIn} marks={marks} inPreview />,
+  };
+}
+
+export function EventCard({ event, language, loggedIn, marks, inPreview = false }: Props) {
   const t = useTranslations();
   const first = event.sessions[0];
   // first.date is "YYYY-MM-DD", shown at noon UTC; the formatter is built once and reused (lib/intl-formats.ts)
@@ -34,18 +53,9 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
   const mark = marks.events[event.id] ?? NO_MARK;
   const artist = cardArtist(event); // the headliner, or the first participant (decision 3)
 
-  return (
-    // decision 2: a seen card is grayed out. The "seen" button holds the state (it can change without the page being
-    // rendered again): `has-[[data-seen=true]]` = "this <li> contains an element with data-seen="true"" (CSS :has)
-    <EventCardItem
-      eventId={event.id}
-      href={eventDetailHref(event.id)}
-      // content-visibility: auto (code review, task 032): the browser skips layout and paint of the cards that are
-      // off screen (up to 888 with "all"); contain-intrinsic-size = the height it assumes until a card is drawn
-      // (~122px: 96px image + padding + border), "auto" = it remembers the real height once drawn
-      className="flex items-start gap-4 rounded-lg border border-zinc-200 p-3 transition-opacity [contain-intrinsic-size:auto_122px] [content-visibility:auto] has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
-    >
-      {/* the thumbnail, at the top of the card; a tap on it opens the details like the rest of the card */}
+  const content = (
+    <>
+      {/* the thumbnail, at the top of the card; a tap on it opens the preview like the rest of the card */}
       <div className="shrink-0">
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
@@ -56,9 +66,22 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <h2>
-          <EventTitleButton eventId={event.id} href={eventDetailHref(event.id)} title={event.title} />
-        </h2>
+        {/* the title, with the "interested" heart and the "seen" eye (grays the card out) left of it (task 028).
+            The icons float left: the title flows right of them, a long one wraps below them instead of overlapping
+            (narrow phone); -my-1.5: they keep their 36px tap height without making the title line taller */}
+        <div>
+          <span className="float-left -my-1.5 mr-2 flex items-center gap-2">
+            <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+            <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+          </span>
+          <h2>
+            {inPreview ? (
+              <span className="font-semibold">{event.title}</span>
+            ) : (
+              <EventTitleButton eventId={event.id} href={eventDetailHref(event.id)} title={event.title} />
+            )}
+          </h2>
+        </div>
         <p className="text-sm text-zinc-500">
           {date}
           {first.time && ` ${first.time}`}
@@ -83,21 +106,11 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
       {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-24) so they line up;
           data-card-actions: a tap in this column, between or next to the buttons, doesn't open the details */}
       <div data-card-actions className="flex shrink-0 cursor-default flex-col items-end gap-2">
-        {/* concerts only (docs/specs/website-specs.md): listen to the artist before buying a ticket.
-            Task 035: the preview of the card's artist (no participants: the event title), on our site */}
-        {event.category === "concert" && (
-          <ArtistPreview
-            artist={artist?.name ?? event.title}
-            isArtist={artist !== undefined}
-            eventId={event.id}
-            title={event.title}
-            venue={venueCode(event.id)}
-            loggedIn={loggedIn}
-            mark={mark}
-            artistReaction={artist ? (marks.artists[artistKey(artist.name)] ?? null) : null}
-          />
-        )}
-        {/* the original event page, on the organiser's site (the details open with a tap on the card) */}
+        {/* task 035: every event: the preview of the card's artist (no participants: the event title), on our site */}
+        {!inPreview && <PreviewButton eventId={event.id} artist={previewArtist(event)} venue={venueCode(event.id)} />}
+        {/* the details (the overlay of task 014); a tap on the card opens the preview */}
+        <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} />
+        {/* the original event page, on the organiser's site */}
         <a
           href={event.url}
           target="_blank"
@@ -106,24 +119,32 @@ export function EventCard({ event, language, loggedIn, marks }: Props) {
           data-track="event-link"
           data-track-event={event.id}
           data-track-venue={venueCode(event.id)}
-          data-track-place="card"
+          data-track-place={inPreview ? "preview" : "card"}
           className="inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
         >
           {t("card.eventLink")}
         </a>
-        {/* task 028: the "interested" heart on the left edge, the "seen" eye (grays the card out) on the right edge
-            (w-24 like the pills); each tap area is 12px (half the 24px icon) wider, towards the centre */}
-        <div className="flex w-24 items-center justify-between">
-          <InterestedButton
-            eventId={event.id}
-            title={event.title}
-            initial={mark}
-            loggedIn={loggedIn}
-            className="pr-3"
-          />
-          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} className="pl-3" />
-        </div>
       </div>
+    </>
+  );
+
+  if (inPreview) {
+    return (
+      <div className="flex items-start gap-4 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">{content}</div>
+    );
+  }
+  return (
+    // decision 2 (task 028): a seen card is grayed out. The "seen" button holds the state (it can change without the
+    // page being rendered again): `has-[[data-seen=true]]` = "this <li> contains an element with data-seen="true"" (CSS :has)
+    <EventCardItem
+      eventId={event.id}
+      href={eventDetailHref(event.id)}
+      // content-visibility: auto (code review, task 032): the browser skips layout and paint of the cards that are
+      // off screen (up to 888 with "all"); contain-intrinsic-size = the height it assumes until a card is drawn
+      // (~122px: 96px image + padding + border), "auto" = it remembers the real height once drawn
+      className="flex items-start gap-4 rounded-lg border border-zinc-200 p-3 transition-opacity [contain-intrinsic-size:auto_122px] [content-visibility:auto] has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
+    >
+      {content}
     </EventCardItem>
   );
 }

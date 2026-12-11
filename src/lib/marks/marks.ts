@@ -1,7 +1,7 @@
 // Reading and writing a user's marks (task 028). Plain functions that take a userId: the website's Server Actions
 // call them now, the REST API of the mobile app and the MCP v2 tools will call the same functions later.
 // They never check WHO is calling: the caller (Server Action, route) checks the session first.
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { userArtistReactions, userEventMarks } from "@/db/schema";
 import { artistKey } from "./artists";
@@ -46,7 +46,7 @@ export async function setArtistReaction(userId: string, name: string, reaction: 
 }
 
 /**
- * The "Next" pop-up's "yes" (decision 6): every event of the page marked seen, in ONE query, except the events the
+ * "Mark all events as seen" (decision 6): every event of the page marked seen, in ONE query, except the events the
  * user is interested in: they stay in the "new events" list.
  */
 export async function markPageSeen(userId: string, eventIds: string[]) {
@@ -61,6 +61,18 @@ export async function markPageSeen(userId: string, eventIds: string[]) {
       // existing rows: only those not marked "interested" (the WHERE of ON CONFLICT DO UPDATE)
       setWhere: eq(userEventMarks.interested, false),
     });
+}
+
+/**
+ * "Mark all events as not seen" (decision 6): every event of the page back to not seen, interested ones included,
+ * in one query. Events without a row are already "not seen": nothing to create.
+ */
+export async function markPageNotSeen(userId: string, eventIds: string[]) {
+  if (eventIds.length === 0) return; // `IN ()` is not valid SQL
+  await getDb()
+    .update(userEventMarks)
+    .set({ seen: false, updatedAt: new Date() })
+    .where(and(eq(userEventMarks.userId, userId), inArray(userEventMarks.eventId, eventIds)));
 }
 
 /**

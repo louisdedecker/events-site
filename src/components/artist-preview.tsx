@@ -1,133 +1,289 @@
 "use client";
-// The card's ▶ Preview button and the preview it opens (task 035, docs/artist-audio-previews.md).
-// A Client Component: state, a ref and a fetch on tap. The card around it stays a Server Component.
+// The artist preview (task 035, docs/artist-audio-previews.md): the card's ▶ Preview button and the pop-up
+// it opens. A Client Component: state, a ref and a fetch on tap. The cards around it stay Server Components.
 //
-// Tap → a native <dialog> opens (backdrop, Escape, focus trap, like the event overlay of task 014) and our route
-// GET /api/artist-audio answers with one of three sources:
-// - deezer: Deezer's widget, loaded as soon as the pop-up opens (it sets Deezer's cookies, no consent step)
+// ONE pop-up for the whole list (<PreviewProvider> around it, events/page.tsx), not one per card: the big ‹ › arrows
+// (outside the pop-up, left and right) walk through the events of the page. The provider gets those concerts in page order (`items`), each with its card
+// already rendered by the server (<EventCard inPreview>), and the ▶ button of a card opens the pop-up at its event.
+//
+// The pop-up, top to bottom: ×, the event's card (same component as in the list: marks included),
+// then what our route GET /api/artist-audio found for the artist:
+// - deezer: Deezer's widget, loaded as soon as the event is shown (it sets Deezer's cookies, no consent step)
 // - itunes: up to 10 songs with a 30 s clip each, one plays at a time, + Apple's credits and links
 // - youtube: nothing to play here, a link to a YouTube search
-// The lookup runs in the click handler, not in an effect: nothing is fetched for the cards nobody taps.
-//
-// The <dialog> stays inside the card's buttons column (data-card-actions): a tap in it doesn't open the event details.
-// Right of the artist name: the card's thumbs (artist) and heart (event), the same buttons as on the card (task 028),
-// so a tap here updates the card too. Opening the pop-up marks the event as seen (logged in only).
+// Nothing is fetched for the events nobody opens; each artist's answer is kept, so going back to an event doesn't ask
+// the server again. Showing an event marks it as seen (logged in only, useMarkSeen).
+// Past the first / last event of the page, the arrows load the previous / next page of the list behind the pop-up
+// and go on with its last / first event.
+// Opened by the ▶ button, or a tap anywhere on an event's card (event-card-opener.tsx).
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
-import { ArtistThumbs, InterestedButton, useMarkSeenOnOpen } from "@/components/marks/mark-buttons";
+import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
+import { useMarkSeen } from "@/components/marks/mark-buttons";
+import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
-import type { EventMark, Reaction } from "@/lib/marks/types";
+import type { EventMark } from "@/lib/marks/types";
 import { youtubeSearchUrl, type ArtistAudio } from "@/lib/previews/artist-audio";
 
-type State = { status: "idle" } | { status: "loading" } | { status: "error" } | { status: "ready"; audio: ArtistAudio };
+type State = { status: "loading" } | { status: "error" } | { status: "ready"; audio: ArtistAudio };
 
-interface Props {
-  /** The artist to preview: the card's headliner / first participant, else the event title. */
-  artist: string;
-  /** true when `artist` is a real artist (headliner / participant), false when it is the event title: no thumbs */
-  isArtist: boolean;
+/** One event of the page, as the pop-up shows it (built by eventPreviewItem, event-card.tsx). */
+export interface PreviewItem {
   eventId: string;
-  title: string;
-  venue: string;
-  loggedIn: boolean;
-  /** the event's mark (seen, interested) and the artist's reaction, as the server sent them */
+  /** the artist to preview: the card's headliner / first participant, else the event title */
+  artist: string;
+  /** the event's mark as the server sent it (the pop-up marks it as seen) */
   mark: EventMark;
-  artistReaction: Reaction | null;
+  /** <EventCard inPreview>, rendered by the server */
+  card: ReactNode;
 }
 
-export function ArtistPreview({ artist, isArtist, eventId, title, venue, loggedIn, mark, artistReaction }: Props) {
-  const t = useTranslations("preview");
-  const tCard = useTranslations("card");
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [state, setState] = useState<State>({ status: "idle" });
-  const [open, setOpen] = useState(false);
-  const markSeen = useMarkSeenOnOpen(eventId, mark, loggedIn);
+/** What the ▶ button, a tap on a card and "More info" need: open the pop-up at an event, close it. */
+interface PreviewControls {
+  open: (eventId: string) => void;
+  close: () => void;
+}
+const PreviewContext = createContext<PreviewControls | null>(null);
 
-  async function load() {
-    setState({ status: "loading" });
+/** Open / close the preview of the list; null outside a <PreviewProvider>. */
+export function usePreview(): PreviewControls | null {
+  return use(PreviewContext);
+}
+
+export function PreviewProvider({
+  items,
+  loggedIn,
+  prevHref,
+  nextHref,
+  children,
+}: {
+  items: PreviewItem[];
+  loggedIn: boolean;
+  /** the list's previous / next page (null: none). The arrows go there after the first / last event of this page */
+  prevHref: string | null;
+  nextHref: string | null;
+  children: ReactNode;
+}) {
+  const t = useTranslations("preview");
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
+  // the event shown, null = closed: closing unmounts the content, the Deezer iframe and the iTunes clip stop playing.
+  // The item itself, not its index: while another page loads, it stays on screen (it is not in `items` any more)
+  const [shown, setShown] = useState<PreviewItem | null>(null);
+  // an arrow went past the end of the page: the other page is loading, then show its first / last event
+  const [goingTo, setGoingTo] = useState<"first" | "last" | null>(null);
+  const [loadingPage, startPageLoad] = useTransition();
+  // the route's answer per artist; no entry yet = loading
+  const [answers, setAnswers] = useState<Record<string, State>>({});
+  const inFlight = useRef(new Set<string>()); // artists being asked now: no second request for the same one
+  const markSeen = useMarkSeen(loggedIn);
+
+  async function load(artist: string) {
+    if (inFlight.current.has(artist)) return;
+    inFlight.current.add(artist);
+    let next: State;
     try {
       const res = await fetch(`/api/artist-audio?name=${encodeURIComponent(artist)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const audio = (await res.json()) as ArtistAudio;
-      setState({ status: "ready", audio });
       track("preview-source", { source: audio.source });
+      next = { status: "ready", audio };
     } catch {
-      setState({ status: "error" });
+      next = { status: "error" };
+    }
+    inFlight.current.delete(artist);
+    setAnswers((a) => ({ ...a, [artist]: next }));
+  }
+
+  // Showing an event (▶, a tap on the card, an arrow, a new page): mark it as seen, ask the route unless its artist's
+  // answer is known. In an effect on the event shown, because a new page's first event is only known once the
+  // page has arrived (below). useEffectEvent: reads the latest answers without making them a dependency
+  const onShown = useEffectEvent((item: PreviewItem) => {
+    markSeen(item.eventId, item.mark);
+    const known = answers[item.artist];
+    if (!known || known.status === "error") void load(item.artist);
+  });
+  useEffect(() => {
+    if (shown) onShown(shown);
+  }, [shown]);
+
+  function open(eventId: string) {
+    const item = items.find((it) => it.eventId === eventId);
+    if (!item) return;
+    dialog.current?.showModal();
+    setShown(item);
+  }
+
+  const index = shown ? items.findIndex((it) => it.eventId === shown.eventId) : -1;
+  const hasPrev = index > 0 || (index === 0 && prevHref !== null);
+  const hasNext = (index >= 0 && index < items.length - 1) || (index === items.length - 1 && nextHref !== null);
+
+  function step(delta: -1 | 1) {
+    if (index < 0 || loadingPage) return; // closed, or a page is loading
+    const i = index + delta;
+    if (i >= 0 && i < items.length) {
+      track(delta < 0 ? "preview-prev" : "preview-next", { event: items[i].eventId });
+      setShown(items[i]);
+      return;
+    }
+    // past the first / last event of this page: load the previous / next page of the list (behind the pop-up)
+    const href = delta < 0 ? prevHref : nextHref;
+    if (!href) return;
+    track(delta < 0 ? "preview-prev" : "preview-next", { page: delta < 0 ? "previous" : "next" });
+    setGoingTo(delta < 0 ? "last" : "first");
+    startPageLoad(() => router.push(href));
+  }
+
+  // The other page arrived (new `items` from the server): show its first / last event. Done while rendering, the
+  // React way to adjust state to new props (react.dev "You Might Not Need an Effect"), not in an effect
+  const [seenItems, setSeenItems] = useState(items);
+  if (items !== seenItems) {
+    setSeenItems(items);
+    if (goingTo && items.length > 0) {
+      setGoingTo(null);
+      setShown(items[goingTo === "first" ? 0 : items.length - 1]);
     }
   }
+  // …a page without concerts: keep going the same way while there is a page, else close. A navigation and a DOM
+  // call, so an effect (they are not React state)
+  const onEmptyPage = useEffectEvent(() => {
+    if (!goingTo || items.length > 0) return;
+    const href = goingTo === "first" ? nextHref : prevHref;
+    if (href) startPageLoad(() => router.push(href));
+    else dialog.current?.close();
+  });
+  useEffect(() => onEmptyPage(), [items]);
 
-  function onOpen() {
-    dialog.current?.showModal();
-    setOpen(true);
-    markSeen();
-    // the answer is kept: opening the same preview again doesn't ask the server again (except after an error)
-    if (state.status === "idle" || state.status === "error") void load();
-  }
+  const item = shown;
+  const close =
+    "inline-flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700";
+  // the big ‹ › buttons, outside the pop-up, close to its left / right border, vertically centred. On a phone there is
+  // no room outside (16px margin): 12px out, the rest over the pop-up
+  const arrow =
+    "absolute top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-black/10 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50 sm:h-14 sm:w-14 dark:ring-white/15 dark:hover:bg-zinc-800";
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={tCard("previewLabel", { artist })}
-        aria-haspopup="dialog"
-        data-track="preview"
-        data-track-event={eventId}
-        data-track-venue={venue}
-        className="inline-flex h-9 w-24 items-center justify-center gap-1 rounded-full bg-red-600 text-sm font-medium text-white hover:bg-red-700"
-      >
-        <span aria-hidden="true">▶</span> {tCard("preview")}
-      </button>
+    <PreviewContext value={{ open, close: () => dialog.current?.close() }}>
+      {children}
       <dialog
         ref={dialog}
-        aria-label={t("dialogLabel", { artist })}
-        // closing (Escape, ×, backdrop) unmounts the content: the Deezer iframe and the iTunes clip stop playing
-        onClose={() => setOpen(false)}
+        aria-label={item ? t("dialogLabel", { artist: item.artist }) : undefined}
+        onClose={() => {
+          setShown(null);
+          setGoingTo(null);
+        }}
+        // ← → walk through the events, except in an audio player (where the arrows seek)
+        onKeyDown={(e) => {
+          if ((e.target as Element).closest("audio, input")) return;
+          if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "ArrowRight") step(1);
+        }}
         // a click on the backdrop has the <dialog> itself as target (clicks inside hit its children) → close
         onClick={(e) => {
           if (e.target !== e.currentTarget) return;
           track("preview-close");
           e.currentTarget.close();
         }}
-        className="m-auto h-[80dvh] max-h-[calc(100%-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-hidden rounded-lg bg-background p-0 text-left text-foreground shadow-xl backdrop:bg-black/60"
+        // the <dialog> itself is transparent and doesn't clip (overflow-visible), so the arrows can sit outside the box;
+        // the white box is the inner div
+        className="m-auto h-[80dvh] max-h-[calc(100%-2rem)] w-[min(48rem,calc(100%-2rem))] overflow-visible bg-transparent p-0 text-left text-foreground backdrop:bg-black/60"
       >
-        {/* 80% of the screen height: the header on top, the content fills the rest (the Deezer player grows with it) */}
-        <div className="flex h-full flex-col">
-          <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <h2 className="truncate font-semibold">{artist}</h2>
-              {isArtist && (
-                <ArtistThumbs
-                  name={artist}
-                  initial={artistReaction}
-                  loggedIn={loggedIn}
-                  event={{ id: eventId, initial: mark }}
-                />
-              )}
-              <InterestedButton eventId={eventId} title={title} initial={mark} loggedIn={loggedIn} />
+        {item && (
+          <>
+            {hasPrev && (
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                disabled={loadingPage}
+                aria-label={t("previous")}
+                title={t("previous")}
+                className={`${arrow} -left-3 sm:-left-4 sm:-translate-x-full`}
+              >
+                <Chevron direction="left" />
+              </button>
+            )}
+            {hasNext && (
+              <button
+                type="button"
+                onClick={() => step(1)}
+                disabled={loadingPage}
+                aria-label={t("next")}
+                title={t("next")}
+                className={`${arrow} -right-3 sm:-right-4 sm:translate-x-full`}
+              >
+                <Chevron direction="right" />
+              </button>
+            )}
+            {/* 80% of the screen height: × and the card on top, the player fills the rest */}
+            <div className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl">
+              <div className="flex shrink-0 justify-end px-4 pt-3 pb-2">
+                <button
+                  type="button"
+                  onClick={() => dialog.current?.close()}
+                  data-track="preview-close"
+                  aria-label={t("close")}
+                  className={close}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+              <div className="shrink-0 px-4">{item.card}</div>
+              {/* key: another event = a new Deezer iframe / new clips (the previous one stops) */}
+              <div
+                key={item.eventId}
+                className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4 text-sm"
+              >
+                <PreviewContent artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => dialog.current?.close()}
-              data-track="preview-close"
-              aria-label={t("close")}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-lg hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pb-4 text-sm">
-            {open && <PreviewContent artist={artist} state={state} />}
-          </div>
-        </div>
+          </>
+        )}
       </dialog>
-    </>
+    </PreviewContext>
+  );
+}
+
+/** The card's ▶ Preview button: opens the list's pop-up at this event. */
+export function PreviewButton({ eventId, artist, venue }: { eventId: string; artist: string; venue: string }) {
+  const tCard = useTranslations("card");
+  const preview = use(PreviewContext);
+  if (!preview) throw new Error("PreviewButton must be inside <PreviewProvider> (events/page.tsx)");
+  return (
+    <button
+      type="button"
+      onClick={() => preview.open(eventId)}
+      aria-label={tCard("previewLabel", { artist })}
+      aria-haspopup="dialog"
+      data-track="preview"
+      data-track-event={eventId}
+      data-track-venue={venue}
+      className="inline-flex h-9 w-24 items-center justify-center gap-1 rounded-full bg-red-600 text-sm font-medium text-white hover:bg-red-700"
+    >
+      <span aria-hidden="true">▶</span> {tCard("preview")}
+    </button>
+  );
+}
+
+/** The arrows' chevron (‹ ›), drawn: a text character is too thin at this size. */
+function Chevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-7 w-7"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={direction === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+    </svg>
   );
 }
 
 function PreviewContent({ artist, state }: { artist: string; state: State }) {
   const t = useTranslations("preview");
-  if (state.status === "idle" || state.status === "loading") return <p className="text-zinc-500">{t("loading")}</p>;
+  if (state.status === "loading") return <p className="text-zinc-500">{t("loading")}</p>;
   if (state.status === "error") {
     return (
       <>
@@ -150,8 +306,6 @@ function PreviewContent({ artist, state }: { artist: string; state: State }) {
       )}
 
       {audio.source === "itunes" && <ItunesSongs songs={audio.songs} />}
-
-      {audio.source === "youtube" && <p>{t("noPreview", { artist })}</p>}
 
       <YoutubeLink
         href={audio.youtubeSearchUrl}

@@ -13,6 +13,7 @@
 // the store (the same object for the whole visit, so it never triggers a render), and each button subscribes to ITS
 // slice (`events[id]`, `artists[key]`): React re-renders a button only when its own slice changes.
 import { createContext, use, useState, useSyncExternalStore, type ReactNode } from "react";
+import { pageAllSeen } from "@/lib/marks/page-seen";
 import type { EventMark, Reaction } from "@/lib/marks/types";
 
 interface Overrides {
@@ -46,12 +47,18 @@ function createMarksStore() {
     setArtist(key: string, reaction: Reaction | null) {
       update({ ...overrides, artists: { ...overrides.artists, [key]: reaction } });
     },
-    /** The "Next" pop-up's "yes": these events become seen, except the ones the user is interested in (decision 6). */
+    /** "Mark all events as seen": these events become seen, except the ones the user is interested in (decision 6). */
     setPageSeen(initial: Record<string, EventMark>) {
       const events = { ...overrides.events };
       for (const [id, mark] of Object.entries(initial)) {
         if (!{ ...mark, ...overrides.events[id] }.interested) events[id] = { ...overrides.events[id], seen: true };
       }
+      update({ ...overrides, events });
+    },
+    /** "Mark all events as not seen": these events become not seen, interested ones included. */
+    setPageNotSeen(ids: string[]) {
+      const events = { ...overrides.events };
+      for (const id of ids) events[id] = { ...overrides.events[id], seen: false };
       update({ ...overrides, events });
     },
   };
@@ -93,7 +100,24 @@ export function useArtistReaction(
   return [override === undefined ? initial : override, (reaction) => store.setArtist(key, reaction)];
 }
 
-/** For the "Next" pop-up (next-button.tsx). */
-export function useSetPageSeen() {
-  return useMarksStore().setPageSeen;
+/** For "Mark all events as seen / not seen" (mark-page-seen-button.tsx): whether every event of the page is seen
+ *  (a boolean snapshot: the button re-renders only when it flips), and the two setters. */
+export function usePageSeen(initial: Record<string, EventMark>) {
+  const store = useMarksStore();
+  const allSeen = useSyncExternalStore(
+    store.subscribe,
+    () => pageAllSeen(Object.entries(initial).map(([id, mark]) => ({ ...mark, ...store.eventOverride(id) }))),
+    () => pageAllSeen(Object.values(initial)),
+  );
+  return { allSeen, setPageSeen: store.setPageSeen, setPageNotSeen: store.setPageNotSeen };
+}
+
+/** Read / change the mark of any event, chosen at the time of the call, not at render (the preview pop-up, task 035,
+ *  shows one event after the other). Doesn't subscribe: the component using it doesn't re-render on a tap. */
+export function useEventMarks() {
+  const store = useMarksStore();
+  return {
+    read: (id: string, initial: EventMark): EventMark => ({ ...initial, ...store.eventOverride(id) }),
+    set: store.setEvent,
+  };
 }

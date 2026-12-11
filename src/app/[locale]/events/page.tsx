@@ -3,9 +3,10 @@
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { EventCard } from "@/components/event-card";
+import { PreviewProvider } from "@/components/artist-preview";
+import { EventCard, eventPreviewItem } from "@/components/event-card";
 import { EventFilters } from "@/components/event-filters";
-import { Pagination } from "@/components/pagination";
+import { hrefFor, Pagination } from "@/components/pagination";
 import { categoriesOf } from "@/lib/events/categories";
 import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
@@ -83,21 +84,31 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
       {total === 0 ? (
         <p>{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {events.map((e) => (
-            <EventCard key={e.id} event={e} language={language} loggedIn={loggedIn} marks={marks} />
-          ))}
-        </ul>
+        // task 035: one preview pop-up for the list; its ‹ › arrows walk through the events of this page
+        <PreviewProvider
+          items={events.map((e) => eventPreviewItem({ event: e, language, loggedIn, marks }))}
+          loggedIn={loggedIn}
+          // after the last event of the page, the arrow loads the next page. With "new events", the events seen in
+          // the pop-up leave the list: the SAME page number, rendered again, holds the next events
+          prevHref={page > 1 ? hrefFor(query, page - 1) : null}
+          nextHref={page < pageCount ? hrefFor(query, loggedIn && show === "new" ? page : page + 1) : null}
+        >
+          <ul className="flex flex-col gap-3">
+            {events.map((e) => (
+              <EventCard key={e.id} event={e} language={language} loggedIn={loggedIn} marks={marks} />
+            ))}
+          </ul>
+        </PreviewProvider>
       )}
       <Pagination
         params={query}
         page={page}
         pageCount={pageCount}
-        // decision 6: logged in, "Next" asks to mark this page as seen. With "new events", the seen ones leave the
-        // list: after "yes" the same page is loaded again
-        confirmNext={
+        // decision 6 (task 028): logged in, "Mark all events as seen" left of "Next". With "new events", the seen ones
+        // leave the list: the same page is rendered again
+        markSeen={
           loggedIn
-            ? { events: Object.fromEntries(events.map((e) => [e.id, marks.events[e.id] ?? NO_MARK])), stayOnPage: show === "new" }
+            ? { events: Object.fromEntries(events.map((e) => [e.id, marks.events[e.id] ?? NO_MARK])), refresh: show === "new" }
             : undefined
         }
       />

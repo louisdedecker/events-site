@@ -20,7 +20,7 @@ they marked. Task 013 built the login (`users`, Better Auth sessions); this task
 4. **The list** loads the logged-in user's marks (`getMarks`: two small queries), so each card knows its state,
    and the new filter acts on the list in TypeScript, like the other filters (`filterByShow`).
 5. **New filter** "show" in the filter bar, in the URL like the other filters (`?show=seen`…), logged-in only.
-6. **"Next" pop-up** in the pagination (logged-in only): "mark all the events of this page as seen?".
+6. **"Mark all as seen / not seen"** button left of "Next" in the pagination (logged-in only).
 7. **Login page text** (why log in) and every new label, translated EN / FR / NL.
 8. **Docs:** `docs/database/schema.md`, `website-specs.md` (status), this task.
 
@@ -90,7 +90,7 @@ export async function setArtistReaction(userId: string, name: string, reaction: 
     });
 }
 
-// src/lib/marks/mark-page-seen.ts: the "Next" pop-up's "yes", in one query
+// src/lib/marks/mark-page-seen.ts: "Mark all as seen", in one query
 export async function markPageSeen(userId: string, eventIds: string[]) {
   await db.insert(userEventMarks)
     .values(eventIds.map((eventId) => ({ userId, eventId, seen: true })))
@@ -173,7 +173,8 @@ not rendered again (decision 2): the button would flip back. So the state lives 
 4. **"Interested"**, per event: a **heart** icon toggle, independent of the others; outlined when off, filled
    **red** when on, saved in the database, tap again to turn it off.
    The user flags an event they like the look of, without committing to go.
-   - event card: icon only, with **no horizontal padding**, **left of the "seen" eye** (same row)
+   - event card: icon only, **left of the "seen" eye**, both **left of the event title** (Louis, 2026-12-11; a long
+     title wraps below them on a narrow phone)
    - info view (detail overlay / page): the same heart, left of the eye
 5. **New filter** (a dropdown in the filter bar, only shown to logged-in users; in the URL like the other filters,
    the default is the plain URL):
@@ -184,17 +185,21 @@ not rendered again (decision 2): the button would flip back. So the state lives 
    - **interested**
    - **liked artists**: events where any participant is an artist the user liked
    - **disliked artists**: events where any participant is an artist the user disliked
-6. **No "dislike all" button.** Instead, when a **logged-in** user taps **"Next"** in the pagination, a pop-up asks
-   whether to **mark all the events of this page as seen**:
-   - **yes** → they are marked seen, then the user sees the next events. With the "new events" filter the seen
-     events leave the list, so the **same page number reloads** (going to page + 1 would skip a page of events);
-     with the other filters the user goes to page + 1 as usual
-   - **no** → page + 1, nothing marked
+6. **No "dislike all" button.** Instead, a **logged-in** user has a **"Mark all as seen"** button left of **"Next"**
+   in the pagination (Louis, 2026-12-11: a button of its own, no question when tapping "Next"):
+   - a tap **asks first** (a small pop-up: yes / cancel); yes → the events of this page are marked seen and gray out,
+     the user stays on the page. With the "new events" filter the seen events leave the list, so the page is
+     **rendered again** and the next events move up
    - events marked **"interested"** are **not** marked seen: they stay in the "new events" list
-   - the pop-up shows on **every** "Next", with no "don't ask again" option (simplest)
+   - once every event of the page is seen (the interested ones left out, also when seen one by one), the button
+     **inverts**: **"Mark all as not seen"**, same question, then every event of the page is back to not seen
+     (interested ones included)
+   - an eye icon showing what a tap does: **closed** on "Mark all as seen", **open** on "Mark all as not seen"
+   - "Next" is a plain link to page + 1, as for logged-out visitors
+   - also shown when the list has a single page (no "Next")
 7. **Logged-out visitors** see the **buttons** too ("seen", thumbs, heart); tapping one goes to the **login
    page**, and after logging in the user lands back where they were (task 013). The tap itself is not saved. The
-   new filter and the "Next" pop-up stay logged-in only.
+   new filter and "Mark all as seen / not seen" stay logged-in only.
    - the login page shows a text explaining why to log in, translated EN / FR / NL (`translations/*.json`):
      - EN: "Log in to keep track of the artists you like, the events you’re interested in and the new events coming up."
      - FR: "Connectez-vous pour suivre les artistes que vous aimez, les événements qui vous intéressent et les
@@ -212,12 +217,12 @@ not rendered again (decision 2): the button would flip back. So the state lives 
 - [x] ✅ Server Actions (session checked on the server)
 - [x] ✅ list query: marks of the logged-in user on every event, `show` filter (new / all / seen / interested /
   liked / disliked), tests
-- [x] ✅ event card: "seen" eye (right, grays out the card), thumbs for the headliner (or first participant),
-  "interested" heart left of the eye (no horizontal padding, red when on)
+- [x] ✅ event card: "seen" eye (grays out the card), thumbs for the headliner (or first participant),
+  "interested" heart left of the eye (red when on), both left of the title
 - [x] ✅ detail overlay: thumbs for every participant, heart, "seen" eye
 - [x] ✅ logged out: the buttons link to the login page (back to the same page after login), login page text
 - [x] ✅ filter bar: "show" dropdown, logged-in only
-- [x] ✅ pagination: "Next" pop-up (logged-in only), yes → `markPageSeen`, then the same page (`show=new`) or page + 1
+- [x] ✅ pagination: "Mark all as seen / not seen" left of "Next" (logged-in only), after a yes / cancel question → `markPageSeen` / `markPageNotSeen`, the page rendered again with `show=new`
 - [x] ✅ translations EN / FR / NL for every new label
 - [x] ✅ "interested" heart: column `attending` renamed `interested` (migration 0004), code, translations, docs
 - [x] ✅ `website-specs.md` status updated, checks pass (`npm run lint`, tests, build)
@@ -236,9 +241,10 @@ not rendered again (decision 2): the button would flip back. So the state lives 
 | `src/app/[locale]/events/actions.ts` | the 4 Server Actions: session checked, arguments validated with zod |
 | `src/components/marks/marks-context.tsx` | `MarksProvider` (in `events/layout.tsx`): the taps of this tab, shared by the cards and the overlay |
 | `src/components/marks/mark-buttons.tsx` | `SeenButton`, `InterestedButton` (heart), `ArtistThumbs` |
-| `src/components/marks/next-button.tsx` | "Next →" + the pop-up (native `<dialog>`) |
+| `src/components/marks/mark-page-seen-button.tsx` | "Mark all as seen / not seen" + its question (native `<dialog>`), left of "Next" |
+| `src/lib/marks/page-seen.ts` | `pageAllSeen`: which of the two the button offers |
 | `event-card.tsx`, `event-details.tsx`, `event-filters.tsx`, `pagination.tsx`, `events/page.tsx`, the two `[id]` pages | wiring |
-| `translations/*.json` | `marks`, `nextPopup`, `filters.show*`, `login.why` |
+| `translations/*.json` | `marks`, `markPageSeen`, `filters.show*`, `login.why` |
 
 ### Things worth knowing
 - **Server Actions are public endpoints.** `setSeenAction(id, true)` looks like a function call, but Next.js turns

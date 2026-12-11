@@ -59,27 +59,21 @@
     "previewLabel": "Aperçu : {artist}",
     "eventLink": "Lien",
     "eventLinkLabel": "{title} sur le site de l'organisateur",
-    "infoLabel": "Info : {title}"
+    "infoLabel": "Info : {title}",
+    "moreInfo": "Plus d'infos"
   },
   "preview": {
     "dialogLabel": "Aperçu : {artist}",
     "close": "Fermer",
     "loading": "Chargement des extraits…",
     "error": "Les extraits n'ont pas pu être chargés.",
-    "noPreview": "Aucun extrait trouvé pour {artist}.",
     "deezerTitle": "{artist} : titres phares sur Deezer",
     "appleMusic": "Écouter sur Apple Music",
     "itunesCredit": "Extraits fournis par iTunes",
     "youtubeSearch": "Chercher {artist} sur YouTube",
-    "youtubeMore": "Plus sur YouTube"
-  },
-  "nextPopup": {
-    "title": "Marquer les événements de cette page comme vus ?",
-    "text": "Les événements vus quittent la liste « nouveaux événements ». Ceux qui vous intéressent restent.",
-    "yes": "Oui, marquer comme vus",
-    "no": "Non, juste la page suivante",
-    "saving": "Enregistrement…",
-    "error": "Les événements n'ont pas pu être marqués. Réessayez."
+    "youtubeMore": "Plus sur YouTube",
+    "previous": "Événement précédent",
+    "next": "Événement suivant"
   },
   "marks": {
     "markSeen": "Marquer l’événement comme vu",
@@ -201,5 +195,16 @@
       "venue": "Qu’est-ce qui se passe au Botanique samedi ? Dis-m’en plus sur le premier."
     },
     "note": "Gratuit, sans compte. Uniquement les événements à venir. C’est votre assistant IA qui réfléchit : bel-events lui envoie seulement les événements."
+  },
+  "markPageSeen": {
+    "seen": "Tout marquer comme vu",
+    "notSeen": "Tout marquer comme non vu",
+    "confirmSeen": "Marquer les événements de cette page comme vus ?",
+    "confirmSeenText": "Les événements vus quittent la liste « nouveaux événements ». Ceux qui vous intéressent restent.",
+    "confirmNotSeen": "Marquer les événements de cette page comme non vus ?",
+    "yes": "Oui",
+    "cancel": "Annuler",
+    "saving": "Enregistrement…",
+    "error": "Les événements n'ont pas pu être marqués. Réessayez."
   }
 }

@@ -29,17 +29,22 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - consult the list of events, with filters
 ### event card
 - per event: thumbnail, title of the event, …
-- tap anywhere on the card (thumbnail, title, text): opens the event details overlay; its own buttons keep their action,
-  and a tap in the buttons column (between or next to the buttons) does nothing
-- an **event link** button opens the original event page (organiser's site) in a new tab
+- tap anywhere on the card (thumbnail, text): opens the event's **preview** pop-up (task 035); its own buttons keep
+  their action, and a tap in the buttons column (between or next to the buttons) does nothing
+- buttons on the right, stacked: **▶ Preview**, **More info** (the event details overlay; the title opens it too),
+  **Event link** (the original event page, organiser's site, in a new tab)
 - the thumbnail sits at the top of the card
-- concert events: a **▶ Preview** button (task 035): on tap a pop-up opens with the top tracks of the card's artist
+- every event: a **▶ Preview** button (task 035): on tap a pop-up opens with the top tracks of the card's artist
   (headliner / first participant, else the event title), without leaving the site:
   - Deezer's player, loaded as soon as the pop-up opens (80% of the screen height)
   - else up to 10 iTunes 30 s clips (one plays at a time, "Listen on Apple Music" links, iTunes credit)
-  - else a link to a YouTube search; every preview also has a "More on YouTube" link with YouTube's icon
-  - right of the artist name: thumbs up / down (the artist) and the heart (interested), synced with the card
-  - opening the pop-up marks the event as seen (logged in only)
+  - else only a link to a YouTube search (no "no preview found" text); every preview also has a "More on YouTube"
+    link with YouTube's icon
+  - on top: the event's card (the same component, with its thumbs, heart, eye, More info and Event link, synced with
+    the list; More info closes the pop-up and opens the details); big ‹ › buttons outside the pop-up, left and right
+    (and the ← → keys), to the previous / next event; past the last / first event of the page they load the next /
+    previous page behind the pop-up and go on there
+  - showing an event in the pop-up marks it as seen (logged in only)
   - closing the pop-up stops the music
 
 ## Authentication
@@ -57,7 +62,7 @@ Logged-out visitors see the buttons too: tapping one goes to the login page, whi
 of the artists you like, the events you’re interested in and the new events coming up".
 
 - **"seen"** button (per event)
-  - on the right of the event card, an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
+  - on the event card, **left of the title**, after the heart: an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
   - hovering shows what a tap does: "Mark event as seen" (or "Mark event as not seen" when it is seen)
   - a toggle: a seen event is hidden from the list (when the right filter is selected)
   - on tap the card grays out and stays on the page until the next page load
@@ -70,14 +75,14 @@ of the artists you like, the events you’re interested in and the new events co
     doesn't un-see it
   - liking does nothing else for now (later: tell the user when a liked artist comes to town)
 - **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only)
-  - event card: the heart on the left edge of the buttons column, the eye on the right edge; each tap area is the
-    24px icon plus 12px (half the icon) towards the centre
+  - event card: the heart and the eye **left of the event title**; a long title wraps below them (narrow phone)
   - a toggle, independent of the others: outlined when off, filled **red** when on
   - the same heart and eye in the event's info view (detail overlay / page)
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
   liked artists / disliked artists
-- tapping **"Next"** (logged-in only) opens a pop-up, every time: "mark all the events of this page as seen?" → yes: marked
-  seen (except the "interested" ones), then the next events; no: next page, nothing marked
+- **"Mark all as seen"** button left of "Next" (logged-in only), with a closed eye: after a yes / cancel question it
+  marks the events of the page as seen (except the "interested" ones); with "new events" the next events move up.
+  Once the whole page is seen it becomes **"Mark all as not seen"** (open eye). "Next" just goes to the next page
 
 ## Visitor statistics
 - (task 034) visits and clicks are recorded in Umami (self-hosted): page views, **every item that can be clicked**,
@@ -108,13 +113,14 @@ of the artists you like, the events you’re interested in and the new events co
 | results per page | done ✅ | 00012 |
 | date filter: all time / this week / this month (after the venues) | done ✅ | 00021 |
 | event detail overlay | done ✅ | 00014 |
-| ▶ Preview button on concerts: the artist's top tracks (Deezer → iTunes → YouTube) | done ✅ | 035 |
+| ▶ Preview on every event (button, tap on the card): the artist's top tracks (Deezer → iTunes → YouTube) | done ✅ | 035 |
+| "More info" button on the card (event details) | done ✅ | 035 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | site title "Concerts in Belgium" (top bar, browser tab) | done ✅ | – |
 | last refresh timestamp (footer) | done ✅ | 00019 |
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
 | authentication: Log in / Profile button, login, verify and profile pages, prod mail (Resend) | done ✅ | 00013 |
-| seen, like / dislike artist, interested (heart), new filter, "mark page as seen" on Next | done ✅ | 028 |
+| seen, like / dislike artist, interested (heart), new filter, "mark all as seen / not seen" button | done ✅ | 028 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |

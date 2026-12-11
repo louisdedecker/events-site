@@ -303,3 +303,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Every link updated; new section "Who uses the API" (caller of each endpoint and why it goes over HTTP).
 - 2026-12-11 16:05 · Deleted docs removed, broken links dropped
   artist-audio-previews.md, project-specs.md, dump-notes.md, events-api.paw gone; links to them dropped (task 035, specs, code comments, Bruno idea).
+- 2026-12-11 16:20 · project-documentation.md is the one place for the stack, with an update rule
+  CLAUDE.md "# TECH" keeps only the rules and points to it; repo URL, Coolify version and mobile app moved there.

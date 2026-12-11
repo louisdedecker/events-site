@@ -1,7 +1,11 @@
 # Project documentation
 
 The main tech stack of **bel-events** and how each part is used in this project, **as it is now**.
-Exact versions: `package.json`. What each part must do: `specs/`. Why it was built that way: `tasks/`.
+Exact versions: `package.json`. What each part must do: `features/*/specs.md` (before the feature folders:
+`features/001-v1/specs/`). Why it was built that way: `features/*/tasks.md` and `features/001-v1/tasks/`.
+
+Keep it up to date: a task that adds or removes a library, a folder or a command, or changes how a part works, updates
+this file in the same task.
 
 ## Overview
 
@@ -42,6 +46,7 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 | Hosting | Coolify, Docker, GitHub | build and run in production |
 | Visitor statistics | Umami (self-hosted on Coolify) | page views, clicks, filters, searches |
 | Scraping | n8n (separate project) | writes the JSON files, then starts the import |
+| Mobile app (later) | React Native / Expo | not built yet, see `features/001-v1/specs/mobile-app-specs.md` |
 
 ## How each part is used
 
@@ -191,7 +196,8 @@ More: [`database/`](database/README.md).
   migrated automatically; the local PostgreSQL container must be running
 
 ### Hosting
-- code on GitHub (`louisdedecker/bel-events`, branch `main`); Coolify builds the `Dockerfile` (Next.js `standalone`
+- code on GitHub (`git@github.com:louisdedecker/bel-events.git`, remote `origin`, branch `main`); Coolify (v4.7.9,
+  self-hosted on the VPS; apps, databases and n8n are its resources) builds the `Dockerfile` (Next.js `standalone`
   output) and runs it at https://bel-events.supertoaster.be
 - Coolify's proxy handles the domain and HTTPS; the database is its own Coolify resource (`bel-events-db`)
 - steps: [task 008](features/001-v1/tasks/008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
@@ -233,4 +239,4 @@ More: [`database/`](database/README.md).
 | `src/i18n/`, `translations/` | language setup, strings |
 | `test/` | test setup and fixtures |
 | `scripts/` | production migrations, MCP cards build |
-| `docs/` | specs, tasks, reference documents |
+| `docs/` | features (specs, tasks), reference documents, the task log |

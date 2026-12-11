@@ -5,8 +5,7 @@
   (`docs/features/001-v1/`) is everything built before the feature folders: its specs and task documents.
 - What each part must do: `docs/features/001-v1/specs/` (see "## Parts and specs"). Read the relevant file before a
   task.
-- Tech stack and how each part is used: [docs/project-documentation.md](docs/project-documentation.md). Use the
-  libraries it lists; don't add one that isn't there without asking.
+- Tech stack and how each part is used: [docs/project-documentation.md](docs/project-documentation.md) (see "# TECH").
 - How we work: [docs/project_methodology.md](docs/project_methodology.md) (see "# SKILLS").
 
 ## Name
@@ -39,20 +38,14 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 
 # TECH
 
-## tech stack
-- next js
-- typescript
-- postgresql (stores the scraped events for search/filter, and the users' likes / dislikes / "interested" marks)
-- react native will be used for a future mobile application
-
-## hosting
-- the code is hosted on **GitHub**: `git@github.com:louisdedecker/bel-events.git` (remote `origin`, branch `main`); use the `gh` CLI for GitHub operations
-- the VPS is managed with **Coolify v4.7.9** (self-hosted PaaS): apps, databases and n8n are Coolify resources (Docker containers)
-- Coolify's built-in reverse proxy handles domains and HTTPS (Let's Encrypt); don't plan a separate nginx
-- PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed
-- dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see task 003 in `docs/features/001-v1/tasks/`
-- emails in dev: the app sends to **Mailpit** (local Docker, SMTP port 1025), read them at **http://localhost:8025**;
-  nothing reaches a real inbox (task 013). Prod sends through Resend (SMTP settings in Coolify)
+## stack and hosting
+The stack, hosting, dev vs production, commands and folders: [docs/project-documentation.md](docs/project-documentation.md).
+The rules that go with them:
+- use the libraries it lists; don't add one that isn't there without asking
+- GitHub operations: the `gh` CLI
+- Coolify's built-in proxy handles domains and HTTPS (Let's Encrypt): don't plan a separate nginx
+- secrets are set in the Coolify UI (prod) or `.env.local` (dev), never committed
+- mails in dev go to Mailpit (http://localhost:8025), never to a real inbox
 
 ## components
 - every list of events on the website (the `/events` list, profile lists, liked artists' events, …) renders each
@@ -162,6 +155,8 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
 # Documentation
 - `docs/project_methodology.md`: how we work (steps and skills), see "# SKILLS"
 - `docs/project-documentation.md`: the tech stack and how each part is used, **as it is now**
+  - a task that adds or removes a library, a folder or a command, or changes how a part works, updates it **in the
+    same task**
 - `docs/features.md` and `docs/features/`: one folder per feature (briefing, specs, tasks, notes), see "# TASKS"
   - `docs/features/001-v1/`: the specs per part and the task documents written before the feature folders
 - `docs/tasks_log.md`: one entry per thing done, see "## task log"

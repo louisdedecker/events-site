@@ -358,3 +358,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   When it asks which feature, it suggests the highest-numbered one with a brainstorm in its briefing and no specs.md.
 - 2026-12-11 21:25 · Version bump only when the app changes
   CLAUDE.md, methodology and sdd- skills: no `npm version patch` for commits that only touch docs, skills or the log.
+- 2026-12-11 17:12 · Feature 002: specs from briefing · [002-responsive-design](features/002-responsive-design/)

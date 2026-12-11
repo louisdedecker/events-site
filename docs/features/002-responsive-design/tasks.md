@@ -61,21 +61,25 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
   - 🔲 to fit 👁 ⓘ [Event link] [▶ Preview] next to the 96 px image at 375 px, the two buttons have smaller text on a
     phone (12 px instead of 14 px) and are as wide as their text; ok, or rename the English "Event link" to "Link"
     (as in FR "Lien" / NL "Link") and keep the bigger text?
+- ⏱️ Agent time: 9 min
 
 ## Task 3: the event details full screen on a phone
 - Spec: M5, M6, M13, §Screens/Event details pop-up, §Screens/"Mark this page as seen?" confirmation
-- 🔲 `event-modal.tsx` below 640 px: the `<dialog>` fills the whole screen (no margin, no rounded corners, full
+- ✅ `event-modal.tsx` below 640 px: the `<dialog>` fills the whole screen (no margin, no rounded corners, full
   height); the × row stays sticky at the top while the content scrolls; from 640 px the centred box as today
-- 🔲 the content (`EventDetails`) is not changed
-- 🔲 the "mark this page as seen?" confirmation (`AlertDialog`) is left as it is: a small centred box on every size
-- 🔲 analytics: `details-close` (×, backdrop) unchanged
+- ✅ the content (`EventDetails`) is not changed
+- ✅ the "mark this page as seen?" confirmation (`AlertDialog`) is left as it is: a small centred box on every size
+- ✅ analytics: `details-close` (×, backdrop) unchanged
 - **STOP**:
-  - 🔲 `npm run build` passes
-  - 🔲 at 375 px, tap an event's title: the details fill the screen, the × stays at the top while you scroll to the
+  - ✅ (checked: `npm run build` ok, `npm test` 243 tests pass) `npm run build` passes
+  - ✅ (checked: headless Chrome at 375 px, 450 px tall: the dialog 375 × 450 at 0,0, no rounded corners;
+    scrolled 292 px to the bottom, × still at 12 px from the top; screenshot) at 375 px, tap an event's title: the details fill the screen, the × stays at the top while you scroll to the
     bottom
-  - 🔲 at 375 px: × and the Back gesture close the details, back on the list
+  - ✅ (checked: headless Chrome at 375 px, × then `history.back()`: dialog closed, back on `/en/events` with its
+    25 events) at 375 px: × and the Back gesture close the details, back on the list
   - 🔲 at 375 px, logged in: "mark this page as seen" shows a small centred confirmation, not a full screen
-  - 🔲 at 1024 px: the details are the centred box as before
+  - ✅ (checked: headless Chrome at 1024 px: 672 px wide box, centred, 10 px rounded corners; the classes from
+    640 px are unchanged) at 1024 px: the details are the centred box as before
 
 ## Task 4: the artist preview full screen on a phone, with its bottom bar
 - Spec: M7, M8, M12, M23 (the hint), §Screens/Artist preview

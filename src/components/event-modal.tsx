@@ -48,7 +48,10 @@ export function EventModal({ children }: { children: ReactNode }) {
       // m-auto: Tailwind's reset sets margin 0 on everything, which would pin the dialog to the top-left corner
       // overscroll-contain: when the details are scrolled to their end, the scroll stops there instead of "chaining"
       // to the list behind (task 018). The page itself is locked too, see `html:has(dialog[open])` in globals.css.
-      className="m-auto max-h-[calc(100%-2rem)] w-[min(42rem,calc(100%-2rem))] overscroll-contain rounded-lg bg-background p-0 text-foreground shadow-xl backdrop:bg-black/60"
+      // max-sm: on a phone (below 640 px) the dialog fills the whole screen: no margin, no rounded corners, the full
+      // height of the visible screen (dvh: without the browser's address bar); max-w/max-h-none drop the browser's
+      // own limits on a <dialog> (feature 002, task 3). From 640 px: the centred box as before.
+      className="m-auto max-h-[calc(100%-2rem)] w-[min(42rem,calc(100%-2rem))] overscroll-contain rounded-lg bg-background p-0 text-foreground shadow-xl backdrop:bg-black/60 max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none"
     >
       {/* the × gets its own row above the content (task 018): it no longer covers the image. sticky: the row
           stays at the top of the dialog while the details scroll under it, so × is always reachable */}

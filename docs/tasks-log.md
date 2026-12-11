@@ -367,3 +367,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 17:24 · Feature 002 task 1: the Back gesture closes the preview · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-11 17:47 · Feature 002 task 1: STOP checked · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-11 17:57 · Feature 002 task 2: the event card on a phone · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-11 18:00 · Feature 002 task 3: the event details full screen on a phone · [002-responsive-design](features/002-responsive-design/)

@@ -127,11 +127,11 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         >
           {t("card.eventLink")}
         </a>
-        {/* under the event link, centred and close together: the "seen" eye (grays the card out, task 028) on the
-            left, ⓘ (the details) on the right */}
+        {/* under the event link, centred and close together: ⓘ (the details) on the left, the "seen" eye (grays the
+            card out, task 028) on the right */}
         <span className="flex w-24 items-center justify-center gap-5">
-          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
           <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} />
+          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
         </span>
       </div>
     </>

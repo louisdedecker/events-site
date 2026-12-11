@@ -332,3 +332,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   verifyTitle → Welcome / Bienvenue / Welkom; verifyIntro lists the personal features (EN / FR / NL).
 - 2026-12-11 18:50 · Card: wider thumbnail
   EventCard thumbnail 128 → 160 px wide (w-32 → w-40).
+- 2026-12-11 19:00 · Card: ⓘ before the "seen" eye
+  Under the event link, ⓘ (details) now comes first, then the eye.

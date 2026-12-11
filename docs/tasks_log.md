@@ -328,3 +328,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Mailpit added to the setup steps, with a short section (what it is, inbox URL, SMTP settings).
 - 2026-12-11 18:30 · Fix: marks still shown after logging out
   The taps store outlived the logout (Next keeps hidden pages alive); it now belongs to one user (<MarksOwner>) and resets.
+- 2026-12-11 18:40 · Login link page: "Welcome" and what logging in unlocks
+  verifyTitle → Welcome / Bienvenue / Welkom; verifyIntro lists the personal features (EN / FR / NL).

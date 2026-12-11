@@ -365,3 +365,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Both ask first, suggesting the latest feature with open tasks; implement-tasks defaults to all open tasks with STOPs at the end, confirmed first.
 - 2026-12-11 17:19 · Feature 002: tasks from specs · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-11 17:24 · Feature 002 task 1: the Back gesture closes the preview · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-11 17:47 · Feature 002 task 1: STOP checked · [002-responsive-design](features/002-responsive-design/)

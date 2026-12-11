@@ -29,7 +29,7 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
     extra Back press needed)
   - ✅ (checked: script in Chrome, dev server) open a preview, go to the next page with › past the last event, press Back: the preview closes
   - ✅ (checked: script in Chrome, dev server) open a preview, tap ⓘ: the details open; press Back: the details close and the list is shown
-  - 🔲 on a phone: the Back gesture closes the preview
+  - ✅ on a phone: the Back gesture closes the preview
 
 ## Task 2: the event card on a phone
 - Spec: M1, M2, M3, M4, M20, §Screens/Event card

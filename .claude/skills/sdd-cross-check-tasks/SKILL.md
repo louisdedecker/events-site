@@ -1,5 +1,5 @@
 ---
-name: cross-check-tasks
+name: sdd-cross-check-tasks
 description: Use when checking that a feature's tasks.md covers every requirement in its specs.md (methodology step 4, Spec Kit's analyze), when the user says "cross-check", "analyze", "are all the musts covered", "does the plan match the spec", or after a spec or tasks.md changed.
 ---
 
@@ -70,7 +70,7 @@ Exactly this shape:
   that task's commit, then go in their own commit, so the task stays one commit.
 - Otherwise: make the chosen fixes, then commit as `CLAUDE.md` says (version bump, `docs/tasks-log.md` entry,
   message = the log title): `Feature NNN: cross-check, <what changed>`.
-- Then stop. Next step is `/implement-task`.
+- Then stop. Next step is `/sdd-implement-task`.
 
 ## Red flags
 

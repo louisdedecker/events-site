@@ -342,3 +342,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The "# Documentation" bullet merged into "## File names" (also covers the folders in docs/).
 - 2026-12-11 19:50 · Step skills adapted to the feature folders
   The five step skills: feature folder paths, features.md status, version bump + log, analytics, one question per message, no E2E.
+- 2026-12-11 20:00 · Step skills renamed with the sdd- prefix
+  briefing-to-specs, specs-to-tasks, cross-check-tasks, implement-task(s) → sdd-…; CLAUDE.md, methodology and skills updated.

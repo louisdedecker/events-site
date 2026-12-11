@@ -1,5 +1,5 @@
 ---
-name: specs-to-tasks
+name: sdd-specs-to-tasks
 description: Use when turning a feature's specs.md into its tasks.md (methodology step 3, Spec Kit's plan + tasks), when the user says "write the tasks", "specs to tasks", "plan the work", "create tasks.md" for a feature, or after a spec changed and its tasks must follow.
 ---
 
@@ -8,7 +8,7 @@ description: Use when turning a feature's specs.md into its tasks.md (methodolog
 Step 3 of `docs/project-methodology.md`: pick the tech, set up what's needed, cut the work into tasks → the
 feature's `tasks.md`.
 
-Each task is later built by `/implement-task`, one per run, and checked by `/cross-check-tasks`. Write tasks those
+Each task is later built by `/sdd-implement-task`, one per run, and checked by `/sdd-cross-check-tasks`. Write tasks those
 skills can use.
 
 ## The feature folder
@@ -81,7 +81,7 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅). Shape:
   `docs/project-documentation.md`).
 - A task is small enough for one run and one commit: a few items, one STOP.
 - The STOP is written so the user can test it by hand: open this, click that, see this. One 🔲 bullet per step.
-  - Prefer steps a command can check too (`npm test`, a `curl`, a row in the database): `/implement-task` runs those
+  - Prefer steps a command can check too (`npm test`, a `curl`, a row in the database): `/sdd-implement-task` runs those
     itself and ticks them.
   - Steps that need a person's eye (how it looks, how it feels, on a phone) go to the user.
 - Last section: **After the line** with the Shoulds.
@@ -90,7 +90,7 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅). Shape:
 
 - Every Must has a home in a task. Every task item has a spec line behind it: nothing invented.
 - Ideas outside the spec go under Later in the spec, not into tasks.
-- Plan only: code and setup commands belong to the task items, built later by `/implement-task`.
+- Plan only: code and setup commands belong to the task items, built later by `/sdd-implement-task`.
 - The spec stays as it is, except answered open questions → ✅ after the user answers them.
 
 ## Finish
@@ -102,14 +102,14 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅). Shape:
 2. Ask the user to review and approve `tasks.md`. Fix what they point out.
 3. Once approved: set the feature's line in `docs/features.md` to `tasks 0/N 🔲`, then commit as `CLAUDE.md` says
    (version bump, `docs/tasks-log.md` entry, message = the log title): `Feature NNN: tasks from specs`. Suggest
-   running `/cross-check-tasks` next. Then stop.
+   running `/sdd-cross-check-tasks` next. Then stop.
 
 ## Red flags
 
 | Thought | Do instead |
 |---|---|
 | "I'll pick this library, it's the usual one" | Ask if it's not in `docs/project-documentation.md`. |
-| "Setup is quick, I'll just run it now" | Not here: setup is a task, built by `/implement-task`. |
+| "Setup is quick, I'll just run it now" | Not here: setup is a task, built by `/sdd-implement-task`. |
 | "One big task for the whole screen" | Split: logic, then UI, each with its own STOP. |
 | "The risky part can come at the end" | Risky core comes first. |
 | "This Must doesn't fit anywhere" | Make a task for it, or report it. Never drop it. |

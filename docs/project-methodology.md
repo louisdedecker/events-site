@@ -61,11 +61,11 @@ Like Spec Kit, every feature gets its own folder; each step produces a written o
 1. **Analysis** (Spec Kit's `constitution`): understand the problem and make the big decisions → the feature folder,
    its `briefing.md` and its line in `docs/features.md`.
 2. **Spec** (`specify` + `clarify`): decide what the feature does, review it, approve it → `specs.md`
-   (skill: `/briefing-to-specs`).
+   (skill: `/sdd-briefing-to-specs`).
 3. **Plan** (`plan` + `tasks`): pick the tech, set up accounts and keys, cut the work into tasks → `tasks.md`
-   (skill: `/specs-to-tasks`).
-4. **Cross-check** (`analyze`): check that the spec and the tasks agree (skill: `/cross-check-tasks`).
-5. **Implement**: build it, one task at a time (skill: `/implement-task`, or `/implement-tasks` for several in a row,
+   (skill: `/sdd-specs-to-tasks`).
+4. **Cross-check** (`analyze`): check that the spec and the tasks agree (skill: `/sdd-cross-check-tasks`).
+5. **Implement**: build it, one task at a time (skill: `/sdd-implement-task`, or `/sdd-implement-tasks` for several in a row,
    each in its own subagent). The risky parts come first.
 6. **Review**: check the code against the spec.
 7. **Verify**: check that everything really works.
@@ -76,7 +76,7 @@ The principles in the spec and the rules in `CLAUDE.md` take the place of Spec K
 ## Skills
 
 Each step skill reads `CLAUDE.md`, this file and the feature's folder first, does its step, asks for approval, makes one
-commit, then stops. Exception: `/implement-task` commits automatically when the task is done, without asking; the user
+commit, then stops. Exception: `/sdd-implement-task` commits automatically when the task is done, without asking; the user
 tests at the STOP afterwards, but only the STOP steps Claude Code couldn't check itself with a command, a `curl` or the
 running app (the others are ticked ✅ with a `(checked: …)` mark).
 
@@ -95,13 +95,13 @@ All paths are inside the feature's folder `docs/features/NNN-feature-name/`.
 
 | Step | Skill | Reads | Writes |
 |---|---|---|---|
-| 2. Spec | `/briefing-to-specs` | `briefing.md` | `specs.md` |
-| 3. Plan | `/specs-to-tasks` | `specs.md` | `tasks.md` |
-| 4. Cross-check | `/cross-check-tasks` | `specs.md`, `tasks.md` | a report, then the fixes the user picks |
-| 5. Implement | `/implement-task` | one task in `tasks.md` | the code, ✅ in `tasks.md`, one commit |
-| 5. Implement (several) | `/implement-tasks` | the next tasks in `tasks.md` | one subagent and one commit per task; pauses when the user has to test or answer |
+| 2. Spec | `/sdd-briefing-to-specs` | `briefing.md` | `specs.md` |
+| 3. Plan | `/sdd-specs-to-tasks` | `specs.md` | `tasks.md` |
+| 4. Cross-check | `/sdd-cross-check-tasks` | `specs.md`, `tasks.md` | a report, then the fixes the user picks |
+| 5. Implement | `/sdd-implement-task` | one task in `tasks.md` | the code, ✅ in `tasks.md`, one commit |
+| 5. Implement (several) | `/sdd-implement-tasks` | the next tasks in `tasks.md` | one subagent and one commit per task; pauses when the user has to test or answer |
 
-### Helper skills (in `./.claude/skills/`, loaded by `/implement-task`)
+### Helper skills (in `./.claude/skills/`, loaded by `/sdd-implement-task`)
 
 - `codebase-design`: designing modules and their interfaces.
 - `vercel-react-best-practices`: performance rules for React and Next.js code.

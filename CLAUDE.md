@@ -143,8 +143,9 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
 
 How we work, step by step, and which skill runs each step: [docs/project-methodology.md](docs/project-methodology.md)
 (GitHub Spec Kit's order: briefing → spec → tasks → cross-check → implement → review → verify → ship).
-- step skills, in `.claude/skills/`: `/briefing-to-specs`, `/specs-to-tasks`, `/cross-check-tasks`, `/implement-task`
-  (one task, ends at its STOP), `/implement-tasks` (several in a row, one subagent per task)
+- step skills, in `.claude/skills/`, all prefixed `sdd-` (spec-driven development): `/sdd-briefing-to-specs`,
+  `/sdd-specs-to-tasks`, `/sdd-cross-check-tasks`, `/sdd-implement-task` (one task, ends at its STOP),
+  `/sdd-implement-tasks` (several in a row, one subagent per task)
 - helper skills, in `.claude/skills/`, loaded while building: `codebase-design`, `vercel-react-best-practices`,
   `web-design-guidelines`
 - Superpowers: only the ones the methodology names (`brainstorming` for the analysis, `test-driven-development`,

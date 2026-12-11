@@ -1,5 +1,5 @@
 ---
-name: implement-task
+name: sdd-implement-task
 description: Use when building one of the numbered tasks in a feature's tasks.md (methodology step 5), when the user says "implement task N", "next task", "start task N" or "build the next step", or when a task's STOP check needs to be run before moving on.
 ---
 
@@ -131,12 +131,12 @@ The task is done only when every STOP step is ✅. ⚠️ questions are asked he
 3. **Not ok** → ask what they see, fix it (`superpowers:systematic-debugging` if the cause isn't obvious), rerun the
    checks, commit `Feature NNN task N: fix <what>` (version bump, log entry), then ask again about the steps that
    aren't ✅ yet.
-4. Repeat until every step is ✅, or the user says to stop for now (the rest stays 🔲, and the next `/implement-task`
+4. Repeat until every step is ✅, or the user says to stop for now (the rest stays 🔲, and the next `/sdd-implement-task`
    asks about them first).
 5. All steps ✅: update the feature's line in `docs/features.md` if it changed, commit `tasks.md` as
    `Feature NNN task N: STOP checked` (version bump, log entry). Then stop; the next task waits for the user.
 
-## Running as a subagent (started by `implement-tasks`)
+## Running as a subagent (started by `sdd-implement-tasks`)
 
 Same rules as above, with these changes, because nobody can answer you:
 

@@ -1,11 +1,11 @@
 ---
-name: implement-tasks
-description: Use when building several tasks from a feature's tasks.md in a row (methodology step 5), when the user says "implement tasks", "run the tasks", "implement tasks N to M", "do the next tasks" or "build the rest of this feature". Runs each task in its own subagent with implement-task, one after another.
+name: sdd-implement-tasks
+description: Use when building several tasks from a feature's tasks.md in a row (methodology step 5), when the user says "implement tasks", "run the tasks", "implement tasks N to M", "do the next tasks" or "build the rest of this feature". Runs each task in its own subagent with sdd-implement-task, one after another.
 ---
 
 # Implement several tasks in a row
 
-Step 5 of `docs/project-methodology.md`, for more than one task. This session is the **orchestrator**: it never builds anything itself. Each task runs in its own subagent with the `implement-task` skill, so every task gets a fresh context and this session only keeps the reports.
+Step 5 of `docs/project-methodology.md`, for more than one task. This session is the **orchestrator**: it never builds anything itself. Each task runs in its own subagent with the `sdd-implement-task` skill, so every task gets a fresh context and this session only keeps the reports.
 
 One task at a time: wait for a subagent to finish before starting the next one. Two in parallel would share
 `tasks.md` and git, so they always run one after the other.
@@ -19,7 +19,7 @@ the answer (the user's preference: no `AskUserQuestion` dialog, no numbered list
 ## Read first
 
 1. `CLAUDE.md` and `docs/project-methodology.md`.
-2. `.claude/skills/implement-task/SKILL.md`: the rules every subagent follows. Don't repeat them here, don't override them.
+2. `.claude/skills/sdd-implement-task/SKILL.md`: the rules every subagent follows. Don't repeat them here, don't override them.
 3. `tasks.md`: only to find the tasks and their STOP steps. The spec and the code are the subagent's job.
 
 ## Before the first task
@@ -29,7 +29,7 @@ the answer (the user's preference: no `AskUserQuestion` dialog, no numbered list
   - pause at each STOP (recommended): test each task before the next one builds on it.
   - all STOPs at the end: hand-test STOP steps are collected and asked at the end of the run (see "STOPs at the end mode").
 - **Clean start**: `git status` shows no uncommitted changes. Something there (e.g. another session working) → say so and ask before starting.
-- **Previous task**: its STOP steps still 🔲 → ask the user about them first, as in `implement-task` ("Before writing code"), in this session.
+- **Previous task**: its STOP steps still 🔲 → ask the user about them first, as in `sdd-implement-task` ("Before writing code"), in this session.
 - List the tasks you plan to run as todos.
 
 ## For each task
@@ -38,7 +38,7 @@ the answer (the user's preference: no `AskUserQuestion` dialog, no numbered list
 
 Start one subagent (`Agent` tool, general-purpose) with this prompt, filled in:
 
-> Implement **task N** of feature NNN (`docs/features/NNN-feature-name/tasks.md`), following the project skill `implement-task` (`.claude/skills/implement-task/SKILL.md`). You run as a subagent of `implement-tasks`: follow its section "Running as a subagent". Finish with the report in the format that section gives.
+> Implement **task N** of feature NNN (`docs/features/NNN-feature-name/tasks.md`), following the project skill `sdd-implement-task` (`.claude/skills/sdd-implement-task/SKILL.md`). You run as a subagent of `sdd-implement-tasks`: follow its section "Running as a subagent". Finish with the report in the format that section gives.
 
 Give it nothing else from this session: the skill and the docs are its brief. One exception, in "STOPs at the end" mode only, add:
 
@@ -84,12 +84,12 @@ Only when the user chose it (see "Before the first task"). Changes to the table 
 
 ### 4. STOP check (in this session)
 
-The subagent can't ask the user anything, so this session does `implement-task`'s "After the report" with the user:
+The subagent can't ask the user anything, so this session does `sdd-implement-task`'s "After the report" with the user:
 
 1. Show the steps left for the user, copied from the report.
 2. Ask about **one step at a time**: one message per STOP step, with the step's text, asking "ok, not ok, or not tested yet?", and wait for the answer before the next. Then the task's ⚠️ questions, also one per message. Write each answer on its line in `tasks.md` (`- ✅ <question> → <answer>`); an answer that asks for work → a 🔲 item in the right task (or a fix subagent, as in 4).
 3. **Ok** → tick those steps ✅ in `tasks.md`, update the feature's line in `docs/features.md`, commit `Feature NNN task N: STOP checked` (version bump, log entry), go on with the next task (if in scope).
-4. **Not ok** → ask what they see, then start a **fix subagent**: "Feature NNN task N: the user reports <what they see> on STOP step <step>. Fix it following `implement-task` (`superpowers:systematic-debugging` if the cause isn't obvious), rerun the checks, commit `Feature NNN task N: fix <what>`, report as in 'Running as a subagent'." Then ask again.
+4. **Not ok** → ask what they see, then start a **fix subagent**: "Feature NNN task N: the user reports <what they see> on STOP step <step>. Fix it following `sdd-implement-task` (`superpowers:systematic-debugging` if the cause isn't obvious), rerun the checks, commit `Feature NNN task N: fix <what>`, report as in 'Running as a subagent'." Then ask again.
 5. **Not tested yet** → stop here. The next run asks about them first.
 
 ## Final report

@@ -1,5 +1,5 @@
 ---
-name: briefing-to-specs
+name: sdd-briefing-to-specs
 description: Use when turning a feature's briefing.md into its specs.md (methodology step 2, Spec Kit's specify + clarify), when the user says "write the spec", "briefing to specs", "create specs.md" for a feature, or after a briefing changed and its spec must follow.
 ---
 

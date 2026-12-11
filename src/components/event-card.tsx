@@ -123,8 +123,9 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         >
           {t("card.eventLink")}
         </a>
-        {/* under the event link: the "seen" eye (grays the card out, task 028) and ⓘ (the details) */}
-        <span className="flex items-center gap-4">
+        {/* under the event link, as wide as it: the "seen" eye (grays the card out, task 028) under its left end, ⓘ
+            (the details) under its right end */}
+        <span className="flex w-24 items-center justify-between px-2">
           <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
           <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} />
         </span>
@@ -134,7 +135,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
 
   if (inPreview) {
     return (
-      <div className="flex items-start gap-4 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">{content}</div>
+      <div className="flex items-start gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">{content}</div>
     );
   }
   return (
@@ -145,8 +146,8 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       href={eventDetailHref(event.id)}
       // content-visibility: auto (code review, task 032): the browser skips layout and paint of the cards that are
       // off screen (up to 888 with "all"); contain-intrinsic-size = the height it assumes until a card is drawn
-      // (~122px: 96px image + padding + border), "auto" = it remembers the real height once drawn
-      className="flex items-start gap-4 rounded-lg border border-zinc-200 p-3 transition-opacity [contain-intrinsic-size:auto_122px] [content-visibility:auto] has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
+      // (~146px: the buttons column + padding + border), "auto" = it remembers the real height once drawn
+      className="flex items-start gap-4 rounded-lg border border-zinc-200 p-4 transition-opacity [contain-intrinsic-size:auto_146px] [content-visibility:auto] has-[[data-seen=true]]:opacity-50 dark:border-zinc-800"
     >
       {content}
     </EventCardItem>

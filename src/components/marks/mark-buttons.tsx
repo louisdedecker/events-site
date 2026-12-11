@@ -161,9 +161,9 @@ export function ArtistThumbs({
     );
   }
 
-  const thumb = "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors";
+  const thumb = "inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors";
   return (
-    <span className="inline-flex shrink-0 items-center gap-0.5 align-middle">
+    <span className="inline-flex shrink-0 items-center gap-1 align-middle">
       <button
         type="button"
         aria-pressed={reaction === "like"}
@@ -172,7 +172,7 @@ export function ArtistThumbs({
         onClick={() => tap("like")}
         className={`${thumb} ${reaction === "like" ? "bg-blue-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
       >
-        <ThumbsUpIcon aria-hidden="true" className="size-4" />
+        <ThumbsUpIcon aria-hidden="true" className="size-5" />
       </button>
       <button
         type="button"
@@ -182,7 +182,7 @@ export function ArtistThumbs({
         onClick={() => tap("dislike")}
         className={`${thumb} ${reaction === "dislike" ? "bg-red-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
       >
-        <ThumbsDownIcon aria-hidden="true" className="size-4" />
+        <ThumbsDownIcon aria-hidden="true" className="size-5" />
       </button>
     </span>
   );

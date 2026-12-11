@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDetails } from "@/components/event-details";
+import { MarksOwner } from "@/components/marks/marks-context";
 import { Link } from "@/i18n/navigation";
 import { detailParams } from "@/lib/events/detail-params";
 import { getEvent } from "@/lib/events/get-events";
@@ -28,7 +29,12 @@ export default function EventPage({ params }: PageProps<"/[locale]/events/[id]">
 async function EventContent({ params }: Pick<PageProps<"/[locale]/events/[id]">, "params">) {
   const { id, language } = await detailParams(params);
   // task 028: the visitor's marks, for the "seen" / "interested" / thumbs buttons
-  const [event, { loggedIn, marks }] = await Promise.all([getEvent(id, language), getViewer()]);
+  const [event, { loggedIn, userId, marks }] = await Promise.all([getEvent(id, language), getViewer()]);
   if (!event) notFound();
-  return <EventDetails event={event} language={language} loggedIn={loggedIn} marks={marks} />;
+  return (
+    <>
+      <MarksOwner userId={userId} />
+      <EventDetails event={event} language={language} loggedIn={loggedIn} marks={marks} />
+    </>
+  );
 }

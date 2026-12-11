@@ -8,6 +8,7 @@ import { PreviewProvider } from "@/components/artist-preview";
 import { EventCard, eventPreviewItem } from "@/components/event-card";
 import { EventFilters } from "@/components/event-filters";
 import { hrefFor, Pagination } from "@/components/pagination";
+import { MarksOwner } from "@/components/marks/marks-context";
 import { categoriesOf } from "@/lib/events/categories";
 import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
@@ -61,7 +62,7 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
 
   // the queries are independent: run them at the same time. getViewer: the session cookie + the user's marks (task 028)
   const [current, venues, viewer] = await Promise.all([getEvents({ language, venue }), getVenues(), getViewer()]);
-  const { loggedIn, marks } = viewer;
+  const { loggedIn, userId, marks } = viewer;
   // task 028: "show" (new / all / seen…) only for logged-in users; logged out, every event is shown, as before
   const show = parseShow(query);
   // task 022: the site never shows events whose dates are all before today (the API still returns them)
@@ -72,6 +73,8 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
 
   return (
     <>
+      {/* the taps kept in the browser belong to this user: forgotten after a logout (marks-context.tsx) */}
+      <MarksOwner userId={userId} />
       {/* categories: only those with events (in the chosen venue) → no option that shows an empty list (task 016).
           The lists are passed in: EventFilters is a Client Component, it doesn't import server code */}
       <EventFilters

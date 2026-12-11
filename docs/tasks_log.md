@@ -326,3 +326,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   read EVENTS_API_TOKEN before the request, so `next build` failed without it.
 - 2026-12-11 18:10 · README: Mailpit explained
   Mailpit added to the setup steps, with a short section (what it is, inbox URL, SMTP settings).
+- 2026-12-11 18:30 · Fix: marks still shown after logging out
+  The taps store outlived the logout (Next keeps hidden pages alive); it now belongs to one user (<MarksOwner>) and resets.

@@ -7,12 +7,17 @@
 // It lives in the /events layout (around the list and the @modal overlay), so it survives a client-side navigation;
 // a page load starts again from the database.
 //
+// The taps belong to ONE user. With cacheComponents, Next keeps a page you leave alive but hidden (React <Activity>),
+// so this store survives a trip to /profile and the logout there: back on /events, the old taps would still show on
+// top of the server's "no marks". <MarksOwner> (rendered by each page with mark buttons) tells the store who is
+// looking; when that changes (logout, another account), the taps are forgotten.
+//
 // Code review (task 032, rule `rerender-derived-state`): a small store + useSyncExternalStore, not the taps in a
 // context value. With a context, every tap gave the context a new value, and React re-rendered EVERY button that
 // reads it: ~4 per card, so ~800 buttons on a page of 200 (~3500 with "all") for one tap. Now the context only holds
 // the store (the same object for the whole visit, so it never triggers a render), and each button subscribes to ITS
 // slice (`events[id]`, `artists[key]`): React re-renders a button only when its own slice changes.
-import { createContext, use, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, use, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { pageAllSeen } from "@/lib/marks/page-seen";
 import type { EventMark, Reaction } from "@/lib/marks/types";
 
@@ -25,8 +30,10 @@ interface Overrides {
  * The taps, outside React. A change replaces only the entries it touches (new `events[id]` object), the other
  * entries keep the same object: that is how a button's slice "didn't change" (Object.is) and it skips the render.
  */
-function createMarksStore() {
+export function createMarksStore() {
   let overrides: Overrides = { events: {}, artists: {} };
+  // whose taps these are: a user id, null = logged out, undefined = not known yet (first page of the visit)
+  let owner: string | null | undefined;
   const listeners = new Set<() => void>();
 
   function update(next: Overrides) {
@@ -38,6 +45,12 @@ function createMarksStore() {
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
+    },
+    /** Who is looking at the page now. Another user than before (logout, other account): forget the taps. */
+    setOwner(userId: string | null) {
+      const changed = owner !== undefined && owner !== userId;
+      owner = userId;
+      if (changed) update({ events: {}, artists: {} });
     },
     eventOverride: (id: string) => overrides.events[id],
     artistOverride: (key: string) => (key in overrides.artists ? overrides.artists[key] : undefined),
@@ -78,6 +91,14 @@ function useMarksStore(): MarksStore {
   const store = use(MarksContext);
   if (!store) throw new Error("mark buttons must be inside <MarksProvider> (events/layout.tsx)");
   return store;
+}
+
+/** Rendered by every page with mark buttons (list, detail page, overlay): tells the store who is looking.
+ *  useLayoutEffect: runs before the browser paints, so the old taps never flash after a logout. */
+export function MarksOwner({ userId }: { userId: string | null }) {
+  const store = useMarksStore();
+  useLayoutEffect(() => store.setOwner(userId), [store, userId]);
+  return null;
 }
 
 // on the server (and while hydrating) nothing has been tapped yet: no override

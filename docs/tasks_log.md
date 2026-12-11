@@ -330,3 +330,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The taps store outlived the logout (Next keeps hidden pages alive); it now belongs to one user (<MarksOwner>) and resets.
 - 2026-12-11 18:40 · Login link page: "Welcome" and what logging in unlocks
   verifyTitle → Welcome / Bienvenue / Welkom; verifyIntro lists the personal features (EN / FR / NL).
+- 2026-12-11 18:50 · Card: wider thumbnail
+  EventCard thumbnail 128 → 160 px wide (w-32 → w-40).

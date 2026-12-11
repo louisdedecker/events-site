@@ -60,9 +60,9 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       {/* the thumbnail, against the card's top, bottom and left borders: -my-4 -ml-4 cancel the card's padding,
           self-stretch makes it as tall as the card (the card's overflow-hidden rounds its left corners). The image is
           absolute (inset-0): it fills that box but doesn't set its height, otherwise a portrait image (its natural
-          ratio at 128 px wide) would make the card taller than its text. A tap on it opens the preview like the rest
+          ratio at 160 px wide) would make the card taller than its text. A tap on it opens the preview like the rest
           of the card */}
-      <div className="relative -my-4 -ml-4 w-32 shrink-0 self-stretch">
+      <div className="relative -my-4 -ml-4 w-40 shrink-0 self-stretch">
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element

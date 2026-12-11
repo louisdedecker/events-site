@@ -77,7 +77,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
               <EventTitleButton eventId={event.id} href={eventDetailHref(event.id)} title={event.title} />
             )}
           </h2>
-          <span className="ml-2 inline-flex h-6 items-center gap-2 align-top">
+          <span className="ml-3 inline-flex h-6 items-center gap-4 align-top">
             <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
             <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
             <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} icon />

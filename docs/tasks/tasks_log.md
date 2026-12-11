@@ -258,3 +258,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 14:30 · Task 035: preview on every event (tap on the card), arrows cross pages, "More info" button, heart + eye next to the title · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
 - 2026-12-11 14:45 · Task 028: heart + eye right after the event title on the card · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
 - 2026-12-11 15:00 · Task 028: smaller heart + eye lined up with the title, ⓘ icon for the details · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
+- 2026-12-11 15:10 · Card: more space between the title and the heart, twice the space between the icons
+  `ml-2 → ml-3` before the heart, `gap-2 → gap-4` between heart, eye and ⓘ (`event-card.tsx`).

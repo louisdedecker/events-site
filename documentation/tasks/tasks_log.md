@@ -172,7 +172,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   both files point to it, CLAUDE.md lists it.
 - 2026-12-01 10:13 · Remove the Next.js default icons, add later task "website default icon"
   Deleted src/app/favicon.ico and the unused starter SVGs in public/; [website default icon.md](website%20default%20icon.md)
-- 2026-12-01 10:30 · Create task 029: play a short preview of the artist · [029 - 🔲 - website - play a short preview of the artist.md](029%20-%20🔲%20-%20website%20-%20play%20a%20short%20preview%20of%20the%20artist.md)
+- 2026-12-01 10:30 · Create task 029: play a short preview of the artist · (deleted 2026-12-11, replaced by task 035)
 - 2026-12-01 10:27 · CLAUDE.md: unplanned tasks are named without a `LATER` prefix
   Rule changed: a planned task gets the next free number, an unplanned one is just `[task name].md`.
 - 2026-12-01 10:35 · Rename the LATER tasks: drop the `LATER - ` prefix from the 8 unplanned task files
@@ -244,5 +244,6 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-02 20:19 · CLAUDE.md: every (new) feature records analytics events
   Added "# ANALYTICS" (Umami, `data-track` / `track()`, what is never sent); visitor statistics in `website-specs.md`.
 - 2026-12-02 20:33 · Execute task 034: visitor statistics with Umami (built), task 033 prod check · [034 - 🔲 - website - visitor statistics with Umami.md](034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md) · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
-- 2026-12-10 16:16 · Create task 035: preview artist music · [035 - 🔲 - website - preview artist music.md](035%20-%20🔲%20-%20website%20-%20preview%20artist%20music.md)
-- 2026-12-10 16:28 · Execute task 035: preview artist music (built) · [035 - 🔲 - website - preview artist music.md](035%20-%20🔲%20-%20website%20-%20preview%20artist%20music.md)
+- 2026-12-10 16:16 · Create task 035: preview artist music · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
+- 2026-12-10 16:28 · Execute task 035: preview artist music (built) · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
+- 2026-12-11 11:05 · Task 035: drop task 029, task 035 done · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)

@@ -1,6 +1,6 @@
-# 035 - 🔲 - website - preview artist music
+# 035 - ✅ - website - preview artist music
 
-Status: **built ✅ · one open question (task 029) 🔲**
+Status: **built ✅ · decisions complete ✅**
 
 Source: [`documentation/artist-audio-previews.md`](../artist-audio-previews.md) (feature spec: Deezer widget →
 iTunes clips → YouTube link, full route and component code).
@@ -23,10 +23,8 @@ can be revised.
 4. **Labels:** EN "Preview", FR "Aperçu", NL "Preview".
 5. **Matching:** exact after normalising, with look-alike letters folded (see "What we learned").
 6. **Rate limit:** 30 lookups / minute per IP on the route (an open route that spends Deezer's / iTunes' quota).
-
-## Open questions 🔲
-1. Task 029 ("play a short preview of the artist") plans the same feature with another design (one snippet playing
-   on the card). Does task 035 replace it (delete 029), or do both stay?
+7. **Task 029 dropped:** task 035 replaces it. Task 029 planned the same need with one snippet playing on the card
+   (▶ becomes ⏸); the pop-up of task 035 covers it, so task 029 was deleted (2026-12-11).
 
 ## How it was built
 
@@ -121,7 +119,7 @@ The same route serves the React Native app (source spec §5: `react-native-webvi
 clips), noted in `mobile-app-specs.md`.
 
 ## Done when
-- 🔲 open questions answered and written here as decisions (task 029 left)
+- ✅ open questions answered and written here as decisions
 - ✅ `GET /api/artist-audio` with the Deezer → iTunes → YouTube chain and server-side caching
 - ✅ the card's Play button is now **Preview** and opens the preview on tap
 - ✅ Deezer widget behind consent; iTunes credits + Apple Music links; one clip at a time; no autoplay

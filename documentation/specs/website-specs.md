@@ -39,7 +39,6 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - else up to 10 iTunes 30 s clips (one plays at a time, "Listen on Apple Music" links, iTunes credit)
   - else a link to a YouTube search; every preview also has a "More on YouTube" link
   - closing the pop-up stops the music
-- (task 029) tap ▶ plays a short preview (≈30 s) of the artist's top song on the card, without leaving the site
 
 ## Authentication
 - have an authenticate button in top bar on the right
@@ -108,7 +107,6 @@ of the artists you like, the events you’re interested in and the new events co
 | date filter: all time / this week / this month (after the venues) | done ✅ | 00021 |
 | event detail overlay | done ✅ | 00014 |
 | ▶ Preview button on concerts: the artist's top tracks (Deezer → iTunes → YouTube) | done ✅ | 035 |
-| play a short preview of the artist on the card | planned 🔲 | 029 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |
 | site title "Concerts in Belgium" (top bar, browser tab) | done ✅ | – |
 | last refresh timestamp (footer) | done ✅ | 00019 |

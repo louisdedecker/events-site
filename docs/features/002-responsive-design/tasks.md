@@ -142,15 +142,16 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
     to Deezer's page, not to ours, so a swipe over the player probably does nothing (a swipe on the card, the bar or
     the empty space works). Headless Chrome swiped fine over it, so only a phone can tell. If it's the case on your
     phone: ok as it is, or should the swipe also work over the player (e.g. a thinner player, or a swipe zone)?
+- ⏱️ Agent time: 4 min
 
 ## Task 6: the "Show" dropdown's icons in colour
 - Spec: M14, §Screens/"Show" dropdown
-- 🔲 `event-filters.tsx`: in the "show" options, only the icon takes a colour: interested ♡ `text-red-600`, liked 👍
+- ✅ `event-filters.tsx`: in the "show" options, only the icon takes a colour: interested ♡ `text-red-600`, liked 👍
   `text-blue-600`, disliked 👎 `text-red-600` (the same as `mark-buttons.tsx`); all, new and seen stay grey; in the
   list and in the closed dropdown, on every screen size
-- 🔲 analytics: the dropdown keeps its `filter` event, unchanged
+- ✅ analytics: the dropdown keeps its `filter` event, unchanged
 - **STOP**:
-  - 🔲 `npm run build` passes
+  - ✅ (checked: `npm run build` ok, `npm test` 248 tests pass) `npm run build` passes
   - 🔲 logged in, open "Show": ♡ is red, 👍 blue, 👎 red, ☰ ✨ 👁 grey; the texts stay in the normal colour
   - 🔲 pick "Interested": the closed dropdown shows the red ♡ next to "Interested"; same check at 375 px
 

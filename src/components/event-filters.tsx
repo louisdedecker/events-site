@@ -44,17 +44,21 @@ const field = "min-w-0 flex-auto sm:flex-none data-[size=default]:h-9";
  *  in the dropdown, "" everywhere else (state, URL). */
 const ALL = "_all";
 
-/** Task 036: the icon of each "show" option (lucide, the same icons as the cards' buttons). */
-const SHOW_ICONS: Record<Show, LucideIcon> = {
-  all: ListIcon,
-  new: SparklesIcon,
-  seen: EyeIcon,
-  interested: HeartIcon,
-  liked: ThumbsUpIcon,
-  disliked: ThumbsDownIcon,
+/** Task 036: the icon of each "show" option (lucide, the same icons as the cards' buttons).
+ *  Feature 002 (M14): only the icon takes a colour, the one it has in the cards (mark-buttons.tsx); the others stay
+ *  grey. The `!` keeps the colour on the highlighted option too (shadcn's item turns its content accent-foreground
+ *  on focus). */
+const SHOW_ICONS: Record<Show, { icon: LucideIcon; className: string }> = {
+  all: { icon: ListIcon, className: "text-muted-foreground" },
+  new: { icon: SparklesIcon, className: "text-muted-foreground" },
+  seen: { icon: EyeIcon, className: "text-muted-foreground" },
+  interested: { icon: HeartIcon, className: "text-red-600!" },
+  liked: { icon: ThumbsUpIcon, className: "text-blue-600!" },
+  disliked: { icon: ThumbsDownIcon, className: "text-red-600!" },
 };
 
-/** One dropdown of the bar: shadcn's Select, options as { value, label, icon? }. */
+/** One dropdown of the bar: shadcn's Select, options as { value, label, icon?, iconClassName? }. The icon sits inside
+ *  the option's text, so the closed dropdown shows it too, with its colour. */
 function FilterSelect({
   value,
   onChange,
@@ -65,7 +69,7 @@ function FilterSelect({
   value: string;
   onChange: (value: string) => void;
   label: string;
-  options: { value: string; label: string; icon?: LucideIcon }[];
+  options: { value: string; label: string; icon?: LucideIcon; iconClassName?: string }[];
   className?: string;
 }) {
   return (
@@ -77,7 +81,7 @@ function FilterSelect({
       <SelectContent position="popper">
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value === "" ? ALL : o.value}>
-            {o.icon && <o.icon aria-hidden="true" />}
+            {o.icon && <o.icon aria-hidden="true" className={o.iconClassName} />}
             {o.label}
           </SelectItem>
         ))}
@@ -158,7 +162,12 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
             value={values.show}
             onChange={onSelect("show")}
             label={t("filters.show")}
-            options={showOptions.map((o) => ({ value: o, label: t(`filters.show_${o}`), icon: SHOW_ICONS[o as Show] }))}
+            options={showOptions.map((o) => ({
+              value: o,
+              label: t(`filters.show_${o}`),
+              icon: SHOW_ICONS[o as Show].icon,
+              iconClassName: SHOW_ICONS[o as Show].className,
+            }))}
           />
         )}
         <FilterSelect

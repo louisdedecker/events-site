@@ -3,7 +3,7 @@
 Status: **built** ✅ (2026-12-01)
 
 ## Why
-`docs/specs/website-specs.md` ("Authenticated users"): a logged-in user marks events as **seen** or
+`docs/features/001-v1/specs/website-specs.md` ("Authenticated users"): a logged-in user marks events as **seen** or
 **interested** (a heart), and **likes / dislikes artists**, stored in the database, with a filter to hide or show the events
 they marked. Task 013 built the login (`users`, Better Auth sessions); this task builds the buttons on top of it.
 

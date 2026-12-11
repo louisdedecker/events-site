@@ -77,4 +77,4 @@ return events.filter((e) => {
 
 ## Also changed
 - `docs/api-endpoints.md`: `when` parameter + curl example
-- `docs/specs/website-specs.md`: status row
+- `docs/features/001-v1/specs/website-specs.md`: status row

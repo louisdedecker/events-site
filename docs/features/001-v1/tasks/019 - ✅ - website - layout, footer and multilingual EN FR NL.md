@@ -1,6 +1,6 @@
 # Task 019: website - layout, footer and multilingual EN/FR/NL
 
-Implements the "Core features" of `docs/specs/website-specs.md`:
+Implements the "Core features" of `docs/features/001-v1/specs/website-specs.md`:
 
 | Spec item | Status |
 |---|---|

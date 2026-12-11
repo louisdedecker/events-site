@@ -130,8 +130,8 @@ pages; a full reload always asks the server.
 
 ## Docs
 - `docs/api-endpoints.md`: `GET /api/events` and `POST /api/events/fetch` (the import now clears the cache)
-- `docs/specs/website-specs.md`: status line
-- `docs/specs/mcp-specs.md` / `docs/mcp-documentation.md`: one line, the tools read the same cache
+- `docs/features/001-v1/specs/website-specs.md`: status line
+- `docs/features/001-v1/specs/mcp-specs.md` / `docs/mcp-documentation.md`: one line, the tools read the same cache
 
 # How it was built (2026-12-01)
 

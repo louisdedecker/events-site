@@ -2,7 +2,7 @@
 
 Status: **built ✅ · decisions complete ✅**
 
-Source: [`docs/artist-audio-previews.md`](../artist-audio-previews.md) (feature spec: Deezer widget →
+Source: [`docs/artist-audio-previews.md`](../../../artist-audio-previews.md) (feature spec: Deezer widget →
 iTunes clips → YouTube link, full route and component code).
 
 ## Why

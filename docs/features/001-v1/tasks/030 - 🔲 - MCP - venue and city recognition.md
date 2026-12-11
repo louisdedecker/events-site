@@ -1,6 +1,6 @@
 # 030 · MCP: venue and city recognition
 
-> Follows tasks 025–026 (the tools exist). Spec: `docs/specs/mcp-specs.md`.
+> Follows tasks 025–026 (the tools exist). Spec: `docs/features/001-v1/specs/mcp-specs.md`.
 
 ## The question that started it
 *"Suppose a user asks for events in [name]: how does the model know it can use my connector? Should the
@@ -154,7 +154,7 @@ A city we have no venue in (e.g. "Ghent" today) → empty result plus a `hint`: 
 
 ### Documentation
 - `docs/mcp-documentation.md`: new `city` arg, venue by name, dynamic instructions
-- `docs/specs/mcp-specs.md`: features + status
+- `docs/features/001-v1/specs/mcp-specs.md`: features + status
 
 ## Decisions
 1. **Venue list in the instructions: built from the database**, all venues with current events (`getVenues()`),

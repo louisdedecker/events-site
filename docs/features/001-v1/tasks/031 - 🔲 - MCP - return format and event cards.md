@@ -1,6 +1,6 @@
 # 031 · MCP: return format and event cards
 
-> Follows tasks 025–026 (the tools exist). Spec: `docs/specs/mcp-specs.md`.
+> Follows tasks 025–026 (the tools exist). Spec: `docs/features/001-v1/specs/mcp-specs.md`.
 
 ## The question that started it
 *"Did I set the return format somewhere, or does the model improvise? I'd like to return small event cards,

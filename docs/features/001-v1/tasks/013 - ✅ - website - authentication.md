@@ -4,7 +4,7 @@ Status: **built and tested on the Mac** ✅ (2026-11-30) · **live in prod, logi
 (2026-12-01).
 
 ## Why
-`docs/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
+`docs/features/001-v1/specs/website-specs.md` says logged-in users get extra buttons on every event: **like**, **dislike** (hides the event, with a
 filter to see them again) and **interested**. To store those per person we need to know who the visitor is:
 a `users` table and a way to log in. The MCP server (task 024) will need the same users later.
 

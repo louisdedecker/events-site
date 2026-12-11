@@ -11,10 +11,10 @@ Like Spec Kit, every feature gets its own folder; each step produces a written o
   - `specs.md`: output of step 2
   - `tasks.md`: output of step 3
   - other files about this feature when needed: research, notes, sample code, decisions (`notes.md`, …)
-- `docs/specs/`: the specs per part (API, website, mobile app), written before this method; what becomes of them is
-  still open 🔲
-- `docs/tasks/`: the task documents written before this method (tasks 001 to 037) and `tasks_log.md`; they stay as
-  history, they are not moved into `docs/features/`
+- `docs/features/001-v1/`: everything written before this method, kept as it was:
+  - `specs/`: the specs per part (API, website, MCP, mobile app, …); what becomes of them is still open 🔲
+  - `tasks/`: the task documents (tasks 002 to 037, and ideas not planned yet, without a number)
+- `docs/tasks_log.md`: one entry per thing done, for the whole project (see `CLAUDE.md`, "task log")
 - project rules live in `./CLAUDE.md`; project skills in `./.claude/skills/`
 
 ## Features
@@ -22,13 +22,15 @@ Like Spec Kit, every feature gets its own folder; each step produces a written o
 ### What gets a feature folder
 - a feature: something new the user can see or do, or a change big enough to need a spec and several tasks
 - **not** a small change (a colour, a typo, a fix in one place): no folder, no flow, only an entry in
-  `docs/tasks/tasks_log.md`
+  `docs/tasks_log.md`
 
 ### Numbering and names
-- folder name: `NNN-feature-name`, 3 digits, lowercase, words joined with `-`: `038-my-artists`
-- numbers continue the series of `docs/tasks/`: the first feature is `038`, then the highest existing number + 1
-  - one series for the whole project: "012" is always task 012, never also feature 012
-- a number never changes, even when the name does; refer to a feature by its number: "feature 038"
+- folder name: `NNN-feature-name`, 3 digits, lowercase, words joined with `-`: `002-my-artists`
+- a new feature takes the highest existing number + 1; `001-v1` is the work done before this method, so the first new
+  feature is `002`
+- a number never changes, even when the name does; refer to a feature by its number: "feature 002"
+- the old task documents keep their own numbers: "task 012" is a task document in `001-v1/tasks/`, "feature 002" is a
+  folder
 - no status emoji in the folder name: the status lives in `docs/features.md`, so a status change never renames a
   folder or breaks a link
 
@@ -37,9 +39,9 @@ Like Spec Kit, every feature gets its own folder; each step produces a written o
 
 ```markdown
 # Features
-- 038 · [my artists](features/038-my-artists/) · website · tasks 2/5 🔲
-- 039 · [google login](features/039-google-login/) · website · briefing 🔲
-- 040 · [results per page](features/040-results-per-page/) · website · done ✅
+- 001 · [v1](features/001-v1/) · all parts · the work before this method, see its tasks
+- 002 · [my artists](features/002-my-artists/) · website · tasks 2/5 🔲
+- 003 · [google login](features/003-google-login/) · website · briefing 🔲
 ```
 
 - line: number · link to the folder · part (website, API, MCP, mobile app) · status
@@ -109,6 +111,8 @@ All paths are inside the feature's folder `docs/features/NNN-feature-name/`.
 
 ## Open
 
-- 🔲 what becomes of the spec files in `docs/specs/` (keep as an overview, or drop): decided later
+- 🔲 what becomes of the spec files in `docs/features/001-v1/specs/` (keep as an overview, or drop): decided later
+- 🔲 the ideas not planned yet in `001-v1/tasks/` (no number, e.g. `google login.md`): each becomes a feature folder
+  when it gets planned
 - 🔲 the step skills still name `docs/briefing.md`, `docs/specs.md`, `docs/tasks.md`, a pre-commit hook for the
   version and the main flows of another app (home, import, swap, crop, export): they must be adapted to this file

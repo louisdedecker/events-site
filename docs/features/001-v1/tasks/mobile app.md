@@ -1,7 +1,7 @@
 # LATER: mobile app (iOS + Android)
 
 > **Status: later** (decided 2026-11-30 in task 013). Not planned yet. What's already decided is in
-> `docs/specs/mobile-app-specs.md`; this task is the work to build it.
+> `docs/features/001-v1/specs/mobile-app-specs.md`; this task is the work to build it.
 
 ## Why
 The same features as the website (list of events with filters, login, like / dislike / interested) in a native

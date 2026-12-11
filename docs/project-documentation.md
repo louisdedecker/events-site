@@ -184,7 +184,7 @@ More: [`database/`](database/README.md).
   `UMAMI_WEBSITE_ID` are set (production). URLs are sent without what follows `?` (the login token)
 - `src/components/click-analytics.tsx`: one click listener; an element with `data-track="event-name"` (+
   `data-track-…` for data) records its clicks. Other actions call `track()` (`src/lib/analytics.ts`)
-- the list of events: [task 034](tasks/034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md)
+- the list of events: [task 034](features/001-v1/tasks/034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md)
 
 ### Tests
 - `npm test` runs `src/**/*.test.ts`. The database tests use their own database, `bel_events_test`, created and
@@ -194,7 +194,7 @@ More: [`database/`](database/README.md).
 - code on GitHub (`louisdedecker/bel-events`, branch `main`); Coolify builds the `Dockerfile` (Next.js `standalone`
   output) and runs it at https://bel-events.supertoaster.be
 - Coolify's proxy handles the domain and HTTPS; the database is its own Coolify resource (`bel-events-db`)
-- steps: [task 008](tasks/008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- steps: [task 008](features/001-v1/tasks/008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 
 ## Dev and production
 

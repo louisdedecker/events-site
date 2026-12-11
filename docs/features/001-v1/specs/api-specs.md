@@ -1,7 +1,7 @@
 # API specs
 
 What the backend (REST API + MCP server) must do. The *how* lives in the task documents
-(`docs/tasks/`, entry point `001 - 🔲 - REST API - overview.md`); the exact, current contract of each
+(`docs/features/001-v1/tasks/`, entry point `001 - 🔲 - REST API - overview.md`); the exact, current contract of each
 endpoint lives in `docs/api-endpoints.md`.
 
 ## Decisions (D1–D6, agreed on 2026-11-28)

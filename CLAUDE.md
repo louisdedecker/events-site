@@ -1,19 +1,23 @@
 # ABOUT THIS PROJECT
 
 ## Project docs
-- What each part must do: `docs/specs/` (see "## Parts and specs"). Read the relevant file before a task.
+- What we build, one folder per feature: [docs/features.md](docs/features.md) lists them all. Feature 001
+  (`docs/features/001-v1/`) is everything built before the feature folders: its specs and task documents.
+- What each part must do: `docs/features/001-v1/specs/` (see "## Parts and specs"). Read the relevant file before a
+  task.
 - Tech stack and how each part is used: [docs/project-documentation.md](docs/project-documentation.md). Use the
   libraries it lists; don't add one that isn't there without asking.
 - How we work: [docs/project_methodology.md](docs/project_methodology.md) (see "# SKILLS").
 
 ## Name
-Working name: **bel-events** (2026-11-28; the final name is still open, see `docs/tasks/project name.md`).
+Working name: **bel-events** (2026-11-28; the final name is still open, see `docs/features/001-v1/tasks/project name.md`).
 Infrastructure names: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`, `package.json` name
 `bel-events`; PostgreSQL database and user `bel_events` (underscore: a dash would need quotes in SQL).
 Table names, `/api/events` and `EVENTS_*` variables keep their names.
 
 ## Parts and specs
-What each part must do is in `docs/specs/` (the product requirements; read the relevant file before a task):
+What each part must do is in `docs/features/001-v1/specs/` (the product requirements, written before the feature
+folders; what becomes of them is still open; read the relevant file before a task):
 - `api-specs.md`: REST API (decisions D1–D6, endpoints), database, MCP server
 - `website-specs.md`: the user-facing website (features, status)
 - `mobile-app-specs.md`: the future mobile app (React Native / Expo, login constraints)
@@ -31,7 +35,7 @@ When an item's status changes, update this section in the same task.
 
 # FOREWORD
 The purpose of this project is for me to learn and observe what you do 
-I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a document inside ./docs/tasks in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
+I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a feature folder in ./docs/features (see `docs/project_methodology.md`) in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
 
 # TECH
 
@@ -46,7 +50,7 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 - the VPS is managed with **Coolify v4.7.9** (self-hosted PaaS): apps, databases and n8n are Coolify resources (Docker containers)
 - Coolify's built-in reverse proxy handles domains and HTTPS (Let's Encrypt); don't plan a separate nginx
 - PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed
-- dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see `docs/tasks/003 - 🔲 - REST API - postgresql setup.md`
+- dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see task 003 in `docs/features/001-v1/tasks/`
 - emails in dev: the app sends to **Mailpit** (local Docker, SMTP port 1025), read them at **http://localhost:8025**;
   nothing reaches a real inbox (task 013). Prod sends through Resend (SMTP settings in Coolify)
 
@@ -89,38 +93,36 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
 
 # TASKS
 
-## task documents
-- stored in `docs/tasks/`
-- planned tasks are named `[number] - [status emoji] - [task name].md`, no dates:
-  `001 - ✅ - REST API - nextjs project setup.md`, `013 - 🔲 - website - authentication.md`, …
-  - number: incremental, 3 digits (`001`, `021`, `105`)
-  - a new planned task takes the highest existing number + 1
-  - status emoji: ✅ when **all** its subtasks are done (every checkbox / "done when" item, nothing left 🔲), 🔲 otherwise
-  - when a task's status changes, rename its file and update every link to it (`tasks_log.md`, other tasks, specs, docs)
-  - refer to another task by its number only: "task 003" (the number never changes, the emoji does)
-- tasks not planned yet (for later) have **no number and no prefix**, just the name: `[task name].md`
-  (e.g. `google login.md`)
-  - when such a task gets planned, rename it with the next free number and its status emoji
-    (`030 - 🔲 - google login.md`)
-- when a task is created, Claude Code **asks me the open questions** (decisions it can't make alone) and writes my
-  answers into the task document as decisions
+## features
+- new work is a **feature**: a folder `docs/features/NNN-feature-name/` (briefing, specs, tasks, notes) and a line in
+  `docs/features.md`; numbering, statuses and steps: `docs/project_methodology.md`
+- a small change (a colour, a typo, a fix in one place) gets no folder: only its entry in the task log
+- when a feature is created, Claude Code **asks me the open questions** (decisions it can't make alone) and writes my
+  answers into its documents as decisions
 - once a decision is reached, **remove** the assumption or open question it replaces: don't keep the old version and
-  don't strike it through (~~like this~~), the task document only shows what is decided now
+  don't strike it through (~~like this~~), the documents only show what is decided now
 - the same when a decision **changes** (I answer a new question, or revise an earlier answer): rewrite the decision in
   place with the new choice, don't keep the old decision next to it, struck through or marked "replaced"/"was"
   - keep the relevant info: the reason for the current choice, constraints and details that still apply
   - drop what only explained the old choice
-- `001 - 🔲 - REST API - overview.md` lists the REST API tasks in order of work, and the later tasks
+
+## old task documents (feature 001)
+- the work before the feature folders, in `docs/features/001-v1/tasks/`, named `[number] - [status emoji] - [task name].md`
+  (`013 - ✅ - website - authentication.md`); refer to one by its number: "task 013"
+- status emoji: ✅ when **all** its items are done, 🔲 otherwise; when it changes, rename the file and update every link
+  to it (`tasks_log.md`, other tasks, specs, docs)
+- ideas not planned yet have no number: `google login.md`; when one gets planned, it becomes a new feature folder
+- no new task documents here: new work is a feature
 
 ## task log
-- whenever I ask Claude Code to perform a task, it adds **one entry** to `docs/tasks/tasks_log.md`
+- whenever I ask Claude Code to perform a task, it adds **one entry** to `docs/tasks_log.md`
   (newest at the bottom):
   - timestamp (`yyyy-mm-dd hh:mm`) and task title
-  - a link to the task `.md` file when there is one
-  - when there is no task `.md` file: a short explanation of what was done, **2 lines max**
+  - a link to the feature folder (or old task document) when there is one
+  - when there is none: a short explanation of what was done, **2 lines max**
 - format (example entries):
   ```
-  - 2026-11-28 00:40 · Rename task files to incremental numbers · [001 - 🔲 - REST API - overview.md](001%20-%20🔲%20-%20REST%20API%20-%20overview.md)
+  - 2026-12-12 10:00 · Feature 002: specs from briefing · [002-my-artists](features/002-my-artists/)
   - 2026-11-28 00:45 · Add task log rule to CLAUDE.md
     Added the "# tasks" section to CLAUDE.md and created this log file.
   ```
@@ -160,8 +162,9 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
 # Documentation
 - `docs/project_methodology.md`: how we work (steps and skills), see "# SKILLS"
 - `docs/project-documentation.md`: the tech stack and how each part is used, **as it is now**
-- `docs/specs/`: product specs per part (API, website, mobile app), see "## Parts and specs"
-- `docs/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# TASKS"
+- `docs/features.md` and `docs/features/`: one folder per feature (briefing, specs, tasks, notes), see "# TASKS"
+  - `docs/features/001-v1/`: the specs per part and the task documents written before the feature folders
+- `docs/tasks_log.md`: one entry per thing done, see "## task log"
 - `docs/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
   - `local-database.md`: the dev database in Docker (ports, commands, DBeaver, reset, troubleshooting)

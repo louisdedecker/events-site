@@ -1,5 +1,5 @@
 // COPIED FILE: do not edit here.
-// Source: ../20260611 scraper - events - api/documentation/events-documentation/events-entities.ts
+// Source: ../20260611 scraper - events - api/documentation/events-docs/events-entities.ts
 // This is the contract between the scrapers and this app. Copy it again whenever the
 // scraper project changes it (its schemaVersion changes when the format does).
 

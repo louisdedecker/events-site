@@ -1,5 +1,5 @@
 "use client";
-// The card's ▶ Preview button and the preview it opens (task 035, documentation/artist-audio-previews.md).
+// The card's ▶ Preview button and the preview it opens (task 035, docs/artist-audio-previews.md).
 // A Client Component: state, a ref and a fetch on tap. The card around it stays a Server Component.
 //
 // Tap → a native <dialog> opens (backdrop, Escape, focus trap, like the event overlay of task 014) and our route

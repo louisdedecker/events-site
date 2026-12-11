@@ -1,13 +1,13 @@
 # ABOUT THIS PROJECT
 
 ## Name
-Working name: **bel-events** (2026-11-28; the final name is still open, see `documentation/tasks/project name.md`).
+Working name: **bel-events** (2026-11-28; the final name is still open, see `docs/tasks/project name.md`).
 Infrastructure names: Coolify project `bel-events`, resources `bel-events-db` / `bel-events-app`, `package.json` name
 `bel-events`; PostgreSQL database and user `bel_events` (underscore: a dash would need quotes in SQL).
 Table names, `/api/events` and `EVENTS_*` variables keep their names.
 
 ## Parts and specs
-What each part must do is in `documentation/specs/` (the product requirements; read the relevant file before a task):
+What each part must do is in `docs/specs/` (the product requirements; read the relevant file before a task):
 - `api-specs.md`: REST API (decisions D1–D6, endpoints), database, MCP server
 - `website-specs.md`: the user-facing website (features, status)
 - `mobile-app-specs.md`: the future mobile app (React Native / Expo, login constraints)
@@ -25,7 +25,7 @@ When an item's status changes, update this section in the same task.
 
 # FOREWORD
 The purpose of this project is for me to learn and observe what you do 
-I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a document inside ./documentation/tasks in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
+I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a document inside ./docs/tasks in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
 
 # TECH
 
@@ -40,7 +40,7 @@ I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big t
 - the VPS is managed with **Coolify v4.7.9** (self-hosted PaaS): apps, databases and n8n are Coolify resources (Docker containers)
 - Coolify's built-in reverse proxy handles domains and HTTPS (Let's Encrypt); don't plan a separate nginx
 - PostgreSQL is a Coolify database resource; env variables (secrets) are set in the Coolify UI, never committed
-- dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see `documentation/tasks/003 - 🔲 - REST API - postgresql setup.md`
+- dev = Mac (`npm run dev` + PostgreSQL in local Docker), prod = Coolify; see `docs/tasks/003 - 🔲 - REST API - postgresql setup.md`
 - emails in dev: the app sends to **Mailpit** (local Docker, SMTP port 1025), read them at **http://localhost:8025**;
   nothing reaches a real inbox (task 013). Prod sends through Resend (SMTP settings in Coolify)
 
@@ -79,7 +79,7 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
 # TASKS
 
 ## task documents
-- stored in `documentation/tasks/`
+- stored in `docs/tasks/`
 - planned tasks are named `[number] - [status emoji] - [task name].md`, no dates:
   `001 - ✅ - REST API - nextjs project setup.md`, `013 - 🔲 - website - authentication.md`, …
   - number: incremental, 3 digits (`001`, `021`, `105`)
@@ -102,7 +102,7 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
 - `001 - 🔲 - REST API - overview.md` lists the REST API tasks in order of work, and the later tasks
 
 ## task log
-- whenever I ask Claude Code to perform a task, it adds **one entry** to `documentation/tasks/tasks_log.md`
+- whenever I ask Claude Code to perform a task, it adds **one entry** to `docs/tasks/tasks_log.md`
   (newest at the bottom):
   - timestamp (`yyyy-mm-dd hh:mm`) and task title
   - a link to the task `.md` file when there is one
@@ -171,25 +171,25 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
 ## Agent skills
 
 ### Issue tracker
-Specs and tickets are the task documents in `documentation/tasks/`. See `documentation/agents/issue-tracker.md`.
+Specs and tickets are the task documents in `docs/tasks/`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
-The five default labels, on a `Triage:` line in the task document. See `documentation/agents/triage-labels.md`.
+The five default labels, on a `Triage:` line in the task document. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
-Single-context: `GLOSSARY.md` at the root, ADRs in `documentation/adr/`. See `documentation/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
 
 # Documentation
-- `documentation/specs/`: product specs per part (API, website, mobile app), see "## Parts and specs"
-- `documentation/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# TASKS"
-- `documentation/agents/`: how the Matt Pocock skills use this repo (issue tracker, labels, domain docs), see "# SKILLS"
-- `documentation/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
+- `docs/specs/`: product specs per part (API, website, mobile app), see "## Parts and specs"
+- `docs/tasks/`: task documents (plans, the *why* and *how we built it*) and `tasks_log.md`, see "# TASKS"
+- `docs/agents/`: how the Matt Pocock skills use this repo (issue tracker, labels, domain docs), see "# SKILLS"
+- `docs/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
   - `local-database.md`: the dev database in Docker (ports, commands, DBeaver, reset, troubleshooting)
   - `schema.md`: table structure (deliverable of task 004)
   - any new database-related reference doc goes in this folder and gets a line in its `README.md`
   - when the database changes (setup, ports, names, tables), update these documents in the same task
-- `documentation/api-endpoints.md`: reference of every API endpoint, describing them **as they are now**
+- `docs/api-endpoints.md`: reference of every API endpoint, describing them **as they are now**
   - every time Claude Code creates or changes an API endpoint, it documents it in this file **in the same task**
   - per endpoint:
     - method + path (e.g. `GET /api/events`) and the route file (`src/app/api/.../route.ts`)
@@ -199,7 +199,7 @@ Single-context: `GLOSSARY.md` at the root, ADRs in `documentation/adr/`. See `do
     - response: status codes and the JSON shape (with a short example)
     - a `curl` example, for dev (`http://localhost:3000`) and, when relevant, with the auth header
   - when an endpoint is removed, remove it from this file too
-- `documentation/mcp-documentation.md`: the MCP server **as it is now** (code, connect a client, test and debug, the
+- `docs/mcp-documentation.md`: the MCP server **as it is now** (code, connect a client, test and debug, the
   `/api/mcp` methods and tools); when a tool changes, update it in the same task (`api-endpoints.md` only points to it)
   - ⚠️ **whenever a task changes the MCP** (tool, argument, description, `_meta`, cards page, instructions), Claude Code
     ends its answer with a **big reminder**: after the deploy, hit **refresh tool list** on the bel-events connector in

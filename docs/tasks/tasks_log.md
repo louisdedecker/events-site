@@ -1,0 +1,254 @@
+# Tasks log
+
+One entry per task I asked Claude Code to perform, newest at the bottom (rules in `CLAUDE.md`, section "# tasks").
+
+- 2026-11-28 00:29 · Add "# tasks" section and task log rule to CLAUDE.md
+  Moved the task document rules under a new "# tasks" heading in CLAUDE.md, added the log rule, created this file.
+- 2026-11-28 00:34 · Dev against the hosted database (read-only, SSH tunnel) · [003 - 🔲 - REST API - postgresql setup.md](003%20-%20🔲%20-%20REST%20API%20-%20postgresql%20setup.md) (section A4)
+- 2026-11-28 00:34 · CI/CD: push to main → GitHub Actions → Coolify · [009 - 🔲 - deploy on push only if checks pass.md](009%20-%20🔲%20-%20deploy%20on%20push%20only%20if%20checks%20pass.md)
+- 2026-11-28 00:37 · Summarise what the site does + suggest project names
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 00:39 · Project names that also fit movies / culture events
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 00:42 · Original project names mixing "Kaleido" with events
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 00:44 · Execute task 002: Next.js project setup · [002 - ✅ - REST API - nextjs project setup.md](002%20-%20✅%20-%20REST%20API%20-%20nextjs%20project%20setup.md)
+- 2026-11-28 00:44 · English-only project names (kaleido + events)
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 00:52 · More naming approaches for the project (English)
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 00:56 · Store all project name ideas in a LATER task · [project name.md](project%20name.md)
+- 2026-11-28 01:05 · Database GUI to browse the data (pgAdmin, Drizzle Studio, desktop app) · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
+- 2026-11-28 01:16 · Next steps after creating the Coolify PostgreSQL resource · [003 - 🔲 - REST API - postgresql setup.md](003%20-%20🔲%20-%20REST%20API%20-%20postgresql%20setup.md) (A1 → A1b)
+- 2026-11-28 01:17 · Is Drizzle Studio the best database GUI?
+  Answered in chat only: compared Drizzle Studio, pgAdmin and desktop GUIs (no files changed besides this log).
+- 2026-11-28 01:19 · Write the database GUI comparison and choice into task 003 · [003 - 🔲 - REST API - postgresql setup.md](003%20-%20🔲%20-%20REST%20API%20-%20postgresql%20setup.md) (section "Which tool to look at the data")
+- 2026-11-28 01:22 · DBeaver installed: next steps to connect it
+  Answered in chat only: checked project state (no docker-compose.yml / DB yet), listed the steps (no files changed besides this log).
+- 2026-11-28 01:23 · How to define the database locally and "push" it to prod
+  Answered in chat only: schema.ts → migration files → git → Coolify runs them (no files changed besides this log).
+- 2026-11-28 01:31 · Name the project Eventualist (Coolify project, PostgreSQL resource / database / user, package.json) · [project name.md](project%20name.md)
+- 2026-11-28 01:32 · Where to save docker-compose.yml (task 003 B1)
+  Answered in chat only: repo root, next to package.json (no files changed besides this log).
+- 2026-11-28 09:28 · Create docker-compose.yml and start the local PostgreSQL 18 (port 5434) · [003 - 🔲 - REST API - postgresql setup.md](003%20-%20🔲%20-%20REST%20API%20-%20postgresql%20setup.md) (part B)
+  Port 5432 was taken by Homebrew PostgreSQL 17, so the Docker DB is on localhost:5434; .env files and docs updated.
+- 2026-11-28 09:30 · Explain what docker-compose.yml does and how the local DB runs
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:33 · Document the local Docker database · [local-database.md](../database/local-database.md)
+- 2026-11-28 09:38 · Rename the project to the working name bel-events (PostgreSQL: bel_events), local DB recreated · [project name.md](project%20name.md)
+  Eventualist dropped; name task back to LATER; Coolify/resources/package use bel-events, database/user bel_events.
+- 2026-11-28 09:45 · DBeaver connection settings for the local database
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:46 · DBeaver error "role bel_events does not exist": port 5432 (Homebrew) instead of 5434
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:47 · Connected to the local DB in DBeaver: next steps
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:49 · Can old scraped events be deleted once users like/attend them?
+  Answered in chat only (no files changed besides this log).
+- 2026-11-28 09:51 · Execute task 003 part C: Drizzle connected (db pool, drizzle.config, db:* scripts, /api/health checks the DB, APP_ENV) · [003 - 🔲 - REST API - postgresql setup.md](003%20-%20🔲%20-%20REST%20API%20-%20postgresql%20setup.md)
+- 2026-11-28 09:53 · Explain the DBeaver navigator tree (schemas drizzle/public, other folders)
+  Added section 7 "What you see in DBeaver" to docs/local-database.md.
+- 2026-11-28 09:57 · Create docs/database/ (README index, local-database.md moved there, schema.md planned) + "# documentation" section in CLAUDE.md · [README.md](../database/README.md)
+- 2026-11-28 09:58 · Add rule to CLAUDE.md: commit after each task, task title as commit message
+  New "## commit after each task" section under "# tasks"; the two previous tasks committed separately.
+- 2026-11-28 09:59 · Execute task 004: database schema (5 tables, first migration, docs/database/schema.md) · [004 - ✅ - REST API - database schema.md](004%20-%20✅%20-%20REST%20API%20-%20database%20schema.md)
+- 2026-11-28 10:04 · Execute task 005: POST /api/events/fetch (import JSON files into PostgreSQL, tests on a separate test database) · [005 - ✅ - REST API - POST events fetch import.md](005%20-%20✅%20-%20REST%20API%20-%20POST%20events%20fetch%20import.md)
+  Also fixed: db pool crashed the app when an idle connection died (missing "error" listener).
+- 2026-11-28 10:05 · Execute task 006: GET /api/events (reads PostgreSQL, language fallback per event, current events only) · [006 - ✅ - REST API - GET events endpoint.md](006%20-%20✅%20-%20REST%20API%20-%20GET%20events%20endpoint.md)
+- 2026-11-28 10:06 · Document EVENTS_DATA_DIR (where the import reads the JSON files, locally and on the server) in task 005 · [005 - ✅ - REST API - POST events fetch import.md](005%20-%20✅%20-%20REST%20API%20-%20POST%20events%20fetch%20import.md)
+- 2026-11-28 10:21 · Rename task 007 (abuse protection) to LATER and update references · [abuse protection.md](abuse%20protection.md)
+- 2026-11-28 10:27 · Document Drizzle Studio in local-database.md
+  Added a "Drizzle Studio" subsection to section 4 (how to start it, what it does, gotchas) and updated the database README.
+- 2026-11-28 10:40 · Store venues.categories as event_category[] (same enum as events.category)
+  Migration 0001 changes the column type; the import drops unknown venue categories (knownCategories) instead of failing. Docs and tests updated.
+- 2026-11-28 10:50 · Document how to apply migrations (docs/database/migrations.md)
+  New reference page (dev / test / prod, how Drizzle tracks applied migrations, workflow, troubleshooting); fixed stale migration notes in local-database.md, README and schema.md.
+- 2026-11-28 10:55 · Note in migrations.md: the success line is hidden in IDE run windows
+  drizzle-kit overwrites its spinner with terminal codes the IDE console doesn't render; trust the exit code instead.
+- 2026-11-28 10:36 · Create task 011: setup website - display items (public /events page, filters on category, venue, search) · [011 - ✅ - setup website - display items.md](011%20-%20✅%20-%20setup%20website%20-%20display%20items.md)
+- 2026-11-28 11:05 · Add download-shared.sh: download the scraped json files from the VPS
+  rsync ubuntu@<vps-host>:/opt/data/shared/ into ./data/shared (gitignored); host can be overridden with VPS_HOST.
+- 2026-11-28 11:15 · Gitignore vps-download-shared-json.sh
+  Added /vps-download-shared-json.sh (renamed from download-shared.sh) to .gitignore and untracked it (git rm --cached); the file stays on disk.
+- 2026-11-28 11:00 · Add API endpoint documentation rule to CLAUDE.md
+  Every new or changed API endpoint must be documented in docs/api-endpoints.md (path, params, response, curl example).
+- 2026-11-28 11:00 · Document existing API endpoints in docs/api-endpoints.md
+  GET /api/health, GET /api/events, POST /api/events/fetch: route file, auth, params, responses, curl examples.
+- 2026-11-28 11:05 · Create later task: Bruno collection for the API · [bruno collection.md](bruno%20collection.md)
+- 2026-11-28 11:20 · Execute task 011: setup website - display items · [011 - ✅ - setup website - display items.md](011%20-%20✅%20-%20setup%20website%20-%20display%20items.md)
+- 2026-11-28 11:13 · Website event card: tapping the thumbnail opens the event link
+  Wrapped the thumbnail in the same link as the title (src/components/event-card.tsx), hidden from keyboard/screen readers.
+- 2026-11-28 11:16 · Execute task 012: website - results per page · [012 - ✅ - website - results per page.md](012%20-%20✅%20-%20website%20-%20results%20per%20page.md)
+- 2026-11-28 11:16 · Website event card: play button that opens a YouTube search for the event title
+  Concert cards only (per CLAUDE.md): red "▶ Play" link to youtube.com/results?search_query=<title>, in src/components/event-card.tsx (+ test).
+- 2026-11-28 11:17 · Create task 013: website - authentication (analysis + plan) · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-28 16:26 · Website event card: info button that opens the event details in an overlay
+  ⓘ button on every card opens a native <dialog> (src/components/info-dialog.tsx, client) with the full event (src/components/event-details.tsx, server, + test).
+- 2026-11-28 16:32 · Website event card: info button on the far right of the card
+  Moved the ⓘ out of the Play row into its own column at the card's right edge (text column is now flex-1), in src/components/event-card.tsx.
+- 2026-11-28 16:50 · Execute task 014: website - event detail overlay · [014 - ✅ - website - event detail overlay.md](014%20-%20✅%20-%20website%20-%20event%20detail%20overlay.md)
+- 2026-11-28 23:33 · Task 013: analyse auth for web now + mobile app later · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-28 23:50 · Fill in the API, website and mobile app specs
+  Moved the product sections of CLAUDE.md to docs/specs/ (api, website, mobile app); CLAUDE.md now points to them.
+- 2026-11-28 23:53 · CLAUDE.md: About this project on top, uppercase H1 titles
+  Moved "# ABOUT THIS PROJECT" to the top of CLAUDE.md and wrote every level-1 heading in capitals.
+- 2026-11-28 23:59 · Task 015: website - compact filters and info button · [015 - ✅ - website - compact filters and info button.md](015%20-%20✅%20-%20website%20-%20compact%20filters%20and%20info%20button.md)
+- 2026-11-29 00:30 · Task 016: website - live filters and card buttons · [016 - ✅ - website - live filters and card buttons.md](016%20-%20✅%20-%20website%20-%20live%20filters%20and%20card%20buttons.md)
+- 2026-11-29 00:15 · Task 017: website - fix 404 instead of the detail overlay · [017 - ✅ - website - fix 404 instead of the detail overlay.md](017%20-%20✅%20-%20website%20-%20fix%20404%20instead%20of%20the%20detail%20overlay.md)
+- 2026-11-29 00:25 · Task 018: website - detail overlay close button, scroll lock and date · [018 - ✅ - website - detail overlay close button, scroll lock and date.md](018%20-%20✅%20-%20website%20-%20detail%20overlay%20close%20button,%20scroll%20lock%20and%20date.md)
+- 2026-11-29 00:23 · Task 019: website - layout, footer and multilingual EN FR NL · [019 - ✅ - website - layout, footer and multilingual EN FR NL.md](019%20-%20✅%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)
+- 2026-11-29 00:35 · Add MCP and RAG specs intro
+  Wrote a basic intro in `specs/mcp-specs.md` and `specs/rag-specs.md`; `api-specs.md` links to the MCP spec.
+- 2026-11-29 00:45 · Task 020: website - detail header order and clickable image · [020 - ✅ - website - detail header order and clickable image.md](020%20-%20✅%20-%20website%20-%20detail%20header%20order%20and%20clickable%20image.md)
+- 2026-11-29 01:00 · Website - remove the "Events" page title
+  Removed the `<h1>` from `/[locale]/events` (the top bar names the site); the browser tab title stays.
+- 2026-11-29 01:10 · Task 021: website - date filter this week this month · [021 - ✅ - website - date filter this week this month.md](021%20-%20✅%20-%20website%20-%20date%20filter%20this%20week%20this%20month.md)
+- 2026-11-29 01:20 · Task 022: website - hide past events · [022 - ✅ - website - hide past events.md](022%20-%20✅%20-%20website%20-%20hide%20past%20events.md)
+- 2026-11-29 01:30 · Task 023: website - date filter today option
+  Added "Today" to the date dropdown and `?when=today` (site + API); translations, tests, api-endpoints.md and spec updated.
+- 2026-11-29 01:40 · Rename task files to 3-digit numbers with a status emoji
+  `00021 - x.md` → `021 - ✅ - x.md` (🔲 if a subtask is open); all links and "task 000NN" mentions updated, rule in CLAUDE.md.
+- 2026-11-29 00:47 · Add GitHub remote origin
+  `git remote add origin git@github.com:louisdedecker/bel-events.git` (not pushed yet).
+- 2026-11-29 00:49 · Rename messages/ folder to translations/
+  Translation files moved to `translations/{en,fr,nl}.json`; imports in `src/i18n/request.ts` and tests, spec and task docs updated.
+- 2026-11-29 00:51 · Note GitHub hosting in CLAUDE.md
+  Added the GitHub repo (`origin`, `main`) to the "## hosting" section.
+- 2026-11-29 01:05 · Task 009: list the npm scripts the CI workflow runs · [009 - 🔲 - deploy on push only if checks pass.md](009%20-%20🔲%20-%20deploy%20on%20push%20only%20if%20checks%20pass.md)
+- 2026-11-29 00:57 · Plan task 008: deploy on Coolify at bel-events.supertoaster.be · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-29 01:15 · Create task 023: implement tests · [023 - 🔲 - tests - implement tests.md](023%20-%20🔲%20-%20tests%20-%20implement%20tests.md)
+- 2026-11-29 01:01 · Require a "# Status" section at the end of every spec file
+  Added the rule (emoji status per item, task number) to "## Parts and specs" in CLAUDE.md.
+- 2026-11-29 01:20 · Tick task 006: same events as the n8n endpoint · [006 - ✅ - REST API - GET events endpoint.md](006%20-%20✅%20-%20REST%20API%20-%20GET%20events%20endpoint.md)
+- 2026-11-29 01:30 · Task 008: explain how to create EVENTS_FETCH_TOKEN · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:08 · Task 008: rewrite as a clear deploy guide · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:09 · Execute task 008: Dockerfile, build without DATABASE_URL · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:10 · Task 008: document the Coolify "Git Repository with GitHub App" settings · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:12 · Task 008: explain dev compose file vs prod Coolify database · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:19 · Task 008: debug "no available server" (missing env variables) · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:19 · Task 008: say the Coolify env variables must be set before deploying · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:23 · Task 008: where to find DATABASE_URL (Postgres URL internal) · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:51 · Task 008: explain why the health check matters · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:56 · Task 008 done: site live at https://bel-events.supertoaster.be · [008 - ✅ - deploy on Coolify - bel-events.supertoaster.be.md](008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- 2026-11-30 11:59 · Task 009: keep only the deploy-if-checks-pass part · [009 - 🔲 - deploy on push only if checks pass.md](009%20-%20🔲%20-%20deploy%20on%20push%20only%20if%20checks%20pass.md)
+- 2026-11-30 12:10 · Task 010: Drizzle Studio on the prod database through the SSH tunnel · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
+- 2026-11-30 12:25 · Task 010: Drizzle Studio on prod, easy way and better way · [010 - 🔲 - REST API - database GUI to browse the data.md](010%20-%20🔲%20-%20REST%20API%20-%20database%20GUI%20to%20browse%20the%20data.md)
+- 2026-11-30 12:40 · Task 013: decision, start with magic link only · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 12:55 · Task 013: e-mail providers compared, decision Resend · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 13:05 · Task 013: decision, send from login@mail.supertoaster.be · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 13:15 · Task 013: decisions 30-day sessions, Google login and mobile app later · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:48 · Add /secrets to .gitignore
+  Added the /secrets folder to .gitignore so local keys and credentials are never committed.
+- 2026-11-30 20:51 · Task 013: where things go on the site, facts and open questions · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:52 · Task 013: decision, Log in button right of the language button · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:53 · Task 013: decision, Profile button with e-mail and Log out · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:54 · Task 013: decision, Profile button opens a profile page · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:55 · Task 013: decision, login page URLs · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:56 · Task 013: decision, login on a separate page · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:57 · Task 013: decision, back to the same page after login · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 20:59 · Add rule: ask questions when a task is created, remove assumptions once decided
+  Added to CLAUDE.md "## task documents": ask open questions at task creation, store answers as decisions,
+  delete replaced assumptions (no strikethrough).
+- 2026-11-30 21:00 · Task 013: remove old assumptions and struck-through questions · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 21:07 · GET /api/events: add from / to date filter
+  New query params `from` / `to` (`YYYY-MM-DD`, both included, invalid → ignored, replace `when`); tests and
+  `api-endpoints.md` / `api-specs.md` updated.
+- 2026-11-30 21:09 · Execute task 013: magic link login, Profile page, Mailpit · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-11-30 21:39 · Create MCP tasks: introduction and plan, then build tasks 025–027 · [024 - 🔲 - MCP - introduction and plan.md](024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
+- 2026-11-30 22:42 · Task 024: explain how to test and debug an MCP server with the MCP Inspector · [024 - 🔲 - MCP - introduction and plan.md](024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
+- 2026-11-30 23:05 · Task 024: MCP decisions (open server, hosts, no past events, 10/50 results, language, Connect your AI page, Node 22.23) · [024 - 🔲 - MCP - introduction and plan.md](024%20-%20🔲%20-%20MCP%20-%20introduction%20and%20plan.md)
+- 2026-11-30 22:56 · Update CLAUDE.md: commit after a series of decisions / tasks
+  Commit rule changed: one commit per finished series of decisions or task updates, not after every question.
+- 2026-11-30 22:59 · Add the login / mail prod values to .env.prod
+  New BETTER_AUTH_SECRET, Resend SMTP settings, prod URL in the git-ignored .env.prod; the Resend API key is still a placeholder.
+- 2026-11-30 23:02 · Add DEV_LOGIN_EMAIL: pre-filled e-mail on the login form in dev
+  Server-only env variable (env.ts, ignored unless APP_ENV=development), passed by the login page to the form as a prop.
+- 2026-11-30 23:04 · Fix "Invalid origin" when logging in via the LAN address (dev)
+  Better Auth trustedOrigins accepts the Mac's LAN address in dev; the list moved to src/lib/dev-hosts.ts (also used by next.config.ts).
+- 2026-11-30 23:03 · Execute MCP tasks 025–027: /api/mcp with search_events, get_event, list_venues, rate limit, Connect your AI page · [025 - ✅ - MCP - search_events tool.md](025%20-%20✅%20-%20MCP%20-%20search_events%20tool.md)
+- 2026-11-30 23:15 · Task 013: add "How to log in locally (dev)" (Mailpit inbox, localhost vs LAN address) · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-12-01 10:11 · Move the MCP documentation to mcp-documentation.md
+  Endpoint reference (from api-endpoints.md) and developer docs (from mcp-specs.md) now in docs/mcp-documentation.md;
+  both files point to it, CLAUDE.md lists it.
+- 2026-12-01 10:13 · Remove the Next.js default icons, add later task "website default icon"
+  Deleted src/app/favicon.ico and the unused starter SVGs in public/; [website default icon.md](website%20default%20icon.md)
+- 2026-12-01 10:30 · Create task 029: play a short preview of the artist · (deleted 2026-12-11, replaced by task 035)
+- 2026-12-01 10:27 · CLAUDE.md: unplanned tasks are named without a `LATER` prefix
+  Rule changed: a planned task gets the next free number, an unplanned one is just `[task name].md`.
+- 2026-12-01 10:35 · Rename the LATER tasks: drop the `LATER - ` prefix from the 8 unplanned task files
+  Updated every link and mention (docs, specs, CLAUDE.md, code comments, this log).
+- 2026-12-01 10:50 · Filter: add 25 results per page, the new default · [012 - ✅ - website - results per page.md](012%20-%20✅%20-%20website%20-%20results%20per%20page.md)
+- 2026-12-01 11:00 · Filter bar: items wrap onto a second line when they do not fit
+  src/components/event-filters.tsx: the bar wraps at every width, dropdowns keep their natural width instead of shrinking.
+- 2026-12-01 11:10 · CLAUDE.md: a changed decision is rewritten in place, the old one is not kept
+  Added to "## task documents": no struck-through or "replaced" decisions; keep the info that still applies.
+- 2026-12-01 11:08 · Task 028: decisions (seen per event, like / dislike per artist, will attend, "new events" filter, "Next" pop-up) · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
+- 2026-12-01 11:17 · Execute task 028: seen, like / dislike artist, will attend, "new events" filter, "Next" pop-up · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
+- 2026-12-01 11:37 · CLAUDE.md: every event list reuses the one EventCard component
+  Checked: /events was already the only list and used EventCard; added "## components" to CLAUDE.md so future lists do too.
+- 2026-12-01 11:38 · CLAUDE.md: mention the Mailpit URL for local emails
+  Added to "## hosting": dev emails go to Mailpit, read them at http://localhost:8025.
+- 2026-12-01 11:42 · Event card: "seen" and "will attend" on the same line
+  In EventCard the two buttons were stacked in the right column; they now sit side by side in one row.
+- 2026-12-01 11:50 · Event card: "seen" and "will attend" back one under another
+  Reverted the previous change: the two buttons are stacked again in the right column, under the info button.
+- 2026-12-01 11:57 · Event card: tap the thumbnail to open the info overlay
+  The thumbnail opened the venue page; it now opens the event details overlay, like the info button.
+- 2026-12-01 12:05 · Event card: tap anywhere opens the info overlay, "event link" button, thumbnail at the top
+  The info button became "event link" (original event page); a tap on the card or its title opens the details.
+- 2026-12-01 12:15 · CLAUDE.md: bump the build version in every commit
+  New commit rule: `npm version patch --no-git-tag-version` before each commit (0.1.0 → 0.1.1 in this one).
+- 2026-12-01 12:20 · Task 028: "will attend" becomes "interested" (heart toggle right of "seen", card and info view) · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
+- 2026-12-01 12:35 · Task 028: "seen" becomes an eye icon (open / closed, hover text), heart left of it · [028 - ✅ - website - like, dislike and interested.md](028%20-%20✅%20-%20website%20-%20like,%20dislike%20and%20interested.md)
+- 2026-12-01 12:09 · Event card: a tap in the buttons column doesn't open the details
+  A tap that misses play / event link / heart / eye no longer opens the overlay (`data-card-actions`).
+- 2026-12-01 12:12 · Event card: wider heart / eye tap areas, heart on the left; disliking an artist marks the event as seen
+  Heart and eye: +12px tap area towards the centre. Thumbs down on an artist also marks its event as seen.
+- 2026-12-01 12:15 · Task 013: prod setup as a checklist (Resend, DNS, API key, Coolify, deploy) · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-12-01 12:40 · Fix Coolify deploy: keep the empty public/ folder in git
+  Removing the default icons left public/ empty, so git dropped it and the Dockerfile's COPY of public failed; added public/.gitkeep.
+- 2026-12-01 12:55 · Build without env variables again: headers() before getAuth() in getSession
+  getAuth() ran before await headers(), so prerendering /profile needed DATABASE_URL; new getSessionOrNull() for header/marks.
+- 2026-12-01 12:45 · Footer: last update date on the credits line
+  The "Events updated on …" date moved to the end of the credits line (after the version) in `site-footer.tsx`.
+- 2026-12-01 12:57 · Task 013: sender on email.supertoaster.be, MAIL_FROM in Coolify, prod mail debugging · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-12-01 13:00 · Task 013: MAIL_FROM existed in Coolify with the old domain · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-12-01 13:14 · Task 019 done: browser check OK · [019 - ✅ - website - layout, footer and multilingual EN FR NL.md](019%20-%20✅%20-%20website%20-%20layout,%20footer%20and%20multilingual%20EN%20FR%20NL.md)
+- 2026-12-01 13:15 · Task 013: step D done, Coolify variables checked · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-12-01 13:17 · Task 013 done: login mail tested in prod · [013 - ✅ - website - authentication.md](013%20-%20✅%20-%20website%20-%20authentication.md)
+- 2026-12-01 13:19 · Task 030: plan MCP venue and city recognition · [030 - 🔲 - MCP - venue and city recognition.md](030%20-%20🔲%20-%20MCP%20-%20venue%20and%20city%20recognition.md)
+- 2026-12-01 13:20 · Task 031: plan MCP event cards, decisions (MCP Apps, both tools, venue link, neutral look) · [031 - 🔲 - MCP - return format and event cards.md](031%20-%20🔲%20-%20MCP%20-%20return%20format%20and%20event%20cards.md)
+- 2026-12-01 13:32 · Add Next.js docs rule and react-best-practices skill
+  CLAUDE.md: use the bundled docs in node_modules/next/dist/docs sparingly; installed vercel-react-best-practices in .claude/skills.
+- 2026-12-01 13:36 · Task 032: code review against the React best practices skill · [032 - 🔲 - code - review.md](032%20-%20🔲%20-%20code%20-%20review.md)
+- 2026-12-01 13:38 · Task 031: package check, MCP Apps supported (ext-apps 2.0.4) · [031 - 🔲 - MCP - return format and event cards.md](031%20-%20🔲%20-%20MCP%20-%20return%20format%20and%20event%20cards.md)
+- 2026-12-01 13:52 · Task 033: plan the events list cache · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
+- 2026-12-01 13:58 · Task 033: decisions (cacheLife hours, the import clears the cache) · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
+- 2026-12-01 13:48 · Execute task 031: MCP event cards (MCP Apps) and format hints · [031 - 🔲 - MCP - return format and event cards.md](031%20-%20🔲%20-%20MCP%20-%20return%20format%20and%20event%20cards.md)
+- 2026-12-01 13:51 · Execute task 033: cache the events data between imports · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
+- 2026-12-02 07:52 · Execute task 030: MCP venue and city recognition · [030 - 🔲 - MCP - venue and city recognition.md](030%20-%20🔲%20-%20MCP%20-%20venue%20and%20city%20recognition.md)
+- 2026-12-02 10:35 · Task 030: to-dos from the review · [030 - 🔲 - MCP - venue and city recognition.md](030%20-%20🔲%20-%20MCP%20-%20venue%20and%20city%20recognition.md)
+- 2026-12-02 10:40 · MCP docs: connect to localhost
+  Added to `mcp-documentation.md`: Claude Code on localhost, a cloudflared tunnel for claude.ai, `mcp-remote` for Claude Desktop.
+- 2026-12-02 10:45 · MCP: reminder to refresh the tool list in Claude after each update
+  Big warning at the top of `mcp-documentation.md`, rule in CLAUDE.md (reminder at the end of each MCP task).
+- 2026-12-02 10:46 · Site title: "Concerts in Belgium" instead of bel-events
+  Top bar and browser tab; on phones the header buttons keep their size next to the longer title.
+- 2026-12-02 11:12 · Project documentation: main tech stack
+  Created `docs/project-documentation.md`: the tech stack, how each part is used, dev vs prod, commands, folders.
+- 2026-12-02 12:54 · Project documentation: how Drizzle is used
+  Expanded "PostgreSQL and Drizzle" in `docs/project-documentation.md`: schema, connection, queries, migrations, login.
+- 2026-12-02 13:38 · Set up Matt Pocock's skills + order of use in CLAUDE.md
+  Plugin installed for this project, config in `docs/agents/`, "# SKILLS" in CLAUDE.md (order, Superpowers overlap).
+- 2026-12-02 20:13 · Task 034: visitor statistics with Umami (plan) · [034 - 🔲 - website - visitor statistics with Umami.md](034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md)
+- 2026-12-02 20:19 · CLAUDE.md: every (new) feature records analytics events
+  Added "# ANALYTICS" (Umami, `data-track` / `track()`, what is never sent); visitor statistics in `website-specs.md`.
+- 2026-12-02 20:33 · Execute task 034: visitor statistics with Umami (built), task 033 prod check · [034 - 🔲 - website - visitor statistics with Umami.md](034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md) · [033 - 🔲 - website - cache the events list.md](033%20-%20🔲%20-%20website%20-%20cache%20the%20events%20list.md)
+- 2026-12-10 16:16 · Create task 035: preview artist music · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
+- 2026-12-10 16:28 · Execute task 035: preview artist music (built) · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
+- 2026-12-11 11:05 · Task 035: drop task 029, task 035 done · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
+- 2026-12-11 11:40 · Task 035: Deezer player without consent step, pop-up 80% high, YouTube icon, marks in the pop-up · [035 - ✅ - website - preview artist music.md](035%20-%20✅%20-%20website%20-%20preview%20artist%20music.md)
+- 2026-12-11 12:10 · Events list shows all events by default (`?show=new` for the new ones)
+  `DEFAULT_SHOW` from "new" to "all", "All events" first in the dropdown; task 028 decision 5 and website spec updated.
+- 2026-12-11 11:38 · Rename documentation/ to docs/, ignore docs_ignored/
+  Moved the folder with git mv, updated every `documentation/` path (CLAUDE.md, README, docs, code comments); `/docs_ignored` in .gitignore.

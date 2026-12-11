@@ -51,3 +51,6 @@ next-env.d.ts
 
 # local secrets (keys, credentials), never committed
 /secrets
+
+# local notes, never committed
+/docs_ignored

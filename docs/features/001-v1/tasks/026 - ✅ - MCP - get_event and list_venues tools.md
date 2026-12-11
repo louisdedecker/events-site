@@ -90,4 +90,4 @@ without being asked.
 - ✅ `get_event` + tests
 - ✅ `list_venues` + tests
 - ✅ in Claude Code, a question naming a venue and asking for details chains the 3 tools
-- ✅ `api.specs.md` and `mcp-specs.md` status updated
+- ✅ `api-reference.md` and `mcp-specs.md` status updated

@@ -76,5 +76,5 @@ return events.filter((e) => {
 - checked on the dev server (Sunday 2026-11-29): all time 888, this week 5, this month 10 events
 
 ## Also changed
-- `docs/api.specs.md`: `when` parameter + curl example
+- `docs/api-reference.md`: `when` parameter + curl example
 - `docs/features/001-v1/specs/website-specs.md`: status row

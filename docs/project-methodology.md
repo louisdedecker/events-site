@@ -14,7 +14,7 @@ Like Spec Kit, every feature gets its own folder; each step produces a written o
 - `docs/features/001-v1/`: everything written before this method, kept as it was:
   - `specs/`: the specs per part (API, website, MCP, mobile app, …); what becomes of them is still open 🔲
   - `tasks/`: the task documents (tasks 002 to 037, and ideas not planned yet, without a number)
-- `docs/tasks_log.md`: one entry per thing done, for the whole project (see `CLAUDE.md`, "task log")
+- `docs/tasks-log.md`: one entry per thing done, for the whole project (see `CLAUDE.md`, "task log")
 - project rules live in `./CLAUDE.md`; project skills in `./.claude/skills/`
 
 ## Features
@@ -22,7 +22,7 @@ Like Spec Kit, every feature gets its own folder; each step produces a written o
 ### What gets a feature folder
 - a feature: something new the user can see or do, or a change big enough to need a spec and several tasks
 - **not** a small change (a colour, a typo, a fix in one place): no folder, no flow, only an entry in
-  `docs/tasks_log.md`
+  `docs/tasks-log.md`
 
 ### Numbering and names
 - folder name: `NNN-feature-name`, 3 digits, lowercase, words joined with `-`: `002-my-artists`
@@ -81,7 +81,7 @@ tests at the STOP afterwards, but only the STOP steps an E2E test can't cover (t
 `(E2E: …)` mark).
 
 - **Commits**: the rules of `CLAUDE.md` ("commit after a series of decisions / tasks") apply, including the version
-  bump with `npm version patch --no-git-tag-version` before each commit, and the entry in `tasks_log.md`.
+  bump with `npm version patch --no-git-tag-version` before each commit, and the entry in `tasks-log.md`.
 
 ### Step skills (in `./.claude/skills/`)
 

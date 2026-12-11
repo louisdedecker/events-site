@@ -5,14 +5,14 @@ description: Use when checking that docs/tasks.md covers every requirement in do
 
 # Cross-check the spec against the tasks
 
-Step 4 of `docs/project_methodology.md`. It checks the **docs**, not the code: checking the code against the spec is the later Review step.
+Step 4 of `docs/project-methodology.md`. It checks the **docs**, not the code: checking the code against the spec is the later Review step.
 
 **Read-only first.** The report comes before any edit. Fixes are made only after the user says which ones.
 
 ## Read first, in this order
 
 1. `CLAUDE.md`: project rules, md styling, links to the other docs.
-2. `docs/project_methodology.md`: where this step sits and what comes before and after it.
+2. `docs/project-methodology.md`: where this step sits and what comes before and after it.
 3. `docs/specs.md`: principles, every Must and Should, the screens (texts, error messages, empty states), data, limits, open questions, Later.
 4. `docs/tasks.md`: every feature section, every task, its 🔲/✅ items and its STOP.
 5. Every doc `CLAUDE.md` or the spec links to (tech stack, algorithm notes, …): for the decided tech and constraints.

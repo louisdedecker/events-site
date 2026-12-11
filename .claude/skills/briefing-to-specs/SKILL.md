@@ -5,21 +5,21 @@ description: Use when turning docs/briefing.md into docs/specs.md (methodology s
 
 # Briefing to specs
 
-Step 2 of `docs/project_methodology.md`: decide what the product does, review it, approve it → `docs/specs.md`.
+Step 2 of `docs/project-methodology.md`: decide what the product does, review it, approve it → `docs/specs.md`.
 
 The spec says **what** the app does and **why**, not how it is built: no file names in code, no libraries, no task list (that's step 3).
 
 ## Read first, in this order
 
 1. `CLAUDE.md`: project rules, md styling, links to the other docs.
-2. `docs/project_methodology.md`: where this step sits and what comes after it.
+2. `docs/project-methodology.md`: where this step sits and what comes after it.
 3. `docs/briefing.md`: the input. Read all of it.
 4. Every doc the briefing or `CLAUDE.md` links to (e.g. tech stack, algorithm notes): only for constraints the spec must respect.
 5. `docs/specs.md` if it exists: update it, don't start over. Keep ids that already exist.
 
 ## Validate 🔲 items first (stop here)
 
-- List every 🔲 item in the briefing (see "Validation marks" in `docs/project_methodology.md`).
+- List every 🔲 item in the briefing (see "Validation marks" in `docs/project-methodology.md`).
 - **Stop and ask the user** about each one, a few at a time (`AskUserQuestion` when available): validate, change, or drop. Don't write the spec before this is done.
 - Record the answers in the briefing, and only the marks:
   - validated → ✅

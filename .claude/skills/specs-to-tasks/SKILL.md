@@ -5,14 +5,14 @@ description: Use when turning docs/specs.md into docs/tasks.md (methodology step
 
 # Specs to tasks
 
-Step 3 of `docs/project_methodology.md`: pick the tech, set up what's needed, cut the work into tasks → `docs/tasks.md`.
+Step 3 of `docs/project-methodology.md`: pick the tech, set up what's needed, cut the work into tasks → `docs/tasks.md`.
 
 Each task is later built by `/implement-task`, one per run, and checked by `/cross-check-tasks`. Write tasks those skills can use.
 
 ## Read first, in this order
 
 1. `CLAUDE.md`: project rules, md styling, links to the other docs.
-2. `docs/project_methodology.md`: where this step sits and what comes before and after it.
+2. `docs/project-methodology.md`: where this step sits and what comes before and after it.
 3. `docs/specs.md`: the input. Read all of it. Running this skill means the user approves the spec: don't ask for an approval mark or commit. Only open questions 🔲 that block the plan: say so and ask before going on.
 4. Every doc `CLAUDE.md` or the spec links to (tech stack, algorithm notes, …): for the decided tech and constraints.
 5. `docs/tasks.md` if it exists: update it, don't start over. Keep task numbers and ✅ items as they are.

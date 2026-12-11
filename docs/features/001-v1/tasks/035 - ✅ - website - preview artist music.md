@@ -196,6 +196,6 @@ clips), noted in `mobile-app-specs.md`.
   page's events, crossing to the next / previous page; a preview on every event, a tap on the card opens it;
   ⓘ icon for the details
 - ✅ translations EN / FR / NL
-- ✅ `docs/api.specs.md` documents the route
+- ✅ `docs/api-reference.md` documents the route
 - ✅ `website-specs.md` (event card + status), `api-specs.md` and `mobile-app-specs.md` updated
 - ✅ acceptance criteria of the source spec (§6) checked

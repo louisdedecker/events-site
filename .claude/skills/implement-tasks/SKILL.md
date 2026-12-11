@@ -5,13 +5,13 @@ description: Use when building several tasks from docs/tasks.md in a row (method
 
 # Implement several tasks in a row
 
-Step 5 of `docs/project_methodology.md`, for more than one task. This session is the **orchestrator**: it never builds anything itself. Each task runs in its own subagent with the `implement-task` skill, so every task gets a fresh context and this session only keeps the reports.
+Step 5 of `docs/project-methodology.md`, for more than one task. This session is the **orchestrator**: it never builds anything itself. Each task runs in its own subagent with the `implement-task` skill, so every task gets a fresh context and this session only keeps the reports.
 
 One task at a time: wait for a subagent to finish before starting the next one. Never run two in parallel, they share `docs/tasks.md` and git.
 
 ## Read first
 
-1. `CLAUDE.md` and `docs/project_methodology.md`.
+1. `CLAUDE.md` and `docs/project-methodology.md`.
 2. `.claude/skills/implement-task/SKILL.md`: the rules every subagent follows. Don't repeat them here, don't override them.
 3. `docs/tasks.md`: only to find the tasks, their feature sections and their STOP steps. Don't read the spec or the code: that's the subagent's job.
 

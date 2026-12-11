@@ -6,7 +6,7 @@
 - What each part must do: `docs/features/001-v1/specs/` (see "## Parts and specs"). Read the relevant file before a
   task.
 - Tech stack and how each part is used: [docs/project-documentation.md](docs/project-documentation.md) (see "# TECH").
-- How we work: [docs/project_methodology.md](docs/project_methodology.md) (see "# SKILLS").
+- How we work: [docs/project-methodology.md](docs/project-methodology.md) (see "# SKILLS").
 
 ## Name
 Working name: **bel-events** (2026-11-28; the final name is still open, see `docs/features/001-v1/tasks/project name.md`).
@@ -34,7 +34,7 @@ When an item's status changes, update this section in the same task.
 
 # FOREWORD
 The purpose of this project is for me to learn and observe what you do 
-I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a feature folder in ./docs/features (see `docs/project_methodology.md`) in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
+I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a feature folder in ./docs/features (see `docs/project-methodology.md`) in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
 
 # TECH
 
@@ -90,7 +90,7 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
 
 ## features
 - new work is a **feature**: a folder `docs/features/NNN-feature-name/` (briefing, specs, tasks, notes) and a line in
-  `docs/features.md`; numbering, statuses and steps: `docs/project_methodology.md`
+  `docs/features.md`; numbering, statuses and steps: `docs/project-methodology.md`
 - a small change (a colour, a typo, a fix in one place) gets no folder: only its entry in the task log
 - when a feature is created, Claude Code **asks me the open questions** (decisions it can't make alone) and writes my
   answers into its documents as decisions
@@ -105,12 +105,12 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
 - the work before the feature folders, in `docs/features/001-v1/tasks/`, named `[number] - [status emoji] - [task name].md`
   (`013 - ✅ - website - authentication.md`); refer to one by its number: "task 013"
 - status emoji: ✅ when **all** its items are done, 🔲 otherwise; when it changes, rename the file and update every link
-  to it (`docs/features/001-v1/tasks.md`, `tasks_log.md`, other tasks, specs, docs)
+  to it (`docs/features/001-v1/tasks.md`, `tasks-log.md`, other tasks, specs, docs)
 - ideas not planned yet have no number: `google login.md`; when one gets planned, it becomes a new feature folder
 - no new task documents here: new work is a feature
 
 ## task log
-- whenever I ask Claude Code to perform a task, it adds **one entry** to `docs/tasks_log.md`
+- whenever I ask Claude Code to perform a task, it adds **one entry** to `docs/tasks-log.md`
   (newest at the bottom):
   - timestamp (`yyyy-mm-dd hh:mm`) and task title
   - a link to the feature folder (or old task document) when there is one
@@ -125,7 +125,7 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
 read documentation /Users/louisdedecker/Documents/development/projects/20260611 scraper - events - api/documentation/events-documentation
 
 ## commit after a series of decisions / tasks
-- Claude Code **commits** when a series of decisions or task updates is finished (and its `tasks_log.md` entry is
+- Claude Code **commits** when a series of decisions or task updates is finished (and its `tasks-log.md` entry is
   written), **not** after every single question answered or small edit
   - e.g. a round of open questions answered and written into the task document = one commit, not one per answer
   - a task I asked to execute = one commit when it is finished
@@ -141,7 +141,7 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
 
 # SKILLS
 
-How we work, step by step, and which skill runs each step: [docs/project_methodology.md](docs/project_methodology.md)
+How we work, step by step, and which skill runs each step: [docs/project-methodology.md](docs/project-methodology.md)
 (GitHub Spec Kit's order: briefing → spec → tasks → cross-check → implement → review → verify → ship).
 - step skills, in `.claude/skills/`: `/briefing-to-specs`, `/specs-to-tasks`, `/cross-check-tasks`, `/implement-task`
   (one task, ends at its STOP), `/implement-tasks` (several in a row, one subagent per task)
@@ -155,13 +155,16 @@ How we work, step by step, and which skill runs each step: [docs/project_methodo
 The rules in this file (tasks, log, commits, documentation) win over any skill.
 
 # Documentation
-- `docs/project_methodology.md`: how we work (steps and skills), see "# SKILLS"
+- **file and folder names**: lowercase words joined with `-` (kebab-case): `docker-images.md`, `002-my-artists/`;
+  no `_`, no spaces, no extra dots. Exceptions: names a tool fixes (`README.md`, `CLAUDE.md`, `SKILL.md`), React
+  components and Next.js files follow their own conventions, and the old task documents of feature 001
+- `docs/project-methodology.md`: how we work (steps and skills), see "# SKILLS"
 - `docs/project-documentation.md`: the tech stack and how each part is used, **as it is now**
   - a task that adds or removes a library, a folder or a command, or changes how a part works, updates it **in the
     same task**
 - `docs/features.md` and `docs/features/`: one folder per feature (briefing, specs, tasks, notes), see "# TASKS"
   - `docs/features/001-v1/`: the specs per part and the task documents written before the feature folders
-- `docs/tasks_log.md`: one entry per thing done, see "## task log"
+- `docs/tasks-log.md`: one entry per thing done, see "## task log"
 - `docs/docker-images.md`: the rules every Docker image follows (small images) and how to check its size
 - `docs/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
@@ -169,7 +172,7 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
   - `schema.md`: table structure (deliverable of task 004)
   - any new database-related reference doc goes in this folder and gets a line in its `README.md`
   - when the database changes (setup, ports, names, tables), update these documents in the same task
-- `docs/api.specs.md`: reference of every API endpoint, describing them **as they are now**
+- `docs/api-reference.md`: reference of every API endpoint, describing them **as they are now**
   - every time Claude Code creates or changes an API endpoint, it documents it in this file **in the same task**
   - per endpoint:
     - method + path (e.g. `GET /api/events`) and the route file (`src/app/api/.../route.ts`)
@@ -180,7 +183,7 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
     - a `curl` example, for dev (`http://localhost:3000`) and, when relevant, with the auth header
   - when an endpoint is removed, remove it from this file too
 - `docs/mcp-documentation.md`: the MCP server **as it is now** (code, connect a client, test and debug, the
-  `/api/mcp` methods and tools); when a tool changes, update it in the same task (`api.specs.md` only points to it)
+  `/api/mcp` methods and tools); when a tool changes, update it in the same task (`api-reference.md` only points to it)
   - ⚠️ **whenever a task changes the MCP** (tool, argument, description, `_meta`, cards page, instructions), Claude Code
     ends its answer with a **big reminder**: after the deploy, hit **refresh tool list** on the bel-events connector in
     Claude and test in a new conversation (Claude keeps the old tool list)

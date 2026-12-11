@@ -59,7 +59,7 @@ the app sends.
 ## Documentation
 
 - [docs/project-documentation.md](docs/project-documentation.md): stack, folders, how each part works
-- [docs/api.specs.md](docs/api.specs.md): REST API endpoints
+- [docs/api-reference.md](docs/api-reference.md): REST API endpoints
 - [docs/mcp-documentation.md](docs/mcp-documentation.md): the MCP server
 - [docs/database/](docs/database/README.md): the database
 - [docs/features.md](docs/features.md): features, specs and tasks

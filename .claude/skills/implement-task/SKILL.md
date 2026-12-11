@@ -5,12 +5,12 @@ description: Use when building one of the numbered tasks in docs/tasks.md (metho
 
 # Implement a task
 
-Step 5 of `docs/project_methodology.md`: build one task from `docs/tasks.md`, end to end, ending at its **STOP**. One task per run: never start the next one on your own.
+Step 5 of `docs/project-methodology.md`: build one task from `docs/tasks.md`, end to end, ending at its **STOP**. One task per run: never start the next one on your own.
 
 ## Read first, in this order
 
 1. `CLAUDE.md`: project rules, md styling, links to the other docs.
-2. `docs/project_methodology.md`: where this step sits and what comes before and after it.
+2. `docs/project-methodology.md`: where this step sits and what comes before and after it.
 3. The task in `docs/tasks.md`: its feature section, its 🔲 items and its **STOP**. The STOP is the definition of done.
 4. The spec ids and sections the task points to in `docs/specs.md` (`M…`, `S…`, screens). Read `docs/briefing.md` only for the reason behind an item.
 5. Every doc `CLAUDE.md` or the task links to that touches this work (tech stack, algorithm notes, …).

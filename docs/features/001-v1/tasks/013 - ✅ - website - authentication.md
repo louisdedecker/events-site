@@ -254,7 +254,7 @@ and handles the "open the app from a link" part.
 | `src/lib/login/session.ts` | `getSession()` for server components |
 | `src/lib/login/auth-client.ts` | Better Auth in the browser (`authClient.signIn.magicLink`, `authClient.signOut`) |
 | `src/lib/mail.ts` | `sendMail()` over SMTP with `nodemailer` (dev: Mailpit, prod: Resend) |
-| `src/app/api/auth/[...all]/route.ts` | every `/api/auth/*` URL (see `docs/api.specs.md`) |
+| `src/app/api/auth/[...all]/route.ts` | every `/api/auth/*` URL (see `docs/api-reference.md`) |
 | `src/app/[locale]/login/` | `page.tsx` + `login-form.tsx`: e-mail field → "Check your mail" |
 | `src/app/[locale]/login/verify/` | `page.tsx` + `verify-form.tsx` + `actions.ts`: the "Log in" button and its Server Action |
 | `src/app/[locale]/profile/` | `page.tsx` + `logout-button.tsx`: e-mail + "Log out"; logged out → login page |
@@ -415,7 +415,7 @@ Mailpit values back.
 5. header `[EN ▾] [Log in]` / `[EN ▾] [Profile]`, `/[locale]/profile` page with "Log out" ✅
 6. env variables in `.env.example`, `.env.test`, `.env.local` ✅ · Coolify ✅ (step 9 D)
 7. tests + manual test of the full flow with Mailpit ✅
-8. docs: `docs/database/schema.md`, `migrations.md`, `docs/api.specs.md`, `website-specs.md` ✅
+8. docs: `docs/database/schema.md`, `migrations.md`, `docs/api-reference.md`, `website-specs.md` ✅
 9. prod ✅ (done by hand, in this order: each part needs the one before it)
 
    **A. Resend: add the sending domain** ✅

@@ -319,7 +319,7 @@ and update task 009's YAML and its "Done when" list in the same task.
 ### Testing rules (to add to CLAUDE.md)
 
 - every new function with logic gets a unit test next to it (`x.ts` → `x.test.ts`)
-- every API endpoint change gets a route test (`route.test.ts`), like `docs/api.specs.md` gets a line
+- every API endpoint change gets a route test (`route.test.ts`), like `docs/api-reference.md` gets a line
 - a fixed bug gets a test that fails without the fix
 - a new user flow gets an E2E test only when it crosses pages / routing (keep the E2E suite small and fast)
 

@@ -8,7 +8,7 @@
 2. the tool's logic in `src/lib/mcp/search-events.ts`: a plain function, unit tested, no HTTP
 3. the route `src/app/api/mcp/route.ts`: registers the tool with `mcp-handler`
 4. try it by hand with the **MCP Inspector**, then with **Claude Code** as a real AI host
-5. document `/api/mcp` in `docs/api.specs.md`, update `mcp-specs.md`
+5. document `/api/mcp` in `docs/api-reference.md`, update `mcp-specs.md`
 
 ## 1 · Packages
 ```bash
@@ -186,4 +186,4 @@ model called `list_venues`, `search_events(venue: "ab", from: "2026-11-30", to: 
 - ✅ `searchEvents()` + tests
 - ✅ `/api/mcp` with `search_events`, works in the MCP Inspector
 - ✅ Claude Code answers a question with our events on `localhost`
-- ✅ `api.specs.md` (`/api/mcp`) and `mcp-specs.md` status updated
+- ✅ `api-reference.md` (`/api/mcp`) and `mcp-specs.md` status updated

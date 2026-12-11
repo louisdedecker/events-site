@@ -12,4 +12,4 @@ Each file ends with a `# Status` section (✅ done, 🔲 to do, with the task nu
 | RAG | [rag-specs.md](specs/rag-specs.md) | answering questions with our own data; a first intro, nothing decided |
 
 What becomes of these files now that each new feature has its own `specs.md` is still open 🔲
-(see `docs/project_methodology.md`, "Open").
+(see `docs/project-methodology.md`, "Open").

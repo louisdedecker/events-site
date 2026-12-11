@@ -2,7 +2,7 @@
 
 What the backend (REST API + MCP server) must do. The *how* lives in the task documents
 (`docs/features/001-v1/tasks/`, entry point `001 - 🔲 - REST API - overview.md`); the exact, current contract of each
-endpoint lives in `docs/api.specs.md`.
+endpoint lives in `docs/api-reference.md`.
 
 ## Decisions (D1–D6, agreed on 2026-11-28)
 
@@ -44,7 +44,7 @@ endpoint lives in `docs/api.specs.md`.
 
 ### `GET /api/artist-audio` (task 035)
 - param `name`: where to listen to the artist's top tracks: Deezer widget, else iTunes 30 s clips, else a YouTube
-  search link (`docs/api.specs.md`)
+  search link (`docs/api-reference.md`)
 - no key; upstream answers cached in memory; rate limited per IP (JSON `429`); no audio stored or proxied
 - used by the website's ▶ Preview button, later by the mobile app
 

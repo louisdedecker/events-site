@@ -311,3 +311,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   git filter-branch: dump-notes.md and events-api.paw dropped from every commit, VPS hostname replaced by <vps-host>.
 - 2026-12-11 15:47 · Revert: Rotate EVENTS_FETCH_TOKEN
   Rotation cancelled: its log entry removed; the old token values were overwritten in the env files (no backup).
+- 2026-12-11 17:15 · Rules for lightweight Docker images
+  docs/docker-images.md: alpine, multi-stage, standalone, .dockerignore, size check (~350 MB); linked from CLAUDE.md.

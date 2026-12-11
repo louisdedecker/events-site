@@ -201,6 +201,7 @@ More: [`database/`](database/README.md).
   output) and runs it at https://bel-events.supertoaster.be
 - Coolify's proxy handles the domain and HTTPS; the database is its own Coolify resource (`bel-events-db`)
 - steps: [task 008](features/001-v1/tasks/008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- the image stays small (~350 MB): the rules and the size check are in [docker-images.md](docker-images.md)
 
 ## Dev and production
 

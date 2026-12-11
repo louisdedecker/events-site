@@ -45,6 +45,8 @@ The rules that go with them:
 - GitHub operations: the `gh` CLI
 - Coolify's built-in proxy handles domains and HTTPS (Let's Encrypt): don't plan a separate nginx
 - secrets are set in the Coolify UI (prod) or `.env.local` (dev), never committed
+- Docker images stay lightweight (alpine, multi-stage, Next.js `standalone`, strict `.dockerignore`): any change to
+  a `Dockerfile`, `.dockerignore` or `output` in `next.config.ts` follows [docs/docker-images.md](docs/docker-images.md)
 - mails in dev go to Mailpit (http://localhost:8025), never to a real inbox
 
 ## components
@@ -160,6 +162,7 @@ The rules in this file (tasks, log, commits, documentation) win over any skill.
 - `docs/features.md` and `docs/features/`: one folder per feature (briefing, specs, tasks, notes), see "# TASKS"
   - `docs/features/001-v1/`: the specs per part and the task documents written before the feature folders
 - `docs/tasks_log.md`: one entry per thing done, see "## task log"
+- `docs/docker-images.md`: the rules every Docker image follows (small images) and how to check its size
 - `docs/database/`: reference documents about the PostgreSQL database, describing it **as it is now**
   - `README.md`: index of the folder + quick facts (dev vs prod, names, ports)
   - `local-database.md`: the dev database in Docker (ports, commands, DBeaver, reset, troubleshooting)

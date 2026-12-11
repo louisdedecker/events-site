@@ -1,0 +1,170 @@
+# Feature 002: responsive design · tasks
+
+Input: [specs.md](specs.md). Part: website.
+
+Tech: no new library. Tailwind classes below 640 px (`max-sm:…`) for the layouts; the Filters panel is shadcn's
+**Sheet** (`npx shadcn@latest add sheet`, built on `radix-ui`, already installed); the swipe uses plain touch events;
+the Back gesture uses the browser's History API (`history.pushState` + `popstate`).
+
+Tests: Vitest runs `src/**/*.test.ts` in Node (no browser), so the tests cover the pure logic (the swipe's direction,
+the Filters counter). What you see on screen is checked by hand at each STOP, in the browser's device mode at 375 px
+(Chrome DevTools → Toggle device toolbar → iPhone SE / 375 px wide) or on a phone.
+
+## Task 1: the Back gesture closes the preview
+- Spec: M11, §Screens/Artist preview, §Data, §Limits and edge cases
+- 🔲 a small hook `useCloseOnBack(open, close)` (`src/components/use-close-on-back.ts`): when the pop-up opens it
+  adds one history step (`history.pushState`, same URL); the phone's Back gesture or the browser's Back button
+  (`popstate`) closes it; closing it another way (×, backdrop, Escape) removes that step again (`history.back()`), so
+  no dead step is left behind
+- 🔲 the hook is used by the preview (`artist-preview.tsx`), on every screen size; it works alongside the Next.js
+  router: the filters' URL, the arrows' page loads (`router.push`) and the event overlay's `router.back()` keep working
+- 🔲 ⓘ in the preview (closes the preview, then opens the details): the preview's history step is removed first, so
+  Back from the details goes to the list, not to a closed preview
+- 🔲 analytics: closing with Back records nothing; `preview-close` (×, backdrop) unchanged
+- **STOP**:
+  - 🔲 `npm test` and `npm run build` pass
+  - 🔲 on `/events`, open a preview (▶), then press the browser's Back button: the preview closes, the list stays at
+    the same scroll position and the same filters / page
+  - 🔲 open a preview, close it with ×, press Back: the browser leaves `/events` as it did before the feature (no
+    extra Back press needed)
+  - 🔲 open a preview, go to the next page with › past the last event, press Back: the preview closes
+  - 🔲 open a preview, tap ⓘ: the details open; press Back: the details close and the list is shown
+  - 🔲 on a phone: the Back gesture closes the preview
+
+## Task 2: the event card on a phone
+- Spec: M1, M2, M3, M4, M20, §Screens/Event card
+- 🔲 `EventCard` below 640 px: the image ~96 px wide (`max-sm:w-24`, 160 px from 640 px); the button column becomes
+  one horizontal line under the artist line, in this order: 👁, ⓘ, [Link], [▶ Preview] (▶ Preview on the far right,
+  no ▶ in the preview's card); from 640 px the column on the right stays as today
+- 🔲 the line keeps `data-card-actions` (a tap between the buttons opens nothing); a seen card stays greyed out;
+  `contain-intrinsic-size` follows the card's new height on a phone
+- 🔲 tap areas on a phone (`mark-buttons.tsx`): the heart, the eye and the two thumbs get an invisible ~44 × 44 px
+  area (e.g. a `before:` pseudo-element or negative margins with padding), the icons keep their size; the thumbs get
+  enough space between them that their areas don't overlap
+- 🔲 the profile has no event list yet: the one `EventCard` brings this layout to any list later (M3)
+- 🔲 analytics: no new element; the existing events of the card (`preview`, `event-link`, `details`, `interested`,
+  `seen`, `like-artist`, `dislike-artist`) keep their names and data
+- **STOP**:
+  - 🔲 `npm test` and `npm run build` pass
+  - 🔲 at 375 px on `/events`: the image is narrow, titles break normally (not every word or two), the button line
+    under the artist reads 👁 ⓘ [Link] [▶ Preview] and fits the card's width
+  - 🔲 at 375 px: each button does what it did (eye greys the card, ⓘ opens the details, Link opens the venue's page,
+    ▶ opens the preview); a tap between the buttons opens nothing; a tap elsewhere on the card opens the preview
+  - 🔲 at 375 px (or on a phone): the heart, eye and thumbs are easy to hit; tapping just next to a thumb still hits
+    it, and 👍 / 👎 never hit each other
+  - 🔲 at 1024 px: the card looks exactly as before (160 px image, buttons in a column on the right)
+
+## Task 3: the event details full screen on a phone
+- Spec: M5, M6, M13, §Screens/Event details pop-up, §Screens/"Mark this page as seen?" confirmation
+- 🔲 `event-modal.tsx` below 640 px: the `<dialog>` fills the whole screen (no margin, no rounded corners, full
+  height); the × row stays sticky at the top while the content scrolls; from 640 px the centred box as today
+- 🔲 the content (`EventDetails`) is not changed
+- 🔲 the "mark this page as seen?" confirmation (`AlertDialog`) is left as it is: a small centred box on every size
+- 🔲 analytics: `details-close` (×, backdrop) unchanged
+- **STOP**:
+  - 🔲 `npm run build` passes
+  - 🔲 at 375 px, tap an event's title: the details fill the screen, the × stays at the top while you scroll to the
+    bottom
+  - 🔲 at 375 px: × and the Back gesture close the details, back on the list
+  - 🔲 at 375 px, logged in: "mark this page as seen" shows a small centred confirmation, not a full screen
+  - 🔲 at 1024 px: the details are the centred box as before
+
+## Task 4: the artist preview full screen on a phone, with its bottom bar
+- Spec: M7, M8, M12, M23 (the hint), §Screens/Artist preview
+- 🔲 `artist-preview.tsx` below 640 px: the `<dialog>` fills the whole screen; top to bottom: ×, the event card, the
+  Deezer player / clips / YouTube link (fills the rest and scrolls), a bottom bar
+- 🔲 the bottom bar (phone only): ‹ on the left, › on the right, the hint "swipe for more events" between them (small,
+  grey, always visible); an arrow that has nothing further is hidden (its place stays empty) and is disabled while a
+  page loads, as today; the arrows outside the pop-up are not shown below 640 px
+- 🔲 from 640 px: the box 80 % of the screen tall, the arrows outside it, no bottom bar, no hint, as today
+- 🔲 translations: `preview.swipeHint` in `en.json` ("swipe for more events"), `fr.json`, `nl.json`
+- 🔲 analytics: the bar's ‹ › record `preview-prev` / `preview-next` (same data as the arrows today); `preview-close`
+  unchanged
+- **STOP**:
+  - 🔲 `npm test` and `npm run build` pass
+  - 🔲 at 375 px, tap ▶ Preview: the preview fills the screen, × at the top, the card under it, the songs fill the
+    rest, the bottom bar with ‹ "swipe for more events" › at the bottom
+  - 🔲 at 375 px: the songs scroll between the card and the bar; the bar stays at the bottom
+  - 🔲 at 375 px: › and ‹ in the bar go to the next / previous event, and past the last event to the next page; on
+    the first event of page 1 there is no ‹
+  - 🔲 the hint is translated in `/fr/events` and `/nl/events`
+  - 🔲 at 1024 px: the preview looks as before (box, arrows outside, no hint)
+
+## Task 5: swipe between events in the preview
+- Spec: M9, M10, M21, §Screens/Artist preview, §Limits and edge cases
+- 🔲 a pure function `swipeDirection(dx, dy)` (`src/lib/previews/swipe.ts`): `"next"` for a left swipe, `"prev"` for
+  a right swipe, `null` when the gesture is too short or not clearly horizontal (e.g. |dx| ≥ 50 px and |dx| ≥ 2 × |dy|)
+- 🔲 tests (`swipe.test.ts`, written first): left / right swipes, too short, mostly vertical (a scroll), diagonal
+- 🔲 the preview listens to touch events (`touchstart` / `touchend`, no library) below 640 px only (a CSS media query
+  check at touch time, `matchMedia("(max-width: 639px)")`): a swipe calls the same `step()` as the arrows, so it
+  loads the next / previous page past the end of the page; nothing happens where the matching arrow is hidden or
+  while a page is loading
+- 🔲 analytics: `preview-swipe` with `direction` = `prev` / `next`, only when the swipe moves to another event (or
+  starts loading another page); the arrows keep `preview-prev` / `preview-next`; add `preview-swipe` to the events
+  table of [task 034](../001-v1/tasks/034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md)
+- **STOP**:
+  - 🔲 `npm test` passes (`swipe.test.ts`) and `npm run build` passes
+  - 🔲 on a phone (or device mode with touch): swipe left in the preview → the next event; swipe right → the previous
+    one
+  - 🔲 scroll the song list up and down, even a little crooked: the event never changes
+  - 🔲 swipe left on the last event of a page: the next page loads behind and its first event is shown
+  - 🔲 swipe right on the first event of page 1: nothing happens
+  - 🔲 in Umami (or the browser's Network tab in production mode): a swipe sends `preview-swipe` with its direction
+
+## Task 6: the "Show" dropdown's icons in colour
+- Spec: M14, §Screens/"Show" dropdown
+- 🔲 `event-filters.tsx`: in the "show" options, only the icon takes a colour: interested ♡ `text-red-600`, liked 👍
+  `text-blue-600`, disliked 👎 `text-red-600` (the same as `mark-buttons.tsx`); all, new and seen stay grey; in the
+  list and in the closed dropdown, on every screen size
+- 🔲 analytics: the dropdown keeps its `filter` event, unchanged
+- **STOP**:
+  - 🔲 `npm run build` passes
+  - 🔲 logged in, open "Show": ♡ is red, 👍 blue, 👎 red, ☰ ✨ 👁 grey; the texts stay in the normal colour
+  - 🔲 pick "Interested": the closed dropdown shows the red ♡ next to "Interested"; same check at 375 px
+
+## Task 7: the filters on a phone: search + Filters panel
+- Spec: M15, M16, M17, M18, M19, M22, M23, §Screens/Filter bar, §Screens/Filters panel, §Limits and edge cases
+- 🔲 a pure function `activeFilterCount(values)` (`src/lib/events/active-filter-count.ts`): counts show (off "All
+  events"), category, venue and time when they are not their default; results per page and the search don't count
+- 🔲 tests (`active-filter-count.test.ts`, written first): nothing on → 0, each filter on its own → 1, all four → 4,
+  results per page or a search alone → 0
+- 🔲 add shadcn's Sheet: `npx shadcn@latest add sheet` (`src/components/ui/sheet.tsx`)
+- 🔲 `event-filters.tsx` below 640 px: one line, the search (rest of the line), then a "Filters" button with
+  "· N" when N > 0 (lucide `SlidersHorizontalIcon`); the dropdowns and the reset are hidden there; from 640 px the bar
+  is unchanged
+- 🔲 the Filters panel (Sheet from the bottom, full screen): title "Filters", × at the top right, the dropdowns one
+  under the other at full width (show when logged in, category, venue, time, results per page), the reset, and
+  "Show results" at the bottom; each dropdown applies at once (`apply()`, as on a computer), the counter follows;
+  "Show results" and × only close the panel; the same `FilterSelect` components as the bar, not a copy of their logic
+- 🔲 the panel uses `useCloseOnBack` (task 1): the Back gesture closes it and stays on the list; closing with × or
+  "Show results" leaves no dead history step; the counter follows Back / Forward and the reset
+- 🔲 translations in `en.json`, `fr.json`, `nl.json`: `filters.filters` ("Filters"), `filters.showResults` ("Show
+  results"), and the screen-reader labels of the new buttons (the Filters button with its count, the panel's ×)
+- 🔲 analytics: `filters-open` on the Filters button (data `active` = N), `filters-show-results` on "Show results",
+  `filters-close` on the panel's ×; nothing on Back; the dropdowns and the reset keep `filter` / `filters-reset`;
+  add the three to the events table of task 034
+- **STOP**:
+  - 🔲 `npm test` passes (`active-filter-count.test.ts`) and `npm run build` passes
+  - 🔲 at 375 px on `/events`: one line, the search and "Filters"; the first event comes right under it
+  - 🔲 pick a category and a venue in the panel: the list behind updates at once, the button reads "Filters · 2"
+    after closing; change results per page: the number stays 2
+  - 🔲 "Show results" closes the panel, the list is filtered; × closes it too; the Back gesture closes it and stays
+    on `/events`
+  - 🔲 reset in the panel: every filter goes back, the button reads "Filters"
+  - 🔲 logged in: the "show" dropdown is in the panel, with its coloured icons; logged out: it isn't
+  - 🔲 type in the search: it still applies 1 second after the last key, or on Enter
+  - 🔲 the texts are translated in `/fr/events` and `/nl/events`
+  - 🔲 at 1024 px: the filter bar is as before, no "Filters" button
+
+## After the line
+
+## Task 8: the other screens at 375 px
+- Spec: S1, §Screens/Other screens
+- 🔲 check at 375 px and fix what overflows sideways, is cut off or can't be reached, without a redesign: the top bar,
+  the pagination, the footer, `/login`, `/login/verify`, `/profile`, "Connect your AI", `/events/[id]`
+- 🔲 analytics: the clickable elements of these screens keep their events; a fix that adds a clickable element
+  gets its event
+- **STOP**:
+  - 🔲 `npm run build` passes
+  - 🔲 at 375 px, each screen above: no sideways scroll, no text cut off, every button reachable
+  - 🔲 at 1024 px: the same screens look as before

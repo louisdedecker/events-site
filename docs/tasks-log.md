@@ -344,3 +344,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The five step skills: feature folder paths, features.md status, version bump + log, analytics, one question per message, no E2E.
 - 2026-12-11 20:00 · Step skills renamed with the sdd- prefix
   briefing-to-specs, specs-to-tasks, cross-check-tasks, implement-task(s) → sdd-…; CLAUDE.md, methodology and skills updated.
+- 2026-12-11 20:15 · New skill sdd-new-feature (step 1)
+  Asks the name and an explanation, creates docs/features/NNN-name/briefing.md and the features.md line.

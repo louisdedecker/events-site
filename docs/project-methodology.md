@@ -59,7 +59,8 @@ Like Spec Kit, every feature gets its own folder; each step produces a written o
 ## Steps
 
 1. **Analysis** (Spec Kit's `constitution`): understand the problem and make the big decisions → the feature folder,
-   its `briefing.md` and its line in `docs/features.md`.
+   its `briefing.md` and its line in `docs/features.md` (skill: `/sdd-new-feature`; the user then completes the
+   briefing).
 2. **Spec** (`specify` + `clarify`): decide what the feature does, review it, approve it → `specs.md`
    (skill: `/sdd-briefing-to-specs`).
 3. **Plan** (`plan` + `tasks`): pick the tech, set up accounts and keys, cut the work into tasks → `tasks.md`
@@ -95,6 +96,7 @@ All paths are inside the feature's folder `docs/features/NNN-feature-name/`.
 
 | Step | Skill | Reads | Writes |
 |---|---|---|---|
+| 1. Analysis | `/sdd-new-feature` | `docs/features.md` | the folder, `briefing.md` (the user's explanation), its line in `docs/features.md` |
 | 2. Spec | `/sdd-briefing-to-specs` | `briefing.md` | `specs.md` |
 | 3. Plan | `/sdd-specs-to-tasks` | `specs.md` | `tasks.md` |
 | 4. Cross-check | `/sdd-cross-check-tasks` | `specs.md`, `tasks.md` | a report, then the fixes the user picks |

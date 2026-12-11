@@ -288,3 +288,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The thumbnail fills the card's full height (96 px wide), no padding around it; left corners rounded with the card.
 - 2026-12-11 14:00 · Card: wider thumbnail
   Thumbnail 96 → 128 px wide.
+- 2026-12-11 14:02 · Card: portrait thumbnails no longer make the card taller
+  The image is absolute inside its box: it fills the card's height without setting it.

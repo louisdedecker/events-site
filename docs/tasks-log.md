@@ -352,3 +352,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   .claude/settings.json: enabledPlugins superpowers@claude-plugins-official; noted in project-methodology.md.
 - 2026-12-11 17:05 · Feature 002: new feature, responsive design · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-11 17:04 · Feature 002: "Show" dropdown icon colours added to the briefing · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-11 21:10 · sdd-briefing-to-specs: always ask which feature
+  When no feature is named, the skill now asks first (lists the features at briefing / specs 🔲), never picks one silently.

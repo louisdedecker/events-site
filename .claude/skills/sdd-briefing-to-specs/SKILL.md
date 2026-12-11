@@ -14,8 +14,10 @@ task list (that's step 3).
 ## The feature folder
 
 Every path below is inside the feature's folder `docs/features/NNN-feature-name/` (the **feature folder**).
-Which feature: the one the user names ("feature 002"); none named → the one `docs/features.md` shows at
-`briefing 🔲` or `specs 🔲`; several or none → ask.
+Which feature: the one the user names ("feature 002"). None named → **always ask first**, before reading or
+asking anything else: list the features `docs/features.md` shows at `briefing 🔲` or `specs 🔲` (number + name)
+and recommend one. Never pick one silently, even when only one fits. Once the user answers, name the feature
+(number + name) in your first message.
 
 ## Asking the user
 

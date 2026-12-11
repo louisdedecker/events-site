@@ -1,7 +1,7 @@
 # LATER: Bruno collection for the API
 
-> **Status: later.** Not planned yet. Decided 2026-11-28: replace the Paw file (`docs/events-api.paw`) with
-> a **Bruno** collection, because Paw stores its requests in a binary Core Data file that Claude Code can't safely
+> **Status: later.** Not planned yet. Decided 2026-11-28: a **Bruno** collection replaces the Paw file
+> (removed 2026-12-11), because Paw stores its requests in a binary Core Data file that Claude Code can't safely
 > edit and git can't diff. Source for the requests: `docs/api.specs.md`.
 
 ## High-level overview
@@ -23,7 +23,6 @@ What this task will do:
    `POST /api/events/fetch` (with the Bearer token)
 4. keep the token **out of git** (Bruno secrets / a gitignored `.env` in the collection folder)
 5. add a rule to `CLAUDE.md`: every new or changed endpoint also gets its `.bru` request updated
-6. remove `docs/events-api.paw` once the collection works (ask first)
 
 ## A little more in depth
 

@@ -1,5 +1,5 @@
 "use client";
-// The artist preview (task 035, docs/artist-audio-previews.md): the card's ▶ Preview button and the pop-up
+// The artist preview (task 035): the card's ▶ Preview button and the pop-up
 // it opens. A Client Component: state, a ref and a fetch on tap. The cards around it stay Server Components.
 //
 // ONE pop-up for the whole list (<PreviewProvider> around it, events/page.tsx), not one per card: the big ‹ › arrows

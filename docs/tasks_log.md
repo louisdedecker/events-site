@@ -301,3 +301,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 15:35 · Feature 001: specs.md and tasks.md index the old specs and tasks · [001-v1](features/001-v1/)
 - 2026-12-11 15:50 · api-endpoints.md renamed to api.specs.md, with who uses the API
   Every link updated; new section "Who uses the API" (caller of each endpoint and why it goes over HTTP).
+- 2026-12-11 16:05 · Deleted docs removed, broken links dropped
+  artist-audio-previews.md, project-specs.md, dump-notes.md, events-api.paw gone; links to them dropped (task 035, specs, code comments, Bruno idea).

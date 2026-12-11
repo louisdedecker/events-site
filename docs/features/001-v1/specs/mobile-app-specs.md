@@ -18,7 +18,7 @@ the web choices made now don't have to be undone.
 - the app calls the same `GET /api/artist-audio?name=…` as the website (one contract, the caching and the
   Deezer / iTunes logic stay on the server)
 - `deezer` → `react-native-webview` with `widgetUrl`; `itunes` → `expo-audio`, one clip at a time, with the
-  "Listen on Apple Music" links and the iTunes credit; sample code in `docs/artist-audio-previews.md` §5
+  "Listen on Apple Music" links and the iTunes credit
 
 ## Login (from task 013)
 - the session is a **token** kept in secure storage (iOS Keychain / Android Keystore), sent as

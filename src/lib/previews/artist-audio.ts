@@ -1,4 +1,4 @@
-// Artist audio previews (task 035, docs/artist-audio-previews.md): an artist name → where to listen to
+// Artist audio previews (task 035): an artist name → where to listen to
 // its top tracks. A fallback chain: Deezer's widget → iTunes 30 s clips → a YouTube search link.
 // The upstream calls go through `getJson` (an argument), so the tests can pass a fake one; the route passes the
 // cached one of cached-json.ts.

@@ -31,7 +31,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - per event: thumbnail, title of the event, …
 - tap anywhere on the card (thumbnail, text): opens the event's **preview** pop-up (task 035); its own buttons keep
   their action, and a tap in the buttons column (between or next to the buttons) does nothing
-- buttons on the right, stacked: **▶ Preview**, **More info** (the event details overlay; the title opens it too),
+- buttons on the right, stacked: **▶ Preview**, **More info** (the event details overlay; the title and the ⓘ icon
+  open it too),
   **Event link** (the original event page, organiser's site, in a new tab)
 - the thumbnail sits at the top of the card
 - every event: a **▶ Preview** button (task 035): on tap a pop-up opens with the top tracks of the card's artist
@@ -76,7 +77,8 @@ of the artists you like, the events you’re interested in and the new events co
   - liking does nothing else for now (later: tell the user when a liked artist comes to town)
 - **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only)
   - event card: the heart and the eye **right after the event title** (in its line of text, not next to the
-    buttons); a long title wraps and they follow its last line
+    buttons, small: 20px, lined up with the title), then an **ⓘ** icon that opens the details; a long title wraps
+    and they follow its last line
   - a toggle, independent of the others: outlined when off, filled **red** when on
   - the same heart and eye in the event's info view (detail overlay / page)
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /

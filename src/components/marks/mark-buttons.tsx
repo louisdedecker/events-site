@@ -35,9 +35,10 @@ function useSave(loggedIn: boolean) {
   };
 }
 
-/** The two event toggles (heart, eye): icon only, as tall as the pills of the card (h-9), as wide as the 24px icon.
- *  `className` adds padding to widen the tap area: on the card, 12px towards the centre (event-card.tsx). */
+/** The two event toggles (heart, eye): icon only, as wide as the icon. Default: 24px icon, 36px tall (the detail
+ *  view); `small` (the card, next to the title): 20px icon, 24px tall = the title's line, so they line up with it. */
 const icon = "inline-flex h-9 shrink-0 items-center justify-center transition-colors";
+const iconSmall = "inline-flex h-6 shrink-0 items-center justify-center transition-colors";
 
 interface EventButtonProps {
   eventId: string;
@@ -46,6 +47,8 @@ interface EventButtonProps {
   loggedIn: boolean;
   /** extra tap area, e.g. "pl-3"; default: none, as wide as the icon */
   className?: string;
+  /** smaller, for the card's title line */
+  small?: boolean;
 }
 
 /**
@@ -53,7 +56,7 @@ interface EventButtonProps {
  * does ("Mark event as seen" / "… as not seen", the `title` tooltip). `data-seen` lets the card gray itself out with
  * CSS (event-card.tsx: `has-[[data-seen=true]]:…`), so the card stays a Server Component.
  */
-export function SeenButton({ eventId, title, initial, loggedIn, className = "" }: EventButtonProps) {
+export function SeenButton({ eventId, title, initial, loggedIn, className = "", small = false }: EventButtonProps) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
   const save = useSave(loggedIn);
@@ -74,18 +77,18 @@ export function SeenButton({ eventId, title, initial, loggedIn, className = "" }
           () => setSeenAction(eventId, !seen),
         );
       }}
-      className={`${icon} ${className} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
+      className={`${small ? iconSmall : icon} ${className} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
     >
-      <EyeIcon closed={seen} />
+      <EyeIcon closed={seen} className={small ? "h-5 w-5" : "h-6 w-6"} />
     </button>
   );
 }
 
 /**
- * "Interested" toggle (decision 4): a heart, outlined when off, filled red when on. Icon only (h-9 like the
- * pills), left of the "seen" eye; on the card, on the left edge of the buttons column (event-card.tsx).
+ * "Interested" toggle (decision 4): a heart, outlined when off, filled red when on. Icon only, left of the "seen"
+ * eye; on the card, right after the title (event-card.tsx).
  */
-export function InterestedButton({ eventId, title, initial, loggedIn, className = "" }: EventButtonProps) {
+export function InterestedButton({ eventId, title, initial, loggedIn, className = "", small = false }: EventButtonProps) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
   const save = useSave(loggedIn);
@@ -104,9 +107,9 @@ export function InterestedButton({ eventId, title, initial, loggedIn, className 
           () => setInterestedAction(eventId, !interested),
         );
       }}
-      className={`${icon} ${className} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
+      className={`${small ? iconSmall : icon} ${className} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
     >
-      <HeartIcon filled={interested} />
+      <HeartIcon filled={interested} className={small ? "h-5 w-5" : "h-6 w-6"} />
     </button>
   );
 }
@@ -226,11 +229,11 @@ export function EyeIcon({ closed = false, className = "h-6 w-6" }: { closed?: bo
   );
 }
 
-function HeartIcon({ filled }: { filled: boolean }) {
+function HeartIcon({ filled, className }: { filled: boolean; className: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-6 w-6"
+      className={className}
       fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="2"

@@ -169,7 +169,7 @@ card: <EventCard event={event} language={language} loggedIn={loggedIn} marks={ma
 | event | where | data |
 |---|---|---|
 | `preview` (was `play`) | the ▶ Preview button on the card; a tap on the card (data `place: card`) | event, venue / place |
-| `event-open` (data `place`) | "More info" on the card or in the pop-up | event, place (`card` / `preview`) |
+| `event-open` (data `place`) | "More info" / the ⓘ icon, on the card or in the pop-up | event, place (`card` / `preview` / `card-icon` / `preview-icon`) |
 | `preview-source` | the route answered | source (`deezer` / `itunes` / `youtube`) |
 | `seen` (data `via: preview`) | an event shown in the pop-up was marked as seen (decision 9) | event, on, loggedIn, via |
 | `like-artist` / `dislike-artist`, `interested`, `seen` | the card's buttons in the pop-up (task 028) | as on the card |

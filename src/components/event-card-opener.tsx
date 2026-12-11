@@ -72,8 +72,19 @@ export function EventTitleButton({ eventId, href, title }: { eventId: string; hr
   );
 }
 
-/** "More info": the event's details (the overlay of task 014). In the preview pop-up it closes the pop-up first. */
-export function MoreInfoButton({ eventId, href, place }: { eventId: string; href: string; place: "card" | "preview" }) {
+/** "More info": the event's details (the overlay of task 014). In the preview pop-up it closes the pop-up first.
+ *  `icon`: an ⓘ icon only (the card's title line, right of the eye), 20px like the heart and the eye. */
+export function MoreInfoButton({
+  eventId,
+  href,
+  place,
+  icon = false,
+}: {
+  eventId: string;
+  href: string;
+  place: "card" | "preview";
+  icon?: boolean;
+}) {
   const t = useTranslations("card");
   const router = useRouter();
   const preview = usePreview();
@@ -86,10 +97,34 @@ export function MoreInfoButton({ eventId, href, place }: { eventId: string; href
       }}
       data-track="event-open"
       data-track-event={eventId}
-      data-track-place={place}
-      className="inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      data-track-place={icon ? `${place}-icon` : place}
+      aria-label={icon ? t("moreInfo") : undefined}
+      title={icon ? t("moreInfo") : undefined}
+      className={
+        icon
+          ? "inline-flex h-6 shrink-0 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+          : "inline-flex h-9 w-24 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      }
     >
-      {t("moreInfo")}
+      {icon ? <InfoIcon /> : t("moreInfo")}
     </button>
+  );
+}
+
+/** ⓘ: a circle with an "i", drawn like the eye and the heart (stroke 2). */
+function InfoIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 11v6M12 7.5v.01" />
+    </svg>
   );
 }

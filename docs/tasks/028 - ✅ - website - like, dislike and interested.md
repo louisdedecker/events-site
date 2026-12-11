@@ -174,7 +174,9 @@ not rendered again (decision 2): the button would flip back. So the state lives 
    **red** when on, saved in the database, tap again to turn it off.
    The user flags an event they like the look of, without committing to go.
    - event card: icon only, **left of the "seen" eye**, both **right after the event title**, in its line of text,
-     not next to the ▶ Preview button (Louis, 2026-12-11; a long title wraps and the icons follow its last line)
+     not next to the ▶ Preview button, followed by an **ⓘ** icon that opens the details (Louis, 2026-12-11). 20px
+     icons, 24px tall like the title's line, so they line up with it; a long title wraps and the icons follow its
+     last line
    - info view (detail overlay / page): the same heart, left of the eye
 5. **New filter** (a dropdown in the filter bar, only shown to logged-in users; in the URL like the other filters,
    the default is the plain URL):

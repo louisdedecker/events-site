@@ -66,9 +66,9 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         )}
       </div>
       <div className="min-w-0 flex-1">
-        {/* the title, with the "interested" heart and the "seen" eye (grays the card out) right after it (task 028),
-            in the same line of text: a long title wraps and the icons follow its last line. -my-1.5: the icons keep
-            their 36px tap height without making the line taller */}
+        {/* the title, with the "interested" heart, the "seen" eye (grays the card out, task 028) and ⓘ (the details)
+            right after it, in the same line of text: a long title wraps and the icons follow its last line. The
+            icons are 24px tall like the title's line, align-top: they line up with the title */}
         <div>
           <h2 className="inline">
             {inPreview ? (
@@ -77,9 +77,10 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
               <EventTitleButton eventId={event.id} href={eventDetailHref(event.id)} title={event.title} />
             )}
           </h2>
-          <span className="-my-1.5 ml-2 inline-flex items-center gap-2 align-middle">
-            <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
-            <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
+          <span className="ml-2 inline-flex h-6 items-center gap-2 align-top">
+            <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
+            <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
+            <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} icon />
           </span>
         </div>
         <p className="text-sm text-zinc-500">

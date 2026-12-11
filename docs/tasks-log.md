@@ -354,3 +354,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 17:04 · Feature 002: "Show" dropdown icon colours added to the briefing · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-11 21:10 · sdd-briefing-to-specs: always ask which feature
   When no feature is named, the skill now asks first (lists the features at briefing / specs 🔲), never picks one silently.
+- 2026-12-11 21:15 · sdd-briefing-to-specs: suggest the latest brainstormed feature without specs
+  When it asks which feature, it suggests the highest-numbered one with a brainstorm in its briefing and no specs.md.

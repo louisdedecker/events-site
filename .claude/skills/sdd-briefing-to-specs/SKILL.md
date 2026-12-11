@@ -15,8 +15,9 @@ task list (that's step 3).
 
 Every path below is inside the feature's folder `docs/features/NNN-feature-name/` (the **feature folder**).
 Which feature: the one the user names ("feature 002"). None named → **always ask first**, before reading or
-asking anything else: list the features `docs/features.md` shows at `briefing 🔲` or `specs 🔲` (number + name)
-and recommend one. Never pick one silently, even when only one fits. Once the user answers, name the feature
+asking anything else, and suggest the **latest** feature (highest number) whose `briefing.md` has a brainstorm
+(a "From the brainstorm" section) and whose folder has no `specs.md` yet; name the other candidates too (at
+`briefing 🔲` or `specs 🔲` in `docs/features.md`). Never pick one silently, even when only one fits. Once the user answers, name the feature
 (number + name) in your first message.
 
 ## Asking the user

@@ -111,6 +111,10 @@ All paths are inside the feature's folder `docs/features/NNN-feature-name/`.
 
 ### Built-in skills for the other steps
 
+From the **superpowers** plugin (MIT, by Jesse Vincent), enabled for this project in `.claude/settings.json`
+(`enabledPlugins`): whoever opens the repo in Claude Code is offered the plugin, and it keeps updating. Not copied
+into the repo.
+
 - 1. Analysis: `superpowers:brainstorming`.
 - 5. Implement: `superpowers:test-driven-development`, `superpowers:systematic-debugging`.
 - 6. Review: `/code-review`, `/simplify`, `web-design-guidelines`.

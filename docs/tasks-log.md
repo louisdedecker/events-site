@@ -348,3 +348,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Asks the name and an explanation, creates docs/features/NNN-name/briefing.md and the features.md line.
 - 2026-12-11 20:30 · sdd-new-feature: brainstorm first (yes / no)
   After the name it asks whether to brainstorm; the explanation is the input either way, the brainstorm's result goes into briefing.md.
+- 2026-12-11 20:45 · Superpowers plugin enabled in the project settings
+  .claude/settings.json: enabledPlugins superpowers@claude-plugins-official; noted in project-methodology.md.

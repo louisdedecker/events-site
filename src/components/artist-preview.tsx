@@ -20,6 +20,7 @@
 // or the browser's Back button closes it and the list stays as it was.
 // On a phone (below 640 px, feature 002 task 4) the pop-up fills the whole screen and the ‹ › arrows move from outside
 // the box into a bar at its bottom, with the hint "swipe for more events" between them. From 640 px: as before.
+// On a phone, a left / right swipe in the pop-up does what › / ‹ do (task 5); a mostly vertical move is a scroll.
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
@@ -32,6 +33,7 @@ import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import type { EventMark } from "@/lib/marks/types";
 import { youtubeSearchUrl, type ArtistAudio } from "@/lib/previews/artist-audio";
+import { swipeDirection } from "@/lib/previews/swipe";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; audio: ArtistAudio };
 
@@ -139,18 +141,24 @@ export function PreviewProvider({
   const hasPrev = index > 0 || (index === 0 && prevHref !== null);
   const hasNext = (index >= 0 && index < items.length - 1) || (index === items.length - 1 && nextHref !== null);
 
-  function step(delta: -1 | 1) {
+  // ‹ › (the arrows, the ← → keys) and the swipe. Analytics only when it moves: the arrows record preview-prev /
+  // preview-next, a swipe preview-swipe with its direction
+  function step(delta: -1 | 1, via: "arrow" | "swipe" = "arrow") {
     if (index < 0 || loadingPage) return; // closed, or a page is loading
+    const record = (data: Record<string, string>) =>
+      via === "swipe"
+        ? track("preview-swipe", { direction: delta < 0 ? "prev" : "next" })
+        : track(delta < 0 ? "preview-prev" : "preview-next", data);
     const i = index + delta;
     if (i >= 0 && i < items.length) {
-      track(delta < 0 ? "preview-prev" : "preview-next", { event: items[i].eventId });
+      record({ event: items[i].eventId });
       setShown(items[i]);
       return;
     }
     // past the first / last event of this page: load the previous / next page of the list (behind the pop-up)
     const href = delta < 0 ? prevHref : nextHref;
-    if (!href) return;
-    track(delta < 0 ? "preview-prev" : "preview-next", { page: delta < 0 ? "previous" : "next" });
+    if (!href) return; // nothing further (the arrow is hidden): a swipe does nothing
+    record({ page: delta < 0 ? "previous" : "next" });
     setGoingTo(delta < 0 ? "last" : "first");
     startPageLoad(() => router.push(href));
   }
@@ -174,6 +182,26 @@ export function PreviewProvider({
     else dialog.current?.close();
   });
   useEffect(() => onEmptyPage(), [items]);
+
+  // The swipe (phone only): where the finger touched the screen; touchend compares it with where it was lifted.
+  // A ref, not state: nothing to re-render. null = no swipe going on (computer width, two fingers, an audio player)
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  function onTouchStart(e: React.TouchEvent) {
+    touchStart.current = null;
+    // below 640 px only (the same limit as max-sm:), checked at touch time: the window can change size
+    if (e.touches.length !== 1 || !window.matchMedia("(max-width: 639px)").matches) return;
+    // dragging an audio player's slider is not a swipe
+    if ((e.target as Element).closest("audio, input")) return;
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const end = e.changedTouches[0];
+    const direction = swipeDirection(end.clientX - start.x, end.clientY - start.y);
+    if (direction) step(direction === "next" ? 1 : -1, "swipe");
+  }
 
   const item = shown;
   // the big ‹ › buttons, outside the pop-up, close to its left / right border, vertically centred. Not on a phone
@@ -236,7 +264,12 @@ export function PreviewProvider({
             )}
             {/* 80% of the screen height (the whole screen on a phone): × and the card on top, the player fills the
                 rest, on a phone the bottom bar under it */}
-            <div className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl max-sm:rounded-none max-sm:shadow-none">
+            <div
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+              onTouchCancel={() => (touchStart.current = null)}
+              className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl max-sm:rounded-none max-sm:shadow-none"
+            >
               <div className="flex shrink-0 justify-end px-4 pt-3 pb-2">
                 <Button
                   type="button"

@@ -111,27 +111,37 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
   - ✅ (checked: headless Chrome at 1024 × 800 px: box 768 × 640 centred, 10 px rounded corners, 56 px ‹ › outside
     it, no bar; the classes from 640 px are unchanged) at 1024 px: the preview looks as before (box, arrows outside,
     no hint)
+- ⏱️ Agent time: 5 min
 
 ## Task 5: swipe between events in the preview
 - Spec: M9, M10, M21, §Screens/Artist preview, §Limits and edge cases
-- 🔲 a pure function `swipeDirection(dx, dy)` (`src/lib/previews/swipe.ts`): `"next"` for a left swipe, `"prev"` for
+- ✅ a pure function `swipeDirection(dx, dy)` (`src/lib/previews/swipe.ts`): `"next"` for a left swipe, `"prev"` for
   a right swipe, `null` when the gesture is too short or not clearly horizontal (e.g. |dx| ≥ 50 px and |dx| ≥ 2 × |dy|)
-- 🔲 tests (`swipe.test.ts`, written first): left / right swipes, too short, mostly vertical (a scroll), diagonal
-- 🔲 the preview listens to touch events (`touchstart` / `touchend`, no library) below 640 px only (a CSS media query
+- ✅ tests (`swipe.test.ts`, written first): left / right swipes, too short, mostly vertical (a scroll), diagonal
+- ✅ the preview listens to touch events (`touchstart` / `touchend`, no library) below 640 px only (a CSS media query
   check at touch time, `matchMedia("(max-width: 639px)")`): a swipe calls the same `step()` as the arrows, so it
   loads the next / previous page past the end of the page; nothing happens where the matching arrow is hidden or
   while a page is loading
-- 🔲 analytics: `preview-swipe` with `direction` = `prev` / `next`, only when the swipe moves to another event (or
+- ✅ analytics: `preview-swipe` with `direction` = `prev` / `next`, only when the swipe moves to another event (or
   starts loading another page); the arrows keep `preview-prev` / `preview-next`; add `preview-swipe` to the events
   table of [task 034](../001-v1/tasks/034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md)
 - **STOP**:
-  - 🔲 `npm test` passes (`swipe.test.ts`) and `npm run build` passes
-  - 🔲 on a phone (or device mode with touch): swipe left in the preview → the next event; swipe right → the previous
-    one
+  - ✅ (checked: `npm test` 248 tests pass, 5 in `swipe.test.ts`; `npm run build` ok) `npm test` passes (`swipe.test.ts`)
+    and `npm run build` passes
+  - ✅ (checked: headless Chrome at 375 px with touch emulation, real CDP touches: swipe left on Mentissa → Didier
+    Super, swipe right → back to Mentissa; at 1024 px the same swipe does nothing) on a phone (or device mode with
+    touch): swipe left in the preview → the next event; swipe right → the previous one
   - 🔲 scroll the song list up and down, even a little crooked: the event never changes
-  - 🔲 swipe left on the last event of a page: the next page loads behind and its first event is shown
-  - 🔲 swipe right on the first event of page 1: nothing happens
+  - ✅ (checked: headless Chrome at 375 px: swipe left on the 25th event → `?page=2` loads, its first event shown,
+    pop-up still open) swipe left on the last event of a page: the next page loads behind and its first event is shown
+  - ✅ (checked: headless Chrome at 375 px: same event, no analytics event) swipe right on the first event of page 1:
+    nothing happens
   - 🔲 in Umami (or the browser's Network tab in production mode): a swipe sends `preview-swipe` with its direction
+- ⚠️ **Questions**:
+  - 🔲 the Deezer player is an iframe from deezer.com: on a real phone, a finger that starts on it sends its touches
+    to Deezer's page, not to ours, so a swipe over the player probably does nothing (a swipe on the card, the bar or
+    the empty space works). Headless Chrome swiped fine over it, so only a phone can tell. If it's the case on your
+    phone: ok as it is, or should the swipe also work over the player (e.g. a thinner player, or a swipe zone)?
 
 ## Task 6: the "Show" dropdown's icons in colour
 - Spec: M14, §Screens/"Show" dropdown

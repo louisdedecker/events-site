@@ -97,10 +97,10 @@ Follow `CLAUDE.md` and the docs it links to. Load the skill for each kind of wor
    - Only work and questions go into `tasks.md`: plain information stays in the report and the commit message.
 5. Set the feature's line in `docs/features.md` to the new count (`tasks 3/5 🔲`; every task and STOP step ✅ →
    `done ✅`).
-6. **Commit automatically, without asking**, as `CLAUDE.md` says: `npm version patch --no-git-tag-version`, one
+6. **Commit automatically, without asking**, as `CLAUDE.md` says: `npm version patch --no-git-tag-version` when the app changed, one
    `docs/tasks-log.md` entry, one commit on the current branch with the message `Feature NNN task N: <what it does>`
    (the same text as the log entry). Stage only the files this task touched (`git add <paths>`), `package.json` and
-   `package-lock.json` included. No secrets, no `.env*` except `.env.example`. Don't push.
+   `package-lock.json` included when bumped. No secrets, no `.env*` except `.env.example`. Don't push.
    - Checks failing: still commit the work, but say so in the message (`Feature NNN task N (WIP): …`) and in the
      report.
 7. Report, then **stop**:
@@ -129,12 +129,12 @@ The task is done only when every STOP step is ✅. ⚠️ questions are asked he
    tested yet?", and wait for the answer before the next step.
 2. **Ok** → tick that step ✅ in `tasks.md`.
 3. **Not ok** → ask what they see, fix it (`superpowers:systematic-debugging` if the cause isn't obvious), rerun the
-   checks, commit `Feature NNN task N: fix <what>` (version bump, log entry), then ask again about the steps that
+   checks, commit `Feature NNN task N: fix <what>` (version bump if the app changed, log entry), then ask again about the steps that
    aren't ✅ yet.
 4. Repeat until every step is ✅, or the user says to stop for now (the rest stays 🔲, and the next `/sdd-implement-task`
    asks about them first).
 5. All steps ✅: update the feature's line in `docs/features.md` if it changed, commit `tasks.md` as
-   `Feature NNN task N: STOP checked` (version bump, log entry). Then stop; the next task waits for the user.
+   `Feature NNN task N: STOP checked` (version bump if the app changed, log entry). Then stop; the next task waits for the user.
 
 ## Running as a subagent (started by `sdd-implement-tasks`)
 

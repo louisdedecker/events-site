@@ -68,7 +68,7 @@ Exactly this shape:
 - Wait for the user to choose which fixes to make.
 - `tasks.md` or `specs.md` has uncommitted changes from a task in progress: leave them for now. The fixes wait until
   that task's commit, then go in their own commit, so the task stays one commit.
-- Otherwise: make the chosen fixes, then commit as `CLAUDE.md` says (version bump, `docs/tasks-log.md` entry,
+- Otherwise: make the chosen fixes, then commit as `CLAUDE.md` says (version bump if the app changed, `docs/tasks-log.md` entry,
   message = the log title): `Feature NNN: cross-check, <what changed>`.
 - Then stop. Next step is `/sdd-implement-task`.
 

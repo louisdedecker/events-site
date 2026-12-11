@@ -47,7 +47,7 @@ Give it nothing else from this session: the skill and the docs are its brief. On
 ### 2. Check the report, don't just trust it
 
 - `git log -1` shows a commit `Feature NNN task N: …` (or `… (WIP): …`), with `package.json` / `package-lock.json`
-  (the version bump) and a new `docs/tasks-log.md` entry.
+  (the version bump, when the task changed the app) and a new `docs/tasks-log.md` entry.
 - `git status` is clean.
 - The task's items in `tasks.md` are ✅, and the STOP steps the subagent says it ran are ✅.
 - Items under "Added to later tasks" are in those tasks' lists, marked `(from Task N)`; items `(from Task K)` in this task's list are ✅ like the others. Questions under "Questions for the user" are in the task's `⚠️ **Questions**` list. Missing → treat it as a mismatch.
@@ -60,7 +60,7 @@ Something doesn't match → treat it as a pause and tell the user what's off.
 - In `tasks.md`, add a line right after the task's STOP steps: `- ⏱️ Agent time: 6 min`.
 - A fix subagent for the same task → add its time to the same line: `- ⏱️ Agent time: 6 min (+ 3 min fix)`.
 - No commit of its own: it goes in the next commit of this session (`STOP checked`, the next task's check, or the
-  final report's commit `Feature NNN: agent time`, with a version bump and a log entry).
+  final report's commit `Feature NNN: agent time`, with a log entry (no version bump: docs only)).
 
 ### 3. Decide after each task
 
@@ -88,7 +88,7 @@ The subagent can't ask the user anything, so this session does `sdd-implement-ta
 
 1. Show the steps left for the user, copied from the report.
 2. Ask about **one step at a time**: one message per STOP step, with the step's text, asking "ok, not ok, or not tested yet?", and wait for the answer before the next. Then the task's ⚠️ questions, also one per message. Write each answer on its line in `tasks.md` (`- ✅ <question> → <answer>`); an answer that asks for work → a 🔲 item in the right task (or a fix subagent, as in 4).
-3. **Ok** → tick those steps ✅ in `tasks.md`, update the feature's line in `docs/features.md`, commit `Feature NNN task N: STOP checked` (version bump, log entry), go on with the next task (if in scope).
+3. **Ok** → tick those steps ✅ in `tasks.md`, update the feature's line in `docs/features.md`, commit `Feature NNN task N: STOP checked` (version bump if the app changed, log entry), go on with the next task (if in scope).
 4. **Not ok** → ask what they see, then start a **fix subagent**: "Feature NNN task N: the user reports <what they see> on STOP step <step>. Fix it following `sdd-implement-task` (`superpowers:systematic-debugging` if the cause isn't obvious), rerun the checks, commit `Feature NNN task N: fix <what>`, report as in 'Running as a subagent'." Then ask again.
 5. **Not tested yet** → stop here. The next run asks about them first.
 

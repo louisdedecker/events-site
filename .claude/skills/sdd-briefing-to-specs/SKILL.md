@@ -97,7 +97,7 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅ for statuses). Sections,
    - the open questions that block step 3
 2. Ask the user to review and approve the spec. Fix what they point out.
 3. Once approved: set the feature's line in `docs/features.md` to `tasks 🔲`, then commit as `CLAUDE.md` says
-   (version bump, `docs/tasks-log.md` entry, message = the log title): `Feature NNN: specs from briefing`.
+   (version bump if the app changed, `docs/tasks-log.md` entry, message = the log title): `Feature NNN: specs from briefing`.
    Then stop: step 3 (Plan) is a separate run.
 
 ## Red flags

@@ -88,7 +88,7 @@ running app (the others are ticked ✅ with a `(checked: …)` mark).
   `Feature NNN task N: <what it does>`, so a feature's task never reads like an old task document ("task 013").
 
 - **Commits**: the rules of `CLAUDE.md` ("commit after a series of decisions / tasks") apply, including the version
-  bump with `npm version patch --no-git-tag-version` before each commit, and the entry in `tasks-log.md`.
+  bump with `npm version patch --no-git-tag-version` when the commit changes the app (not for docs or skills only), and the entry in `tasks-log.md`.
 
 ### Step skills (in `./.claude/skills/`)
 

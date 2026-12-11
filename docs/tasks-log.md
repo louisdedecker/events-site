@@ -356,3 +356,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   When no feature is named, the skill now asks first (lists the features at briefing / specs 🔲), never picks one silently.
 - 2026-12-11 21:15 · sdd-briefing-to-specs: suggest the latest brainstormed feature without specs
   When it asks which feature, it suggests the highest-numbered one with a brainstorm in its briefing and no specs.md.
+- 2026-12-11 21:25 · Version bump only when the app changes
+  CLAUDE.md, methodology and sdd- skills: no `npm version patch` for commits that only touch docs, skills or the log.

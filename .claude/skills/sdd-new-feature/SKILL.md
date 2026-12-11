@@ -72,9 +72,9 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
      `/sdd-briefing-to-specs` asks the user about every 🔲 before writing the spec.
 5. **Index**: add the feature's line at the bottom of `docs/features.md`:
    `- NNN · [<name>](features/NNN-feature-name/) · <part> · briefing 🔲`.
-6. **Commit** as `CLAUDE.md` says: `npm version patch --no-git-tag-version`, one `docs/tasks-log.md` entry with a
+6. **Commit** as `CLAUDE.md` says (docs only: no version bump), one `docs/tasks-log.md` entry with a
    link to the folder, message = the log title: `Feature NNN: new feature, <name>`. Stage only the new folder,
-   `docs/features.md`, `docs/tasks-log.md`, `package.json`, `package-lock.json` (and the removed idea file).
+   `docs/features.md`, `docs/tasks-log.md` (and the removed idea file).
 7. **Report**, then stop:
    - the folder and the link to `briefing.md`
    - next: the user completes the briefing (screens, examples, rules) when they want; then `/sdd-briefing-to-specs`

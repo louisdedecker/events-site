@@ -101,7 +101,7 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅). Shape:
    - tech choices made and the questions still open
 2. Ask the user to review and approve `tasks.md`. Fix what they point out.
 3. Once approved: set the feature's line in `docs/features.md` to `tasks 0/N 🔲`, then commit as `CLAUDE.md` says
-   (version bump, `docs/tasks-log.md` entry, message = the log title): `Feature NNN: tasks from specs`. Suggest
+   (version bump if the app changed, `docs/tasks-log.md` entry, message = the log title): `Feature NNN: tasks from specs`. Suggest
    running `/sdd-cross-check-tasks` next. Then stop.
 
 ## Red flags

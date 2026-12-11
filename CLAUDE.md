@@ -132,9 +132,13 @@ read documentation /Users/louisdedecker/Documents/development/projects/20260611 
 - commit message = the title of that series, the same text as in the log entry
   (e.g. `Execute task 003 part C: Drizzle connected`, `Task 024: MCP decisions (…)`)
 - one commit per series, with only its changes (`git add` those files, not unrelated work in progress)
-- **bump the build version** in every commit: before committing, run `npm version patch --no-git-tag-version`
-  (`0.1.0` → `0.1.1`; updates `package.json` and `package-lock.json`, no git tag) and `git add` both files with the
-  commit; the footer and the MCP `serverInfo` show this version (`src/lib/version.ts`)
+- **bump the build version** only when the commit changes the app: before committing, run
+  `npm version patch --no-git-tag-version` (`0.1.0` → `0.1.1`; updates `package.json` and `package-lock.json`, no git
+  tag) and `git add` both files with the commit; the footer and the MCP `serverInfo` show this version
+  (`src/lib/version.ts`)
+  - the app = any file outside `docs/`, `.claude/` and the root `.md` files (`src/`, `translations/`, `public/`,
+    dependencies, `Dockerfile`, config, migrations…)
+  - no bump when the commit only touches docs, skills, `CLAUDE.md` or the task log
   - minor / major bumps (`npm version minor|major --no-git-tag-version`) only when I ask
 - commit on the current branch; **don't push** unless I ask
 - never commit secrets: `.env.local` and other `.env*` files stay ignored (only `.env.example` is committed)

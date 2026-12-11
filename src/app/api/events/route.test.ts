@@ -5,7 +5,8 @@ import { importEvents } from "@/lib/import/import-events";
 import { resetDatabase } from "../../../../test/db";
 import { GET } from "./route";
 
-const get = (qs = "") => GET(new NextRequest(`http://localhost/api/events${qs}`));
+const get = (qs = "", authorization: string | null = `Bearer ${process.env.EVENTS_API_TOKEN}`) =>
+  GET(new NextRequest(`http://localhost/api/events${qs}`, { headers: authorization ? { authorization } : {} }));
 
 describe("GET /api/events", () => {
   beforeAll(async () => {
@@ -15,10 +16,18 @@ describe("GET /api/events", () => {
   });
   afterAll(() => vi.restoreAllMocks());
 
-  it("200, a bare JSON array, cacheable for 5 minutes", async () => {
+  it("401 without a token, with a wrong one, or with the import token", async () => {
+    for (const auth of [null, "Bearer wrong", `Bearer ${process.env.EVENTS_FETCH_TOKEN}`]) {
+      const res = await get("", auth);
+      expect(res.status).toBe(401);
+      expect(await res.json()).toEqual({ error: "Unauthorized" });
+    }
+  });
+
+  it("200, a bare JSON array, cacheable 5 minutes by the caller only (private)", async () => {
     const res = await get();
     expect(res.status).toBe(200);
-    expect(res.headers.get("cache-control")).toBe("public, max-age=300");
+    expect(res.headers.get("cache-control")).toBe("private, max-age=300");
     const body = await res.json();
     expect(Array.isArray(body)).toBe(true);
     expect(body).toHaveLength(4);

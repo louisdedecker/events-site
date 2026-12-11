@@ -17,8 +17,13 @@ export const env = {
   get eventsDataDir(): string {
     return process.env.EVENTS_DATA_DIR ?? "/data/shared";
   },
+  /** Bearer token of POST /api/events/fetch (n8n). */
   get eventsFetchToken(): string {
     return required("EVENTS_FETCH_TOKEN");
+  },
+  /** Bearer token of GET /api/events (future mobile app, curl). A different token: reading must not allow importing. */
+  get eventsApiToken(): string {
+    return required("EVENTS_API_TOKEN");
   },
   get databaseUrl(): string {
     return required("DATABASE_URL");

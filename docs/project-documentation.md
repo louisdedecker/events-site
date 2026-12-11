@@ -174,7 +174,8 @@ More: [`database/`](database/README.md).
 - marks (seen, interested, liked / disliked artists) live in `src/lib/marks/`
 
 ### REST API
-- `GET /api/events` is public; `POST /api/events/fetch` needs `Authorization: Bearer <EVENTS_FETCH_TOKEN>`
+- `GET /api/events` needs `Authorization: Bearer <EVENTS_API_TOKEN>`; `POST /api/events/fetch` needs
+  `Authorization: Bearer <EVENTS_FETCH_TOKEN>` (two tokens: reading the events doesn't allow an import)
 - `GET /api/health` checks the app and the database
 - details: [`api.specs.md`](api.specs.md)
 

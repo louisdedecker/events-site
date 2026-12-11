@@ -1,4 +1,5 @@
 import { hasValidToken } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { importEvents, ImportRunningError } from "@/lib/import/import-events";
 
 // POST /api/events/fetch: called by n8n at the end of the scrape loop (task 005).
@@ -10,7 +11,7 @@ export const maxDuration = 300; // seconds
 
 export async function POST(request: Request) {
   try {
-    if (!hasValidToken(request)) {
+    if (!hasValidToken(request, env.eventsFetchToken)) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
     return Response.json(await importEvents());

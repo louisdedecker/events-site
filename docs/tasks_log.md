@@ -319,3 +319,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Backup branches deleted (old e-mail, nothing unique), origin remote removed, old objects purged (gc).
 - 2026-12-11 17:25 · New GitHub repo: louisdedecker/events-site
   Remote origin set to git@github.com:louisdedecker/events-site.git (SSH); repo URL updated in project-documentation.md and task 008.
+- 2026-12-11 17:40 · GET /api/events behind a Bearer token (EVENTS_API_TOKEN)
+  401 without the token; own variable in .env.example (empty) / .env.local; Cache-Control private; docs and spec updated.

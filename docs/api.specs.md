@@ -8,7 +8,7 @@ Base URL in the examples: dev = `http://localhost:3000` (`npm run dev`). In prod
 | Method | Path                | Auth         | Purpose                                         |
 |--------|---------------------|--------------|-------------------------------------------------|
 | GET    | `/api/health`       | none         | is the app up, and can it reach the database?   |
-| GET    | `/api/events`       | none         | the current events, as a bare array of `Event`  |
+| GET    | `/api/events`       | Bearer token | the current events, as a bare array of `Event`  |
 | POST   | `/api/events/fetch` | Bearer token | import the scraped json files into PostgreSQL   |
 | *      | `/api/auth/*`       | session cookie | login (Better Auth): send login mail, verify, session, log out |
 | POST   | `/api/mcp`          | none (rate limited) | the MCP server: tools `search_events`, `get_event`, `list_venues` for AI assistants |
@@ -28,7 +28,7 @@ The API is for the programs that can't: anything outside this Next.js app, or ru
 | `/api/auth/*` | the visitor's browser (login form, link in the mail) | the login runs in the browser |
 | `GET /api/artist-audio` | the visitor's browser (▶ Preview button) | the audio is asked for on click, not at page load |
 | `GET /api/health` | Coolify | checks the app is up and reaches the database |
-| `GET /api/events` | nobody yet: meant for the future mobile app; today only `curl` tests | a phone app can't read PostgreSQL directly |
+| `GET /api/events` | nobody yet: meant for the future mobile app; today only `curl` tests (needs `EVENTS_API_TOKEN`) | a phone app can't read PostgreSQL directly |
 
 ---
 
@@ -78,7 +78,8 @@ curl -i http://localhost:3000/api/health
 - same JSON shape as the n8n endpoint `GET /webhook/scraper/events`: a **bare array** of `Event`
   (type in `src/types/events-entities.ts`)
 - sorted by first day, then first start time, then `id`
-- auth: none
+- auth: `Authorization: Bearer <EVENTS_API_TOKEN>` (env variable, see `.env.example`; compared in constant time).
+  Its own token, not `EVENTS_FETCH_TOKEN`: whoever may read the events must not be able to start an import
 
 ### Query parameters
 
@@ -100,7 +101,8 @@ and tags are translated.
 
 | Status | When                     | Body                                  | Headers                          |
 |--------|--------------------------|---------------------------------------|----------------------------------|
-| `200`  | OK (also when no event)  | `Event[]` (can be `[]`)               | `Cache-Control: public, max-age=300` (5 minutes) |
+| `200`  | OK (also when no event)  | `Event[]` (can be `[]`)               | `Cache-Control: private, max-age=300` (5 minutes, the caller only: no shared proxy) |
+| `401`  | no token, or a wrong one | `{ "error": "Unauthorized" }`         |                                  |
 | `503`  | database query failed    | `{ "error": "Service unavailable" }`  |                                  |
 
 ```json
@@ -127,29 +129,36 @@ and tags are translated.
 ### curl
 
 ```bash
+# token from .env.local (dev)
+TOKEN=$(grep '^EVENTS_API_TOKEN=' .env.local | cut -d= -f2)
+AUTH="Authorization: Bearer $TOKEN"
+
 # all venues, English
-curl http://localhost:3000/api/events
+curl -H "$AUTH" http://localhost:3000/api/events
 
 # one venue, French (with fallback to en → nl per event)
-curl "http://localhost:3000/api/events?venue=ab&language=fr"
+curl -H "$AUTH" "http://localhost:3000/api/events?venue=ab&language=fr"
 
 # only concerts with "jazz" in the text
-curl "http://localhost:3000/api/events?category=concert&q=jazz"
+curl -H "$AUTH" "http://localhost:3000/api/events?category=concert&q=jazz"
 
 # concerts this week
-curl "http://localhost:3000/api/events?category=concert&when=week"
+curl -H "$AUTH" "http://localhost:3000/api/events?category=concert&when=week"
 
 # everything on today
-curl "http://localhost:3000/api/events?when=today"
+curl -H "$AUTH" "http://localhost:3000/api/events?when=today"
 
 # everything between 1 and 31 December 2026 (both included)
-curl "http://localhost:3000/api/events?from=2026-12-01&to=2026-12-31"
+curl -H "$AUTH" "http://localhost:3000/api/events?from=2026-12-01&to=2026-12-31"
 
 # from Christmas on, no end date
-curl "http://localhost:3000/api/events?from=2026-12-25"
+curl -H "$AUTH" "http://localhost:3000/api/events?from=2026-12-25"
 
 # pretty-print and count (needs jq)
-curl -s "http://localhost:3000/api/events?venue=botanique" | jq length
+curl -s -H "$AUTH" "http://localhost:3000/api/events?venue=botanique" | jq length
+
+# without the token → 401
+curl -i http://localhost:3000/api/events
 ```
 
 ---

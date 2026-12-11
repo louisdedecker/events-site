@@ -14,6 +14,8 @@ describe("env", () => {
   it("throws a clear error when a required variable is missing", () => {
     vi.stubEnv("EVENTS_FETCH_TOKEN", "");
     expect(() => env.eventsFetchToken).toThrow("Missing environment variable EVENTS_FETCH_TOKEN");
+    vi.stubEnv("EVENTS_API_TOKEN", "");
+    expect(() => env.eventsApiToken).toThrow("Missing environment variable EVENTS_API_TOKEN");
   });
 
   it("returns APP_ENV, defaulting to development", () => {

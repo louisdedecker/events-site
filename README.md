@@ -11,7 +11,7 @@ One Next.js app serves three things from the same PostgreSQL database:
 
 - the **website** (`/en/events`, `/fr/events`, `/nl/events`): filters, search, magic-link login, mark events as
   seen / interested, like artists
-- a **REST API** (`GET /api/events`)
+- a **REST API** (`GET /api/events`, with a Bearer token)
 - an **MCP server** (`/api/mcp`): lets AI assistants such as Claude search the events
 
 The scraping itself (n8n) is a separate project: it writes JSON files and calls `POST /api/events/fetch`, which

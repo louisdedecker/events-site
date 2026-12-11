@@ -23,6 +23,8 @@ endpoint lives in `docs/api.specs.md`.
 ## Endpoints
 
 ### `GET /api/events`
+- auth token: `EVENTS_API_TOKEN` in `.env`, sent as `Authorization: Bearer …` (2026-12-11: not public; its own token,
+  not the import's)
 - params:
   - `venue`
   - `language`, with a fallback **en → fr → nl** per event

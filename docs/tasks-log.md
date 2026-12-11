@@ -372,3 +372,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 18:09 · Feature 002 task 5: swipe between events in the preview · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-11 18:11 · Feature 002 task 6: the "Show" dropdown's icons in colour · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-11 18:21 · Feature 002 task 7: the filters on a phone: search + Filters panel · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-11 18:54 · Feature 002 task 8: the other screens at 375 px · [002-responsive-design](features/002-responsive-design/)

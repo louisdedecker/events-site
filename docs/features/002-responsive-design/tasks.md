@@ -197,16 +197,21 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
     "Filters · 1", "Filters sluiten", "Toon resultaten" on `/nl`) the texts are translated in `/fr/events` and `/nl/events`
   - ✅ (checked: headless Chrome at 1024 px: position and size of every field and button of the bar measured before
     and after the change: identical; no "Filters" button) at 1024 px: the filter bar is as before, no "Filters" button
+- ⏱️ Agent time: 11 min
 
 ## After the line
 
 ## Task 8: the other screens at 375 px
 - Spec: S1, §Screens/Other screens
-- 🔲 check at 375 px and fix what overflows sideways, is cut off or can't be reached, without a redesign: the top bar,
+- ✅ check at 375 px and fix what overflows sideways, is cut off or can't be reached, without a redesign: the top bar,
   the pagination, the footer, `/login`, `/login/verify`, `/profile`, "Connect your AI", `/events/[id]`
-- 🔲 analytics: the clickable elements of these screens keep their events; a fix that adds a clickable element
-  gets its event
+  (checked in EN / FR / NL, logged out and logged in: nothing to fix, no code changed)
+- ✅ analytics: the clickable elements of these screens keep their events; a fix that adds a clickable element
+  gets its event (no fix, so no element added or changed)
 - **STOP**:
-  - 🔲 `npm run build` passes
-  - 🔲 at 375 px, each screen above: no sideways scroll, no text cut off, every button reachable
-  - 🔲 at 1024 px: the same screens look as before
+  - ✅ (checked: `npm run build` ok, `npm test` 252 tests pass) `npm run build` passes
+  - ✅ (checked: headless Chrome at 375 px, EN / FR / NL, logged out and logged in: on `/events` (top bar,
+    pagination, footer), `/login`, `/login/verify` with a token, `/profile`, `/connect-ai`, `/events/[id]` the page
+    is 375 px wide, no element outside the screen, no clipped text except the card's artist name, which ends in "…"
+    by design since task 028; screenshots looked at) at 375 px, each screen above: no sideways scroll, no text cut off, every button reachable
+  - ✅ (checked: this task changed no app file, so the screens at 1024 px are the same as before) at 1024 px: the same screens look as before

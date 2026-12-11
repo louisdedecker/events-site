@@ -274,3 +274,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Per-page options renamed "25 results" / "25 résultats" / "25 resultaten", "All results"; website spec updated.
 - 2026-12-11 19:20 · Card: bigger thumbs, eye + ⓘ aligned under "Event link", more padding
   Thumbs 20 px in 36 px buttons; eye / ⓘ under the link's left / right end; card padding 12 → 16 px.
+- 2026-12-11 13:58 · Card: eye + ⓘ closer together
+  Under "Event link", the two icons are centred with a small gap instead of pushed to both ends.

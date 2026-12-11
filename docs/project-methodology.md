@@ -77,8 +77,14 @@ The principles in the spec and the rules in `CLAUDE.md` take the place of Spec K
 
 Each step skill reads `CLAUDE.md`, this file and the feature's folder first, does its step, asks for approval, makes one
 commit, then stops. Exception: `/implement-task` commits automatically when the task is done, without asking; the user
-tests at the STOP afterwards, but only the STOP steps an E2E test can't cover (the others are ticked ✅ with an
-`(E2E: …)` mark).
+tests at the STOP afterwards, but only the STOP steps Claude Code couldn't check itself with a command, a `curl` or the
+running app (the others are ticked ✅ with a `(checked: …)` mark).
+
+- **Tests**: unit and database tests with Vitest; no end-to-end tests (no Playwright): the STOP steps the user tests
+  by hand cover what you see on screen.
+- **Questions**: the skills ask in plain chat text, one question per message, with the options and a recommendation.
+- **Commit messages**: `Feature NNN: specs from briefing`, `Feature NNN: tasks from specs`,
+  `Feature NNN task N: <what it does>`, so a feature's task never reads like an old task document ("task 013").
 
 - **Commits**: the rules of `CLAUDE.md` ("commit after a series of decisions / tasks") apply, including the version
   bump with `npm version patch --no-git-tag-version` before each commit, and the entry in `tasks-log.md`.
@@ -114,5 +120,3 @@ All paths are inside the feature's folder `docs/features/NNN-feature-name/`.
 - 🔲 what becomes of the spec files in `docs/features/001-v1/specs/` (keep as an overview, or drop): decided later
 - 🔲 the ideas not planned yet in `001-v1/tasks/` (no number, e.g. `google login.md`): each becomes a feature folder
   when it gets planned
-- 🔲 the step skills still name `docs/briefing.md`, `docs/specs.md`, `docs/tasks.md`, a pre-commit hook for the
-  version and the main flows of another app (home, import, swap, crop, export): they must be adapted to this file

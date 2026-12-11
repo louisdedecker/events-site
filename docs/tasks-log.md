@@ -340,3 +340,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   New "## File names" rule under "# MD styling".
 - 2026-12-11 19:35 · CLAUDE.md: naming rule only under MD styling
   The "# Documentation" bullet merged into "## File names" (also covers the folders in docs/).
+- 2026-12-11 19:50 · Step skills adapted to the feature folders
+  The five step skills: feature folder paths, features.md status, version bump + log, analytics, one question per message, no E2E.

@@ -276,3 +276,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Thumbs 20 px in 36 px buttons; eye / ⓘ under the link's left / right end; card padding 12 → 16 px.
 - 2026-12-11 13:58 · Card: eye + ⓘ closer together
   Under "Event link", the two icons are centred with a small gap instead of pushed to both ends.
+- 2026-12-11 13:58 · Card: smaller thumbs, a little more space between eye + ⓘ
+  Thumbs 16 px in 32 px buttons (were 20 / 36); eye / ⓘ gap 12 → 20 px.

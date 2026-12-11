@@ -60,7 +60,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       {/* the thumbnail, against the card's top, bottom and left borders: -my-4 -ml-4 cancel the card's padding,
           self-stretch makes it as tall as the card (the card's overflow-hidden rounds its left corners); a tap on it
           opens the preview like the rest of the card */}
-      <div className="-my-4 -ml-4 w-24 shrink-0 self-stretch">
+      <div className="-my-4 -ml-4 w-32 shrink-0 self-stretch">
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element

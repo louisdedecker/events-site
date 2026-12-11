@@ -286,3 +286,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Thumb buttons 32 → 28 px (icons stay 16 px, still 16 px apart).
 - 2026-12-11 14:00 · Card: thumbnail against the top, bottom and left borders
   The thumbnail fills the card's full height (96 px wide), no padding around it; left corners rounded with the card.
+- 2026-12-11 14:00 · Card: wider thumbnail
+  Thumbnail 96 → 128 px wide.

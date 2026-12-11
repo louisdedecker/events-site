@@ -282,3 +282,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   No gap between the two thumb buttons, the 👎 pulled 4 px left (icons 20 → 12 px apart).
 - 2026-12-11 13:59 · Thumbs up / down: a little more space
   The 👎 no longer pulled left: icons 12 → 16 px apart.
+- 2026-12-11 14:00 · Thumbs: smaller round buttons
+  Thumb buttons 32 → 28 px (icons stay 16 px, still 16 px apart).

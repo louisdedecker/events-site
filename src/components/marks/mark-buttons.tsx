@@ -161,9 +161,9 @@ export function ArtistThumbs({
     );
   }
 
-  const thumb = "inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors";
+  const thumb = "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors";
   return (
-    <span className="inline-flex shrink-0 items-center align-middle">
+    <span className="inline-flex shrink-0 items-center gap-1 align-middle">
       <button
         type="button"
         aria-pressed={reaction === "like"}

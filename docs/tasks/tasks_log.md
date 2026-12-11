@@ -290,3 +290,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Thumbnail 96 → 128 px wide.
 - 2026-12-11 14:02 · Card: portrait thumbnails no longer make the card taller
   The image is absolute inside its box: it fills the card's height without setting it.
+- 2026-12-11 14:05 · Commits authored with the GitHub noreply address
+  Repo user.email = the noreply address; the 26 unpushed commits rewritten with it (push was blocked by GH007).

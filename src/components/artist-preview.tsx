@@ -18,8 +18,9 @@
 // Opened by the ▶ button, or a tap anywhere on an event's card (event-card-opener.tsx).
 // While open, the pop-up adds one step to the browser history (useCloseOnBack, feature 002): the phone's Back gesture
 // or the browser's Back button closes it and the list stays as it was.
-// On a phone (below 640 px, feature 002 task 4) the pop-up fills the whole screen and the ‹ › arrows move from outside
-// the box into a bar at its bottom, with the hint "swipe for more events" between them. From 640 px: as before.
+// On a phone (`phone:`, globals.css: a small touch screen, feature 002) the pop-up fills the whole screen and the ‹ ›
+// arrows move from outside the box into a bar at its bottom, with the hint "swipe for more events" between them.
+// A narrow window on a computer keeps the box, with the bar (no room for the arrows outside) but no hint and no swipe.
 // On a phone, a left / right swipe in the pop-up does what › / ‹ do (task 5); a mostly vertical move is a scroll.
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -31,6 +32,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
+import { PHONE_QUERY } from "@/lib/phone";
 import type { EventMark } from "@/lib/marks/types";
 import { youtubeSearchUrl, type ArtistAudio } from "@/lib/previews/artist-audio";
 import { swipeDirection } from "@/lib/previews/swipe";
@@ -184,12 +186,12 @@ export function PreviewProvider({
   useEffect(() => onEmptyPage(), [items]);
 
   // The swipe (phone only): where the finger touched the screen; touchend compares it with where it was lifted.
-  // A ref, not state: nothing to re-render. null = no swipe going on (computer width, two fingers, an audio player)
+  // A ref, not state: nothing to re-render. null = no swipe going on (not a phone, two fingers, an audio player)
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   function onTouchStart(e: React.TouchEvent) {
     touchStart.current = null;
-    // below 640 px only (the same limit as max-sm:), checked at touch time: the window can change size
-    if (e.touches.length !== 1 || !window.matchMedia("(max-width: 639px)").matches) return;
+    // on a phone only (the same query as phone:), checked at touch time: the phone can be turned
+    if (e.touches.length !== 1 || !window.matchMedia(PHONE_QUERY).matches) return;
     // dragging an audio player's slider is not a swipe
     if ((e.target as Element).closest("audio, input")) return;
     touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -204,10 +206,10 @@ export function PreviewProvider({
   }
 
   const item = shown;
-  // the big ‹ › buttons, outside the pop-up, close to its left / right border, vertically centred. Not on a phone
-  // (max-sm:hidden): no room outside the full-screen pop-up, the bottom bar has its own ‹ ›
+  // the big ‹ › buttons, outside the pop-up, close to its left / right border, vertically centred. Not on a phone or
+  // in a narrow window (no room outside the pop-up): the bottom bar has its own ‹ ›
   const arrow =
-    "absolute top-1/2 z-10 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-black/10 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50 max-sm:hidden dark:ring-white/15 dark:hover:bg-zinc-800";
+    "absolute top-1/2 z-10 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-black/10 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50 max-sm:hidden phone:hidden dark:ring-white/15 dark:hover:bg-zinc-800";
 
   return (
     <PreviewContext value={{ open, openDetails }}>
@@ -232,9 +234,11 @@ export function PreviewProvider({
           e.currentTarget.close();
         }}
         // the <dialog> itself is transparent and doesn't clip (overflow-visible), so the arrows can sit outside the box;
-        // the white box is the inner div. max-sm: on a phone the dialog fills the whole screen (no margin, the height
-        // of the visible screen without the address bar: dvh); max-w/max-h-none drop the browser's own limits
-        className="m-auto h-[80dvh] max-h-[calc(100%-2rem)] w-[min(48rem,calc(100%-2rem))] overflow-visible bg-transparent p-0 text-left text-foreground backdrop:bg-black/60 max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none"
+        // the white box is the inner div. phone: on a phone the dialog fills the whole screen (no margin, the height
+        // of the visible screen without the address bar: dvh); max-w/max-h-none drop the browser's own limits.
+        // outline-none: showModal() runs before the content is there, so the browser focuses the <dialog> itself and
+        // drew its focus ring (blue-green) around the whole pop-up; the buttons inside keep their own ring
+        className="m-auto h-[80dvh] max-h-[calc(100%-2rem)] w-[min(48rem,calc(100%-2rem))] overflow-visible bg-transparent p-0 outline-none text-left text-foreground backdrop:bg-black/60 phone:m-0 phone:h-dvh phone:max-h-none phone:w-full phone:max-w-none"
       >
         {item && (
           <>
@@ -263,12 +267,12 @@ export function PreviewProvider({
               </button>
             )}
             {/* 80% of the screen height (the whole screen on a phone): × and the card on top, the player fills the
-                rest, on a phone the bottom bar under it */}
+                rest, on a phone or in a narrow window the bottom bar under it */}
             <div
               onTouchStart={onTouchStart}
               onTouchEnd={onTouchEnd}
               onTouchCancel={() => (touchStart.current = null)}
-              className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl max-sm:rounded-none max-sm:shadow-none"
+              className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl phone:rounded-none phone:shadow-none"
             >
               <div className="flex shrink-0 justify-end px-4 pt-3 pb-2">
                 <Button
@@ -300,9 +304,9 @@ export function PreviewProvider({
   );
 }
 
-/** The bottom bar of the pop-up, on a phone only (sm:hidden): ‹ on the left, the hint "swipe for more events" in the
- *  middle, › on the right. An arrow with nothing further is not shown, its place stays empty (the hint doesn't move).
- *  The arrows call the same step() as the big arrows on a computer: same events (preview-prev / preview-next), same
+/** The bottom bar of the pop-up, on a phone or in a narrow window: ‹ on the left, › on the right, and on a phone the
+ *  hint "swipe for more events" in the middle. An arrow with nothing further is not shown, its place stays empty (the hint doesn't
+ *  move). The arrows call the same step() as the big arrows on a computer: same events (preview-prev / preview-next), same
  *  page loads, disabled while a page loads. */
 function PhoneBar({
   hasPrev,
@@ -318,7 +322,7 @@ function PhoneBar({
   const t = useTranslations("preview");
   const arrow = "size-11 rounded-full disabled:cursor-wait";
   return (
-    <div className="flex shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:hidden">
+    <div className="hidden shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-sm:flex phone:flex">
       {hasPrev ? (
         <Button
           type="button"
@@ -334,7 +338,7 @@ function PhoneBar({
       ) : (
         <span aria-hidden="true" className="size-11 shrink-0" />
       )}
-      <p className="text-center text-xs text-zinc-500">{t("swipeHint")}</p>
+      <p className="hidden text-center text-xs text-zinc-500 phone:block">{t("swipeHint")}</p>
       {hasNext ? (
         <Button
           type="button"

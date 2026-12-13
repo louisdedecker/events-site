@@ -375,3 +375,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-11 18:54 · Feature 002 task 8: the other screens at 375 px · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-12 14:25 · Create docs/specs.md: authentication
   Wrote down how login works today (magic link flow, sessions, log out) and the libraries it uses.
+- 2026-12-13 09:18 · Full-screen pop-ups and swipe only in a phone's browser, no focus ring around the preview · [002-responsive-design](features/002-responsive-design/)

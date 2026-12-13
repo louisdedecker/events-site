@@ -6,6 +6,13 @@
    Dark mode follows the system setting (prefers-color-scheme), as before shadcn: Tailwind's default `dark:` variant,
    no `.dark` class (shadcn's default), which nothing on this site would set. */
 
+/* `phone:` = a phone's browser, recognised by its touch screen AND its small size (feature 002): upright (narrower than
+   640 px) or held sideways (at most 500 px tall). A narrow window on a computer (mouse) and a tablet don't match: they
+   keep the pop-ups as boxes. Used for what only suits a phone (full-screen pop-ups, the swipe hint); what only depends
+   on the available width (the card, the filter bar) stays on `max-sm:`.
+   JavaScript asks the same question with PHONE_QUERY in src/lib/phone.ts: change both together. */
+@custom-variant phone (@media (pointer: coarse) and ((max-width: 639px) or (max-height: 500px)));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

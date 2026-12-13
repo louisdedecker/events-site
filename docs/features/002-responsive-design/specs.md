@@ -4,14 +4,20 @@ Input: [briefing.md](briefing.md). Part: website.
 
 ## Goal
 - The site looks good and is easy to use on a phone (~375 px wide), for every visitor, logged in or not.
-- Phone = narrower than 640 px. Computers and tablets (640 px and wider) keep today's layout, except the "Show"
-  dropdown's icon colours, which change on every screen size.
+- Two limits:
+  - **the pop-ups** (details, preview, swipe) look at the device: full screen and swipe only in a **phone's browser**, a
+    touch screen that is small (narrower than 640 px, or at most 500 px tall when held sideways). A narrow window on a
+    computer and a tablet keep the pop-ups as boxes
+  - **the card, the filters and the tap areas** look at the width: the phone layout applies below 640 px on any device,
+    because it is about the room available
+- Computers and tablets 640 px and wider keep today's layout, except the "Show" dropdown's icon colours, which change
+  on every screen size.
 - The cards get their width back for the text, the pop-ups fill the screen, the filters stop taking 3–4 lines
   before the first event, and fingers can hit the small icons.
 
 ## Principles
-- **Same components, adapted with CSS** (approach A of the briefing): the phone layout comes from classes that apply
-  below 640 px. No second, phone-only version of a component, and no JavaScript to pick a layout by screen size (no
+- **Same components, adapted with CSS** (approach A of the briefing): the phone layout comes from classes: `phone:`
+  (a phone's browser, defined in `globals.css`) for the pop-ups, `max-sm:` (below 640 px) for the rest. No second, phone-only version of a component, and no JavaScript to pick a layout by screen size (no
   flash on load). New JavaScript only for the swipe, the Back gesture of the preview and the Filters panel.
 - **One `EventCard`** renders every event in every list (`/events`, the profile, the card at the top of the preview).
   The phone layout is part of that one card.
@@ -35,14 +41,14 @@ Input: [briefing.md](briefing.md). Part: website.
 | M2 | Card: narrower image on a phone | Below 640 px the image is ~96 px wide (160 px on a computer), so the text and the button line fit on a 375 px screen without titles breaking every word or two. |
 | M3 | Card: everywhere | M1 and M2 apply wherever the card is shown: `/events`, the profile lists, the card at the top of the preview. |
 | M4 | Card: computer unchanged | From 640 px the card keeps today's layout (160 px image, button column on the right). |
-| M5 | Details: full screen on a phone | Below 640 px the event details pop-up fills the whole screen. Its content is unchanged. On a computer it stays today's centred box. |
+| M5 | Details: full screen on a phone | In a phone's browser the event details pop-up fills the whole screen. Its content is unchanged. Elsewhere, also in a narrow window on a computer, it stays today's centred box. |
 | M6 | Details: × stays at the top | On a phone the details' × stays visible at the top while the content scrolls. |
-| M7 | Preview: full screen on a phone | Below 640 px the artist preview fills the whole screen. Top to bottom: ×, the event card, the Deezer player / songs (fills the rest, scrolls), a bottom bar. |
-| M8 | Preview: bottom bar on a phone | The bottom bar holds ‹ on the left, › on the right and between them the hint "swipe for more events" (small grey text, always visible, translated). The ‹ › arrows don't sit outside the pop-up on a phone. |
+| M7 | Preview: full screen on a phone | In a phone's browser the artist preview fills the whole screen. Top to bottom: ×, the event card, the Deezer player / songs (fills the rest, scrolls), a bottom bar. |
+| M8 | Preview: bottom bar on a phone | The bottom bar holds ‹ on the left, › on the right and between them the hint "swipe for more events" (small grey text, always visible, translated). The ‹ › arrows don't sit outside the pop-up on a phone. A window on a computer narrower than 640 px has the bar too (no room for the arrows outside the box), without the hint. |
 | M9 | Preview: swipe | On a phone, a left swipe shows the next event and a right swipe the previous one, doing exactly what › / ‹ do, including loading the next / previous page past the last / first event of the page. Where the matching arrow is hidden (nothing further), a swipe does nothing. |
 | M10 | Preview: only horizontal swipes | A swipe counts only when it is clearly horizontal: scrolling the song list up or down never moves to another event. |
 | M11 | Preview: Back closes it | The phone's Back gesture (or the browser's Back button) closes the preview and leaves the user on the list where they were. |
-| M12 | Preview: computer unchanged | From 640 px the preview keeps today's box (80 % of the screen tall), the arrows outside it, no hint and no swipe. |
+| M12 | Preview: computer unchanged | On a computer or a tablet the preview keeps today's box (80 % of the screen tall), the arrows outside it, no hint and no swipe. |
 | M13 | Confirmation stays small | The "mark this page as seen?" confirmation stays a small centred box on every screen size. |
 | M14 | "Show" dropdown icon colours | On every screen size, in the dropdown's list and in the closed dropdown, the icon (not the text) takes the colour it has in the cards: interested ♡ red, liked 👍 blue, disliked 👎 red. All (☰), new (✨) and seen (👁) stay grey. |
 | M15 | Filters on a phone: search + Filters button | Below 640 px the filter bar is one line: the search field (takes the rest of the line), then a "Filters" button. Category, venue, time, results per page, reset and the "show" dropdown (logged in) move into the Filters panel. On a computer the bar is unchanged. |
@@ -258,7 +264,9 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
   filters' own URL changes stay as today.
 
 ## Limits and edge cases
-- Phone = below 640 px. A phone held sideways that is 640 px or wider gets the computer layout.
+- A phone held sideways (640 px or wider): the pop-ups fill the screen and the swipe works; the card and the filters
+  get the computer layout, there is room for them.
+- The pop-up itself never shows a focus ring around it; the buttons inside keep theirs (keyboard users).
 - Width checked: 375 px (the briefing's phone).
 - Swipe vs scroll: a gesture that is mostly vertical is a scroll. Only a clearly horizontal one is a swipe (M10).
 - Swipe while a page is loading: ignored, like the disabled arrows.

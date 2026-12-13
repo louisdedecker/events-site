@@ -43,6 +43,8 @@ Part: website
   preview (`inPreview`).
 
 ### Pop-ups on a phone
+- ✅ Full screen and swipe only in a phone's browser (a small touch screen, upright or sideways). A narrow window on a
+  computer keeps the pop-ups as boxes.
 - ✅ Event details: full screen; × stays sticky at the top; content unchanged. Computer: today's centred box.
 - ✅ Artist preview: full screen. Top to bottom: ×, the event card, Deezer / songs, then a bottom bar with ‹ › and
   the hint "swipe for more events" between them (small grey text, always visible, translated in every language).
@@ -84,8 +86,8 @@ Part: website
 - ✅ The Filters button and the panel's "Show results" record their own events (names at the spec step).
 
 ### Approaches
-- ✅ A. Same components, adapted to phones with CSS: Tailwind classes that apply below 640 px (`max-sm:…`) change the
-  layout of the card, the pop-ups and the preview's bottom bar. New JavaScript only for the swipe (touch events, no
+- ✅ A. Same components, adapted to phones with CSS: Tailwind classes change the layout: `max-sm:…` (below
+  640 px) for the card and the filters, `phone:…` (a phone's browser) for the pop-ups. New JavaScript only for the swipe (touch events, no
   library), the Back gesture (the preview adds a history step) and the Filters panel (shadcn **Sheet**,
   `npx shadcn add sheet`, from the bottom, full screen). Trade-off: longer class lists, but one version of everything,
   so nothing can be forgotten on one side.

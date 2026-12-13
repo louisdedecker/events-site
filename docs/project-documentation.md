@@ -65,6 +65,8 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 
 ### Tailwind CSS
 - loaded by Turbopack (`next.config.ts`); global CSS and theme variables in `src/app/globals.css`
+- `max-sm:` = narrower than 640 px, any device (card, filters); `phone:` = a phone's browser, a small touch screen
+  (full-screen pop-ups, swipe hint), our own variant in `globals.css`; its JavaScript twin is `PHONE_QUERY` (`src/lib/phone.ts`)
 
 ### next-intl
 - the language is always in the URL (`/en/…`, `/fr/…`, `/nl/…`), English by default (`src/i18n/routing.ts`)

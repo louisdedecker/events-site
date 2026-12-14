@@ -173,8 +173,8 @@ export function ArtistThumbs({
 
   const thumb = "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors";
   return (
-    // gap-1, on a phone none: the two 28px thumbs touch (M20)
-    <span className="inline-flex shrink-0 items-center gap-1 align-middle max-sm:gap-0">
+    // no gap: the two 28px thumbs touch, on every screen size (M20)
+    <span className="inline-flex shrink-0 items-center align-middle">
       <button
         type="button"
         aria-pressed={reaction === "like"}

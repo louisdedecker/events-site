@@ -380,3 +380,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-14 08:57 · Card on a phone: button line order 👁 ⓘ Link Preview · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-14 20:54 · Preview on a phone: the event card scrolls with the songs · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-14 21:00 · Card: thumbs touch each other on a phone, smaller ▶ in the Preview button · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-14 21:00 · Card: thumbs touch each other on a computer too · [002-responsive-design](features/002-responsive-design/)

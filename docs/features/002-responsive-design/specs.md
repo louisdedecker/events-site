@@ -10,8 +10,8 @@ Input: [briefing.md](briefing.md). Part: website.
     computer and a tablet keep the pop-ups as boxes
   - **the card, the filters and the tap areas** look at the width: the phone layout applies below 640 px on any device,
     because it is about the room available
-- Computers and tablets 640 px and wider keep today's layout, except the "Show" dropdown's icon colours, which change
-  on every screen size.
+- Computers and tablets 640 px and wider keep today's layout, except the "Show" dropdown's icon colours, the
+  two thumbs that touch each other and the ▶ of the Preview button (12 px), which are the same on every screen size.
 - The cards get their width back for the text, the pop-ups fill the screen, the filters stop taking 3–4 lines
   before the first event, and fingers can hit the small icons.
 
@@ -56,7 +56,7 @@ Input: [briefing.md](briefing.md). Part: website.
 | M17 | Filters panel | The button opens a full-screen panel (from the bottom) with the dropdowns and the reset, a × at the top right and a "Show results" button at the bottom. |
 | M18 | Filters panel: applies at once | In the panel, each dropdown applies its value at once, as on a computer: the list behind the panel updates. "Show results" only closes the panel. Closing it another way loses nothing. |
 | M19 | Filters panel: closing | The panel closes with ×, with "Show results" or with the phone's Back gesture (which then stays on the list). |
-| M20 | Larger tap areas | On a phone, the heart, the eye and the two thumbs get an invisible tap area of ~44 × 44 px. The icons keep their size. The two thumbs touch each other; their tap areas grow outwards, away from the other thumb, so they don't overlap. |
+| M20 | Larger tap areas | On a phone, the heart, the eye and the two thumbs get an invisible tap area of ~44 × 44 px. The icons keep their size. The two thumbs touch each other, on every screen size; on a phone their tap areas grow outwards, away from the other thumb, so they don't overlap. |
 | M21 | Analytics: preview swipe | A swipe that moves to another event records `preview-swipe` with `direction` = `prev` / `next`. The arrows keep `preview-prev` / `preview-next`. |
 | M22 | Analytics: Filters | `filters-open` (tap on "Filters", data `active` = N of M16), `filters-show-results` ("Show results"), `filters-close` (× of the panel). Closing with Back records nothing. The dropdowns and the reset in the panel keep their events (`filter`, `filters-reset`). |
 | M23 | Translations | Every new text ("swipe for more events", "Filters", "Show results", the labels of the new buttons for screen readers) exists in EN / FR / NL. |

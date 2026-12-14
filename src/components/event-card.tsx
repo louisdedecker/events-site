@@ -119,12 +119,11 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-24) so they line up;
           data-card-actions: a tap in this column, between or next to the buttons, doesn't open the details.
           Feature 002 (M1): on a phone, one line under the image and the text, as wide as the card, read left to
-          right [Link] [▶ Preview] 👁 ⓘ: the two buttons share the free width (phoneButton: flex-1). In the markup
-          ▶ Preview comes first and ⓘ before 👁 (the column's order), so order-first on the link and
-          flex-row-reverse on the ⓘ 👁 pair */}
+          right 👁 ⓘ [Link] [▶ Preview]: the reverse of the column's order (▶ Preview first), so flex-row-reverse
+          here and in the ⓘ 👁 pair. The two buttons share the free width (phoneButton: flex-1) */}
       <div
         data-card-actions
-        className="flex shrink-0 cursor-default flex-col items-end gap-2 max-sm:col-span-2 max-sm:flex-row max-sm:items-center"
+        className="flex shrink-0 cursor-default flex-col items-end gap-2 max-sm:col-span-2 max-sm:flex-row-reverse max-sm:items-center"
       >
         {/* task 035: every event: the preview of the card's artist (no participants: the event title), on our site */}
         {!inPreview && <PreviewButton eventId={event.id} artist={previewArtist(event)} venue={venueCode(event.id)} />}
@@ -139,14 +138,14 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           data-track-venue={venueCode(event.id)}
           data-track-place={inPreview ? "preview" : "card"}
           // task 036: shadcn's outline Button look (buttonVariants: its classes, on an <a>), round like ▶ Preview
-          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full", phoneButton, "max-sm:order-first")}
+          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full", phoneButton)}
         >
           {t("card.eventLink")}
         </a>
         {/* under the event link, centred and close together: ⓘ (the details) on the left, the "seen" eye (grays the
             card out, task 028) on the right */}
         {/* on a phone gap-3: the eye's 44px tap area (mark-buttons.tsx) stops just before ⓘ */}
-        <span className="flex w-24 items-center justify-center gap-5 max-sm:ml-2 max-sm:w-auto max-sm:flex-row-reverse max-sm:gap-3">
+        <span className="flex w-24 items-center justify-center gap-5 max-sm:mr-2 max-sm:w-auto max-sm:flex-row-reverse max-sm:gap-3">
           <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} />
           <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
         </span>

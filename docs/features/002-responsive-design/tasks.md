@@ -34,8 +34,8 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
 ## Task 2: the event card on a phone
 - Spec: M1, M2, M3, M4, M20, §Screens/Event card
 - ✅ `EventCard` below 640 px: the image ~96 px wide (`max-sm:w-24`, 160 px from 640 px); the button column becomes
-  one horizontal line under the image and the text, as wide as the card, in this order: [Link], [▶ Preview] (they
-  share the free width), 👁, ⓘ (no ▶ in the preview's card); from 640 px the column on the right stays as today
+  one horizontal line under the image and the text, as wide as the card, in this order: 👁, ⓘ, [Link],
+  [▶ Preview] (the two buttons share the free width; no ▶ in the preview's card); from 640 px the column on the right stays as today
 - ✅ the line keeps `data-card-actions` (a tap between the buttons opens nothing); a seen card stays greyed out;
   `contain-intrinsic-size` follows the card's new height on a phone
 - ✅ tap areas on a phone (`mark-buttons.tsx`): the heart, the eye and the two thumbs get an invisible ~44 × 44 px
@@ -49,7 +49,7 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
   - ✅ (checked: headless Chrome at 375 px, measured + screenshot: image 96 px, the two buttons
     117 px each, no sideways scroll; also at 320 and 620 px) at 375 px on `/events`: the
     image is narrow, titles break normally (not every word or two), the button line under the image reads
-    [Link] [▶ Preview] 👁 ⓘ and takes the card's width
+    👁 ⓘ [Link] [▶ Preview] and takes the card's width
   - 🔲 at 375 px: each button does what it did (eye greys the card, ⓘ opens the details, Link opens the venue's page,
     ▶ opens the preview); a tap between the buttons opens nothing; a tap elsewhere on the card opens the preview
   - 🔲 at 375 px (or on a phone): the heart, eye and thumbs are easy to hit; tapping just next to a thumb still hits

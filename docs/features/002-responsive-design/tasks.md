@@ -211,3 +211,4 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
     is 375 px wide, no element outside the screen, no clipped text except the card's artist name, which ends in "…"
     by design since task 028; screenshots looked at) at 375 px, each screen above: no sideways scroll, no text cut off, every button reachable
   - ✅ (checked: this task changed no app file, so the screens at 1024 px are the same as before) at 1024 px: the same screens look as before
+- ⏱️ Agent time: 32 min

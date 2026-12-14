@@ -42,25 +42,5 @@ back to the list of events.
 | `nodemailer` | sends the login mail over SMTP: **Mailpit** in dev, **Resend** in production |
 | `next-intl` | translates the pages and the mail |
 
-## Code
-
-| File | Role |
-|---|---|
-| `src/lib/login/auth.ts` | Better Auth configuration (server) |
-| `src/lib/login/auth-client.ts` | Better Auth in the browser (ask for the link, log out) |
-| `src/lib/login/session.ts` | "who is logged in?" for server code |
-| `src/lib/login/mail.ts`, `src/lib/mail.ts` | the login mail, and sending it over SMTP |
-| `src/lib/login/redirect.ts` | `safeRedirect` |
-| `src/app/api/auth/[...all]/route.ts` | every `/api/auth/*` URL |
-| `src/app/[locale]/login/` | login page and `verify/` page |
-| `src/db/schema.ts` | `users`, `auth_sessions`, `auth_accounts`, `auth_verifications` |
-
-Environment variables: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SMTP_*`, `MAIL_FROM` (see `.env.example`).
-
 Decisions and their reasons, and how to log in locally:
 [task 013](features/001-v1/tasks/013%20-%20✅%20-%20website%20-%20authentication.md).
-
-# Status
-- magic link login, sessions, log out · done ✅ · task 013
-- 6-digit code in the mail (needed before the mobile app) · not built 🔲
-- Google login · not built 🔲

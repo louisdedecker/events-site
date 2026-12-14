@@ -37,8 +37,8 @@ Input: [briefing.md](briefing.md). Part: website.
 
 | # | Feature | Details |
 |---|---|---|
-| M1 | Card: button line on a phone | Below 640 px, the card's button column becomes one horizontal line under the artist name (and its thumbs), in this order: 👁, ⓘ, [Link], [▶ Preview], with ▶ Preview on the far right. |
-| M2 | Card: narrower image on a phone | Below 640 px the image is ~96 px wide (160 px on a computer), so the text and the button line fit on a 375 px screen without titles breaking every word or two. |
+| M1 | Card: button line on a phone | Below 640 px, the card's button column becomes one horizontal line under the image and the text, as wide as the card, in this order: [Link], [▶ Preview], 👁, ⓘ. The two buttons share the free width equally; 👁 and ⓘ are on the far right. |
+| M2 | Card: narrower image on a phone | Below 640 px the image is ~96 px wide (160 px on a computer), so the text fits on a 375 px screen without titles breaking every word or two. |
 | M3 | Card: everywhere | M1 and M2 apply wherever the card is shown: `/events`, the profile lists, the card at the top of the preview. |
 | M4 | Card: computer unchanged | From 640 px the card keeps today's layout (160 px image, button column on the right). |
 | M5 | Details: full screen on a phone | In a phone's browser the event details pop-up fills the whole screen. Its content is unchanged. Elsewhere, also in a narrow window on a computer, it stays today's centred box. |
@@ -77,8 +77,9 @@ Input: [briefing.md](briefing.md). Part: website.
 │ image  │ Fri 12 Mar 20:00 · Concert   │
 │ ~96 px │ Forest National, Brussels    │
 │        │ Arctic Monkeys 👍 👎          │
-│        │ 👁  ⓘ  [Link]  [▶ Preview]    │
-└────────┴──────────────────────────────┘
+├────────┘                              │
+│ [    Link    ] [  ▶ Preview  ]  👁  ⓘ │
+└───────────────────────────────────────┘
 ```
 
 Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a column on the right.

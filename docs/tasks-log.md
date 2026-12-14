@@ -376,3 +376,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-12 14:25 · Create docs/specs.md: authentication
   Wrote down how login works today (magic link flow, sessions, log out) and the libraries it uses.
 - 2026-12-13 09:18 · Full-screen pop-ups and swipe only in a phone's browser, no focus ring around the preview · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-14 08:55 · Card on a phone: button line under the image, full width, 👁 ⓘ on the right · [002-responsive-design](features/002-responsive-design/)

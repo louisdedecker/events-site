@@ -27,18 +27,19 @@ Part: website
 - The preview has no URL / history step: the phone's Back gesture leaves the list instead of closing it.
 
 ### Event card on a phone
-- ✅ Below 640 px (Tailwind's `sm`), the button column moves to one line under the artist name, in this order:
-  👁, ⓘ, [Link], [▶ Preview]. Computer screens keep today's layout.
+- ✅ Below 640 px (Tailwind's `sm`), the button column moves to one line under the image and the text, as wide as
+  the card, in this order: [Link], [▶ Preview] (they share the free width), 👁, ⓘ. Computer screens keep today's layout.
   ```
   ┌────────┬──────────────────────────────┐
   │        │ Arctic Monkeys ♡             │
   │ image  │ Fri 12 Mar 20:00 · Concert   │
   │        │ Forest National, Brussels    │
   │        │ Arctic Monkeys 👍 👎          │
-  │        │ 👁  ⓘ  [Link]  [▶ Preview]    │
-  └────────┴──────────────────────────────┘
+  ├────────┘                              │
+  │ [    Link    ] [  ▶ Preview  ]  👁  ⓘ │
+  └───────────────────────────────────────┘
   ```
-- ✅ The image is narrower on a phone (~96 px instead of 160), so the button line fits on a small phone.
+- ✅ The image is narrower on a phone (~96 px instead of 160), so the text fits on a small phone.
 - ✅ Every list gets it, since they all use the one `EventCard`: `/events`, the profile, the card at the top of the
   preview (`inPreview`).
 

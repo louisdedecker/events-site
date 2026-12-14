@@ -76,7 +76,7 @@ Part: website
 
 ### Tap targets
 - ✅ On a phone, heart, eye and thumbs get a larger invisible tap area (~44 px); the icons keep their size. The two
-  thumbs get a bit more space so their areas don't overlap.
+  thumbs touch each other; their areas grow outwards so they don't overlap.
 
 ### "Show" dropdown icons
 - ✅ Only the icon takes the colour, not the text, in the list and in the closed dropdown: ♡ `text-red-600`,

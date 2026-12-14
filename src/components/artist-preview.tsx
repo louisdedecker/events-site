@@ -380,7 +380,7 @@ export function PreviewButton({ eventId, artist, venue }: { eventId: string; art
       data-track-venue={venue}
       className={cn("h-9 w-24 rounded-full", phoneButton)}
     >
-      <PlayIcon aria-hidden="true" fill="currentColor" className="max-sm:size-3.5" /> {tCard("preview")}
+      <PlayIcon aria-hidden="true" fill="currentColor" className="size-3" /> {tCard("preview")}
     </Button>
   );
 }

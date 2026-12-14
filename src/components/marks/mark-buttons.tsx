@@ -43,11 +43,14 @@ const icon = "inline-flex h-9 shrink-0 items-center justify-center transition-co
 const iconSmall = "inline-flex h-6 shrink-0 items-center justify-center transition-colors";
 
 /** Feature 002 (M20): on a phone (below 640px), an invisible 44 × 44px tap area centred on the button (a `::before`
- *  pseudo-element: it belongs to the button, so a tap on it is a tap on the button); the icon keeps its size. Buttons
- *  that sit side by side need ≥ 24px between their icons (thumbs: `max-sm:gap-4` with 28px buttons) so their areas
- *  don't overlap. From 640px: nothing, a mouse is precise. */
-const tapArea =
-  "relative max-sm:before:absolute max-sm:before:top-1/2 max-sm:before:left-1/2 max-sm:before:size-11 max-sm:before:-translate-x-1/2 max-sm:before:-translate-y-1/2";
+ *  pseudo-element: it belongs to the button, so a tap on it is a tap on the button); the icon keeps its size.
+ *  From 640px: nothing, a mouse is precise. The two thumbs touch each other: their areas are not centred, each one
+ *  grows away from the other thumb (Left / Right), so they don't overlap. */
+const tapAreaBase =
+  "relative max-sm:before:absolute max-sm:before:top-1/2 max-sm:before:size-11 max-sm:before:-translate-y-1/2";
+const tapArea = `${tapAreaBase} max-sm:before:left-1/2 max-sm:before:-translate-x-1/2`;
+const tapAreaLeft = `${tapAreaBase} max-sm:before:right-0`;
+const tapAreaRight = `${tapAreaBase} max-sm:before:left-0`;
 
 interface EventButtonProps {
   eventId: string;
@@ -168,17 +171,17 @@ export function ArtistThumbs({
     );
   }
 
-  const thumb = `inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${tapArea}`;
+  const thumb = "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors";
   return (
-    // gap-1, on a phone gap-4: 28px thumbs + 16px = 44px apart, so their 44px tap areas touch but don't overlap (M20)
-    <span className="inline-flex shrink-0 items-center gap-1 align-middle max-sm:gap-4">
+    // gap-1, on a phone none: the two 28px thumbs touch (M20)
+    <span className="inline-flex shrink-0 items-center gap-1 align-middle max-sm:gap-0">
       <button
         type="button"
         aria-pressed={reaction === "like"}
         aria-label={t("likeLabel", { name })}
         title={t("likeLabel", { name })}
         onClick={() => tap("like")}
-        className={`${thumb} ${reaction === "like" ? "bg-blue-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
+        className={`${thumb} ${tapAreaLeft} ${reaction === "like" ? "bg-blue-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
       >
         <ThumbsUpIcon aria-hidden="true" className="size-4" />
       </button>
@@ -188,7 +191,7 @@ export function ArtistThumbs({
         aria-label={t("dislikeLabel", { name })}
         title={t("dislikeLabel", { name })}
         onClick={() => tap("dislike")}
-        className={`${thumb} ${reaction === "dislike" ? "bg-red-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
+        className={`${thumb} ${tapAreaRight} ${reaction === "dislike" ? "bg-red-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
       >
         <ThumbsDownIcon aria-hidden="true" className="size-4" />
       </button>

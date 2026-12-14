@@ -49,6 +49,7 @@ Part: website
 - ✅ Event details: full screen; × stays sticky at the top; content unchanged. Computer: today's centred box.
 - ✅ Artist preview: full screen. Top to bottom: ×, the event card, Deezer / songs, then a bottom bar with ‹ › and
   the hint "swipe for more events" between them (small grey text, always visible, translated in every language).
+  The card scrolls away with the songs; × and the bottom bar stay in place.
   ```
   ┌──────────────────────────────┐
   │                            × │

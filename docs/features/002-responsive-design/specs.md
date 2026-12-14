@@ -43,7 +43,7 @@ Input: [briefing.md](briefing.md). Part: website.
 | M4 | Card: computer unchanged | From 640 px the card keeps today's layout (160 px image, button column on the right). |
 | M5 | Details: full screen on a phone | In a phone's browser the event details pop-up fills the whole screen. Its content is unchanged. Elsewhere, also in a narrow window on a computer, it stays today's centred box. |
 | M6 | Details: × stays at the top | On a phone the details' × stays visible at the top while the content scrolls. |
-| M7 | Preview: full screen on a phone | In a phone's browser the artist preview fills the whole screen. Top to bottom: ×, the event card, the Deezer player / songs (fills the rest, scrolls), a bottom bar. |
+| M7 | Preview: full screen on a phone | In a phone's browser the artist preview fills the whole screen. Top to bottom: ×, the event card and the Deezer player / songs (they scroll together, the card doesn't stay at the top), a bottom bar. × and the bottom bar stay in place. A window on a computer narrower than 640 px scrolls the same way, in its box. |
 | M8 | Preview: bottom bar on a phone | The bottom bar holds ‹ on the left, › on the right and between them the hint "swipe for more events" (small grey text, always visible, translated). The ‹ › arrows don't sit outside the pop-up on a phone. A window on a computer narrower than 640 px has the bar too (no room for the arrows outside the box), without the hint. |
 | M9 | Preview: swipe | On a phone, a left swipe shows the next event and a right swipe the previous one, doing exactly what › / ‹ do, including loading the next / previous page past the last / first event of the page. Where the matching arrow is hidden (nothing further), a swipe does nothing. |
 | M10 | Preview: only horizontal swipes | A swipe counts only when it is clearly horizontal: scrolling the song list up or down never moves to another event. |
@@ -131,7 +131,7 @@ Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a c
 ```
 ┌──────────────────────────────┐
 │                            × │
-│ [event card]                 │
+│ [event card]                 │ ← scrolls with the songs
 │ Deezer / songs …             │ ← scrolls
 ├──────────────────────────────┤
 │  ‹  swipe for more events  › │
@@ -141,8 +141,8 @@ Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a c
 Computer: unchanged (box 80 % of the screen tall, ‹ › outside it, no hint, no swipe).
 
 #### Content
-- × at the top right, the event's card (M1 layout), the player or the clips or the YouTube link (as today, they fill
-  the rest of the screen and scroll), the bottom bar (M7, M8).
+- × at the top right, the event's card (M1 layout), the player or the clips or the YouTube link (they fill
+  the rest of the screen; the card scrolls with them), the bottom bar (M7, M8).
 - Bottom bar: ‹ on the left, the hint "swipe for more events" in the middle (small, grey), › on the right.
 
 #### Actions
@@ -151,7 +151,8 @@ Computer: unchanged (box 80 % of the screen tall, ‹ › outside it, no hint, n
 - **›** (tap) → next event, or the next page past the last event (`preview-next`, as today)
 - **Swipe left** → as › (M9, `preview-swipe` with `direction: next`, M21)
 - **Swipe right** → as ‹ (M9, `preview-swipe` with `direction: prev`, M21)
-- **Vertical scroll** in the songs → scrolls, never changes the event (M10)
+- **Vertical scroll** → scrolls the card and the songs together, never changes the event (M7, M10). Another event starts
+  at the top
 - **Back gesture** → closes the preview, back on the list where it was (M11)
 - **The card's buttons** (heart, eye, thumbs, ⓘ, Link) → as in the list, synced with it, as today
 - **Player / clips / "Listen on Apple Music" / "More on YouTube"** → as today, with their events

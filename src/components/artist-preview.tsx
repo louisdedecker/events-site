@@ -266,8 +266,8 @@ export function PreviewProvider({
                 <ChevronRightIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
               </button>
             )}
-            {/* 80% of the screen height (the whole screen on a phone): × and the card on top, the player fills the
-                rest, on a phone or in a narrow window the bottom bar under it */}
+            {/* 80% of the screen height (the whole screen on a phone): × on top, the card, the player fills the rest,
+                on a phone or in a narrow window the bottom bar under it */}
             <div
               onTouchStart={onTouchStart}
               onTouchEnd={onTouchEnd}
@@ -287,13 +287,18 @@ export function PreviewProvider({
                   <XIcon aria-hidden="true" />
                 </Button>
               </div>
-              <div className="shrink-0 px-4">{item.card}</div>
-              {/* key: another event = a new Deezer iframe / new clips (the previous one stops) */}
+              {/* On a phone or in a narrow window the card and the player scroll together, between × and the bottom bar
+                  (a fixed card would leave little room for the songs); on a computer the card stays, only the player scrolls.
+                  key: another event = a new Deezer iframe / new clips (the previous one stops), scrolled to the top */}
               <div
                 key={item.eventId}
-                className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4 text-sm"
+                data-preview-scroll
+                className="flex min-h-0 flex-1 flex-col max-sm:overflow-y-auto max-sm:overscroll-contain phone:overflow-y-auto phone:overscroll-contain"
               >
-                <PreviewContent artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
+                <div className="shrink-0 px-4">{item.card}</div>
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4 text-sm max-sm:flex-[1_0_auto] max-sm:overflow-visible phone:flex-[1_0_auto] phone:overflow-visible">
+                  <PreviewContent artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
+                </div>
               </div>
               <PhoneBar hasPrev={hasPrev} hasNext={hasNext} disabled={loadingPage} step={step} />
             </div>

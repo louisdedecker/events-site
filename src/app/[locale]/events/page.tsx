@@ -60,7 +60,8 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const when = parseWhen(query);
   const perPage = parsePerPage(query);
 
-  // the queries are independent: run them at the same time. getViewer: the session cookie + the user's marks (task 028)
+  // the queries are independent: run them at the same time. getViewer: the session cookie + the user's marks (task 028).
+  // It also waits for a real visitor (connection(), session.ts), which filterEvents() below needs: it reads today's date
   const [current, venues, viewer] = await Promise.all([getEvents({ language, venue }), getVenues(), getViewer()]);
   const { loggedIn, userId, marks } = viewer;
   // task 028: "show" (new / all / seen…) only for logged-in users; logged out, every event is shown, as before

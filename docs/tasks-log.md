@@ -382,3 +382,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-14 21:00 · Card: thumbs touch each other on a phone, smaller ▶ in the Preview button · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-14 21:00 · Card: thumbs touch each other on a computer too · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-14 21:01 · Card on a phone: Preview button the same size as on a computer · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-14 21:04 · Fix the "unstable value new Date()" error on the pages that read the session
+  The session check now waits for a real visitor (`connection()` in `src/lib/login/session.ts`), so a prefetch no longer reads the clock.

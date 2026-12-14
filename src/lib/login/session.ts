@@ -1,5 +1,6 @@
 // Who is logged in? (task 013) For server components and route handlers.
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { cache } from "react";
 import { getAuth } from "@/lib/login/auth";
 
@@ -15,6 +16,10 @@ const loadSession = cache(async () => {
   // headers() FIRST: at build time it stops here (the part is rendered per request), before getAuth() reads
   // DATABASE_URL / BETTER_AUTH_SECRET, so `next build` needs neither (task 008).
   const requestHeaders = await headers();
+  // connection(): wait for a real visitor. headers() alone isn't enough: Next.js also runs this code ahead of time,
+  // with the cookies, to prefetch pages (partialPrefetching), and there Better Auth's `new Date()` (has the session
+  // expired?) is an error ("unstable value `new Date()` while prerendering").
+  await connection();
   return getAuth().api.getSession({ headers: requestHeaders });
 });
 
@@ -28,9 +33,10 @@ export async function getSession() {
  * page; it is logged with `label`. For parts of a page that must keep working: the header button, the marks.
  */
 export async function getSessionOrNull(label: string) {
-  // headers() OUTSIDE the try: at build time it rejects on purpose ("render this part per request"); a catch would
-  // swallow that signal and log it as an error. (Same request → same memoized headers, no extra cost.)
+  // headers() and connection() OUTSIDE the try: at build time they reject on purpose ("render this part per
+  // request"); a catch would swallow that signal and log it as an error. (Both are free once the request is there.)
   await headers();
+  await connection();
   try {
     return await loadSession();
   } catch (err) {

@@ -28,7 +28,7 @@ Part: website
 
 ### Event card on a phone
 - ✅ Below 640 px (Tailwind's `sm`), the button column moves to one line under the image and the text, as wide as
-  the card, in this order: 👁, ⓘ, [Link], [▶ Preview] (the two buttons share the free width). Computer screens keep today's layout.
+  the card, in this order: 👁, ⓘ, [Link], [▶ Preview] ([▶ Preview] has its computer size, [Link] takes the rest of the line). Computer screens keep today's layout.
   ```
   ┌────────┬──────────────────────────────┐
   │        │ Arctic Monkeys ♡             │

@@ -7,7 +7,6 @@ import { dateFormat, utcNoon } from "@/lib/intl-formats";
 import { PreviewButton, type PreviewItem } from "@/components/artist-preview";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { phoneButton } from "@/components/event-card-styles";
 import { EventCardItem, EventTitleButton, MoreInfoButton } from "@/components/event-card-opener";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { venueCode } from "@/lib/events/venue-code";
@@ -120,7 +119,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           data-card-actions: a tap in this column, between or next to the buttons, doesn't open the details.
           Feature 002 (M1): on a phone, one line under the image and the text, as wide as the card, read left to
           right 👁 ⓘ [Link] [▶ Preview]: the reverse of the column's order (▶ Preview first), so flex-row-reverse
-          here and in the ⓘ 👁 pair. The two buttons share the free width (phoneButton: flex-1) */}
+          here and in the ⓘ 👁 pair. ▶ Preview keeps its computer size, Link takes the rest of the line (max-sm:flex-1) */}
       <div
         data-card-actions
         className="flex shrink-0 cursor-default flex-col items-end gap-2 max-sm:col-span-2 max-sm:flex-row-reverse max-sm:items-center"
@@ -138,7 +137,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           data-track-venue={venueCode(event.id)}
           data-track-place={inPreview ? "preview" : "card"}
           // task 036: shadcn's outline Button look (buttonVariants: its classes, on an <a>), round like ▶ Preview
-          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full", phoneButton)}
+          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full max-sm:w-auto max-sm:min-w-0 max-sm:flex-1")}
         >
           {t("card.eventLink")}
         </a>

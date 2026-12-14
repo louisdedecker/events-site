@@ -384,3 +384,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-14 21:01 · Card on a phone: Preview button the same size as on a computer · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-14 21:04 · Fix the "unstable value new Date()" error on the pages that read the session
   The session check now waits for a real visitor (`connection()` in `src/lib/login/session.ts`), so a prefetch no longer reads the clock.
+- 2026-12-14 21:12 · Light / dark theme button in the top bar, the profile button becomes an icon
+  The site follows the device until the visitor taps the button; the choice is kept in the browser. Log in is an icon too on a phone.

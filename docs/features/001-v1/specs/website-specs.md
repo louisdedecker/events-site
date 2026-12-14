@@ -62,16 +62,22 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   "25 resultaten", "All results"), then (x) reset
 
 ### look (task 036)
-- the controls are **shadcn/ui** components (`src/components/ui/`): the top bar (language dropdown, Log in /
-  Profile), the filter bar (search, dropdowns, reset), the pagination (Previous / Next / Mark all as seen, its
+- the controls are **shadcn/ui** components (`src/components/ui/`): the top bar (language dropdown, light / dark button,
+  Log in / profile icon), the filter bar (search, dropdowns, reset), the pagination (Previous / Next / Mark all as seen, its
   confirmation), the card's buttons (▶ Preview, Event link)
 - icons: **lucide** everywhere (heart, eye, thumbs, ⓘ, ×, arrows); YouTube's logo is its own
 - the "show" dropdown has an icon on each option: all (list), new (sparkles), seen (eye), interested (heart), liked
   / disliked artists (thumbs up / down); the other dropdowns are text only
 
+### theme (light / dark)
+- a button in the top bar, left of Log in / the profile icon: a moon in light, a sun in dark; a tap switches the theme
+- before the first tap the site follows the device's setting; the choice is then kept in the browser (not in the
+  account), logged in or not
+
 ## Authentication
 - have an authenticate button in top bar on the right
-  - (task 013) order `[EN ▾] [Log in]`: Log in on the far right; once logged in it becomes **"Profile"**
+  - (task 013) order `[EN ▾] [🌙] [Log in]`: Log in on the far right; once logged in it becomes the **profile icon**
+    (a person); on a phone Log in is that icon too (no room for the text next to the site's title)
   - (task 013) pages: `/[locale]/login` (e-mail field, separate page, no modal), `/[locale]/login/verify` (the
     mail link's "Log in" button), `/[locale]/profile` (the user's e-mail + "Log out")
   - (task 013) after logging in, the user lands back where they were (filters and page included)
@@ -151,5 +157,5 @@ of the artists you like, the events you’re interested in and the new events co
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
 | venue suggestion | not started 🔲 | – |
-| dark mode theme | brainstorm 🔲 | – |
+| light / dark theme button (top bar) | done ✅ | – |
 | production deploy at https://bel-events.supertoaster.be (Coolify, Dockerfile) | image ready ✅ · live in Coolify ✅ | 008 |

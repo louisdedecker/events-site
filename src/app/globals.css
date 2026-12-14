@@ -3,8 +3,20 @@
 @import "shadcn/tailwind.css";
 
 /* Task 036: shadcn/ui (`npx shadcn init`, preset nova). Its theme lives in the CSS variables below (:root, dark).
-   Dark mode follows the system setting (prefers-color-scheme), as before shadcn: Tailwind's default `dark:` variant,
-   no `.dark` class (shadcn's default), which nothing on this site would set. */
+   No `.dark` class (shadcn's default): see the `dark:` variant just below. */
+
+/* `dark:` = the visitor chose dark with the top bar's button (<html data-theme="dark">, src/lib/theme.ts), or the
+   device is in dark mode and they didn't choose light. The dark colours below use it too (@variant dark). */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
 
 /* `phone:` = a phone's browser, recognised by its touch screen AND its small size (feature 002): upright (narrower than
    640 px) or held sideways (at most 500 px tall). A narrow window on a computer (mouse) and a tablet don't match: they
@@ -65,6 +77,7 @@ html:has(dialog[open]) {
 }
 
 :root {
+  color-scheme: light;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -100,8 +113,10 @@ html:has(dialog[open]) {
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root {
+  @variant dark {
+    /* the browser's own parts (scrollbars, audio players) follow */
+    color-scheme: dark;
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);

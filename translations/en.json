@@ -6,7 +6,8 @@
     "home": "All events",
     "language": "Language",
     "login": "Log in",
-    "profile": "Profile"
+    "profile": "Profile",
+    "theme": "Light / dark theme"
   },
   "footer": {
     "lastRefresh": "Events updated on {date}",

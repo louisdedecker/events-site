@@ -6,7 +6,8 @@
     "home": "Tous les événements",
     "language": "Langue",
     "login": "Se connecter",
-    "profile": "Profil"
+    "profile": "Profil",
+    "theme": "Thème clair / sombre"
   },
   "footer": {
     "lastRefresh": "Événements mis à jour le {date}",

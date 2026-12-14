@@ -68,6 +68,10 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 - `max-sm:` = narrower than 640 px, any device (card, filters); `phone:` = a phone's browser, a small touch screen
   (full-screen pop-ups, swipe hint), our own variant in `globals.css`; its JavaScript twin is `PHONE_QUERY` (`src/lib/phone.ts`)
 
+- `dark:` = the visitor chose dark (`<html data-theme="dark">`), or the device is in dark mode and they didn't choose
+  light; our own variant in `globals.css`. The choice is kept in `localStorage` (`src/lib/theme.ts`) and put on `<html>`
+  before the page is drawn (`src/components/theme-script.tsx`), so there is no flash
+
 ### next-intl
 - the language is always in the URL (`/en/…`, `/fr/…`, `/nl/…`), English by default (`src/i18n/routing.ts`)
 - strings in `translations/en.json`, `fr.json`, `nl.json`; dates in Belgian time (`src/i18n/request.ts`)

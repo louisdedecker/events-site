@@ -1,10 +1,11 @@
 // The top bar of every page (task 019): the site's title on the left, a container on the right
-// (language, then "Log in" / "Profile" from task 013). Same centred width as the page content.
+// (language, light / dark, then "Log in" or the profile icon from task 013). Same centred width as the page content.
 import { Suspense } from "react";
 import { AccountButton } from "@/components/account-button";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { LoginButton } from "@/components/login-button";
 import { SiteTitle, SiteTitleLink } from "@/components/site-title";
+import { ThemeButton } from "@/components/theme-button";
 
 export function SiteHeader() {
   return (
@@ -18,7 +19,8 @@ export function SiteHeader() {
         {/* shrink-0: on a phone the title may wrap, the buttons keep their size */}
         <div className="flex shrink-0 items-center gap-2">
           <LanguageSwitcher />
-          {/* the session is per request: "Log in" shows in the static shell, replaced by "Profile" if logged in */}
+          <ThemeButton />
+          {/* the session is per request: "Log in" shows in the static shell, replaced by the profile icon if logged in */}
           <Suspense fallback={<LoginButton />}>
             <AccountButton />
           </Suspense>

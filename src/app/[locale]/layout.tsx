@@ -11,6 +11,7 @@ import { Analytics } from "@/components/analytics";
 import { ClickAnalytics } from "@/components/click-analytics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ThemeScript } from "@/components/theme-script";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -47,8 +48,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   if (!hasLocale(routing.locales, locale)) notFound();
 
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    // suppressHydrationWarning: <ThemeScript> adds data-theme to <html> before React starts (this element only)
+    <html lang={locale} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <ThemeScript />
         {/* gives Client Components (filters, language button, …) the language and the strings */}
         <NextIntlClientProvider>
           <SiteHeader />

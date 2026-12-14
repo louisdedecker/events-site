@@ -2,6 +2,7 @@
 // "Log in" in the top bar (task 013). Sends the current page along (?redirect=…), so the user comes back to it,
 // filters included, after logging in. window.location is read at click time (not usePathname / useSearchParams),
 // so the button stays part of the static page shell, like the language button.
+import { UserIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { withoutLocale } from "@/components/language-switcher";
@@ -35,9 +36,12 @@ export function LoginButton() {
         router.push(loginHref());
       }}
       data-track="login-open"
-      className={headerButton}
+      aria-label={t("login")}
+      // on a phone: the same icon button as the profile, the text ("Se connecter") leaves no room for the site's title
+      className={cn(headerButton, "max-sm:size-8 max-sm:px-0")}
     >
-      {t("login")}
+      <UserIcon aria-hidden="true" className="sm:hidden" />
+      <span className="max-sm:hidden">{t("login")}</span>
     </Link>
   );
 }

@@ -6,7 +6,8 @@
     "home": "Alle evenementen",
     "language": "Taal",
     "login": "Inloggen",
-    "profile": "Profiel"
+    "profile": "Profiel",
+    "theme": "Licht / donker thema"
   },
   "footer": {
     "lastRefresh": "Evenementen bijgewerkt op {date}",

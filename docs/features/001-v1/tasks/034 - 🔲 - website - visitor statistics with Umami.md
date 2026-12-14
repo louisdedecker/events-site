@@ -189,6 +189,7 @@ of the id before the first `:`. `place` is `card`, `details-image` or `details-l
 | `language` | `language-switcher.tsx` | from, to | call |
 | `home` | `site-header.tsx` | – | attribute |
 | `login-open`, `profile-open` | `login-button.tsx`, `account-button.tsx` | – | attribute |
+| `theme` | `theme-button.tsx` | to (light, dark) | call |
 | `login-send`, `login-other-email` | `login-form.tsx` | – (never the e-mail) | call, attribute |
 | `login-confirm`, `login-new-link` | `verify-form.tsx` | – (never the token) | attribute |
 | `logout` | `logout-button.tsx` | – | attribute |

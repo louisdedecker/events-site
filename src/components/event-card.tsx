@@ -61,6 +61,8 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
   const image = event.thumbnail ?? event.image;
   const mark = marks.events[event.id] ?? NO_MARK;
   const artist = cardArtist(event); // the headliner, or the first participant (decision 3)
+  // every date sold out: a small red dot on the event link (2026-12-15)
+  const soldOut = event.sessions.every((s) => s.status === "sold_out");
 
   const content = (
     <>
@@ -69,8 +71,10 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           absolute (inset-0): it fills that box but doesn't set its height, otherwise a portrait image (its natural
           ratio at 160 px wide) would make the card taller than its text. A tap on it opens the preview like the rest
           of the card. Feature 002 (M2): 96px wide on a phone (w-24), where the button line is under it:
-          mb-0, it stops at the end of its row instead of the card's bottom */}
-      <div className="relative -my-4 -ml-4 w-40 shrink-0 self-stretch max-sm:mb-0 max-sm:w-24">
+          mb-0, it stops at the end of its row instead of the card's bottom. A seen card (decision 2, task 028) fades
+          only this image (2026-12-15: the text stays readable): `group-has-[[data-seen=true]]` = "the card (.group)
+          contains an element with data-seen="true"" (CSS :has); the preview's copy has no .group, it never fades */}
+      <div className="relative -my-4 -ml-4 w-40 shrink-0 self-stretch transition-opacity group-has-[[data-seen=true]]:opacity-40 max-sm:mb-0 max-sm:w-24">
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element
@@ -94,13 +98,13 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
             <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
           </span>
         </div>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {date}
           {first.time && ` ${first.time}`}
           {more} · {t(`categories.${event.category}`)}
         </p>
         {event.subtitle && <p className="text-sm">{event.subtitle}</p>}
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {event.location.venue}, {event.location.city}
         </p>
         {artist && (
@@ -131,15 +135,26 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           href={event.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={t("card.eventLinkLabel", { title: event.title })}
+          aria-label={
+            t("card.eventLinkLabel", { title: event.title }) + (soldOut ? ` · ${t("details.status.sold_out")}` : "")
+          }
+          title={soldOut ? t("details.status.sold_out") : undefined}
           data-track="event-link"
           data-track-event={event.id}
           data-track-venue={venueCode(event.id)}
           data-track-place={inPreview ? "preview" : "card"}
+          data-track-sold-out={soldOut || undefined}
           // task 036: shadcn's outline Button look (buttonVariants: its classes, on an <a>), round like ▶ Preview
-          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full max-sm:w-auto max-sm:min-w-0 max-sm:flex-1")}
+          className={cn(buttonVariants({ variant: "outline" }), "relative h-9 w-24 rounded-full max-sm:w-auto max-sm:min-w-0 max-sm:flex-1")}
         >
           {t("card.eventLink")}
+          {/* sold out: a red dot on the link's top right corner, ringed with the page colour */}
+          {soldOut && (
+            <span
+              aria-hidden="true"
+              className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-red-600 ring-2 ring-background"
+            />
+          )}
         </a>
         {/* under the event link, centred and close together: ⓘ (the details) on the left, the "seen" eye (grays the
             card out, task 028) on the right */}
@@ -158,8 +173,8 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
     );
   }
   return (
-    // decision 2 (task 028): a seen card is grayed out. The "seen" button holds the state (it can change without the
-    // page being rendered again): `has-[[data-seen=true]]` = "this <li> contains an element with data-seen="true"" (CSS :has)
+    // decision 2 (task 028): a seen card's image is grayed out. The "seen" button holds the state (it can change without
+    // the page being rendered again); `group` lets the image ask "does my card contain data-seen=true?" (see above)
     <EventCardItem
       eventId={event.id}
       href={eventDetailHref(event.id)}
@@ -169,7 +184,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       // remembers the real height once drawn
       className={cn(
         layout,
-        "rounded-lg border border-zinc-200 p-4 transition-opacity [contain-intrinsic-size:auto_146px] [content-visibility:auto] has-[[data-seen=true]]:opacity-50 max-sm:[contain-intrinsic-size:auto_198px] dark:border-zinc-800",
+        "group rounded-lg border border-zinc-200 p-4 [contain-intrinsic-size:auto_146px] [content-visibility:auto] max-sm:[contain-intrinsic-size:auto_198px] dark:border-zinc-800",
       )}
     >
       {content}

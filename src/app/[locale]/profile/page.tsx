@@ -31,7 +31,7 @@ async function Profile({ params }: Pick<PageProps<"/[locale]/profile">, "params"
   return (
     <div className="space-y-6">
       <p>
-        <span className="text-sm text-zinc-500">{t("email")}</span>
+        <span className="text-sm text-zinc-500 dark:text-zinc-400">{t("email")}</span>
         <br />
         <span className="font-medium">{session!.user.email}</span>
       </p>

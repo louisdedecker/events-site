@@ -137,7 +137,7 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
           </span>
         </div>
         <p className="font-medium">{headerDate(event.sessions, language, t)}</p>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           <span className="capitalize">{tc(event.category)}</span>
           {" – "}
           {[venue, address, city].filter(Boolean).join(", ")}
@@ -161,7 +161,7 @@ export function EventDetails({ event, language, loggedIn, marks }: Props) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           {rows.map(([label, value]) => (
             <div key={label} className="contents">
-              <dt className="text-zinc-500">{label}</dt>
+              <dt className="text-zinc-500 dark:text-zinc-400">{label}</dt>
               <dd>{value}</dd>
             </div>
           ))}
@@ -218,15 +218,15 @@ function SessionRow({ session: s, language, loggedIn, marks, eventMark }: Sessio
   return (
     <li className="rounded border border-zinc-200 p-2 text-sm dark:border-zinc-800">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className={muted ? "text-zinc-500 line-through" : "font-medium"}>
+        <span className={muted ? "text-zinc-500 dark:text-zinc-400 line-through" : "font-medium"}>
           {date}
           {s.time && ` · ${s.time}`}
           {s.doors && ` (${t("doors", { time: s.doors })})`}
           {s.room && ` · ${s.room}`}
         </span>
-        {status && <span className="text-xs text-zinc-500 uppercase">{status}</span>}
+        {status && <span className="text-xs text-zinc-500 dark:text-zinc-400 uppercase">{status}</span>}
       </div>
-      {s.attributes && <p className="text-zinc-500">{s.attributes.join(", ")}</p>}
+      {s.attributes && <p className="text-zinc-500 dark:text-zinc-400">{s.attributes.join(", ")}</p>}
       {/* task 028: one line per participant, thumbs up / down right of the name (decision 3: every participant) */}
       {s.participants && (
         <ul className="my-1 flex flex-col gap-0.5">
@@ -243,7 +243,7 @@ function SessionRow({ session: s, language, loggedIn, marks, eventMark }: Sessio
           ))}
         </ul>
       )}
-      {s.prices && <p className="text-zinc-500">{formatPrices(s.prices, language)}</p>}
+      {s.prices && <p className="text-zinc-500 dark:text-zinc-400">{formatPrices(s.prices, language)}</p>}
       {s.ticketUrl && !muted && (
         <a
           href={s.ticketUrl}

@@ -61,7 +61,7 @@ export default function ConnectAiPage() {
         </ul>
       </section>
 
-      <p className="text-sm text-zinc-500">{t("note")}</p>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">{t("note")}</p>
     </main>
   );
 }

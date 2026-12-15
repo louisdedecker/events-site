@@ -8,6 +8,7 @@ import { EVENTS_CACHE_TAG } from "@/lib/events/cache";
 import { FALLBACK_LANGUAGES } from "@/lib/languages";
 import type { Event } from "@/types/events-entities";
 import { invalidReason, knownCategories, mapEvent } from "./map-event";
+import { SameEventIds } from "./same-event";
 import { listScrapeFiles, readScrapeFile } from "./scrape-files";
 
 /** Thrown when another import holds the lock: the route answers 409. */
@@ -40,6 +41,7 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
 
   const skippedFiles: string[] = [];
   const sessionsDone = new Set<string>();
+  const sameEvent = new SameEventIds(); // translated slugs → one id (same-event.ts)
   let skippedEvents = 0;
 
   // Everything inside: BEGIN … COMMIT. If anything throws, Drizzle runs ROLLBACK and the database is unchanged.
@@ -67,13 +69,16 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
           set: { name: data.sourceName, sourceUrl: data.sourceUrl, categories, updatedAt: now },
         });
 
-      for (const e of data.events as Event[]) {
-        const reason = invalidReason(e);
+      for (const raw of data.events as Event[]) {
+        const reason = invalidReason(raw);
         if (reason) {
-          console.warn(`[import] skipping event ${String(e?.id)} in ${file.fileName}: ${reason}`);
+          console.warn(`[import] skipping event ${String(raw?.id)} in ${file.fileName}: ${reason}`);
           skippedEvents++;
           continue;
         }
+        // the same event under another id in an earlier language file (a translated slug): one event, not two
+        const id = sameEvent.idFor(file.venue, file.language, raw);
+        const e = id === raw.id ? raw : { ...raw, id };
         const row = mapEvent(e, file.venue, file.language, now);
 
         // `excluded` is PostgreSQL's name for "the row we tried to insert". first_seen_at is NOT in the list:

@@ -14,6 +14,8 @@
 // Feature 002 task 7: on a phone (below 640 px) the bar is one line, the search and a "Filters · N" button; the
 // dropdowns and the reset move into the Filters panel (shadcn's Sheet, full screen from the bottom). The panel uses
 // the same FilterSelect dropdowns and the same apply(): each one applies at once, the list behind it updates.
+// 2026-12-15 (phone feedback): in the panel the "show" options are a row of buttons at the top instead of a dropdown,
+// and the dropdowns, their options and icons are taller (`large`: 44px, the size of a finger).
 import {
   EyeIcon,
   HeartIcon,
@@ -37,6 +39,7 @@ import { DEFAULT_PER_PAGE } from "@/lib/events/per-page";
 import { DEFAULT_SHOW, type Show } from "@/lib/marks/filter-by-show";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
@@ -81,23 +84,27 @@ function FilterSelect({
   label,
   options,
   className = "",
+  large = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   options: { value: string; label: string; icon?: LucideIcon; iconClassName?: string }[];
   className?: string;
+  /** the phone's panel: 44px field and options, 20px icons, 16px text */
+  large?: boolean;
 }) {
   return (
     <Select value={value === "" ? ALL : value} onValueChange={(v) => onChange(v === ALL ? "" : v)}>
-      <SelectTrigger aria-label={label} className={`${field} ${className}`}>
+      {/* cn() (tailwind-merge): large's h-11 replaces the field's h-9 instead of both being in the class list */}
+      <SelectTrigger aria-label={label} className={cn(field, large && "text-base data-[size=default]:h-11", className)}>
         <SelectValue />
       </SelectTrigger>
       {/* position="popper": the list opens under the field (shadcn's default puts the chosen option over it) */}
       <SelectContent position="popper">
         {options.map((o) => (
-          <SelectItem key={o.value} value={o.value === "" ? ALL : o.value}>
-            {o.icon && <o.icon aria-hidden="true" className={o.iconClassName} />}
+          <SelectItem key={o.value} value={o.value === "" ? ALL : o.value} className={cn(large && "min-h-11 gap-2.5 text-base")}>
+            {o.icon && <o.icon aria-hidden="true" className={cn(large && "size-5", o.iconClassName)} />}
             {o.label}
           </SelectItem>
         ))}
@@ -177,7 +184,8 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
 
   // The dropdowns, in the bar (from 640 px) and in the panel (`inPanel`: one under the other, full width)
   const width = (inPanel: boolean, barClass = "") => (inPanel ? "w-full" : barClass);
-  const showSelect = (inPanel: boolean) =>
+  // "show": a dropdown in the bar only; the panel has its row of buttons (showButtons below)
+  const showSelect = () =>
     showOptions && (
       <FilterSelect
         value={values.show}
@@ -189,8 +197,31 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
           icon: SHOW_ICONS[o as Show].icon,
           iconClassName: SHOW_ICONS[o as Show].className,
         }))}
-        className={width(inPanel)}
       />
+    );
+  // the panel's "show" row: one button per option, the chosen one filled (aria-pressed). Same onSelect("show") as the
+  // dropdown, so the same `filter` analytics event
+  const showButtons = () =>
+    showOptions && (
+      <div role="group" aria-label={t("filters.show")} className="flex flex-wrap gap-2">
+        {showOptions.map((o) => {
+          const { icon: Icon, className } = SHOW_ICONS[o as Show];
+          const on = values.show === o;
+          return (
+            <Button
+              key={o}
+              type="button"
+              variant={on ? "secondary" : "outline"}
+              aria-pressed={on}
+              onClick={() => onSelect("show")(o)}
+              className={cn("h-11 rounded-full px-4 text-base", on && "ring-2 ring-primary")}
+            >
+              <Icon aria-hidden="true" className={cn("size-5", className)} />
+              {t(`filters.show_${o}`)}
+            </Button>
+          );
+        })}
+      </div>
     );
   const categorySelect = (inPanel: boolean) => (
     <FilterSelect
@@ -201,7 +232,8 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
         { value: "", label: t("filters.allCategories") },
         ...categories.map((c) => ({ value: c, label: t(`categories.${c}`) })),
       ]}
-      className={width(inPanel)}
+      large={inPanel}
+        className={width(inPanel)}
     />
   );
   const venueSelect = (inPanel: boolean) => (
@@ -210,7 +242,8 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
       onChange={onSelect("venue")}
       label={t("filters.venue")}
       options={[{ value: "", label: t("filters.allVenues") }, ...venues.map((v) => ({ value: v.code, label: v.name }))]}
-      className={width(inPanel, "max-w-40")}
+      large={inPanel}
+        className={width(inPanel, "max-w-40")}
     />
   );
   // task 021: all time / today (task 023) / this week / this month
@@ -223,7 +256,8 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
         { value: "", label: t("filters.allTime") },
         ...whenOptions.map((w) => ({ value: w, label: t(`filters.when_${w}`) })),
       ]}
-      className={width(inPanel)}
+      large={inPanel}
+        className={width(inPanel)}
     />
   );
   const perPageSelect = (inPanel: boolean) => (
@@ -235,7 +269,8 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
         value: n,
         label: n === "all" ? t("filters.allPages") : t("filters.perPageOption", { n }),
       }))}
-      className={width(inPanel, "flex-none max-sm:hidden")}
+      large={inPanel}
+        className={width(inPanel, "flex-none max-sm:hidden")}
     />
   );
 
@@ -252,7 +287,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
       {/* line 1 (from 640 px; on a phone these are in the Filters panel): what to show (logged in: "All events",
           "New events"…), then category, venue, time */}
       <div className="flex flex-wrap items-center gap-2 max-sm:hidden">
-        {showSelect(false)}
+        {showSelect()}
         {categorySelect(false)}
         {venueSelect(false)}
         {whenSelect(false)}
@@ -331,7 +366,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
             </SheetClose>
           </SheetHeader>
           <div className="flex flex-col gap-3 overflow-y-auto p-4">
-            {showSelect(true)}
+            {showButtons()}
             {categorySelect(true)}
             {venueSelect(true)}
             {whenSelect(true)}
@@ -341,9 +376,9 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
               variant="outline"
               onClick={reset}
               data-track="filters-reset"
-              className="h-9 self-start text-muted-foreground"
+              className="h-11 self-start text-base text-muted-foreground"
             >
-              <XIcon aria-hidden="true" />
+              <XIcon aria-hidden="true" className="size-5" />
               {t("filters.reset")}
             </Button>
           </div>

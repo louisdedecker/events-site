@@ -342,7 +342,7 @@ function PhoneBar({
       ) : (
         <span aria-hidden="true" className="size-11 shrink-0" />
       )}
-      <p className="hidden text-center text-xs text-zinc-500 phone:block">{t("swipeHint")}</p>
+      <p className="hidden text-center text-xs text-zinc-500 dark:text-zinc-400 phone:block">{t("swipeHint")}</p>
       {hasNext ? (
         <Button
           type="button"
@@ -387,7 +387,7 @@ export function PreviewButton({ eventId, artist, venue }: { eventId: string; art
 
 function PreviewContent({ artist, state }: { artist: string; state: State }) {
   const t = useTranslations("preview");
-  if (state.status === "loading") return <p className="text-zinc-500">{t("loading")}</p>;
+  if (state.status === "loading") return <p className="text-zinc-500 dark:text-zinc-400">{t("loading")}</p>;
   if (state.status === "error") {
     return (
       <>
@@ -448,7 +448,7 @@ function ItunesSongs({ songs }: { songs: Extract<ArtistAudio, { source: "itunes"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-track="apple-music-link"
-                className="text-xs text-zinc-500 underline hover:text-foreground"
+                className="text-xs text-zinc-500 dark:text-zinc-400 underline hover:text-foreground"
               >
                 {t("appleMusic")}
               </a>
@@ -456,7 +456,7 @@ function ItunesSongs({ songs }: { songs: Extract<ArtistAudio, { source: "itunes"
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-zinc-500">{t("itunesCredit")}</p>
+      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">{t("itunesCredit")}</p>
     </>
   );
 }

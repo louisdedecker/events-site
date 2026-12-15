@@ -146,6 +146,12 @@ await getDb()
 `tx`, not `getDb()`. If anything throws, everything is rolled back: a failed import changes nothing. A lock stops two
 imports from running together.
 
+**Same event, other id** (`src/lib/import/same-event.ts`): the scraper should give an event the same `id` in every
+language file, but some venues (Trix, Forest National, Lotto Arena, AFAS Dome) build it from the translated slug. The
+import recognises those: same venue, same image, same session starts, from a language file that doesn't have the event
+yet → stored as one more translation of the id met first (EN files are read first). The rows the old duplicates left
+behind stay in the database but drop out of every list (their `last_seen_at` no longer moves).
+
 **Raw SQL**: `` sql`…` `` for what the query builder doesn't have (`array_position`, `mode()`, `excluded.title`, the
 import's lock). A plain value in `${…}` is sent as a parameter (`$1`), so it can't cause an SQL injection; a table or
 column becomes its SQL name.

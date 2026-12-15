@@ -13,7 +13,7 @@ export async function SiteFooter() {
   const t = await getTranslations("footer");
   return (
     <footer className="mt-auto border-t border-zinc-200 dark:border-zinc-800">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-1 px-4 py-4 text-xs text-zinc-500 sm:px-6">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-1 px-4 py-4 text-xs text-zinc-500 dark:text-zinc-400 sm:px-6">
         <p>
           <Link href="/connect-ai" data-track="connect-ai" className={link}>
             {t("connectAi")}

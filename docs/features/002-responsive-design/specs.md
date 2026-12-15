@@ -50,15 +50,18 @@ Input: [briefing.md](briefing.md). Part: website.
 | M11 | Preview: Back closes it | The phone's Back gesture (or the browser's Back button) closes the preview and leaves the user on the list where they were. |
 | M12 | Preview: computer unchanged | On a computer or a tablet the preview keeps today's box (80 % of the screen tall), the arrows outside it, no hint and no swipe. |
 | M13 | Confirmation stays small | The "mark this page as seen?" confirmation stays a small centred box on every screen size. |
-| M14 | "Show" dropdown icon colours | On every screen size, in the dropdown's list and in the closed dropdown, the icon (not the text) takes the colour it has in the cards: interested ♡ red, liked 👍 blue, disliked 👎 red. All (☰), new (✨) and seen (👁) stay grey. |
-| M15 | Filters on a phone: search + Filters button | Below 640 px the filter bar is one line: the search field (takes the rest of the line), then a "Filters" button. Category, venue, time, results per page, reset and the "show" dropdown (logged in) move into the Filters panel. On a computer the bar is unchanged. |
+| M14 | "Show" icon colours | On every screen size, in the dropdown's list, the closed dropdown and the panel's "show" buttons (M17), the icon (not the text) takes the colour it has in the cards: interested ♡ red, liked 👍 blue, disliked 👎 red. All (☰), new (✨) and seen (👁) stay grey. |
+| M15 | Filters on a phone: search + Filters button | Below 640 px the filter bar is one line: the search field (takes the rest of the line), then a "Filters" button. Category, venue, time, results per page, reset and the "show" choice (logged in) move into the Filters panel. On a computer the bar is unchanged. |
 | M16 | Filters button counter | The button reads "Filters · N", where N = the number of filters that narrow the list and are off their default: show (default "All events"), category, venue, time. Results per page doesn't count. N = 0 → "Filters", without a number. |
-| M17 | Filters panel | The button opens a full-screen panel (from the bottom) with the dropdowns and the reset, a × at the top right and a "Show results" button at the bottom. |
+| M17 | Filters panel | The button opens a full-screen panel (from the bottom) with the dropdowns and the reset, a × at the top right and a "Show results" button at the bottom. At the top of the panel the "show" options (logged in) are a row of buttons (icon + label, wrapping to a second line), the chosen one highlighted, not a dropdown. The dropdowns, their options, the "show" buttons and the reset are 44 px tall, with 20 px icons and 16 px text. |
 | M18 | Filters panel: applies at once | In the panel, each dropdown applies its value at once, as on a computer: the list behind the panel updates. "Show results" only closes the panel. Closing it another way loses nothing. |
 | M19 | Filters panel: closing | The panel closes with ×, with "Show results" or with the phone's Back gesture (which then stays on the list). |
 | M20 | Larger tap areas | On a phone, the heart, the eye and the two thumbs get an invisible tap area of ~44 × 44 px. The icons keep their size. The two thumbs touch each other, on every screen size; on a phone their tap areas grow outwards, away from the other thumb, so they don't overlap. |
 | M21 | Analytics: preview swipe | A swipe that moves to another event records `preview-swipe` with `direction` = `prev` / `next`. The arrows keep `preview-prev` / `preview-next`. |
-| M22 | Analytics: Filters | `filters-open` (tap on "Filters", data `active` = N of M16), `filters-show-results` ("Show results"), `filters-close` (× of the panel). Closing with Back records nothing. The dropdowns and the reset in the panel keep their events (`filter`, `filters-reset`). |
+| M22 | Analytics: Filters | `filters-open` (tap on "Filters", data `active` = N of M16), `filters-show-results` ("Show results"), `filters-close` (× of the panel). Closing with Back records nothing. The dropdowns, the "show" buttons and the reset in the panel keep their events (`filter`, `filters-reset`). |
+| M24 | Seen card: only the image fades | A card marked seen grays out its image only (40 % opacity); the text and buttons stay readable. On every screen size. |
+| M25 | Grey text readable in dark mode | The grey secondary text (date line, venue line, footer, details rows…) is lighter in dark mode (zinc-400 instead of zinc-500). |
+| M26 | Sold out on the card | When every date of an event is sold out, its "Event link" button carries a small red dot on its top right corner; the link's tooltip and screen-reader label add "Sold out". Analytics: `event-link` gets `sold-out: true` on those cards. |
 | M23 | Translations | Every new text ("swipe for more events", "Filters", "Show results", the labels of the new buttons for screen readers) exists in EN / FR / NL. |
 
 ### Should
@@ -203,7 +206,9 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
 ┌──────────────────────────────┐
 │ Filters                    × │
 │                              │
-│ [All events            ▾]    │ ← logged in only
+│ (☰ All events) (✨ New events)│ ← logged in only: a row of
+│ (👁 Seen) (♡ Interested)      │   buttons, the chosen one
+│ (👍 Liked artists) (👎 …)     │   highlighted
 │ [All categories        ▾]    │
 │ [All venues            ▾]    │
 │ [All time              ▾]    │
@@ -216,12 +221,13 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
 ```
 
 #### Content
-- Title "Filters", ×, the dropdowns one under the other at full width (show, logged in only; category; venue; time;
-  results per page), the reset, and the "Show results" button at the bottom (M17).
-- The "show" dropdown's icons take their colours (M14).
+- Title "Filters", ×, the "show" buttons in a row at the top (logged in only), the dropdowns one under the other at
+  full width (category; venue; time; results per page), the reset, and the "Show results" button at the bottom (M17).
+- Everything 44 px tall, 20 px icons, 16 px text (M17).
+- The "show" buttons' icons take their colours (M14).
 
 #### Actions
-- **Show / category / venue / time / results per page** (pick an option) → applies at once, the list behind updates,
+- **Show** (tap a button) / **category / venue / time / results per page** (pick an option) → applies at once, the list behind updates,
   the counter follows (M18, `filter` as today)
 - **Reset** (tap) → resets every filter at once, as today (`filters-reset`)
 - **Show results** (tap) → closes the panel, the list is already filtered (M18, `filters-show-results`, M22)
@@ -229,7 +235,7 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
 - **Back gesture** → closes the panel, stays on the list (M19, no event)
 
 #### States and messages
-- Logged out: no "show" dropdown, as today.
+- Logged out: no "show" buttons, as today.
 - Texts: "Filters", "Show results" (FR / NL with the build).
 
 ### "Show" dropdown (every screen size)

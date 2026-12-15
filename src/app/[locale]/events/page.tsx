@@ -87,7 +87,7 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
         showOptions={loggedIn ? SHOW_OPTIONS : null}
         current={{ category, venue, q, when, perPage, show }}
       />
-      <p className="my-4 text-sm text-zinc-500">
+      <p className="my-4 text-sm text-zinc-500 dark:text-zinc-400">
         {t("count", { total })}
         {pageCount > 1 && ` · ${t("showing", { from, to })}`}
       </p>

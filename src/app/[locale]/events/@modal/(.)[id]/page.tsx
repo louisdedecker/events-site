@@ -14,7 +14,7 @@ export default function EventModalPage({ params }: PageProps<"/[locale]/events/[
   const t = useTranslations("details");
   return (
     <EventModal>
-      <Suspense fallback={<p className="py-8 text-center text-zinc-500">{t("loadingShort")}</p>}>
+      <Suspense fallback={<p className="py-8 text-center text-zinc-500 dark:text-zinc-400">{t("loadingShort")}</p>}>
         <ModalContent params={params} />
       </Suspense>
     </EventModal>

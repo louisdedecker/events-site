@@ -50,12 +50,18 @@
     "filters": "Filtres",
     "openFilters": "{count, plural, =0 {Filtres} one {Filtres, # actif} other {Filtres, # actifs}}",
     "closeFilters": "Fermer les filtres",
-    "showResults": "Voir les résultats",
+    "showResults": "Afficher {count, plural, =0 {aucun résultat} one {# résultat} other {# résultats}}",
     "searchPlaceholder": "Artiste, salle, ville, tag…",
     "panelTitle": "Filtrer les événements",
     "tag": "Tag",
     "allTags": "Tous les tags",
-    "moreTags": "{count} tags de plus"
+    "moreTags": "{count} tags de plus",
+    "showShort_all": "Tous",
+    "showShort_new": "Nouveaux",
+    "showShort_seen": "Vus",
+    "showShort_interested": "Intéressé",
+    "showShort_liked": "Aimés",
+    "showShort_disliked": "Pas aimés"
   },
   "pagination": {
     "label": "Pages",

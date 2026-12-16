@@ -17,7 +17,7 @@
 // 2026-12-15 (phone feedback): in the panel the "show" options are a row of buttons at the top instead of a dropdown,
 // and the dropdowns, their options and icons are taller (`large`: 44px, the size of a finger).
 // 2026-12-16 (phone feedback): the panel is titled "Filter events", the "show" buttons are two rows of three tiles
-// (All · New · Seen, then Interested · Liked · Disliked), then venue, category, time, results per page; "Show results"
+// (All · New · Seen, then Interested · Liked · Disliked; phone feedback 5: icon then a short label, 44px), then venue, category, time, results per page; "Show results"
 // is as tall as the filters. The search's placeholder says what it looks in (artist, venue, city, tag).
 // 2026-12-16 (phone feedback 3): a tag filter (?tag=Pop): a dropdown in the bar, a list of tags to tap in the panel.
 import {
@@ -53,6 +53,8 @@ interface Props {
   categories: readonly string[];
   /** the tags of the list's events, most used first (lib/events/tags.ts) */
   tags: readonly string[];
+  /** how many events the current filters give: the panel's "Show 85 results" */
+  total: number;
   whenOptions: readonly string[];
   perPageOptions: readonly string[];
   /** null for logged-out visitors: no "show" dropdown */
@@ -135,7 +137,7 @@ function fromProps(current: Props["current"]): FilterValues {
   };
 }
 
-export function EventFilters({ venues, categories, tags, whenOptions, perPageOptions, showOptions, current }: Props) {
+export function EventFilters({ venues, categories, tags, total, whenOptions, perPageOptions, showOptions, current }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [values, setValues] = useState(() => fromProps(current));
@@ -215,7 +217,8 @@ export function EventFilters({ venues, categories, tags, whenOptions, perPageOpt
   // dropdown, so the same `filter` analytics event
   const showButtons = () =>
     showOptions && (
-      // 3 tiles per row, the icon above the label (the labels are too long for 3 side by side on a 375px phone)
+      // 3 per row, the icon left of a short label ("All", "New"…: filters.showShort_*; the dropdown keeps "All
+      // events"…), 44px tall like the other filters (2026-12-16, phone feedback 5)
       <div role="group" aria-label={t("filters.show")} className="grid grid-cols-3 gap-2">
         {showOptions.map((o) => {
           const { icon: Icon, className } = SHOW_ICONS[o as Show];
@@ -228,12 +231,12 @@ export function EventFilters({ venues, categories, tags, whenOptions, perPageOpt
               aria-pressed={on}
               onClick={() => onSelect("show")(o)}
               className={cn(
-                "h-auto min-h-14 flex-col gap-1 px-2 py-2 text-sm leading-tight whitespace-normal",
+                "h-11 justify-start gap-2 px-3 text-sm",
                 on && "ring-2 ring-primary",
               )}
             >
-              <Icon aria-hidden="true" className={cn("size-5", className)} />
-              {t(`filters.show_${o}`)}
+              <Icon aria-hidden="true" className={cn("size-5 shrink-0", className)} />
+              <span className="truncate">{t(`filters.showShort_${o}`)}</span>
             </Button>
           );
         })}
@@ -456,7 +459,7 @@ export function EventFilters({ venues, categories, tags, whenOptions, perPageOpt
           <SheetFooter className="border-t">
             <SheetClose asChild>
               <Button data-track="filters-show-results" className="h-11 text-base">
-                {t("filters.showResults")}
+                {t("filters.showResults", { count: total })}
               </Button>
             </SheetClose>
           </SheetFooter>

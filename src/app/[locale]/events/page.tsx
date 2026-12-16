@@ -70,7 +70,9 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const show = parseShow(query);
   // task 022: the site never shows events whose dates are all before today (the API still returns them)
   const all = filterEvents(current, { upcoming: true });
-  const filtered = filterByShow(filterEvents(all, { category, q, when, tag, inDescription: false }), loggedIn ? show : "all", marks);
+  // every filter but the tag: the tags the Filters offer are those of these events (none → no tag filter shown)
+  const untagged = filterByShow(filterEvents(all, { category, q, when, inDescription: false }), loggedIn ? show : "all", marks);
+  const filtered = tag ? filterEvents(untagged, { tag }) : untagged;
   // task 012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
   const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
 
@@ -83,8 +85,10 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
       <EventFilters
         venues={venues}
         categories={categoriesOf(all, category)}
-        // the tags of the upcoming events (in the chosen venue), most used first
-        tags={tagsOf(all, tag)}
+        // the tags of the events the other filters keep, most used first
+        tags={tagsOf(untagged, tag)}
+        // "Show 85 results" in the phone's panel: the list behind it is already filtered
+        total={total}
         whenOptions={WHEN_OPTIONS}
         perPageOptions={PER_PAGE_OPTIONS}
         // null: logged out, no "show" dropdown (decision 5)

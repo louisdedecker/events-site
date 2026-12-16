@@ -392,3 +392,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-16 11:15 · Phone feedback 4: tags on every card, YouTube and Spotify icons in the preview · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-16 11:30 · Bigger YouTube and Spotify icons in the preview
   24 / 28 px tall (were 16 / 20) in 40 px tap areas.
+- 2026-12-16 11:50 · Phone feedback 5: Filters panel with short show buttons, "Show N results", tags of the filtered events · [002-responsive-design](features/002-responsive-design/)

@@ -52,7 +52,7 @@ Input: [briefing.md](briefing.md). Part: website.
 | M14 | "Show" icon colours | On every screen size, in the dropdown's list, the closed dropdown and the panel's "show" buttons (M17), the icon (not the text) takes the colour it has in the cards: interested ♡ red, liked 👍 blue, disliked 👎 red. All (☰), new (✨) and seen (👁) stay grey. |
 | M15 | Filters on a phone: search + Filters button | Below 640 px the filter bar is one line: the search field (takes the rest of the line), then a "Filters" button. Category, venue, time, results per page, reset and the "show" choice (logged in) move into the Filters panel. On a computer the bar is unchanged. The search's placeholder (every size) says what it looks in: "Artist, venue, city, tag…" (M30). |
 | M16 | Filters button counter | The button reads "Filters · N", where N = the number of filters that narrow the list and are off their default: show (default "All events"), category, venue, time, tag. Results per page doesn't count. N = 0 → "Filters", without a number. |
-| M17 | Filters panel | The button opens a full-screen panel (from the bottom) titled "Filter events", a × at the top right and a "Show results" button at the bottom. Top to bottom: the "show" options (logged in) as two rows of three tiles (icon above the label): All · New · Seen, then Interested · Liked · Disliked, the chosen one highlighted, not a dropdown; then venue, category, time, the tags (M32), results per page, the reset. The dropdowns, their options, the reset and "Show results" are 44 px tall, with 20 px icons and 16 px text; the tiles are at least 56 px tall. |
+| M17 | Filters panel | The button opens a full-screen panel (from the bottom) titled "Filter Events", a × at the top right and a "Show N results" button at the bottom (the number of events the filters give now, updated with each change: "Show 85 results", "Show no results"). Top to bottom: the "show" options (logged in) as two rows of three buttons, the icon left of a short label: All · New · Seen, then Interested · Liked · Disliked (the computer's dropdown keeps "All events", "Liked artists"…), the chosen one highlighted, not a dropdown; then venue, category, time, the tags (M32), results per page, the reset. The dropdowns, their options, the reset and "Show results" and the "show" buttons are 44 px tall, with 20 px icons. |
 | M18 | Filters panel: applies at once | In the panel, each dropdown applies its value at once, as on a computer: the list behind the panel updates. "Show results" only closes the panel. Closing it another way loses nothing. |
 | M19 | Filters panel: closing | The panel closes with ×, with "Show results" or with the phone's Back gesture (which then stays on the list). |
 | M20 | Larger tap areas | On a phone, the heart, the eye and the two thumbs get an invisible tap area of ~44 × 44 px. The icons keep their size. The two thumbs touch each other, on every screen size; on a phone their tap areas grow outwards, away from the other thumb, so they don't overlap. |
@@ -67,9 +67,9 @@ Input: [briefing.md](briefing.md). Part: website.
 | M30 | Search | The website's search looks in the title, subtitle, artists, venue, city and tags; not the description (a word somewhere in a long text gave surprising results). The API and the MCP also search the description. |
 | M31 | Card: the tags | Every card shows the event's tags (Pop, Rock…), when the venue gives any, as small grey pills (20 px tall, 11 px text) at the right of the artist's line (the artist and thumbs stay on the left). The list's card shows the first 2, the preview's card every tag. A tap on a tag shows the events with that tag (`/events?tag=Pop`, the other filters reset): the preview closes and Back returns to the list it was opened from. Analytics: `tag-link` with `tag`. |
 | M34 | Preview: YouTube and Spotify | The preview's card has, in its button line, a YouTube icon (a YouTube search for the artist the preview plays, new tab) and a Spotify icon (`https://open.spotify.com/search/<artist>`, opens the Spotify app when it is installed), 24 / 28 px tall in a 40 px tap area, then 👁 and [Event link]: on a phone one line, [Event link] taking the rest; on a computer [Event link] with the three icons in a row under it. The "More on YouTube" link under the player is gone; the big YouTube link stays when there is nothing else to play. Analytics: `youtube-link` with source `card`, `spotify-link`. |
-| M32 | Tag filter | Every size: the list can be filtered on one tag (`?tag=Pop`, case and accents ignored). The tags offered are those of the upcoming events (in the chosen venue), most used first; spellings that differ only in case or accents are one tag. Computer: a "tag" dropdown after time ("All tags", each tag with a 🏷 icon). Phone panel: under time, a "Tag" heading and the tags as 40 px pills to tap, the chosen one highlighted, a tap on it again = all tags; the 15 most used, then "N more tags" (`filters-more-tags`). A change records `filter` with `tag`. |
+| M32 | Tag filter | Every size: the list can be filtered on one tag (`?tag=Pop`, case and accents ignored). The tags offered are those of the events the other filters keep (venue, category, time, search, show), most used first; no tags (OM, Reflektor) → no tag filter at all; spellings that differ only in case or accents are one tag. Computer: a "tag" dropdown after time ("All tags", each tag with a 🏷 icon). Phone panel: under time, a "Tag" heading and the tags as 40 px pills to tap, the chosen one highlighted, a tap on it again = all tags; the 15 most used, then "N more tags" (`filters-more-tags`). A change records `filter` with `tag`. |
 | M33 | Card: description on 3 lines | In the list the card's short description (the venue's subtitle) stops after 3 lines with "…"; the preview's card shows it whole. |
-| M23 | Translations | Every new text ("Swipe for more events", "Event 3 / 78", "Filters", "Filter events", "Show results", "Sold out", the search placeholder, "All tags", "N more tags", the labels of the new buttons for screen readers) exists in EN / FR / NL. |
+| M23 | Translations | Every new text ("Swipe for more events", "Event 3 / 78", "Filters", "Filter Events", "Show N results", the short "show" labels, "Sold out", the search placeholder, "All tags", "N more tags", the labels of the new buttons for screen readers) exists in EN / FR / NL. |
 
 ### Should
 
@@ -208,13 +208,13 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
 │ [× Reset]                    │
 │                              │
 ├──────────────────────────────┤
-│ [      Show results       ]  │
+│ [    Show 85 results      ]  │
 └──────────────────────────────┘
 ```
 
 #### Content
-- Title "Filter events", ×, the "show" tiles at the top in two rows of three (logged in only), the dropdowns one under
-  the other at full width (venue; category; time; results per page), the reset, and the "Show results" button at
+- Title "Filter Events", ×, the "show" buttons at the top in two rows of three, icon then a short label (logged in only), the dropdowns one under
+  the other at full width (venue; category; time), the tags (M32), results per page, the reset, and the "Show N results" button at
   the bottom, 44 px like the filters (M17).
 - Everything 44 px tall, 20 px icons, 16 px text (M17).
 - The "show" buttons' icons take their colours (M14).
@@ -229,7 +229,7 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
 
 #### States and messages
 - Logged out: no "show" buttons, as today.
-- Texts: "Filter events", "Show results" (FR / NL with the build).
+- Texts: "Filter Events", "Show N results", the short "show" labels (FR / NL with the build).
 
 ### "Show" dropdown (every screen size)
 

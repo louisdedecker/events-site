@@ -50,12 +50,18 @@
     "filters": "Filters",
     "openFilters": "{count, plural, =0 {Filters} one {Filters, # actief} other {Filters, # actief}}",
     "closeFilters": "Filters sluiten",
-    "showResults": "Toon resultaten",
+    "showResults": "Toon {count, plural, =0 {geen resultaten} one {# resultaat} other {# resultaten}}",
     "searchPlaceholder": "Artiest, zaal, stad, tag…",
     "panelTitle": "Evenementen filteren",
     "tag": "Tag",
     "allTags": "Alle tags",
-    "moreTags": "Nog {count} tags"
+    "moreTags": "Nog {count} tags",
+    "showShort_all": "Alle",
+    "showShort_new": "Nieuw",
+    "showShort_seen": "Gezien",
+    "showShort_interested": "Interesse",
+    "showShort_liked": "Leuk",
+    "showShort_disliked": "Niet leuk"
   },
   "pagination": {
     "label": "Pagina's",

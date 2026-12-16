@@ -6,6 +6,8 @@
 // in the brand teal with the normal ticket price ("€28") or a red "Sold out" label; the preview's copy shows the tags.
 // 2026-12-16 (phone feedback 3): the description cut at 3 lines (…) in the list, whole in the preview; a tag is a link
 // to the events with that tag; on a phone ▶ Preview takes the room, the event link is only as wide as its text.
+// 2026-12-16 (phone feedback 4): the tags on every card, small, at the right of the artist's line; the preview's card
+// has a YouTube and a Spotify icon (a search for the artist) in its button line: [YouTube] [Spotify] 👁 [Event link].
 import { useTranslations } from "next-intl";
 import { dateFormat, moneyFormat, utcNoon } from "@/lib/intl-formats";
 import { PreviewButton, type PreviewItem } from "@/components/artist-preview";
@@ -16,6 +18,8 @@ import { tagHref } from "@/lib/events/filters-href";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { ticketPrice } from "@/lib/events/ticket-price";
 import { venueCode } from "@/lib/events/venue-code";
+import { spotifySearchUrl, youtubeSearchUrl } from "@/lib/previews/artist-audio";
+import { SpotifyIcon, YoutubeIcon } from "@/components/brand-icons";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import type { Event } from "@/types/events-entities";
@@ -27,7 +31,7 @@ interface Props {
   loggedIn: boolean;
   marks: UserMarks;
   /** Task 035: the copy of the card at the top of the preview pop-up: no ▶ button, not grayed out when seen, a plain
-   *  <div> (not the list's <li>), and the event's tags under the artist (2026-12-16). */
+   *  <div> (not the list's <li>), every tag (the list: the first 2), YouTube and Spotify icons (2026-12-16). */
   inPreview?: boolean;
 }
 
@@ -67,6 +71,9 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
   const soldOut = event.sessions.every((s) => s.status === "sold_out");
   // the normal ticket ("€28"), not the student / VIP prices (lib/events/ticket-price.ts); not shown when sold out
   const price = soldOut ? undefined : ticketPrice(event);
+  // the venue's tags: the first 2 on the list's card, every one in the preview's
+  const tags = (event.tags ?? []).slice(0, inPreview ? undefined : 2);
+  const previewOf = previewArtist(event);
 
   const content = (
     <>
@@ -118,27 +125,32 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         <p className="text-sm text-zinc-600 dark:text-zinc-300">
           {event.location.venue}, {event.location.city}
         </p>
-        {artist && (
-          <p className="mt-1 flex items-center gap-1 text-sm">
-            <span className="truncate">{artist.name}</span>
-            <ArtistThumbs
-              name={artist.name}
-              initial={marks.artists[artistKey(artist.name)] ?? null}
-              loggedIn={loggedIn}
-              event={{ id: event.id, initial: mark }}
-            />
-          </p>
-        )}
-        {/* the preview's copy: the venue's tags (Pop, Rock, Indie…), when it gives any; a tap shows the events with
-            that tag (the pop-up closes) */}
-        {inPreview && event.tags && event.tags.length > 0 && (
-          <ul aria-label={t("card.tags")} className="mt-2 flex flex-wrap gap-1.5">
-            {event.tags.map((tag) => (
-              <li key={tag}>
-                <TagLink tag={tag} href={tagHref(tag)} label={t("card.tagLabel", { tag })} />
-              </li>
-            ))}
-          </ul>
+        {/* the artist's line: the headliner and its thumbs on the left, the venue's tags (Pop, Rock…) on the right;
+            a tag is a link to the events with that tag (in the pop-up, the pop-up closes). The list shows the first
+            2 tags (a phone's card is narrow), the preview every tag (they wrap) */}
+        {(artist || tags.length > 0) && (
+          <div className="mt-1 flex items-center gap-x-2 gap-y-1 text-sm">
+            {artist && (
+              <p className="flex min-w-0 items-center gap-1">
+                <span className="truncate">{artist.name}</span>
+                <ArtistThumbs
+                  name={artist.name}
+                  initial={marks.artists[artistKey(artist.name)] ?? null}
+                  loggedIn={loggedIn}
+                  event={{ id: event.id, initial: mark }}
+                />
+              </p>
+            )}
+            {tags.length > 0 && (
+              <ul aria-label={t("card.tags")} className="ml-auto flex shrink-0 flex-wrap justify-end gap-1">
+                {tags.map((tag) => (
+                  <li key={tag}>
+                    <TagLink tag={tag} href={tagHref(tag)} label={t("card.tagLabel", { tag })} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </div>
       {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-24) so they line up;
@@ -155,12 +167,12 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         {!inPreview && (
           <PreviewButton
             eventId={event.id}
-            artist={previewArtist(event)}
+            artist={previewOf}
             venue={venueCode(event.id)}
             className="max-sm:w-auto max-sm:min-w-0 max-sm:flex-1"
           />
         )}
-        {/* the original event page, on the organiser's site */}
+        {/* the original event page, on the organiser's site. In the preview, on a phone, it takes the rest of the line */}
         <a
           href={event.url}
           target="_blank"
@@ -175,15 +187,51 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           data-track-place={inPreview ? "preview" : "card"}
           data-track-sold-out={soldOut || undefined}
           // task 036: shadcn's outline Button look (buttonVariants: its classes, on an <a>), round like ▶ Preview
-          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full max-sm:w-auto max-sm:px-5")}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-9 w-24 rounded-full max-sm:w-auto max-sm:px-5",
+            inPreview && "max-sm:flex-1",
+          )}
         >
           {t("card.eventLink")}
         </a>
         {/* under the event link, centred: the "seen" eye (grays the card out, task 028). On a phone mx-2: its 44px tap
-            area (mark-buttons.tsx) stays inside the card */}
-        <span className="flex w-24 items-center justify-center max-sm:mx-2 max-sm:w-auto">
-          <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
-        </span>
+            area (mark-buttons.tsx) stays inside the card. The preview's card: the YouTube and Spotify icons (a search
+            for the artist the preview plays) then the eye, in one row; on a phone left of the event link */}
+        {inPreview ? (
+          <span className="flex w-24 items-center justify-between max-sm:w-auto max-sm:gap-1">
+            <a
+              href={youtubeSearchUrl(previewOf)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("card.youtubeLabel", { artist: previewOf })}
+              title={t("card.youtubeLabel", { artist: previewOf })}
+              data-track="youtube-link"
+              data-track-source="card"
+              className="inline-flex size-8 items-center justify-center rounded-full hover:bg-accent"
+            >
+              <YoutubeIcon className="h-4 w-auto" />
+            </a>
+            <a
+              href={spotifySearchUrl(previewOf)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("card.spotifyLabel", { artist: previewOf })}
+              title={t("card.spotifyLabel", { artist: previewOf })}
+              data-track="spotify-link"
+              className="inline-flex size-8 items-center justify-center rounded-full hover:bg-accent"
+            >
+              <SpotifyIcon className="size-5" />
+            </a>
+            <span className="flex size-8 items-center justify-center">
+              <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
+            </span>
+          </span>
+        ) : (
+          <span className="flex w-24 items-center justify-center max-sm:mx-2 max-sm:w-auto">
+            <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
+          </span>
+        )}
       </div>
     </>
   );

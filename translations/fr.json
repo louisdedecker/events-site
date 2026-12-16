@@ -71,7 +71,9 @@
     "eventLinkLabel": "{title} sur le site de l'organisateur",
     "soldOut": "Complet",
     "tags": "Tags",
-    "tagLabel": "Événements avec le tag {tag}"
+    "tagLabel": "Événements avec le tag {tag}",
+    "youtubeLabel": "Chercher {artist} sur YouTube",
+    "spotifyLabel": "Chercher {artist} sur Spotify"
   },
   "preview": {
     "dialogLabel": "Aperçu : {artist}",
@@ -82,7 +84,6 @@
     "appleMusic": "Écouter sur Apple Music",
     "itunesCredit": "Extraits fournis par iTunes",
     "youtubeSearch": "Chercher {artist} sur YouTube",
-    "youtubeMore": "Plus sur YouTube",
     "previous": "Événement précédent",
     "next": "Événement suivant",
     "swipeHint": "Glissez pour plus d’événements",

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { findArtistAudio, itunesSongs, norm, pickDeezerArtist, youtubeSearchUrl, type GetJson } from "./artist-audio";
+import { findArtistAudio, itunesSongs, norm, pickDeezerArtist, spotifySearchUrl, youtubeSearchUrl, type GetJson } from "./artist-audio";
 
 describe("norm", () => {
   it("ignores case, accents, a leading 'The' and punctuation", () => {
@@ -17,6 +17,13 @@ describe("norm", () => {
 
   it("keeps different artists different", () => {
     expect(norm("Korn Tribute Band")).not.toBe(norm("Korn"));
+  });
+});
+
+describe("spotifySearchUrl", () => {
+  it("is Spotify's search for the name, URL-encoded", () => {
+    expect(spotifySearchUrl(" Daft Punk ")).toBe("https://open.spotify.com/search/Daft%20Punk");
+    expect(spotifySearchUrl("Stromaé & co")).toBe("https://open.spotify.com/search/Stroma%C3%A9%20%26%20co");
   });
 });
 

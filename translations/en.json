@@ -71,7 +71,9 @@
     "eventLinkLabel": "{title} on the organiser's site",
     "soldOut": "Sold out",
     "tags": "Tags",
-    "tagLabel": "Events tagged {tag}"
+    "tagLabel": "Events tagged {tag}",
+    "youtubeLabel": "Search {artist} on YouTube",
+    "spotifyLabel": "Search {artist} on Spotify"
   },
   "preview": {
     "dialogLabel": "Preview of {artist}",
@@ -82,7 +84,6 @@
     "appleMusic": "Listen on Apple Music",
     "itunesCredit": "Previews provided courtesy of iTunes",
     "youtubeSearch": "Search {artist} on YouTube",
-    "youtubeMore": "More on YouTube",
     "previous": "Previous event",
     "next": "Next event",
     "swipeHint": "Swipe for more events",

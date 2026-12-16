@@ -57,7 +57,7 @@ The rules that go with them:
     shows the same `EventCard` (`inPreview`)
 - controls (buttons, dropdowns, inputs, confirmations) are **shadcn/ui** components (`src/components/ui/`, added with
   `npx shadcn@latest add <name>`, task 036); a link that looks like a button: `cn(buttonVariants({ variant }))`
-- icons: **lucide-react** (`import { HeartIcon } from "lucide-react"`), no hand-drawn SVG (YouTube's logo excepted)
+- icons: **lucide-react** (`import { HeartIcon } from "lucide-react"`), no hand-drawn SVG (YouTube's and Spotify's logos excepted: `src/components/brand-icons.tsx`)
 - brand colour **#0E7C78** (the logo's teal): shadcn's `--primary` in `globals.css`; use `bg-primary` / `text-primary`,
   not a hard-coded colour (task 037)
 

@@ -65,7 +65,8 @@ Input: [briefing.md](briefing.md). Part: website.
 | M28 | No event details | The details overlay, ⓘ, the title as a link and `/events/[id]` are removed. A tap on the card opens the preview (`preview` with place `card`); `/<locale>/events/<id>` redirects to the list (307). |
 | M29 | A concert's title is its artist | A concert without participants (AFAS Dome, Forest National, Lotto Arena) gets its title as its artist: thumbs on the card, the preview plays it, the liked / disliked filters count it. Other categories without participants: no thumbs. |
 | M30 | Search | The website's search looks in the title, subtitle, artists, venue, city and tags; not the description (a word somewhere in a long text gave surprising results). The API and the MCP also search the description. |
-| M31 | Preview: the tags | The card at the top of the preview shows the event's tags (Pop, Rock…) as grey pills under the artist, when the venue gives any. Not on the list's cards. A tap on a tag shows the events with that tag (`/events?tag=Pop`, the other filters reset): the preview closes and Back returns to the list it was opened from. Analytics: `tag-link` with `tag`. |
+| M31 | Card: the tags | Every card shows the event's tags (Pop, Rock…), when the venue gives any, as small grey pills (20 px tall, 11 px text) at the right of the artist's line (the artist and thumbs stay on the left). The list's card shows the first 2, the preview's card every tag. A tap on a tag shows the events with that tag (`/events?tag=Pop`, the other filters reset): the preview closes and Back returns to the list it was opened from. Analytics: `tag-link` with `tag`. |
+| M34 | Preview: YouTube and Spotify | The preview's card has, in its button line, a YouTube icon (a YouTube search for the artist the preview plays, new tab) and a Spotify icon (`https://open.spotify.com/search/<artist>`, opens the Spotify app when it is installed), then 👁 and [Event link]: on a phone one line, [Event link] taking the rest; on a computer [Event link] with the three icons in a row under it. The "More on YouTube" link under the player is gone; the big YouTube link stays when there is nothing else to play. Analytics: `youtube-link` with source `card`, `spotify-link`. |
 | M32 | Tag filter | Every size: the list can be filtered on one tag (`?tag=Pop`, case and accents ignored). The tags offered are those of the upcoming events (in the chosen venue), most used first; spellings that differ only in case or accents are one tag. Computer: a "tag" dropdown after time ("All tags", each tag with a 🏷 icon). Phone panel: under time, a "Tag" heading and the tags as 40 px pills to tap, the chosen one highlighted, a tap on it again = all tags; the 15 most used, then "N more tags" (`filters-more-tags`). A change records `filter` with `tag`. |
 | M33 | Card: description on 3 lines | In the list the card's short description (the venue's subtitle) stops after 3 lines with "…"; the preview's card shows it whole. |
 | M23 | Translations | Every new text ("Swipe for more events", "Event 3 / 78", "Filters", "Filter events", "Show results", "Sold out", the search placeholder, "All tags", "N more tags", the labels of the new buttons for screen readers) exists in EN / FR / NL. |
@@ -85,7 +86,7 @@ Input: [briefing.md](briefing.md). Part: website.
 │        │ Arctic Monkeys ♡             │
 │ image  │ Fri 12 Mar 20:00 · Concert   │ ← teal, then " · €28" or
 │ ~96 px │ Forest National, Brussels    │   " · SOLD OUT" (M26, M27)
-│        │ Arctic Monkeys 👍 👎          │
+│        │ Arctic Monkeys 👍 👎   (Rock) │
 ├────────┘                              │
 │ 👁  [ Link ] [      ▶ Preview       ] │
 └───────────────────────────────────────┘
@@ -106,7 +107,7 @@ Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a c
 - **👍 / 👎 thumbs** (tap, ~44 px areas) → like / dislike the artist, as today (M20)
 - **👁 eye** (tap, ~44 px area) → toggles "seen", as today (M1, M20)
 - **[Link]** (tap) → the event's page on the venue's site, in a new tab, as today (M1)
-- **Tag** (tap, in the preview's card) → the events with that tag, the preview closes (M31)
+- **Tag** (tap) → the events with that tag; in the preview, the preview closes (M31)
 - **[▶ Preview]** (tap) → opens the preview, as today (M1)
 - A tap on the button line between or next to the buttons does nothing (as in today's button column).
 - Analytics: the existing events of every element, unchanged.
@@ -120,7 +121,8 @@ Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a c
 ```
 ┌──────────────────────────────┐
 │ Event 3 / 78               × │
-│ [event card + tags]          │ ← scrolls with the songs
+│ [event card + tags]          │
+│ ▶YT ●Spotify 👁 [Event link]  │ ← scrolls with the songs
 │ Deezer / songs …             │ ← scrolls
 ├──────────────────────────────┤
 │▓▓‹  Swipe for more events  › │ ← ▓ progress, grows to the right

@@ -175,7 +175,7 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | event | where | data | how |
 |---|---|---|---|
 | `preview` | `artist-preview.tsx`: the card's ▶ Preview button (task 035, was `play`); `event-card-opener.tsx`: a tap on the card (was `event-open` until the details were removed, 2026-12-16) | event, venue (button), place `card` (tap) | attribute, call (a tap in the button line must not count) |
-| `preview-source`, `preview-clip`, `apple-music-link`, `youtube-link`, `preview-close` | `artist-preview.tsx`: the preview (task 035) | source (`preview-source`, `youtube-link`) | call, attribute |
+| `preview-source`, `preview-clip`, `apple-music-link`, `youtube-link`, `preview-close` | `artist-preview.tsx`: the preview (task 035); `youtube-link` also `event-card.tsx`: the YouTube icon in the preview's card (source `card`, 2026-12-16) | source (`preview-source`, `youtube-link`) | call, attribute |
 | `preview-swipe` | `artist-preview.tsx`: a left / right swipe in the preview on a phone that moves to another event or page (feature 002) | direction (`prev` / `next`) | call |
 | `event-link` | `event-card.tsx` (list and preview) | event, venue, place, sold-out (when every date is) | attribute |
 | `interested`, `seen` | `mark-buttons.tsx` | event, on, loggedIn | call |
@@ -193,7 +193,8 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `copy` | `copy-button.tsx` | – | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
-| `tag-link` | `event-card-opener.tsx` (`TagLink`): a tag in the preview's card (2026-12-16) | tag | attribute |
+| `tag-link` | `event-card-opener.tsx` (`TagLink`): a tag on a card, in the list or the preview (2026-12-16) | tag | attribute |
+| `spotify-link` | `event-card.tsx`: the Spotify icon in the preview's card (2026-12-16) | – | attribute |
 | `filters-more-tags` | `event-filters.tsx`: "N more tags" in the phone's panel | – | attribute |
 | `filters-open`, `filters-show-results`, `filters-close` | `event-filters.tsx`: the phone's "Filters" button and its panel's "Show results" and × (feature 002) | active (`filters-open`: the number of filters on) | attribute |
 

@@ -71,7 +71,9 @@
     "eventLinkLabel": "{title} op de site van de organisator",
     "soldOut": "Uitverkocht",
     "tags": "Tags",
-    "tagLabel": "Evenementen met tag {tag}"
+    "tagLabel": "Evenementen met tag {tag}",
+    "youtubeLabel": "Zoek {artist} op YouTube",
+    "spotifyLabel": "Zoek {artist} op Spotify"
   },
   "preview": {
     "dialogLabel": "Preview van {artist}",
@@ -82,7 +84,6 @@
     "appleMusic": "Luister op Apple Music",
     "itunesCredit": "Previews aangeboden door iTunes",
     "youtubeSearch": "{artist} zoeken op YouTube",
-    "youtubeMore": "Meer op YouTube",
     "previous": "Vorig evenement",
     "next": "Volgend evenement",
     "swipeHint": "Veeg voor meer evenementen",

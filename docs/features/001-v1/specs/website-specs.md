@@ -57,7 +57,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
     link with YouTube's icon
   - on top: "Event 3 / 78" (its place in the whole filtered list) and ×, then the event's card (the same component,
     with its thumbs, heart, eye and Event link, synced with the list, and the event's tags: a tap on one shows the
-    events with that tag); big ‹ › buttons outside
+    events with that tag; YouTube and Spotify icons: a search for the artist on each); big ‹ › buttons outside
     the pop-up, left and right
     (and the ← → keys), to the previous / next event; past the last / first event of the page they load the next /
     previous page behind the pop-up and go on there
@@ -160,6 +160,7 @@ of the artists you like, the events you’re interested in and the new events co
 | ⓘ icon on the card (event details) | removed 2026-12-16 ✅ | 035 |
 | card: date line in teal, normal ticket price, SOLD OUT label; concert title as artist; search on artist / venue / city / tags | done ✅ | feature 002 |
 | tag filter (dropdown / pills), tags in the preview as links, description on 3 lines, wider ▶ Preview on a phone | done ✅ | feature 002 |
+| tags on every card (artist's line), YouTube and Spotify icons in the preview's card | done ✅ | feature 002 |
 | shadcn/ui controls + lucide icons, icons in the "show" dropdown | done ✅ | 036 |
 | logo (tab icon, top bar), brand colour #0E7C78 | done ✅ | 037 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |

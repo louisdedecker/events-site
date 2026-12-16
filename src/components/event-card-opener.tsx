@@ -54,7 +54,7 @@ export function TagLink({ tag, href, label }: { tag: string; href: string; label
         e.preventDefault();
         preview.leave(href);
       }}
-      className="inline-flex min-h-8 items-center rounded-full bg-secondary px-3 text-xs text-secondary-foreground hover:bg-primary hover:text-primary-foreground"
+      className="inline-flex h-5 items-center rounded-full bg-secondary px-2 text-[11px] leading-none text-secondary-foreground hover:bg-primary hover:text-primary-foreground"
     >
       {tag}
     </Link>

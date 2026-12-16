@@ -389,3 +389,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-15 08:35 · Phone feedback: Filters panel, seen cards, dark grey text, sold out dot, duplicate events · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-16 09:15 · Phone feedback 2: no event details, teal date line with price and SOLD OUT, concert title as artist, search on artist / venue / city / tags, preview counter and progress, Filters panel order · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-16 10:30 · Phone feedback 3: wider Preview button, description on 3 lines, tag filter, tags in the preview link to their events · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-16 11:15 · Phone feedback 4: tags on every card, YouTube and Spotify icons in the preview · [002-responsive-design](features/002-responsive-design/)

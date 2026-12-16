@@ -31,6 +31,7 @@ import { useMarkSeen } from "@/components/marks/mark-buttons";
 import { useCloseOnBack } from "@/components/use-close-on-back";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { YoutubeIcon } from "@/components/brand-icons";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import { PHONE_QUERY } from "@/lib/phone";
@@ -458,11 +459,11 @@ function PreviewContent({ artist, state }: { artist: string; state: State }) {
 
       {audio.source === "itunes" && <ItunesSongs songs={audio.songs} />}
 
-      <YoutubeLink
-        href={audio.youtubeSearchUrl}
-        source={audio.source}
-        label={audio.source === "youtube" ? t("youtubeSearch", { artist }) : t("youtubeMore")}
-      />
+      {/* no Deezer, no iTunes: the YouTube search is all there is, as a big link. Otherwise YouTube (and Spotify) are
+          the icons in the card's button line (2026-12-16, event-card.tsx), no "More on YouTube" under the player */}
+      {audio.source === "youtube" && (
+        <YoutubeLink href={audio.youtubeSearchUrl} source={audio.source} label={t("youtubeSearch", { artist })} />
+      )}
     </>
   );
 }
@@ -527,15 +528,3 @@ function YoutubeLink({ href, source, label }: { href: string; source: string; la
   );
 }
 
-/** YouTube's logo (the red rounded rectangle + white ▶), inline SVG: no image file, no request to YouTube. */
-function YoutubeIcon() {
-  return (
-    <svg viewBox="0 0 28 20" aria-hidden="true" className="h-4 w-auto shrink-0">
-      <path
-        fill="#FF0000"
-        d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9Z"
-      />
-      <path fill="#FFFFFF" d="m11.2 14.3 7.3-4.3-7.3-4.3v8.6Z" />
-    </svg>
-  );
-}

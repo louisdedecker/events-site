@@ -53,6 +53,12 @@ export function youtubeSearchUrl(name: string): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} official`)}`;
 }
 
+/** Spotify's search, on the web or in the app when it is installed: "Daft Punk" → open.spotify.com/search/Daft%20Punk
+ *  (2026-12-16, the preview's Spotify icon). */
+export function spotifySearchUrl(name: string): string {
+  return `https://open.spotify.com/search/${encodeURIComponent(name.trim())}`;
+}
+
 export function deezerWidgetUrl(id: number): string {
   return `https://widget.deezer.com/widget/dark/artist/${id}/top_tracks`;
 }

@@ -199,7 +199,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
             area (mark-buttons.tsx) stays inside the card. The preview's card: the YouTube and Spotify icons (a search
             for the artist the preview plays) then the eye, in one row; on a phone left of the event link */}
         {inPreview ? (
-          <span className="flex w-24 items-center justify-between max-sm:w-auto max-sm:gap-1">
+          <span className="flex items-center gap-1">
             <a
               href={youtubeSearchUrl(previewOf)}
               target="_blank"
@@ -208,9 +208,9 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
               title={t("card.youtubeLabel", { artist: previewOf })}
               data-track="youtube-link"
               data-track-source="card"
-              className="inline-flex size-8 items-center justify-center rounded-full hover:bg-accent"
+              className="inline-flex size-10 items-center justify-center rounded-full hover:bg-accent"
             >
-              <YoutubeIcon className="h-4 w-auto" />
+              <YoutubeIcon className="h-6 w-auto" />
             </a>
             <a
               href={spotifySearchUrl(previewOf)}
@@ -219,11 +219,11 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
               aria-label={t("card.spotifyLabel", { artist: previewOf })}
               title={t("card.spotifyLabel", { artist: previewOf })}
               data-track="spotify-link"
-              className="inline-flex size-8 items-center justify-center rounded-full hover:bg-accent"
+              className="inline-flex size-10 items-center justify-center rounded-full hover:bg-accent"
             >
-              <SpotifyIcon className="size-5" />
+              <SpotifyIcon className="size-7" />
             </a>
-            <span className="flex size-8 items-center justify-center">
+            <span className="flex size-10 items-center justify-center">
               <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
             </span>
           </span>

@@ -19,8 +19,7 @@ import { tagHref } from "@/lib/events/filters-href";
 import { ArtistThumbs, InterestedButton, SeenCorner } from "@/components/marks/mark-buttons";
 import { ticketPrice } from "@/lib/events/ticket-price";
 import { venueCode } from "@/lib/events/venue-code";
-import { spotifySearchUrl, youtubeSearchUrl } from "@/lib/previews/artist-audio";
-import { SpotifyIcon, YoutubeIcon } from "@/components/brand-icons";
+import { MusicLinks } from "@/components/music-links";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import type { Event } from "@/types/events-entities";
@@ -32,7 +31,7 @@ interface Props {
   loggedIn: boolean;
   marks: UserMarks;
   /** Task 035: the copy of the card at the top of the preview pop-up: no ▶ button, not grayed out when seen, a plain
-   *  <div> (not the list's <li>), every tag (the list: the first 2), YouTube and Spotify icons (2026-12-16). */
+   *  <div> (not the list's <li>), every tag (the list: the first 2), on a phone the YouTube and Spotify logos. */
   inPreview?: boolean;
 }
 
@@ -197,35 +196,9 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         >
           {t("card.eventLink")}
         </a>
-        {/* the preview's card: the YouTube and Spotify icons (a search for the artist the preview plays), under the
-            event link; on a phone left of it. ("Seen" is the image's corner since 2026-12-16, no eye here) */}
-        {inPreview && (
-          <span className="flex items-center gap-4 max-sm:mr-2">
-            <a
-              href={youtubeSearchUrl(previewOf)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t("card.youtubeLabel", { artist: previewOf })}
-              title={t("card.youtubeLabel", { artist: previewOf })}
-              data-track="youtube-link"
-              data-track-source="card"
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full hover:opacity-80"
-            >
-              <YoutubeIcon className="h-9 w-auto" />
-            </a>
-            <a
-              href={spotifySearchUrl(previewOf)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t("card.spotifyLabel", { artist: previewOf })}
-              title={t("card.spotifyLabel", { artist: previewOf })}
-              data-track="spotify-link"
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full hover:opacity-80"
-            >
-              <SpotifyIcon className="size-9" />
-            </a>
-          </span>
-        )}
+        {/* the preview's card on a phone: the YouTube and Spotify logos left of the event link (on a computer they are
+            in a bar under the card, artist-preview.tsx). ("Seen" is the image's corner since 2026-12-16, no eye here) */}
+        {inPreview && <MusicLinks artist={previewOf} place="card" className="mr-2 sm:hidden" />}
       </div>
     </>
   );

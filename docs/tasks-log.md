@@ -394,3 +394,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   24 / 28 px tall (were 16 / 20) in 40 px tap areas.
 - 2026-12-16 11:50 · Phone feedback 5: Filters panel with short show buttons, "Show N results", tags of the filtered events · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-16 12:30 · Phone feedback 6: "seen" as the image's corner, tag dropdown in the Filters panel, bigger YouTube and Spotify logos · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-16 12:50 · Preview on a computer: YouTube and Spotify logos in a bar under the card
+  On a phone they stay in the card's button line; one shared MusicLinks component.

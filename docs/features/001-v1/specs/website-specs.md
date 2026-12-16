@@ -56,7 +56,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - else only a link to a YouTube search (no "no preview found" text); every preview also has a "More on YouTube"
     link with YouTube's icon
   - on top: "Event 3 / 78" (its place in the whole filtered list) and ×, then the event's card (the same component,
-    with its thumbs, heart, eye and Event link, synced with the list, and the event's tags); big ‹ › buttons outside
+    with its thumbs, heart, eye and Event link, synced with the list, and the event's tags: a tap on one shows the
+    events with that tag); big ‹ › buttons outside
     the pop-up, left and right
     (and the ← → keys), to the previous / next event; past the last / first event of the page they load the next /
     previous page behind the pop-up and go on there
@@ -64,7 +65,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - closing the pop-up stops the music
 
 ### filter bar layout (2026-12-11)
-- line 1: "All events" (the "show" dropdown, logged in only), then category, venue, time
+- line 1: "All events" (the "show" dropdown, logged in only), then category, venue, time, tag (the tags of the
+  upcoming events, most used first; `?tag=Pop`, 2026-12-16)
 - line 2: the search (takes the rest of the line), then the number of results ("25 results" / "25 résultats" /
   "25 resultaten", "All results"), then (x) reset
 - the search looks in the title, subtitle, artists, venue, city and tags (not the description: a word somewhere in a
@@ -157,6 +159,7 @@ of the artists you like, the events you’re interested in and the new events co
 | ▶ Preview on every event (button, tap on the card): the artist's top tracks (Deezer → iTunes → YouTube) | done ✅ | 035 |
 | ⓘ icon on the card (event details) | removed 2026-12-16 ✅ | 035 |
 | card: date line in teal, normal ticket price, SOLD OUT label; concert title as artist; search on artist / venue / city / tags | done ✅ | feature 002 |
+| tag filter (dropdown / pills), tags in the preview as links, description on 3 lines, wider ▶ Preview on a phone | done ✅ | feature 002 |
 | shadcn/ui controls + lucide icons, icons in the "show" dropdown | done ✅ | 036 |
 | logo (tab icon, top bar), brand colour #0E7C78 | done ✅ | 037 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |

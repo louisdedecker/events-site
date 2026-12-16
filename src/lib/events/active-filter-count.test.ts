@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { activeFilterCount } from "./active-filter-count";
 
-const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "all" };
+const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "all", tag: "" };
 
 describe("activeFilterCount", () => {
   it("is 0 when no filter is on", () => {
@@ -13,6 +13,7 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount({ ...none, category: "concert" })).toBe(1);
     expect(activeFilterCount({ ...none, venue: "ab" })).toBe(1);
     expect(activeFilterCount({ ...none, when: "week" })).toBe(1);
+    expect(activeFilterCount({ ...none, tag: "Pop" })).toBe(1);
   });
 
   it("counts all four together", () => {

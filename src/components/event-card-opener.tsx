@@ -2,6 +2,7 @@
 // A tap anywhere on an event card opens the list's preview pop-up at that event (task 035).
 // Until 2026-12-16 the title and ⓘ opened the event's details: removed (docs/backlog.md), the preview is the one way in.
 // Keyboard and screen-reader users open it with the card's ▶ Preview button (a <li> isn't focusable).
+import { Link } from "@/i18n/navigation";
 import { usePreview } from "@/components/artist-preview";
 import { track } from "@/lib/analytics";
 
@@ -35,5 +36,27 @@ export function EventCardItem({
     >
       {children}
     </li>
+  );
+}
+
+/** A tag of the card (2026-12-16): a link to the events with that tag ("/events?tag=Pop"). In the preview pop-up
+ *  (the card's copy) the pop-up goes there and closes (PreviewControls.leave); anywhere else a plain link. */
+export function TagLink({ tag, href, label }: { tag: string; href: string; label: string }) {
+  const preview = usePreview();
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      data-track="tag-link"
+      data-track-tag={tag}
+      onClick={(e) => {
+        if (!preview || e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab: the browser's own way
+        e.preventDefault();
+        preview.leave(href);
+      }}
+      className="inline-flex min-h-8 items-center rounded-full bg-secondary px-3 text-xs text-secondary-foreground hover:bg-primary hover:text-primary-foreground"
+    >
+      {tag}
+    </Link>
   );
 }

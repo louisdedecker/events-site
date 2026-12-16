@@ -52,7 +52,10 @@
     "closeFilters": "Filters sluiten",
     "showResults": "Toon resultaten",
     "searchPlaceholder": "Artiest, zaal, stad, tag…",
-    "panelTitle": "Evenementen filteren"
+    "panelTitle": "Evenementen filteren",
+    "tag": "Tag",
+    "allTags": "Alle tags",
+    "moreTags": "Nog {count} tags"
   },
   "pagination": {
     "label": "Pagina's",
@@ -67,7 +70,8 @@
     "eventLink": "Link",
     "eventLinkLabel": "{title} op de site van de organisator",
     "soldOut": "Uitverkocht",
-    "tags": "Tags"
+    "tags": "Tags",
+    "tagLabel": "Evenementen met tag {tag}"
   },
   "preview": {
     "dialogLabel": "Preview van {artist}",

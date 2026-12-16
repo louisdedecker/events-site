@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedFilters } from "./changed-filters";
 
-const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "new" };
+const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "new", tag: "" };
 
 describe("changedFilters", () => {
   it("is empty when nothing changed (spaces around the search don't count)", () => {

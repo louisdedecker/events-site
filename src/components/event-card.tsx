@@ -4,12 +4,15 @@
 // `inPreview` (task 035): the same card at the top of the preview pop-up.
 // 2026-12-16 (phone feedback): no more ⓘ / title link to the event's details (removed, docs/backlog.md); the date line
 // in the brand teal with the normal ticket price ("€28") or a red "Sold out" label; the preview's copy shows the tags.
+// 2026-12-16 (phone feedback 3): the description cut at 3 lines (…) in the list, whole in the preview; a tag is a link
+// to the events with that tag; on a phone ▶ Preview takes the room, the event link is only as wide as its text.
 import { useTranslations } from "next-intl";
 import { dateFormat, moneyFormat, utcNoon } from "@/lib/intl-formats";
 import { PreviewButton, type PreviewItem } from "@/components/artist-preview";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { EventCardItem } from "@/components/event-card-opener";
+import { EventCardItem, TagLink } from "@/components/event-card-opener";
+import { tagHref } from "@/lib/events/filters-href";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
 import { ticketPrice } from "@/lib/events/ticket-price";
 import { venueCode } from "@/lib/events/venue-code";
@@ -110,7 +113,8 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
             </>
           )}
         </p>
-        {event.subtitle && <p className="text-sm">{event.subtitle}</p>}
+        {/* the venue's short description: 3 lines at most in the list ("…"), whole in the preview */}
+        {event.subtitle && <p className={cn("text-sm", !inPreview && "line-clamp-3")}>{event.subtitle}</p>}
         <p className="text-sm text-zinc-600 dark:text-zinc-300">
           {event.location.venue}, {event.location.city}
         </p>
@@ -125,12 +129,13 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
             />
           </p>
         )}
-        {/* the preview's copy: the venue's tags (Pop, Rock, Indie…), when it gives any */}
+        {/* the preview's copy: the venue's tags (Pop, Rock, Indie…), when it gives any; a tap shows the events with
+            that tag (the pop-up closes) */}
         {inPreview && event.tags && event.tags.length > 0 && (
-          <ul aria-label={t("card.tags")} className="mt-2 flex flex-wrap gap-1">
+          <ul aria-label={t("card.tags")} className="mt-2 flex flex-wrap gap-1.5">
             {event.tags.map((tag) => (
-              <li key={tag} className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
-                {tag}
+              <li key={tag}>
+                <TagLink tag={tag} href={tagHref(tag)} label={t("card.tagLabel", { tag })} />
               </li>
             ))}
           </ul>
@@ -140,13 +145,21 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           data-card-actions: a tap in this column, between or next to the buttons, doesn't open the preview.
           Feature 002 (M1): on a phone, one line under the image and the text, as wide as the card, read left to
           right 👁 [Link] [▶ Preview]: the reverse of the column's order (▶ Preview first), so flex-row-reverse.
-          ▶ Preview keeps its computer size, Link takes the rest of the line (max-sm:flex-1) */}
+          2026-12-16: ▶ Preview, the main action, takes the rest of the line (max-sm:flex-1), Link is as wide as its
+          text */}
       <div
         data-card-actions
         className="flex shrink-0 cursor-default flex-col items-end gap-2 max-sm:col-span-2 max-sm:flex-row-reverse max-sm:items-center"
       >
         {/* task 035: every event: the preview of the card's artist (no participants: the event title), on our site */}
-        {!inPreview && <PreviewButton eventId={event.id} artist={previewArtist(event)} venue={venueCode(event.id)} />}
+        {!inPreview && (
+          <PreviewButton
+            eventId={event.id}
+            artist={previewArtist(event)}
+            venue={venueCode(event.id)}
+            className="max-sm:w-auto max-sm:min-w-0 max-sm:flex-1"
+          />
+        )}
         {/* the original event page, on the organiser's site */}
         <a
           href={event.url}
@@ -162,7 +175,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           data-track-place={inPreview ? "preview" : "card"}
           data-track-sold-out={soldOut || undefined}
           // task 036: shadcn's outline Button look (buttonVariants: its classes, on an <a>), round like ▶ Preview
-          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full max-sm:w-auto max-sm:min-w-0 max-sm:flex-1")}
+          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full max-sm:w-auto max-sm:px-5")}
         >
           {t("card.eventLink")}
         </a>

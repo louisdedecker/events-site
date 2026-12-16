@@ -193,6 +193,8 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `copy` | `copy-button.tsx` | – | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
+| `tag-link` | `event-card-opener.tsx` (`TagLink`): a tag in the preview's card (2026-12-16) | tag | attribute |
+| `filters-more-tags` | `event-filters.tsx`: "N more tags" in the phone's panel | – | attribute |
 | `filters-open`, `filters-show-results`, `filters-close` | `event-filters.tsx`: the phone's "Filters" button and its panel's "Show results" and × (feature 002) | active (`filters-open`: the number of filters on) | attribute |
 
 Task 035 replaced the ▶ Play button with ▶ Preview: the `play` event became `preview` (same data).
@@ -226,7 +228,7 @@ applyUntracked(next); // what apply() did before: setValues + router.push()
 | event | data |
 |---|---|
 | `search` | `q` |
-| `filter` | `category`, `venue`, `when`, `show` or `perPage` (one per event) |
+| `filter` | `category`, `venue`, `when`, `show`, `tag` or `perPage` (one per event) |
 
 ## F · Tests and checks
 - ✅ `changed-filters.test.ts`: one change, several changes, a filter back to "all", per page, an emptied search (nothing)

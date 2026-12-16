@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCategory, parseDate, parseLanguage, parseSearch, parseShow, parseWhen, sanitize } from "./params";
+import { parseCategory, parseDate, parseLanguage, parseSearch, parseShow, parseTag, parseWhen, sanitize } from "./params";
 
 describe("sanitize", () => {
   it("lowercases and keeps only [a-z0-9-]", () => {
@@ -105,5 +105,16 @@ describe("parseShow (task 028)", () => {
     expect(show("")).toBe("all");
     expect(show("show=everything")).toBe("all");
     expect(show("show=new")).toBe("new");
+  });
+});
+
+describe("parseTag", () => {
+  const tag = (qs: string) => parseTag(new URLSearchParams(qs));
+
+  it("trims, keeps the case, returns undefined when empty, cuts at 50 characters", () => {
+    expect(tag("tag=%20Hip%20Hop%20")).toBe("Hip Hop");
+    expect(tag("tag=")).toBeUndefined();
+    expect(tag("")).toBeUndefined();
+    expect(tag(`tag=${"a".repeat(60)}`)).toHaveLength(50);
   });
 });

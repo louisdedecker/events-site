@@ -29,6 +29,12 @@ export function parseSearch(params: URLSearchParams): string | undefined {
   return q || undefined;
 }
 
+/** `tag` (the website's tag filter, 2026-12-16): free text, trimmed, max 50 characters. Empty → undefined. */
+export function parseTag(params: URLSearchParams): string | undefined {
+  const tag = params.get("tag")?.trim().slice(0, 50);
+  return tag || undefined;
+}
+
 export { DEFAULT_PER_PAGE, PER_PAGE_OPTIONS, type PerPage } from "./per-page";
 
 /** `per_page`: 25, 100, 200 or "all"; anything else → DEFAULT_PER_PAGE. Task 012. */

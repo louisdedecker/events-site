@@ -14,6 +14,8 @@ export interface FilterValues {
   perPage: string;
   /** "all" (default, left out of the URL), "new", "seen"… (task 028, logged-in users) */
   show: string;
+  /** "" (every tag) or a tag of the events, "Pop" (2026-12-16) */
+  tag: string;
 }
 
 const DEFAULTS: Partial<FilterValues> = { perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW };
@@ -24,7 +26,13 @@ const PARAM: Record<keyof FilterValues, string> = {
   when: "when",
   perPage: "per_page",
   show: "show",
+  tag: "tag",
 };
+
+/** Only a tag, the other filters at their default: where a tag in the preview leads ("/events?tag=Pop"). */
+export function tagHref(tag: string): string {
+  return filtersHref({ q: "", category: "", venue: "", when: "", perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW, tag });
+}
 
 /** { q: " jazz ", category: "concert", venue: "", perPage: "25" } → "/events?q=jazz&category=concert" */
 export function filtersHref(values: FilterValues): string {

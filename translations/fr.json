@@ -52,7 +52,10 @@
     "closeFilters": "Fermer les filtres",
     "showResults": "Voir les résultats",
     "searchPlaceholder": "Artiste, salle, ville, tag…",
-    "panelTitle": "Filtrer les événements"
+    "panelTitle": "Filtrer les événements",
+    "tag": "Tag",
+    "allTags": "Tous les tags",
+    "moreTags": "{count} tags de plus"
   },
   "pagination": {
     "label": "Pages",
@@ -67,7 +70,8 @@
     "eventLink": "Lien",
     "eventLinkLabel": "{title} sur le site de l'organisateur",
     "soldOut": "Complet",
-    "tags": "Tags"
+    "tags": "Tags",
+    "tagLabel": "Événements avec le tag {tag}"
   },
   "preview": {
     "dialogLabel": "Aperçu : {artist}",

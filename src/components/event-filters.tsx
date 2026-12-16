@@ -19,10 +19,12 @@
 // 2026-12-16 (phone feedback): the panel is titled "Filter events", the "show" buttons are two rows of three tiles
 // (All · New · Seen, then Interested · Liked · Disliked), then venue, category, time, results per page; "Show results"
 // is as tall as the filters. The search's placeholder says what it looks in (artist, venue, city, tag).
+// 2026-12-16 (phone feedback 3): a tag filter (?tag=Pop): a dropdown in the bar, a list of tags to tap in the panel.
 import {
   EyeIcon,
   HeartIcon,
   ListIcon,
+  TagIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
   ThumbsDownIcon,
@@ -49,11 +51,13 @@ import { Sheet, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle }
 interface Props {
   venues: { code: string; name: string }[];
   categories: readonly string[];
+  /** the tags of the list's events, most used first (lib/events/tags.ts) */
+  tags: readonly string[];
   whenOptions: readonly string[];
   perPageOptions: readonly string[];
   /** null for logged-out visitors: no "show" dropdown */
   showOptions: readonly string[] | null;
-  current: { category?: string; venue?: string; q?: string; when?: string; perPage: string; show: string };
+  current: { category?: string; venue?: string; q?: string; when?: string; perPage: string; show: string; tag?: string };
 }
 
 const SEARCH_DELAY_MS = 1000;
@@ -65,6 +69,9 @@ const field = "min-w-0 flex-auto sm:flex-none data-[size=default]:h-9";
 /** A Radix Select can't have "" as a value (it means "nothing chosen"): "all categories / venues / time" use this
  *  in the dropdown, "" everywhere else (state, URL). */
 const ALL = "_all";
+
+/** The panel shows the most used tags first; the rest behind "More tags" (there are ~80). */
+const TAGS_SHOWN = 15;
 
 /** Task 036: the icon of each "show" option (lucide, the same icons as the cards' buttons).
  *  Feature 002 (M14): only the icon takes a colour, the one it has in the cards (mark-buttons.tsx); the others stay
@@ -124,10 +131,11 @@ function fromProps(current: Props["current"]): FilterValues {
     when: current.when ?? "",
     perPage: current.perPage,
     show: current.show,
+    tag: current.tag ?? "",
   };
 }
 
-export function EventFilters({ venues, categories, whenOptions, perPageOptions, showOptions, current }: Props) {
+export function EventFilters({ venues, categories, tags, whenOptions, perPageOptions, showOptions, current }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [values, setValues] = useState(() => fromProps(current));
@@ -138,6 +146,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
   const searchRef = useRef<HTMLInputElement>(null);
   // the phone's Filters panel (task 7)
   const [panelOpen, setPanelOpen] = useState(false);
+  const [allTags, setAllTags] = useState(false); // the panel's "More tags"
 
   // The URL can also change without this bar (browser Back / Forward): show what the page is really filtered on.
   // Not while you are typing in the search, so a list that arrives late never overwrites what you just typed.
@@ -267,6 +276,59 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
         className={width(inPanel)}
     />
   );
+  // the tag filter (2026-12-16), in the bar: a dropdown, like the others
+  const tagSelect = () =>
+    tags.length > 0 && (
+      <FilterSelect
+        value={values.tag}
+        onChange={onSelect("tag")}
+        label={t("filters.tag")}
+        options={[
+          { value: "", label: t("filters.allTags") },
+          ...tags.map((tag) => ({ value: tag, label: tag, icon: TagIcon, iconClassName: "text-muted-foreground" })),
+        ]}
+        className="max-w-40"
+      />
+    );
+  // …in the panel: the tags to tap, the chosen one filled (aria-pressed); a tap on it again = every tag. The first
+  // TAGS_SHOWN, then "More tags" (the chosen tag is always visible). Same onSelect("tag"): the same `filter` event
+  const tagButtons = () => {
+    if (tags.length === 0) return null;
+    const shown = allTags ? tags : tags.filter((tag, i) => i < TAGS_SHOWN || tag === values.tag);
+    return (
+      <div role="group" aria-label={t("filters.tag")} className="flex flex-col gap-2">
+        <p className="text-sm font-medium text-muted-foreground">{t("filters.tag")}</p>
+        <div className="flex flex-wrap gap-2">
+          {shown.map((tag) => {
+            const on = values.tag === tag;
+            return (
+              <Button
+                key={tag}
+                type="button"
+                variant={on ? "secondary" : "outline"}
+                aria-pressed={on}
+                onClick={() => onSelect("tag")(on ? "" : tag)}
+                className={cn("h-10 rounded-full px-4 text-sm", on && "ring-2 ring-primary")}
+              >
+                {tag}
+              </Button>
+            );
+          })}
+          {tags.length > shown.length && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setAllTags(true)}
+              data-track="filters-more-tags"
+              className="h-10 rounded-full px-4 text-sm text-primary"
+            >
+              {t("filters.moreTags", { count: tags.length - shown.length })}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  };
   const perPageSelect = (inPanel: boolean) => (
     <FilterSelect
       value={values.perPage}
@@ -292,12 +354,13 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
       className="flex flex-col gap-2"
     >
       {/* line 1 (from 640 px; on a phone these are in the Filters panel): what to show (logged in: "All events",
-          "New events"…), then category, venue, time */}
+          "New events"…), then category, venue, time, tag */}
       <div className="flex flex-wrap items-center gap-2 max-sm:hidden">
         {showSelect()}
         {categorySelect(false)}
         {venueSelect(false)}
         {whenSelect(false)}
+        {tagSelect()}
       </div>
       {/* line 2: the search takes what is left, then the number of results per page and (x) reset; on a phone the
           search, then the "Filters · N" button */}
@@ -377,6 +440,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
             {venueSelect(true)}
             {categorySelect(true)}
             {whenSelect(true)}
+            {tagButtons()}
             {perPageSelect(true)}
             <Button
               type="button"

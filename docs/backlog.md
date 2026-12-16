@@ -32,7 +32,8 @@ The MCP's `get_event` tool still returns all of this to Claude: only the website
 
 ## Ideas
 - **Tag cloud** 🔲: a cloud of the tags of the upcoming events (bigger = more events), a tap filters the list on that
-  tag (phone feedback, 2026-12-16).
+  tag (phone feedback, 2026-12-16). The filter itself exists (`?tag=Pop`, the Filters panel's tag pills): the cloud
+  would be another way in.
 - **Tags for every venue** 🔲: AB has tags on 4 events only, OM and Reflektor on none. An AI step at import could
   suggest tags from the title and description, so the preview's tags (and a tag cloud) cover every venue (phone
   feedback "maybe use AI for that", 2026-12-16).

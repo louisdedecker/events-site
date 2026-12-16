@@ -10,11 +10,12 @@ import { EventFilters } from "@/components/event-filters";
 import { hrefFor, Pagination } from "@/components/pagination";
 import { MarksOwner } from "@/components/marks/marks-context";
 import { categoriesOf } from "@/lib/events/categories";
+import { tagsOf } from "@/lib/events/tags";
 import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
 import { paginate } from "@/lib/events/paginate";
 import { WHEN_OPTIONS } from "@/lib/events/date-range";
-import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, parseShow, parseWhen, sanitize } from "@/lib/events/params";
+import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, parseShow, parseTag, parseWhen, sanitize } from "@/lib/events/params";
 import { filterByShow, SHOW_OPTIONS } from "@/lib/marks/filter-by-show";
 import { NO_MARK } from "@/lib/marks/types";
 import { getViewer } from "@/lib/marks/viewer";
@@ -59,6 +60,7 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const q = parseSearch(query);
   const when = parseWhen(query);
   const perPage = parsePerPage(query);
+  const tag = parseTag(query); // the tag filter (2026-12-16): ?tag=Pop, from the filters or a tag in the preview
 
   // the queries are independent: run them at the same time. getViewer: the session cookie + the user's marks (task 028).
   // It also waits for a real visitor (connection(), session.ts), which filterEvents() below needs: it reads today's date
@@ -68,7 +70,7 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const show = parseShow(query);
   // task 022: the site never shows events whose dates are all before today (the API still returns them)
   const all = filterEvents(current, { upcoming: true });
-  const filtered = filterByShow(filterEvents(all, { category, q, when, inDescription: false }), loggedIn ? show : "all", marks);
+  const filtered = filterByShow(filterEvents(all, { category, q, when, tag, inDescription: false }), loggedIn ? show : "all", marks);
   // task 012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
   const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
 
@@ -81,11 +83,13 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
       <EventFilters
         venues={venues}
         categories={categoriesOf(all, category)}
+        // the tags of the upcoming events (in the chosen venue), most used first
+        tags={tagsOf(all, tag)}
         whenOptions={WHEN_OPTIONS}
         perPageOptions={PER_PAGE_OPTIONS}
         // null: logged out, no "show" dropdown (decision 5)
         showOptions={loggedIn ? SHOW_OPTIONS : null}
-        current={{ category, venue, q, when, perPage, show }}
+        current={{ category, venue, q, when, perPage, show, tag }}
       />
       <p className="my-4 text-sm text-zinc-500 dark:text-zinc-400">
         {t("count", { total })}

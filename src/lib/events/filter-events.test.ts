@@ -65,6 +65,13 @@ describe("filterEvents", () => {
     expect(ids(filterEvents(events, { q: "electronic", inDescription: false }))).toEqual(["a"]);
   });
 
+  it("keeps only the events with the tag, ignoring case and accents (tag)", () => {
+    const tagged = [...events, make("d", "concert", "Électro", { tags: ["Électronique"] })];
+    expect(ids(filterEvents(tagged, { tag: "electronic" }))).toEqual(["a"]);
+    expect(ids(filterEvents(tagged, { tag: "ELECTRONIQUE" }))).toEqual(["d"]);
+    expect(ids(filterEvents(tagged, { tag: "Electro" }))).toEqual([]); // the whole tag, not a part of it
+  });
+
   it("every word must appear, in any order", () => {
     expect(ids(filterEvents(events, { q: "band jazz" }))).toEqual(["c"]);
     expect(ids(filterEvents(events, { q: "jazz bjork" }))).toEqual([]);

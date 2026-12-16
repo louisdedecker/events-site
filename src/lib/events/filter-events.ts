@@ -20,6 +20,8 @@ export interface EventFilters {
   /** Does `q` also look in the description? Default yes (API, MCP: Claude searches "jazz" in the venue's text). The
    *  website says no (2026-12-16): a word mentioned somewhere in a long text gave surprising results. */
   inDescription?: boolean;
+  /** Only events with this tag ("Pop"), ignoring case and accents (the website's tag filter, 2026-12-16). */
+  tag?: string;
 }
 
 /** Lowercase, without accents: "Théâtre" → "theatre". NFD splits "é" into "e" + a combining accent mark. */
@@ -29,14 +31,15 @@ export function fold(text: string): string {
 
 /**
  * Keeps the events of `category` (if given), with a session between `from` and `to` (if given), else in the `when`
- * period (if given), else from today on (`upcoming`), whose text contains
+ * period (if given), else from today on (`upcoming`), with the tag `tag` (if given), whose text contains
  * EVERY word of `q` (any order, ignoring case/accents). The text: title, subtitle, artists (participants), venue,
  * city, tags, and the description unless `inDescription` is false.
  */
 export function filterEvents(events: Event[], filters: EventFilters): Event[] {
-  const { category, q, when, from, to, upcoming, today, inDescription = true } = filters;
+  const { category, q, when, from, to, upcoming, today, inDescription = true, tag } = filters;
   const words = q ? fold(q).split(/\s+/).filter(Boolean) : [];
-  if (!category && !when && !from && !to && !upcoming && words.length === 0) return events;
+  const tagKey = tag ? fold(tag.trim()) : "";
+  if (!category && !when && !from && !to && !upcoming && !tagKey && words.length === 0) return events;
   const day = today ?? todayInBelgium();
   // `from` / `to` win over `when`; a missing side is open ("0000-01-01" / "9999-12-31" sort before / after any real
   // date). `when` already starts today; `upcoming` alone = from today, no end
@@ -53,6 +56,7 @@ export function filterEvents(events: Event[], filters: EventFilters): Event[] {
   return events.filter((e) => {
     if (category && e.category !== category) return false;
     if (range && !isInRange(e, range)) return false;
+    if (tagKey && !(e.tags ?? []).some((t) => fold(t) === tagKey)) return false;
     if (words.length === 0) return true;
     const haystack = fold(
       [

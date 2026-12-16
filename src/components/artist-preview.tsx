@@ -51,9 +51,11 @@ export interface PreviewItem {
   card: ReactNode;
 }
 
-/** What the ▶ button and a tap on a card need: open the pop-up at an event. */
+/** What the ▶ button and a tap on a card need: open the pop-up at an event. `leave`: a tag in the pop-up's card
+ *  (2026-12-16) goes to another list, then the pop-up closes. */
 interface PreviewControls {
   open: (eventId: string) => void;
+  leave: (href: string) => void;
 }
 const PreviewContext = createContext<PreviewControls | null>(null);
 
@@ -134,6 +136,16 @@ export function PreviewProvider({
     setShown(item);
   }
 
+  // A tag in the pop-up's card: the list of that tag. router.replace, not push: the pop-up's history step becomes the
+  // new list's entry (like the Filters panel), so Back goes to the list it came from. The pop-up closes when the new
+  // list has arrived (the effect on `items` below): closing first would take the step back while the URL is the old one
+  const leaving = useRef(false);
+  function leave(href: string) {
+    setGoingTo(null);
+    leaving.current = true;
+    startPageLoad(() => router.replace(href));
+  }
+
   const index = shown ? items.findIndex((it) => it.eventId === shown.eventId) : -1;
   const hasPrev = index > 0 || (index === 0 && prevHref !== null);
   const hasNext = (index >= 0 && index < items.length - 1) || (index === items.length - 1 && nextHref !== null);
@@ -177,6 +189,11 @@ export function PreviewProvider({
   // …a page without concerts: keep going the same way while there is a page, else close. A navigation and a DOM
   // call, so an effect (they are not React state)
   const onEmptyPage = useEffectEvent(() => {
+    if (leaving.current) {
+      leaving.current = false;
+      dialog.current?.close();
+      return;
+    }
     if (!goingTo || items.length > 0) return;
     const href = goingTo === "first" ? nextHref : prevHref;
     if (href) startPageLoad(() => router.push(href));
@@ -211,7 +228,7 @@ export function PreviewProvider({
     "absolute top-1/2 z-10 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-black/10 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50 max-sm:hidden phone:hidden dark:ring-white/15 dark:hover:bg-zinc-800";
 
   return (
-    <PreviewContext value={{ open }}>
+    <PreviewContext value={{ open, leave }}>
       {children}
       <dialog
         ref={dialog}
@@ -382,13 +399,24 @@ function PhoneBar({
 }
 
 /** The card's ▶ Preview button: opens the list's pop-up at this event. */
-export function PreviewButton({ eventId, artist, venue }: { eventId: string; artist: string; venue: string }) {
+export function PreviewButton({
+  eventId,
+  artist,
+  venue,
+  className,
+}: {
+  eventId: string;
+  artist: string;
+  venue: string;
+  /** the card's size on a phone (event-card.tsx) */
+  className?: string;
+}) {
   const tCard = useTranslations("card");
   const preview = use(PreviewContext);
   if (!preview) throw new Error("PreviewButton must be inside <PreviewProvider> (events/page.tsx)");
   return (
     // task 036: shadcn's Button (default variant: the brand teal, task 037), round: the card's main action. Same size
-    // on every screen (96 × 36px)
+    // on a computer (96 × 36px); on a phone the card makes it take the rest of the line
     <Button
       type="button"
       onClick={() => preview.open(eventId)}
@@ -397,7 +425,7 @@ export function PreviewButton({ eventId, artist, venue }: { eventId: string; art
       data-track="preview"
       data-track-event={eventId}
       data-track-venue={venue}
-      className="h-9 w-24 rounded-full"
+      className={cn("h-9 w-24 rounded-full", className)}
     >
       <PlayIcon aria-hidden="true" fill="currentColor" className="size-3" /> {tCard("preview")}
     </Button>

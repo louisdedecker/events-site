@@ -52,7 +52,10 @@
     "closeFilters": "Close filters",
     "showResults": "Show results",
     "searchPlaceholder": "Artist, venue, city, tag…",
-    "panelTitle": "Filter events"
+    "panelTitle": "Filter events",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "moreTags": "{count} more tags"
   },
   "pagination": {
     "label": "Pages",
@@ -67,7 +70,8 @@
     "eventLink": "Event link",
     "eventLinkLabel": "{title} on the organiser's site",
     "soldOut": "Sold out",
-    "tags": "Tags"
+    "tags": "Tags",
+    "tagLabel": "Events tagged {tag}"
   },
   "preview": {
     "dialogLabel": "Preview of {artist}",

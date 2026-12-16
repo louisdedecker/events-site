@@ -175,7 +175,7 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | event | where | data | how |
 |---|---|---|---|
 | `preview` | `artist-preview.tsx`: the card's ▶ Preview button (task 035, was `play`); `event-card-opener.tsx`: a tap on the card (was `event-open` until the details were removed, 2026-12-16) | event, venue (button), place `card` (tap) | attribute, call (a tap in the button line must not count) |
-| `preview-source`, `preview-clip`, `apple-music-link`, `youtube-link`, `preview-close` | `artist-preview.tsx`: the preview (task 035); `youtube-link` also `music-links.tsx`: the YouTube logo in the preview's card on a phone (source `card`) or the bar under it on a computer (source `bar`, 2026-12-16) | source (`preview-source`, `youtube-link`) | call, attribute |
+| `preview-source`, `preview-clip`, `apple-music-link`, `youtube-link`, `preview-close` | `artist-preview.tsx`: the preview (task 035); `youtube-link` also `music-links.tsx`: the YouTube logo in the preview's card (source `card`, 2026-12-16) | source (`preview-source`, `youtube-link`) | call, attribute |
 | `preview-swipe` | `artist-preview.tsx`: a left / right swipe in the preview on a phone that moves to another event or page (feature 002) | direction (`prev` / `next`) | call |
 | `event-link` | `event-card.tsx` (list and preview) | event, venue, place, sold-out (when every date is) | attribute |
 | `interested`, `seen` | `mark-buttons.tsx` | event, on, loggedIn | call |
@@ -194,7 +194,7 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
 | `tag-link` | `event-card-opener.tsx` (`TagLink`): a tag on a card, in the list or the preview (2026-12-16) | tag | attribute |
-| `spotify-link` | `music-links.tsx`: the Spotify logo in the preview (2026-12-16) | place (`card` on a phone, `bar` on a computer) | attribute |
+| `spotify-link` | `music-links.tsx`: the Spotify logo in the preview (2026-12-16) | place (`card`) | attribute |
 | `filters-open`, `filters-show-results`, `filters-close` | `event-filters.tsx`: the phone's "Filters" button and its panel's "Show results" and × (feature 002) | active (`filters-open`: the number of filters on) | attribute |
 
 Task 035 replaced the ▶ Play button with ▶ Preview: the `play` event became `preview` (same data).

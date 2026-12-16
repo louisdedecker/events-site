@@ -7,7 +7,7 @@
 //   "Mark all as not seen", which puts every event of the page back to not seen, after the same question
 // - the eye icon shows what a tap does: a closed eye on "Mark all as seen" (the events become seen), an open eye on
 //   "Mark all as not seen"
-import { EyeClosedIcon, EyeIcon } from "lucide-react";
+import { EyeIcon, SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { markPageSeenAction } from "@/app/[locale]/events/actions";
@@ -78,7 +78,8 @@ export function MarkPageSeenButton({ page, refresh }: Props) {
     });
   }
 
-  const Icon = allSeen ? EyeIcon : EyeClosedIcon;
+  // the icons of the image's corner (SeenCorner): an eye = seen, sparkles = new (2026-12-16)
+  const Icon = allSeen ? SparklesIcon : EyeIcon;
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <Button type="button" variant="outline" onClick={() => onOpenChange(true)}>

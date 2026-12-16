@@ -32,7 +32,6 @@ import { useCloseOnBack } from "@/components/use-close-on-back";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { YoutubeIcon } from "@/components/brand-icons";
-import { MusicLinks } from "@/components/music-links";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import { PHONE_QUERY } from "@/lib/phone";
@@ -318,10 +317,6 @@ export function PreviewProvider({
                 className="flex min-h-0 flex-1 flex-col max-sm:overflow-y-auto max-sm:overscroll-contain phone:overflow-y-auto phone:overscroll-contain"
               >
                 <div className="shrink-0 px-4">{item.card}</div>
-                {/* on a computer: the YouTube and Spotify logos in a bar under the card (on a phone: in the card) */}
-                <div className="mx-4 mt-3 flex shrink-0 items-center rounded-lg border border-zinc-200 px-4 py-2 max-sm:hidden dark:border-zinc-800">
-                  <MusicLinks artist={item.artist} place="bar" />
-                </div>
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4 text-sm max-sm:flex-[1_0_auto] max-sm:overflow-visible phone:flex-[1_0_auto] phone:overflow-visible">
                   <PreviewContent artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
                 </div>

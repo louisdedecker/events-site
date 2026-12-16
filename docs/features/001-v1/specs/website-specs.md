@@ -78,7 +78,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   Log in / profile icon), the filter bar (search, dropdowns, reset), the pagination (Previous / Next / Mark all as seen, its
   confirmation), the card's buttons (▶ Preview, Event link)
 - icons: **lucide** everywhere (heart, eye, thumbs, ×, arrows); YouTube's logo is its own
-- the "show" dropdown has an icon on each option: all (list), new (sparkles), seen (eye), interested (heart), liked
+- the "show" dropdown has an icon on each option: all (list), new (sparkles, labelled "New"), seen (eye), interested (heart), liked
   / disliked artists (thumbs up / down); the other dropdowns are text only
 
 ### theme (light / dark)
@@ -124,9 +124,9 @@ of the artists you like, the events you’re interested in and the new events co
   - a toggle, independent of the others: outlined when off, filled **red** when on
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
   liked artists / disliked artists
-- **"Mark all as seen"** button left of "Next" (logged-in only), with a closed eye: after a yes / cancel question it
+- **"Mark all as seen"** button left of "Next" (logged-in only), with an eye (the seen corner's icon): after a yes / cancel question it
   marks the events of the page as seen (except the "interested" ones); with "new events" the next events move up.
-  Once the whole page is seen it becomes **"Mark all as not seen"** (open eye). "Next" just goes to the next page
+  Once the whole page is seen it becomes **"Mark all as new"** (sparkles, 2026-12-16). "Next" just goes to the next page
 
 ## Visitor statistics
 - (task 034) visits and clicks are recorded in Umami (self-hosted): page views, **every item that can be clicked**,
@@ -163,6 +163,7 @@ of the artists you like, the events you’re interested in and the new events co
 | tag filter (dropdown / pills), tags in the preview as links, description on 3 lines, wider ▶ Preview on a phone | done ✅ | feature 002 |
 | tags on every card (artist's line), YouTube and Spotify icons in the preview's card | done ✅ | feature 002 |
 | "seen" as the image's corner (triangle + eye / sparkles), tag dropdown in the Filters panel | done ✅ | feature 002 |
+| preview card: YouTube, Spotify, Event link under the card on every screen; "Mark all as new"; "show" option "New" | done ✅ | feature 002 |
 | shadcn/ui controls + lucide icons, icons in the "show" dropdown | done ✅ | 036 |
 | logo (tab icon, top bar), brand colour #0E7C78 | done ✅ | 037 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |

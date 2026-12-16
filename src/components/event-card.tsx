@@ -57,6 +57,9 @@ export function eventPreviewItem({ event, language, loggedIn, marks }: Props): P
  *  widen the column. */
 const layout =
   "flex items-start gap-4 overflow-hidden max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-3";
+/** The preview's card (2026-12-16): the phone's layout on every screen, the button line (YouTube, Spotify, Event
+ *  link) under the image and the text; the image keeps its computer width there (w-40). */
+const previewLayout = "grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 overflow-hidden max-sm:gap-x-3";
 
 export function EventCard({ event, language, loggedIn, marks, inPreview = false }: Props) {
   const t = useTranslations();
@@ -85,7 +88,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           mb-0, it stops at the end of its row instead of the card's bottom. Its bottom-left corner is the "seen"
           toggle (2026-12-16, SeenCorner: a teal triangle with an eye when seen, sparkles when new); the image no
           longer fades when seen */}
-      <div className="relative -my-4 -ml-4 w-40 shrink-0 self-stretch max-sm:mb-0 max-sm:w-24">
+      <div className={cn("relative -my-4 -ml-4 w-40 shrink-0 self-stretch max-sm:mb-0 max-sm:w-24", inPreview && "mb-0")}>
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element
@@ -162,7 +165,10 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           wide as its text */}
       <div
         data-card-actions
-        className="flex shrink-0 cursor-default flex-col items-end gap-2 max-sm:col-span-2 max-sm:flex-row-reverse max-sm:items-center"
+        className={cn(
+          "flex shrink-0 cursor-default flex-col items-end gap-2 max-sm:col-span-2 max-sm:flex-row-reverse max-sm:items-center",
+          inPreview && "col-span-2 flex-row-reverse items-center",
+        )}
       >
         {/* task 035: every event: the preview of the card's artist (no participants: the event title), on our site */}
         {!inPreview && (
@@ -191,21 +197,20 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           className={cn(
             buttonVariants({ variant: "outline" }),
             "h-9 w-24 rounded-full max-sm:w-auto max-sm:px-5",
-            inPreview && "max-sm:flex-1",
+            inPreview && "w-auto flex-1",
           )}
         >
           {t("card.eventLink")}
         </a>
-        {/* the preview's card on a phone: the YouTube and Spotify logos left of the event link (on a computer they are
-            in a bar under the card, artist-preview.tsx). ("Seen" is the image's corner since 2026-12-16, no eye here) */}
-        {inPreview && <MusicLinks artist={previewOf} place="card" className="mr-2 sm:hidden" />}
+        {/* the preview's card: the YouTube and Spotify logos left of the event link, on every screen. ("Seen" is the image's corner since 2026-12-16, no eye here) */}
+        {inPreview && <MusicLinks artist={previewOf} place="card" className="mr-2" />}
       </div>
     </>
   );
 
   if (inPreview) {
     return (
-      <div className={cn(layout, "rounded-lg border border-zinc-200 p-4 dark:border-zinc-800")}>{content}</div>
+      <div className={cn(previewLayout, "rounded-lg border border-zinc-200 p-4 dark:border-zinc-800")}>{content}</div>
     );
   }
   return (

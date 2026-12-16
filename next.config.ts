@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
   // src/lib/dev-hosts.ts (also used by Better Auth). Restart `npm run dev` after a change.
   allowedDevOrigins: DEV_LAN_HOSTS,
   partialPrefetching: true,
+  // The event's own page /<locale>/events/<id> was removed with the details (2026-12-16, docs/backlog.md): an old link
+  // lands on the list of its language. Not permanent (307): the page may come back. Runs before the proxy, so the
+  // plain /events/<id> (no language) is covered too; the proxy then adds the language
+  async redirects() {
+    return [
+      { source: "/:locale(en|fr|nl)/events/:id", destination: "/:locale/events", permanent: false },
+      { source: "/events/:id", destination: "/events", permanent: false },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -6,6 +6,8 @@ import { artistKey, cardArtist, eventArtists } from "./artists";
 const withParticipants = (...sessions: (Participant[] | undefined)[]) =>
   ({
     id: "x",
+    title: "Some Show",
+    category: "theatre",
     sessions: sessions.map((participants) => ({ start: "2026-12-01", date: "2026-12-01", status: "available", participants })),
   }) as Event;
 
@@ -35,5 +37,15 @@ describe("cardArtist (decision 3)", () => {
 
   it("is undefined without participants (no thumbs on the card)", () => {
     expect(cardArtist(withParticipants(undefined, []))).toBeUndefined();
+  });
+
+  it("is the title of a concert without participants", () => {
+    const e = { ...withParticipants(undefined), category: "concert", title: " Nothing But Thieves " } as Event;
+    expect(cardArtist(e)?.name).toBe("Nothing But Thieves");
+  });
+
+  it("ignores the title when the concert has participants", () => {
+    const e = { ...withParticipants([{ name: "Lorde" }]), category: "concert", title: "Lorde – Tour" } as Event;
+    expect(eventArtists(e).map((p) => p.name)).toEqual(["Lorde"]);
   });
 });

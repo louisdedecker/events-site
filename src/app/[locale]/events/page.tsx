@@ -68,7 +68,7 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const show = parseShow(query);
   // task 022: the site never shows events whose dates are all before today (the API still returns them)
   const all = filterEvents(current, { upcoming: true });
-  const filtered = filterByShow(filterEvents(all, { category, q, when }), loggedIn ? show : "all", marks);
+  const filtered = filterByShow(filterEvents(all, { category, q, when, inDescription: false }), loggedIn ? show : "all", marks);
   // task 012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
   const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
 
@@ -102,6 +102,9 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
           // the pop-up leave the list: the SAME page number, rendered again, holds the next events
           prevHref={page > 1 ? hrefFor(query, page - 1) : null}
           nextHref={page < pageCount ? hrefFor(query, loggedIn && show === "new" ? page : page + 1) : null}
+          // "Event 3 / 78" in the pop-up: its place in the whole filtered list (from: 1-based first of this page)
+          offset={from - 1}
+          total={total}
         >
           <ul className="flex flex-col gap-3">
             {events.map((e) => (

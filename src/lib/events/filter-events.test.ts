@@ -47,6 +47,24 @@ describe("filterEvents", () => {
     expect(ids(filterEvents(events, { q: "bruxelles" }))).toEqual(["b"]);
   });
 
+  it("searches the artists, the venue and the city", () => {
+    const more = [
+      make("d", "concert", "Spring Tour", {
+        location: { venue: "Trix", city: "Antwerpen" },
+        sessions: [{ start: "2026-12-01", date: "2026-12-01", status: "available", participants: [{ name: "Lorde" }] }],
+      }),
+      ...events,
+    ];
+    expect(ids(filterEvents(more, { q: "lorde" }))).toEqual(["d"]);
+    expect(ids(filterEvents(more, { q: "trix" }))).toEqual(["d"]);
+    expect(ids(filterEvents(more, { q: "antwerpen" }))).toEqual(["d"]);
+  });
+
+  it("leaves the description out when inDescription is false (the website)", () => {
+    expect(ids(filterEvents(events, { q: "bruxelles", inDescription: false }))).toEqual([]);
+    expect(ids(filterEvents(events, { q: "electronic", inDescription: false }))).toEqual(["a"]);
+  });
+
   it("every word must appear, in any order", () => {
     expect(ids(filterEvents(events, { q: "band jazz" }))).toEqual(["c"]);
     expect(ids(filterEvents(events, { q: "jazz bjork" }))).toEqual([]);

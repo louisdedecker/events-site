@@ -37,9 +37,15 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - consult the list of events, with filters
 ### event card
 - per event: thumbnail, title of the event, …
+- under the title, in the brand teal (a lighter teal in dark mode): the first date and time, "+N dates", the
+  category, the **normal ticket price** ("€28": the price labelled Ticket / Tickets / Standard, never a student,
+  social or VIP price; no such price → none shown) or a red **SOLD OUT** label when every date is sold out
+  (2026-12-16)
+- then the subtitle, venue and city, the artist with its thumbs
 - tap anywhere on the card (thumbnail, text): opens the event's **preview** pop-up (task 035); its own buttons keep
   their action, and a tap in the buttons column (between or next to the buttons) does nothing
-- the event details overlay opens with the **ⓘ** icon (under "Event link"), or the title itself
+- **no event details** (2026-12-16): the details overlay, the ⓘ icon and the event's own page `/events/[id]` are
+  removed (an old link goes to the list); what only they showed is in [backlog.md](../../../backlog.md)
 - buttons on the right, stacked: **▶ Preview**,
   **Event link** (the original event page, organiser's site, in a new tab)
 - the thumbnail sits at the top of the card
@@ -49,8 +55,9 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - else up to 10 iTunes 30 s clips (one plays at a time, "Listen on Apple Music" links, iTunes credit)
   - else only a link to a YouTube search (no "no preview found" text); every preview also has a "More on YouTube"
     link with YouTube's icon
-  - on top: the event's card (the same component, with its thumbs, heart, eye, ⓘ and Event link, synced with
-    the list; ⓘ closes the pop-up and opens the details); big ‹ › buttons outside the pop-up, left and right
+  - on top: "Event 3 / 78" (its place in the whole filtered list) and ×, then the event's card (the same component,
+    with its thumbs, heart, eye and Event link, synced with the list, and the event's tags); big ‹ › buttons outside
+    the pop-up, left and right
     (and the ← → keys), to the previous / next event; past the last / first event of the page they load the next /
     previous page behind the pop-up and go on there
   - showing an event in the pop-up marks it as seen (logged in only)
@@ -60,12 +67,15 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - line 1: "All events" (the "show" dropdown, logged in only), then category, venue, time
 - line 2: the search (takes the rest of the line), then the number of results ("25 results" / "25 résultats" /
   "25 resultaten", "All results"), then (x) reset
+- the search looks in the title, subtitle, artists, venue, city and tags (not the description: a word somewhere in a
+  long text gave surprising results; 2026-12-16); its placeholder says so: "Artist, venue, city, tag…". The API and
+  the MCP still search the description too
 
 ### look (task 036)
 - the controls are **shadcn/ui** components (`src/components/ui/`): the top bar (language dropdown, light / dark button,
   Log in / profile icon), the filter bar (search, dropdowns, reset), the pagination (Previous / Next / Mark all as seen, its
   confirmation), the card's buttons (▶ Preview, Event link)
-- icons: **lucide** everywhere (heart, eye, thumbs, ⓘ, ×, arrows); YouTube's logo is its own
+- icons: **lucide** everywhere (heart, eye, thumbs, ×, arrows); YouTube's logo is its own
 - the "show" dropdown has an icon on each option: all (list), new (sparkles), seen (eye), interested (heart), liked
   / disliked artists (thumbs up / down); the other dropdowns are text only
 
@@ -90,24 +100,25 @@ Logged-out visitors see the buttons too: tapping one goes to the login page, whi
 of the artists you like, the events you’re interested in and the new events coming up".
 
 - **"seen"** button (per event)
-  - on the event card, **under the "Event link" button**, left of the ⓘ icon: an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
+  - on the event card, **under the "Event link" button**: an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
   - hovering shows what a tap does: "Mark event as seen" (or "Mark event as not seen" when it is seen)
   - a toggle: a seen event is hidden from the list (when the right filter is selected)
   - on tap the card grays out and stays on the page until the next page load
 - **"like artist"** / **"dislike artist"** buttons (per artist, not per event)
   - an artist is a **participant** of the event (scraped `participants`), matched on the name ignoring case
+  - a **concert** without participants (AFAS Dome, Forest National and Lotto Arena almost never list them) has its
+    **title** as its artist ("Nothing But Thieves"): thumbs on the card, counted by the liked / disliked filters
+    (2026-12-16). Other categories without participants: no thumbs (a show's title is not an artist)
   - right of the artist name, thumbs up / thumbs down icons
-  - event card: for the headliner only (or the first participant when there is no headliner); detail overlay: for every participant; no participants = no thumbs
+  - event card: for the headliner only (or the first participant when there is no headliner); no artist = no thumbs
   - one or the other, never both; the tapped button is highlighted, tapping it again clears it
-  - disliking an artist also marks the event it is shown on as **seen** (card or info view); clearing the dislike
+  - disliking an artist also marks the event it is shown on as **seen**; clearing the dislike
     doesn't un-see it
   - liking does nothing else for now (later: tell the user when a liked artist comes to town)
 - **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only)
   - event card: the heart **right after the event title** (in its line of text, small: 20px, lined up with the
-    title; a long title wraps and it follows its last line); the eye and an **ⓘ** icon (opens the details) under
-    the "Event link" button
+    title; a long title wraps and it follows its last line); the eye under the "Event link" button
   - a toggle, independent of the others: outlined when off, filled **red** when on
-  - the same heart and eye in the event's info view (detail overlay / page): both right after the title
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
   liked artists / disliked artists
 - **"Mark all as seen"** button left of "Next" (logged-in only), with a closed eye: after a yes / cancel question it
@@ -142,9 +153,10 @@ of the artists you like, the events you’re interested in and the new events co
 | list of events + filters (venue, category, search) | done ✅ | 00011 |
 | results per page | done ✅ | 00012 |
 | date filter: all time / this week / this month (after the venues) | done ✅ | 00021 |
-| event detail overlay | done ✅ | 00014 |
+| event detail overlay | removed 2026-12-16 ✅ (its info: backlog.md) | 00014 |
 | ▶ Preview on every event (button, tap on the card): the artist's top tracks (Deezer → iTunes → YouTube) | done ✅ | 035 |
-| ⓘ icon on the card (event details) | done ✅ | 035 |
+| ⓘ icon on the card (event details) | removed 2026-12-16 ✅ | 035 |
+| card: date line in teal, normal ticket price, SOLD OUT label; concert title as artist; search on artist / venue / city / tags | done ✅ | feature 002 |
 | shadcn/ui controls + lucide icons, icons in the "show" dropdown | done ✅ | 036 |
 | logo (tab icon, top bar), brand colour #0E7C78 | done ✅ | 037 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |

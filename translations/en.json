@@ -50,7 +50,9 @@
     "filters": "Filters",
     "openFilters": "{count, plural, =0 {Filters} one {Filters, # active} other {Filters, # active}}",
     "closeFilters": "Close filters",
-    "showResults": "Show results"
+    "showResults": "Show results",
+    "searchPlaceholder": "Artist, venue, city, tag…",
+    "panelTitle": "Filter events"
   },
   "pagination": {
     "label": "Pages",
@@ -64,8 +66,8 @@
     "previewLabel": "Preview {artist}",
     "eventLink": "Event link",
     "eventLinkLabel": "{title} on the organiser's site",
-    "infoLabel": "Info: {title}",
-    "moreInfo": "More info"
+    "soldOut": "Sold out",
+    "tags": "Tags"
   },
   "preview": {
     "dialogLabel": "Preview of {artist}",
@@ -79,7 +81,8 @@
     "youtubeMore": "More on YouTube",
     "previous": "Previous event",
     "next": "Next event",
-    "swipeHint": "swipe for more events"
+    "swipeHint": "Swipe for more events",
+    "position": "Event {n} / {total}"
   },
   "marks": {
     "markSeen": "Mark event as seen",
@@ -100,42 +103,6 @@
     "festival": "Festival",
     "workshop": "Workshop",
     "other": "Other"
-  },
-  "details": {
-    "back": "← All events",
-    "loading": "Loading event…",
-    "loadingShort": "Loading…",
-    "close": "Close",
-    "dialogLabel": "Event details",
-    "date": "Date",
-    "dateCount": "{count, plural, one {# date} other {# dates}}",
-    "doors": "doors {time}",
-    "tickets": "Tickets ↗",
-    "viewOn": "View on the {venue} website ↗",
-    "rows": {
-      "originalTitle": "Original title",
-      "director": "Director",
-      "cast": "Cast",
-      "year": "Year",
-      "duration": "Duration",
-      "countries": "Countries",
-      "languages": "Languages",
-      "ageRating": "Age rating",
-      "company": "Company",
-      "createdBy": "Created by",
-      "subtitles": "Subtitles",
-      "artists": "Artists",
-      "openingHours": "Opening hours",
-      "language": "Language"
-    },
-    "status": {
-      "available": "Available",
-      "last_tickets": "Last tickets",
-      "sold_out": "Sold out",
-      "cancelled": "Cancelled",
-      "postponed": "Postponed",
-      "free": "Free"
-    }
   },
   "login": {
     "title": "Log in",

@@ -1,6 +1,6 @@
 // The "show" filter of the list (task 028, decision 5), applied in TypeScript after filterEvents(), like the others.
 import type { Event } from "@/types/events-entities";
-import { artistKey } from "./artists";
+import { artistKey, eventArtists } from "./artists";
 import type { Reaction, UserMarks } from "./types";
 
 /** "all" is the default (the plain URL, no ?show=); "new" = not seen yet, `?show=new`. */
@@ -8,9 +8,9 @@ export const SHOW_OPTIONS = ["all", "new", "seen", "interested", "liked", "disli
 export type Show = (typeof SHOW_OPTIONS)[number];
 export const DEFAULT_SHOW: Show = "all";
 
-/** True when any participant of the event is an artist the user gave this reaction. */
+/** True when any artist of the event (its participants, or a concert's title: eventArtists) has this reaction. */
 function hasArtistWith(event: Event, marks: UserMarks, reaction: Reaction): boolean {
-  return event.sessions.some((s) => s.participants?.some((p) => marks.artists[artistKey(p.name)] === reaction));
+  return eventArtists(event).some((p) => marks.artists[artistKey(p.name)] === reaction);
 }
 
 export function filterByShow(events: Event[], show: Show, marks: UserMarks): Event[] {

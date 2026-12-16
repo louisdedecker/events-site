@@ -56,8 +56,9 @@ The import is the only code that reads the JSON files. Everything else reads Pos
   `"use client"`
 - **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`): the browser calls a server
   function directly, for the seen / interested / like buttons and the login. Each marks action checks the session itself
-- the event overlay is an intercepted route (`events/@modal/(.)[id]`): a click in the list opens the overlay, the same
-  URL opened directly shows the full page
+- no page per event: the details overlay and `/events/[id]` were removed (2026-12-16); `next.config.ts` redirects
+  an old `/<locale>/events/<id>` link to the list (307). The preview pop-up (`artist-preview.tsx`) is the one view of
+  an event
 - **cache** (`cacheComponents`): the functions that read the shared data use `"use cache"`
   (`src/lib/events/cache.ts`). The import clears that cache. Sessions and marks are never cached
 - `src/proxy.ts` runs before each page and redirects a URL without a language (`/events` → `/fr/events`)
@@ -247,7 +248,7 @@ More: [`database/`](database/README.md).
 | Folder | Content |
 |---|---|
 | `src/app/` | pages and API routes |
-| `src/components/` | React components (`EventCard` and `EventDetails` are shared by every page) |
+| `src/components/` | React components (`EventCard` is shared by every list and the preview) |
 | `src/lib/` | the logic: events, import, login, marks, MCP, venues |
 | `src/db/`, `drizzle/` | schema and connection, migrations |
 | `src/i18n/`, `translations/` | language setup, strings |

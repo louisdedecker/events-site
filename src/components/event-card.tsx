@@ -1,23 +1,21 @@
 // One event in the /events list (task 011). A Server Component (no "use client"): just markup.
-// Only some parts are Client Components: the <li> and the title, which open the details (event-card-opener.tsx) and the marks of task 028
+// Only some parts are Client Components: the <li>, which opens the preview (event-card-opener.tsx), the marks of task 028
 // ("seen", "interested", thumbs: marks/mark-buttons.tsx) and the ▶ Preview button (artist-preview.tsx).
 // `inPreview` (task 035): the same card at the top of the preview pop-up.
+// 2026-12-16 (phone feedback): no more ⓘ / title link to the event's details (removed, docs/backlog.md); the date line
+// in the brand teal with the normal ticket price ("€28") or a red "Sold out" label; the preview's copy shows the tags.
 import { useTranslations } from "next-intl";
-import { dateFormat, utcNoon } from "@/lib/intl-formats";
+import { dateFormat, moneyFormat, utcNoon } from "@/lib/intl-formats";
 import { PreviewButton, type PreviewItem } from "@/components/artist-preview";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { EventCardItem, EventTitleButton, MoreInfoButton } from "@/components/event-card-opener";
+import { EventCardItem } from "@/components/event-card-opener";
 import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
+import { ticketPrice } from "@/lib/events/ticket-price";
 import { venueCode } from "@/lib/events/venue-code";
 import { artistKey, cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import type { Event } from "@/types/events-entities";
-
-/** "ab:123" → "/events/ab%3A123". No language: the i18n router puts it in front ("/fr/events/…", task 019). */
-export function eventDetailHref(id: string): string {
-  return `/events/${encodeURIComponent(id)}`;
-}
 
 interface Props {
   event: Event;
@@ -25,12 +23,13 @@ interface Props {
   /** Logged out, the mark buttons go to the login page (task 028, decision 7). */
   loggedIn: boolean;
   marks: UserMarks;
-  /** Task 035: the copy of the card at the top of the preview pop-up: no ▶ button, not grayed out when seen, the
-   *  title doesn't open the details (it is a plain <div>, not the list's <li>). */
+  /** Task 035: the copy of the card at the top of the preview pop-up: no ▶ button, not grayed out when seen, a plain
+   *  <div> (not the list's <li>), and the event's tags under the artist (2026-12-16). */
   inPreview?: boolean;
 }
 
-/** The artist an event's ▶ Preview plays: the headliner / first participant, else the event title (decision 3). */
+/** The artist an event's ▶ Preview plays: the headliner / first participant (a concert without participants: its
+ *  title, cardArtist), else the event title (decision 3). */
 function previewArtist(event: Event): string {
   return cardArtist(event)?.name ?? event.title;
 }
@@ -61,8 +60,10 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
   const image = event.thumbnail ?? event.image;
   const mark = marks.events[event.id] ?? NO_MARK;
   const artist = cardArtist(event); // the headliner, or the first participant (decision 3)
-  // every date sold out: a small red dot on the event link (2026-12-15)
+  // every date sold out: a red "Sold out" label in the date line (2026-12-16; was a small dot on the link, too discreet)
   const soldOut = event.sessions.every((s) => s.status === "sold_out");
+  // the normal ticket ("€28"), not the student / VIP prices (lib/events/ticket-price.ts); not shown when sold out
+  const price = soldOut ? undefined : ticketPrice(event);
 
   const content = (
     <>
@@ -87,24 +88,30 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         {/* the title, with the "interested" heart (task 028) right after it, in the same line of text: a long title
             wraps and the heart follows its last line. 24px tall like the title's line, align-top: it lines up */}
         <div>
-          <h2 className="inline">
-            {inPreview ? (
-              <span className="font-semibold">{event.title}</span>
-            ) : (
-              <EventTitleButton eventId={event.id} href={eventDetailHref(event.id)} title={event.title} />
-            )}
-          </h2>
+          <h2 className="inline font-semibold">{event.title}</h2>
           <span className="ml-3 inline-flex h-6 items-center align-top">
             <InterestedButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
           </span>
         </div>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        {/* the date line in the brand teal (2026-12-16: the grey was hard to read in dark mode; text-brand-text is
+            a lighter teal there, globals.css), then the price or the red "Sold out" label */}
+        <p className="text-sm font-medium text-brand-text">
           {date}
           {first.time && ` ${first.time}`}
           {more} · {t(`categories.${event.category}`)}
+          {price !== undefined && ` · ${moneyFormat(language).format(price)}`}
+          {/* " · " then the label, no margin: when it wraps to the next line it starts at the line's left edge */}
+          {soldOut && (
+            <>
+              {" · "}
+              <span className="inline-block rounded bg-red-600 px-1.5 align-[1px] text-xs leading-5 font-semibold whitespace-nowrap text-white uppercase">
+                {t("card.soldOut")}
+              </span>
+            </>
+          )}
         </p>
         {event.subtitle && <p className="text-sm">{event.subtitle}</p>}
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-sm text-zinc-600 dark:text-zinc-300">
           {event.location.venue}, {event.location.city}
         </p>
         {artist && (
@@ -118,12 +125,22 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
             />
           </p>
         )}
+        {/* the preview's copy: the venue's tags (Pop, Rock, Indie…), when it gives any */}
+        {inPreview && event.tags && event.tags.length > 0 && (
+          <ul aria-label={t("card.tags")} className="mt-2 flex flex-wrap gap-1">
+            {event.tags.map((tag) => (
+              <li key={tag} className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-24) so they line up;
-          data-card-actions: a tap in this column, between or next to the buttons, doesn't open the details.
+          data-card-actions: a tap in this column, between or next to the buttons, doesn't open the preview.
           Feature 002 (M1): on a phone, one line under the image and the text, as wide as the card, read left to
-          right 👁 ⓘ [Link] [▶ Preview]: the reverse of the column's order (▶ Preview first), so flex-row-reverse
-          here and in the ⓘ 👁 pair. ▶ Preview keeps its computer size, Link takes the rest of the line (max-sm:flex-1) */}
+          right 👁 [Link] [▶ Preview]: the reverse of the column's order (▶ Preview first), so flex-row-reverse.
+          ▶ Preview keeps its computer size, Link takes the rest of the line (max-sm:flex-1) */}
       <div
         data-card-actions
         className="flex shrink-0 cursor-default flex-col items-end gap-2 max-sm:col-span-2 max-sm:flex-row-reverse max-sm:items-center"
@@ -136,31 +153,22 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           target="_blank"
           rel="noopener noreferrer"
           aria-label={
-            t("card.eventLinkLabel", { title: event.title }) + (soldOut ? ` · ${t("details.status.sold_out")}` : "")
+            t("card.eventLinkLabel", { title: event.title }) + (soldOut ? ` · ${t("card.soldOut")}` : "")
           }
-          title={soldOut ? t("details.status.sold_out") : undefined}
+          title={soldOut ? t("card.soldOut") : undefined}
           data-track="event-link"
           data-track-event={event.id}
           data-track-venue={venueCode(event.id)}
           data-track-place={inPreview ? "preview" : "card"}
           data-track-sold-out={soldOut || undefined}
           // task 036: shadcn's outline Button look (buttonVariants: its classes, on an <a>), round like ▶ Preview
-          className={cn(buttonVariants({ variant: "outline" }), "relative h-9 w-24 rounded-full max-sm:w-auto max-sm:min-w-0 max-sm:flex-1")}
+          className={cn(buttonVariants({ variant: "outline" }), "h-9 w-24 rounded-full max-sm:w-auto max-sm:min-w-0 max-sm:flex-1")}
         >
           {t("card.eventLink")}
-          {/* sold out: a red dot on the link's top right corner, ringed with the page colour */}
-          {soldOut && (
-            <span
-              aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-red-600 ring-2 ring-background"
-            />
-          )}
         </a>
-        {/* under the event link, centred and close together: ⓘ (the details) on the left, the "seen" eye (grays the
-            card out, task 028) on the right */}
-        {/* on a phone gap-3: the eye's 44px tap area (mark-buttons.tsx) stops just before ⓘ */}
-        <span className="flex w-24 items-center justify-center gap-5 max-sm:mr-2 max-sm:w-auto max-sm:flex-row-reverse max-sm:gap-3">
-          <MoreInfoButton eventId={event.id} href={eventDetailHref(event.id)} place={inPreview ? "preview" : "card"} />
+        {/* under the event link, centred: the "seen" eye (grays the card out, task 028). On a phone mx-2: its 44px tap
+            area (mark-buttons.tsx) stays inside the card */}
+        <span className="flex w-24 items-center justify-center max-sm:mx-2 max-sm:w-auto">
           <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
         </span>
       </div>
@@ -177,7 +185,6 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
     // the page being rendered again); `group` lets the image ask "does my card contain data-seen=true?" (see above)
     <EventCardItem
       eventId={event.id}
-      href={eventDetailHref(event.id)}
       // content-visibility: auto (code review, task 032): the browser skips layout and paint of the cards that are
       // off screen (up to 888 with "all"); contain-intrinsic-size = the height it assumes until a card is drawn
       // (~146px: the buttons column + padding + border; on a phone ~198px: the text + the button line), "auto" = it

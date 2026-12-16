@@ -53,8 +53,8 @@ The rules that go with them:
 - every list of events on the website (the `/events` list, profile lists, liked artists' events, …) renders each
   event with the **one** `EventCard` component (`src/components/event-card.tsx`); never copy its markup into a page
   - a new need (e.g. hide a button on one page) becomes a prop of `EventCard`, not a second card
-  - the full view of one event is `EventDetails` (`src/components/event-details.tsx`), shared by the detail page and
-    the overlay in the same way
+  - there is no details view any more (removed 2026-12-16, what it showed: `docs/backlog.md`): the preview pop-up
+    shows the same `EventCard` (`inPreview`)
 - controls (buttons, dropdowns, inputs, confirmations) are **shadcn/ui** components (`src/components/ui/`, added with
   `npx shadcn@latest add <name>`, task 036); a link that looks like a button: `cn(buttonVariants({ variant }))`
 - icons: **lucide-react** (`import { HeartIcon } from "lucide-react"`), no hand-drawn SVG (YouTube's logo excepted)

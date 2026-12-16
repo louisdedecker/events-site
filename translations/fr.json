@@ -50,7 +50,9 @@
     "filters": "Filtres",
     "openFilters": "{count, plural, =0 {Filtres} one {Filtres, # actif} other {Filtres, # actifs}}",
     "closeFilters": "Fermer les filtres",
-    "showResults": "Voir les résultats"
+    "showResults": "Voir les résultats",
+    "searchPlaceholder": "Artiste, salle, ville, tag…",
+    "panelTitle": "Filtrer les événements"
   },
   "pagination": {
     "label": "Pages",
@@ -64,8 +66,8 @@
     "previewLabel": "Aperçu : {artist}",
     "eventLink": "Lien",
     "eventLinkLabel": "{title} sur le site de l'organisateur",
-    "infoLabel": "Info : {title}",
-    "moreInfo": "Plus d'infos"
+    "soldOut": "Complet",
+    "tags": "Tags"
   },
   "preview": {
     "dialogLabel": "Aperçu : {artist}",
@@ -79,7 +81,8 @@
     "youtubeMore": "Plus sur YouTube",
     "previous": "Événement précédent",
     "next": "Événement suivant",
-    "swipeHint": "glissez pour plus d’événements"
+    "swipeHint": "Glissez pour plus d’événements",
+    "position": "Événement {n} / {total}"
   },
   "marks": {
     "markSeen": "Marquer l’événement comme vu",
@@ -100,42 +103,6 @@
     "festival": "Festival",
     "workshop": "Atelier",
     "other": "Autre"
-  },
-  "details": {
-    "back": "← Tous les événements",
-    "loading": "Chargement de l'événement…",
-    "loadingShort": "Chargement…",
-    "close": "Fermer",
-    "dialogLabel": "Détails de l'événement",
-    "date": "Date",
-    "dateCount": "{count, plural, one {# date} other {# dates}}",
-    "doors": "portes {time}",
-    "tickets": "Billets ↗",
-    "viewOn": "Voir sur le site de {venue} ↗",
-    "rows": {
-      "originalTitle": "Titre original",
-      "director": "Réalisation",
-      "cast": "Distribution",
-      "year": "Année",
-      "duration": "Durée",
-      "countries": "Pays",
-      "languages": "Langues",
-      "ageRating": "Âge conseillé",
-      "company": "Compagnie",
-      "createdBy": "Création",
-      "subtitles": "Sous-titres",
-      "artists": "Artistes",
-      "openingHours": "Heures d'ouverture",
-      "language": "Langue"
-    },
-    "status": {
-      "available": "Disponible",
-      "last_tickets": "Derniers billets",
-      "sold_out": "Complet",
-      "cancelled": "Annulé",
-      "postponed": "Reporté",
-      "free": "Gratuit"
-    }
   },
   "login": {
     "title": "Se connecter",

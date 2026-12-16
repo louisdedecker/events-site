@@ -22,6 +22,8 @@
 // arrows move from outside the box into a bar at its bottom, with the hint "swipe for more events" between them.
 // A narrow window on a computer keeps the box, with the bar (no room for the arrows outside) but no hint and no swipe.
 // On a phone, a left / right swipe in the pop-up does what › / ‹ do (task 5); a mostly vertical move is a scroll.
+// 2026-12-16 (phone feedback): "Event 3 / 78" at the top left (the place in the whole filtered list, not the page),
+// a bigger hint, and the bottom bar fills with a light teal from the left as you go through the list (progress).
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
@@ -49,11 +51,9 @@ export interface PreviewItem {
   card: ReactNode;
 }
 
-/** What the ▶ button, a tap on a card and "More info" need: open the pop-up at an event, or close it and open an
- *  event's details. */
+/** What the ▶ button and a tap on a card need: open the pop-up at an event. */
 interface PreviewControls {
   open: (eventId: string) => void;
-  openDetails: (href: string) => void;
 }
 const PreviewContext = createContext<PreviewControls | null>(null);
 
@@ -67,10 +67,16 @@ export function PreviewProvider({
   loggedIn,
   prevHref,
   nextHref,
+  offset,
+  total,
   children,
 }: {
   items: PreviewItem[];
   loggedIn: boolean;
+  /** how many events of the filtered list come before this page (0 on page 1), and how many there are in all: the
+   *  pop-up shows "Event offset + n / total" */
+  offset: number;
+  total: number;
   /** the list's previous / next page (null: none). The arrows go there after the first / last event of this page */
   prevHref: string | null;
   nextHref: string | null;
@@ -90,7 +96,7 @@ export function PreviewProvider({
   const inFlight = useRef(new Set<string>()); // artists being asked now: no second request for the same one
   const markSeen = useMarkSeen(loggedIn);
   // Back closes the pop-up (dialog.close() → onClose below, like ×); no analytics event for it
-  const handOverHistoryStep = useCloseOnBack(shown !== null, () => dialog.current?.close());
+  useCloseOnBack(shown !== null, () => dialog.current?.close());
 
   async function load(artist: string) {
     if (inFlight.current.has(artist)) return;
@@ -128,19 +134,13 @@ export function PreviewProvider({
     setShown(item);
   }
 
-  // ⓘ in the pop-up: close it and open the details overlay. The details take the place of the pop-up's history step
-  // (router.replace), so Back from the details goes to the list, not to a closed pop-up. If the arrows loaded
-  // another page meanwhile, the step is no longer the current entry: push as before
-  function openDetails(href: string) {
-    const replace = handOverHistoryStep();
-    dialog.current?.close();
-    if (replace) router.replace(href, { scroll: false });
-    else router.push(href, { scroll: false });
-  }
-
   const index = shown ? items.findIndex((it) => it.eventId === shown.eventId) : -1;
   const hasPrev = index > 0 || (index === 0 && prevHref !== null);
   const hasNext = (index >= 0 && index < items.length - 1) || (index === items.length - 1 && nextHref !== null);
+  // the place of the event shown in the whole list (1-based). While another page loads, the event shown is not in
+  // `items` any more (index -1): keep the last known place
+  const [place, setPlace] = useState(0);
+  if (index >= 0 && offset + index + 1 !== place) setPlace(offset + index + 1);
 
   // ‹ › (the arrows, the ← → keys) and the swipe. Analytics only when it moves: the arrows record preview-prev /
   // preview-next, a swipe preview-swipe with its direction
@@ -211,7 +211,7 @@ export function PreviewProvider({
     "absolute top-1/2 z-10 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-black/10 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50 max-sm:hidden phone:hidden dark:ring-white/15 dark:hover:bg-zinc-800";
 
   return (
-    <PreviewContext value={{ open, openDetails }}>
+    <PreviewContext value={{ open }}>
       {children}
       <dialog
         ref={dialog}
@@ -273,7 +273,11 @@ export function PreviewProvider({
               onTouchCancel={() => (touchStart.current = null)}
               className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl phone:rounded-none phone:shadow-none"
             >
-              <div className="flex shrink-0 justify-end px-4 pt-3 pb-2">
+              {/* "Event 3 / 78" on the left, × on the right */}
+              <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-2">
+                <p className="text-sm font-medium text-muted-foreground" aria-live="polite">
+                  {place > 0 && t("position", { n: place, total })}
+                </p>
                 <Button
                   type="button"
                   variant="secondary"
@@ -299,7 +303,13 @@ export function PreviewProvider({
                   <PreviewContent artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
                 </div>
               </div>
-              <PhoneBar hasPrev={hasPrev} hasNext={hasNext} disabled={loadingPage} step={step} />
+              <PhoneBar
+                hasPrev={hasPrev}
+                hasNext={hasNext}
+                disabled={loadingPage}
+                step={step}
+                progress={total > 0 ? place / total : 0}
+              />
             </div>
           </>
         )}
@@ -309,7 +319,8 @@ export function PreviewProvider({
 }
 
 /** The bottom bar of the pop-up, on a phone or in a narrow window: ‹ on the left, › on the right, and on a phone the
- *  hint "swipe for more events" in the middle. An arrow with nothing further is not shown, its place stays empty (the hint doesn't
+ *  hint "Swipe for more events" in the middle. Behind them, the bar fills with a light teal from the left, as far as
+ *  the event shown in the whole list (`progress`, 0–1): the whole height of the bar, growing to the right. An arrow with nothing further is not shown, its place stays empty (the hint doesn't
  *  move). The arrows call the same step() as the big arrows on a computer: same events (preview-prev / preview-next), same
  *  page loads, disabled while a page loads. */
 function PhoneBar({
@@ -317,16 +328,24 @@ function PhoneBar({
   hasNext,
   disabled,
   step,
+  progress,
 }: {
   hasPrev: boolean;
   hasNext: boolean;
   disabled: boolean;
   step: (delta: -1 | 1) => void;
+  progress: number;
 }) {
   const t = useTranslations("preview");
-  const arrow = "size-11 rounded-full disabled:cursor-wait";
+  const arrow = "relative size-11 rounded-full disabled:cursor-wait";
   return (
-    <div className="hidden shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-sm:flex phone:flex">
+    <div className="relative hidden shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-sm:flex phone:flex">
+      {/* the progress: behind the arrows and the hint (they are `relative`, so they paint over it) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 bg-primary/15 transition-[width] duration-300"
+        style={{ width: `${Math.min(100, progress * 100)}%` }}
+      />
       {hasPrev ? (
         <Button
           type="button"
@@ -342,7 +361,7 @@ function PhoneBar({
       ) : (
         <span aria-hidden="true" className="size-11 shrink-0" />
       )}
-      <p className="hidden text-center text-xs text-zinc-500 dark:text-zinc-400 phone:block">{t("swipeHint")}</p>
+      <p className="relative hidden text-center text-base font-medium phone:block">{t("swipeHint")}</p>
       {hasNext ? (
         <Button
           type="button"

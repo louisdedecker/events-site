@@ -107,22 +107,4 @@ describe("openHistoryStep", () => {
     expect(onBack).toHaveBeenCalledOnce();
     expect(w.index).toBe(0); // …and goes on to the list's own entry: no dead step
   });
-
-  it("handOver(): true on the step, which then stays for the next navigation to replace", () => {
-    const w = fakeWindow();
-    const onBack = vi.fn();
-    const step = openHistoryStep(w.win, onBack);
-    expect(step.handOver()).toBe(true);
-    step.release();
-    expect(w.index).toBe(1); // not removed: router.replace() takes its place
-    w.win.history.back();
-    expect(onBack).not.toHaveBeenCalled(); // no longer listening
-  });
-
-  it("handOver(): false once the browser has moved off the step", () => {
-    const w = fakeWindow();
-    const step = openHistoryStep(w.win, () => {});
-    w.navigate("http://localhost/events?page=2");
-    expect(step.handOver()).toBe(false);
-  });
 });

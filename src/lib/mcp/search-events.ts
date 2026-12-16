@@ -17,7 +17,7 @@ export const searchEventsInput = z.object({
     .max(200)
     .optional()
     .describe(
-      "Free-text words, ALL must appear in the title, subtitle, description or tags (any order, case and accents " +
+      "Free-text words, ALL must appear in the title, subtitle, description, artists, venue, city or tags (any order, case and accents " +
         "ignored), e.g. 'jazz' or 'stand-up'. Write them in the `language` you chose. Leave empty to list everything.",
     ),
   category: z.enum(eventCategory.enumValues).optional().describe("Only events of this category."),

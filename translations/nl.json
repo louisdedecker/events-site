@@ -50,7 +50,9 @@
     "filters": "Filters",
     "openFilters": "{count, plural, =0 {Filters} one {Filters, # actief} other {Filters, # actief}}",
     "closeFilters": "Filters sluiten",
-    "showResults": "Toon resultaten"
+    "showResults": "Toon resultaten",
+    "searchPlaceholder": "Artiest, zaal, stad, tag…",
+    "panelTitle": "Evenementen filteren"
   },
   "pagination": {
     "label": "Pagina's",
@@ -64,8 +66,8 @@
     "previewLabel": "Preview van {artist}",
     "eventLink": "Link",
     "eventLinkLabel": "{title} op de site van de organisator",
-    "infoLabel": "Info: {title}",
-    "moreInfo": "Meer info"
+    "soldOut": "Uitverkocht",
+    "tags": "Tags"
   },
   "preview": {
     "dialogLabel": "Preview van {artist}",
@@ -79,7 +81,8 @@
     "youtubeMore": "Meer op YouTube",
     "previous": "Vorig evenement",
     "next": "Volgend evenement",
-    "swipeHint": "veeg voor meer evenementen"
+    "swipeHint": "Veeg voor meer evenementen",
+    "position": "Evenement {n} / {total}"
   },
   "marks": {
     "markSeen": "Evenement als gezien markeren",
@@ -100,42 +103,6 @@
     "festival": "Festival",
     "workshop": "Workshop",
     "other": "Andere"
-  },
-  "details": {
-    "back": "← Alle evenementen",
-    "loading": "Evenement laden…",
-    "loadingShort": "Laden…",
-    "close": "Sluiten",
-    "dialogLabel": "Details van het evenement",
-    "date": "Datum",
-    "dateCount": "{count, plural, one {# datum} other {# data}}",
-    "doors": "deuren {time}",
-    "tickets": "Tickets ↗",
-    "viewOn": "Bekijk op de website van {venue} ↗",
-    "rows": {
-      "originalTitle": "Originele titel",
-      "director": "Regie",
-      "cast": "Cast",
-      "year": "Jaar",
-      "duration": "Duur",
-      "countries": "Landen",
-      "languages": "Talen",
-      "ageRating": "Leeftijd",
-      "company": "Gezelschap",
-      "createdBy": "Gemaakt door",
-      "subtitles": "Ondertitels",
-      "artists": "Kunstenaars",
-      "openingHours": "Openingsuren",
-      "language": "Taal"
-    },
-    "status": {
-      "available": "Beschikbaar",
-      "last_tickets": "Laatste tickets",
-      "sold_out": "Uitverkocht",
-      "cancelled": "Geannuleerd",
-      "postponed": "Uitgesteld",
-      "free": "Gratis"
-    }
   },
   "login": {
     "title": "Inloggen",

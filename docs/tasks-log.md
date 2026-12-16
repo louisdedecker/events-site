@@ -387,3 +387,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-14 21:12 · Light / dark theme button in the top bar, the profile button becomes an icon
   The site follows the device until the visitor taps the button; the choice is kept in the browser. Log in is an icon too on a phone.
 - 2026-12-15 08:35 · Phone feedback: Filters panel, seen cards, dark grey text, sold out dot, duplicate events · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-16 09:15 · Phone feedback 2: no event details, teal date line with price and SOLD OUT, concert title as artist, search on artist / venue / city / tags, preview counter and progress, Filters panel order · [002-responsive-design](features/002-responsive-design/)

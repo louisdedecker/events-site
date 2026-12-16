@@ -5,7 +5,7 @@ Input: [briefing.md](briefing.md). Part: website.
 ## Goal
 - The site looks good and is easy to use on a phone (~375 px wide), for every visitor, logged in or not.
 - Two limits:
-  - **the pop-ups** (details, preview, swipe) look at the device: full screen and swipe only in a **phone's browser**, a
+  - **the pop-ups** (preview, swipe) look at the device: full screen and swipe only in a **phone's browser**, a
     touch screen that is small (narrower than 640 px, or at most 500 px tall when held sideways). A narrow window on a
     computer and a tablet keep the pop-ups as boxes
   - **the card, the filters and the tap areas** look at the width: the phone layout applies below 640 px on any device,
@@ -21,7 +21,8 @@ Input: [briefing.md](briefing.md). Part: website.
   flash on load). New JavaScript only for the swipe, the Back gesture of the preview and the Filters panel.
 - **One `EventCard`** renders every event in every list (`/events`, the profile, the card at the top of the preview).
   The phone layout is part of that one card.
-- **One `EventDetails`** for the details overlay and the event's own page. Its content doesn't change.
+- **No event details** (2026-12-16): the details overlay, its ⓘ and the event's own page were removed; what they
+  showed is in [backlog.md](../../backlog.md).
 - Controls are **shadcn/ui** components, icons are **lucide**, the brand colour is `primary` (#0E7C78), never
   hard-coded.
 - No new library without asking. The Filters panel is shadcn's Sheet, and the swipe uses plain touch events (both
@@ -37,32 +38,35 @@ Input: [briefing.md](briefing.md). Part: website.
 
 | # | Feature | Details |
 |---|---|---|
-| M1 | Card: button line on a phone | Below 640 px, the card's button column becomes one horizontal line under the image and the text, as wide as the card, in this order: 👁, ⓘ, [Link], [▶ Preview]. [▶ Preview] has the same size as on a computer (96 × 36 px), [Link] takes the rest of the line. |
+| M1 | Card: button line on a phone | Below 640 px, the card's button column becomes one horizontal line under the image and the text, as wide as the card, in this order: 👁, [Link], [▶ Preview]. [▶ Preview] has the same size as on a computer (96 × 36 px), [Link] takes the rest of the line. |
 | M2 | Card: narrower image on a phone | Below 640 px the image is ~96 px wide (160 px on a computer), so the text fits on a 375 px screen without titles breaking every word or two. |
 | M3 | Card: everywhere | M1 and M2 apply wherever the card is shown: `/events`, the profile lists, the card at the top of the preview. |
 | M4 | Card: computer unchanged | From 640 px the card keeps today's layout (160 px image, button column on the right). |
-| M5 | Details: full screen on a phone | In a phone's browser the event details pop-up fills the whole screen. Its content is unchanged. Elsewhere, also in a narrow window on a computer, it stays today's centred box. |
-| M6 | Details: × stays at the top | On a phone the details' × stays visible at the top while the content scrolls. |
-| M7 | Preview: full screen on a phone | In a phone's browser the artist preview fills the whole screen. Top to bottom: ×, the event card and the Deezer player / songs (they scroll together, the card doesn't stay at the top), a bottom bar. × and the bottom bar stay in place. A window on a computer narrower than 640 px scrolls the same way, in its box. |
-| M8 | Preview: bottom bar on a phone | The bottom bar holds ‹ on the left, › on the right and between them the hint "swipe for more events" (small grey text, always visible, translated). The ‹ › arrows don't sit outside the pop-up on a phone. A window on a computer narrower than 640 px has the bar too (no room for the arrows outside the box), without the hint. |
+| M7 | Preview: full screen on a phone | In a phone's browser the artist preview fills the whole screen. Top to bottom: a top bar ("Event 3 / 78" on the left: the event's place in the whole filtered list, not the page; × on the right, on every screen size), the event card and the Deezer player / songs (they scroll together, the card doesn't stay at the top), a bottom bar. × and the bottom bar stay in place. A window on a computer narrower than 640 px scrolls the same way, in its box. |
+| M8 | Preview: bottom bar on a phone | The bottom bar holds ‹ on the left, › on the right and between them the hint "Swipe for more events" (16 px, medium weight, always visible, translated). Behind them the bar fills with a light teal from the left, the whole height of the bar, as far as the event's place in the list (event 39 of 78 → half the bar). The ‹ › arrows don't sit outside the pop-up on a phone. A window on a computer narrower than 640 px has the bar too (no room for the arrows outside the box), without the hint. |
 | M9 | Preview: swipe | On a phone, a left swipe shows the next event and a right swipe the previous one, doing exactly what › / ‹ do, including loading the next / previous page past the last / first event of the page. Where the matching arrow is hidden (nothing further), a swipe does nothing. |
 | M10 | Preview: only horizontal swipes | A swipe counts only when it is clearly horizontal: scrolling the song list up or down never moves to another event. |
 | M11 | Preview: Back closes it | The phone's Back gesture (or the browser's Back button) closes the preview and leaves the user on the list where they were. |
 | M12 | Preview: computer unchanged | On a computer or a tablet the preview keeps today's box (80 % of the screen tall), the arrows outside it, no hint and no swipe. |
 | M13 | Confirmation stays small | The "mark this page as seen?" confirmation stays a small centred box on every screen size. |
 | M14 | "Show" icon colours | On every screen size, in the dropdown's list, the closed dropdown and the panel's "show" buttons (M17), the icon (not the text) takes the colour it has in the cards: interested ♡ red, liked 👍 blue, disliked 👎 red. All (☰), new (✨) and seen (👁) stay grey. |
-| M15 | Filters on a phone: search + Filters button | Below 640 px the filter bar is one line: the search field (takes the rest of the line), then a "Filters" button. Category, venue, time, results per page, reset and the "show" choice (logged in) move into the Filters panel. On a computer the bar is unchanged. |
+| M15 | Filters on a phone: search + Filters button | Below 640 px the filter bar is one line: the search field (takes the rest of the line), then a "Filters" button. Category, venue, time, results per page, reset and the "show" choice (logged in) move into the Filters panel. On a computer the bar is unchanged. The search's placeholder (every size) says what it looks in: "Artist, venue, city, tag…" (M30). |
 | M16 | Filters button counter | The button reads "Filters · N", where N = the number of filters that narrow the list and are off their default: show (default "All events"), category, venue, time. Results per page doesn't count. N = 0 → "Filters", without a number. |
-| M17 | Filters panel | The button opens a full-screen panel (from the bottom) with the dropdowns and the reset, a × at the top right and a "Show results" button at the bottom. At the top of the panel the "show" options (logged in) are a row of buttons (icon + label, wrapping to a second line), the chosen one highlighted, not a dropdown. The dropdowns, their options, the "show" buttons and the reset are 44 px tall, with 20 px icons and 16 px text. |
+| M17 | Filters panel | The button opens a full-screen panel (from the bottom) titled "Filter events", a × at the top right and a "Show results" button at the bottom. Top to bottom: the "show" options (logged in) as two rows of three tiles (icon above the label): All · New · Seen, then Interested · Liked · Disliked, the chosen one highlighted, not a dropdown; then venue, category, time, results per page, the reset. The dropdowns, their options, the reset and "Show results" are 44 px tall, with 20 px icons and 16 px text; the tiles are at least 56 px tall. |
 | M18 | Filters panel: applies at once | In the panel, each dropdown applies its value at once, as on a computer: the list behind the panel updates. "Show results" only closes the panel. Closing it another way loses nothing. |
 | M19 | Filters panel: closing | The panel closes with ×, with "Show results" or with the phone's Back gesture (which then stays on the list). |
 | M20 | Larger tap areas | On a phone, the heart, the eye and the two thumbs get an invisible tap area of ~44 × 44 px. The icons keep their size. The two thumbs touch each other, on every screen size; on a phone their tap areas grow outwards, away from the other thumb, so they don't overlap. |
 | M21 | Analytics: preview swipe | A swipe that moves to another event records `preview-swipe` with `direction` = `prev` / `next`. The arrows keep `preview-prev` / `preview-next`. |
 | M22 | Analytics: Filters | `filters-open` (tap on "Filters", data `active` = N of M16), `filters-show-results` ("Show results"), `filters-close` (× of the panel). Closing with Back records nothing. The dropdowns, the "show" buttons and the reset in the panel keep their events (`filter`, `filters-reset`). |
 | M24 | Seen card: only the image fades | A card marked seen grays out its image only (40 % opacity); the text and buttons stay readable. On every screen size. |
-| M25 | Grey text readable in dark mode | The grey secondary text (date line, venue line, footer, details rows…) is lighter in dark mode (zinc-400 instead of zinc-500). |
-| M26 | Sold out on the card | When every date of an event is sold out, its "Event link" button carries a small red dot on its top right corner; the link's tooltip and screen-reader label add "Sold out". Analytics: `event-link` gets `sold-out: true` on those cards. |
-| M23 | Translations | Every new text ("swipe for more events", "Filters", "Show results", the labels of the new buttons for screen readers) exists in EN / FR / NL. |
+| M25 | Grey text readable in dark mode | The grey secondary text (footer, counts…) is lighter in dark mode (zinc-400 instead of zinc-500). The card's date and venue lines: M27. |
+| M26 | Sold out on the card | When every date of an event is sold out, its date line ends with a red "SOLD OUT" label (white text on red, every screen size); the link's tooltip and screen-reader label add "Sold out". Analytics: `event-link` gets `sold-out: true` on those cards. |
+| M27 | Card: date line in teal, with the price | The date line (date, time, +N dates, category) is in the brand teal: `text-brand-text`, the logo's teal in light mode, a lighter teal (#5EC8C2) in dark mode. It ends with the normal ticket price ("€28", "€22.50"): the lowest price labelled Ticket / Tickets / Standard over the dates; no such price (only VIP packages, student or social rates, or none) → no price; sold out → no price. The venue line is zinc-600 / zinc-300 in dark mode. |
+| M28 | No event details | The details overlay, ⓘ, the title as a link and `/events/[id]` are removed. A tap on the card opens the preview (`preview` with place `card`); `/<locale>/events/<id>` redirects to the list (307). |
+| M29 | A concert's title is its artist | A concert without participants (AFAS Dome, Forest National, Lotto Arena) gets its title as its artist: thumbs on the card, the preview plays it, the liked / disliked filters count it. Other categories without participants: no thumbs. |
+| M30 | Search | The website's search looks in the title, subtitle, artists, venue, city and tags; not the description (a word somewhere in a long text gave surprising results). The API and the MCP also search the description. |
+| M31 | Preview: the tags | The card at the top of the preview shows the event's tags (Pop, Rock…) as small grey pills under the artist, when the venue gives any. Not on the list's cards. |
+| M23 | Translations | Every new text ("Swipe for more events", "Event 3 / 78", "Filters", "Filter events", "Show results", "Sold out", the search placeholder, the labels of the new buttons for screen readers) exists in EN / FR / NL. |
 
 ### Should
 
@@ -77,28 +81,28 @@ Input: [briefing.md](briefing.md). Part: website.
 ```
 ┌────────┬──────────────────────────────┐
 │        │ Arctic Monkeys ♡             │
-│ image  │ Fri 12 Mar 20:00 · Concert   │
-│ ~96 px │ Forest National, Brussels    │
+│ image  │ Fri 12 Mar 20:00 · Concert   │ ← teal, then " · €28" or
+│ ~96 px │ Forest National, Brussels    │   " · SOLD OUT" (M26, M27)
 │        │ Arctic Monkeys 👍 👎          │
 ├────────┘                              │
-│ 👁  ⓘ  [    Link    ] [  ▶ Preview  ] │
+│ 👁  [      Link      ] [  ▶ Preview  ] │
 └───────────────────────────────────────┘
 ```
 
 Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a column on the right.
 
 #### Content
-- Image (~96 px wide), title with the heart right after it, date · time · category, venue and city, the headliner (or
-  first participant) with its thumbs, then the button line. Same texts as today.
+- Image (~96 px wide), title with the heart right after it, date · time · category · price or SOLD OUT (in teal,
+  M26, M27), venue and city, the headliner (or first participant, or a concert's title, M29) with its thumbs, then
+  the button line.
 - Seen events stay greyed out as today.
 
 #### Actions
 - **Card** (tap anywhere outside the buttons) → opens the preview, as today (M1)
-- **Title** (tap) → opens the event details, as today
+- **Title** (tap) → as a tap on the card: opens the preview (M28)
 - **♡ heart** (tap, ~44 px area) → toggles "interested", as today (M20)
 - **👍 / 👎 thumbs** (tap, ~44 px areas) → like / dislike the artist, as today (M20)
 - **👁 eye** (tap, ~44 px area) → toggles "seen", as today (M1, M20)
-- **ⓘ** (tap) → opens the event details; in the preview it closes the preview first, as today (M1)
 - **[Link]** (tap) → the event's page on the venue's site, in a new tab, as today (M1)
 - **[▶ Preview]** (tap) → opens the preview, as today (M1)
 - A tap on the button line between or next to the buttons does nothing (as in today's button column).
@@ -106,47 +110,28 @@ Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a c
 
 #### States and messages
 - Logged out: the heart, eye and thumbs are shown, and a tap goes to the login page, as today.
-- No participants: no thumbs, as today.
-
-### Event details pop-up (phone)
-
-```
-┌──────────────────────────────┐
-│                            × │ ← stays at the top
-│ [event details, unchanged]   │
-│ …                            │ ← scrolls
-└──────────────────────────────┘
-```
-
-#### Content
-- The whole screen, no margin. The content is today's `EventDetails`, unchanged (M5).
-
-#### Actions
-- **×** (tap) → closes the details, as today (M6)
-- **Back gesture** → closes the details, as today
-- Everything inside the details (heart, eye, thumbs, links): unchanged
-
-#### States and messages
-- Unchanged.
+- No participants: no thumbs, except a concert, whose title is its artist (M29).
 
 ### Artist preview (phone)
 
 ```
 ┌──────────────────────────────┐
-│                            × │
-│ [event card]                 │ ← scrolls with the songs
+│ Event 3 / 78               × │
+│ [event card + tags]          │ ← scrolls with the songs
 │ Deezer / songs …             │ ← scrolls
 ├──────────────────────────────┤
-│  ‹  swipe for more events  › │
+│▓▓‹  Swipe for more events  › │ ← ▓ progress, grows to the right
 └──────────────────────────────┘
 ```
 
 Computer: unchanged (box 80 % of the screen tall, ‹ › outside it, no hint, no swipe).
 
 #### Content
-- × at the top right, the event's card (M1 layout), the player or the clips or the YouTube link (they fill
-  the rest of the screen; the card scrolls with them), the bottom bar (M7, M8).
-- Bottom bar: ‹ on the left, the hint "swipe for more events" in the middle (small, grey), › on the right.
+- "Event 3 / 78" at the top left, × at the top right, the event's card (M1 layout, with its tags, M31), the player
+  or the clips or the YouTube link (they fill the rest of the screen; the card scrolls with them), the bottom bar
+  (M7, M8).
+- Bottom bar: ‹ on the left, the hint "Swipe for more events" in the middle (16 px), › on the right, a light teal
+  fill behind them from the left, as far as the event's place in the list (M8).
 
 #### Actions
 - **×** (tap) → closes the preview, the music stops (`preview-close`, as today)
@@ -157,7 +142,7 @@ Computer: unchanged (box 80 % of the screen tall, ‹ › outside it, no hint, n
 - **Vertical scroll** → scrolls the card and the songs together, never changes the event (M7, M10). Another event starts
   at the top
 - **Back gesture** → closes the preview, back on the list where it was (M11)
-- **The card's buttons** (heart, eye, thumbs, ⓘ, Link) → as in the list, synced with it, as today
+- **The card's buttons** (heart, eye, thumbs, Link) → as in the list, synced with it, as today
 - **Player / clips / "Listen on Apple Music" / "More on YouTube"** → as today, with their events
 
 #### States and messages
@@ -166,7 +151,8 @@ Computer: unchanged (box 80 % of the screen tall, ‹ › outside it, no hint, n
   swipe does nothing until the page has arrived.
 - First event of page 1: no ‹, a right swipe does nothing. Last event of the last page: no ›, a left swipe does
   nothing (M9). The hint stays.
-- Hint text: "swipe for more events" (FR / NL with the build).
+- Hint text: "Swipe for more events", counter "Event 3 / 78" (FR / NL with the build).
+- With "New events", the events seen in the pop-up leave the list: the counter's total shrinks as you go.
 
 ### "Mark this page as seen?" confirmation
 
@@ -204,13 +190,14 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
 
 ```
 ┌──────────────────────────────┐
-│ Filters                    × │
+│ Filter events              × │
 │                              │
-│ (☰ All events) (✨ New events)│ ← logged in only: a row of
-│ (👁 Seen) (♡ Interested)      │   buttons, the chosen one
-│ (👍 Liked artists) (👎 …)     │   highlighted
-│ [All categories        ▾]    │
+│ [ ☰  ] [ ✨  ] [ 👁  ]        │ ← logged in only: two rows of
+│ [All ] [New ] [Seen]         │   three tiles, the chosen one
+│ [ ♡  ] [ 👍  ] [ 👎  ]        │   highlighted
+│ [Int.] [Liked] [Disl.]       │
 │ [All venues            ▾]    │
+│ [All categories        ▾]    │
 │ [All time              ▾]    │
 │ [25 results            ▾]    │
 │ [× Reset]                    │
@@ -221,8 +208,9 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
 ```
 
 #### Content
-- Title "Filters", ×, the "show" buttons in a row at the top (logged in only), the dropdowns one under the other at
-  full width (category; venue; time; results per page), the reset, and the "Show results" button at the bottom (M17).
+- Title "Filter events", ×, the "show" tiles at the top in two rows of three (logged in only), the dropdowns one under
+  the other at full width (venue; category; time; results per page), the reset, and the "Show results" button at
+  the bottom, 44 px like the filters (M17).
 - Everything 44 px tall, 20 px icons, 16 px text (M17).
 - The "show" buttons' icons take their colours (M14).
 
@@ -236,7 +224,7 @@ Computer: unchanged (line 1: show, category, venue, time; line 2: search, result
 
 #### States and messages
 - Logged out: no "show" buttons, as today.
-- Texts: "Filters", "Show results" (FR / NL with the build).
+- Texts: "Filter events", "Show results" (FR / NL with the build).
 
 ### "Show" dropdown (every screen size)
 

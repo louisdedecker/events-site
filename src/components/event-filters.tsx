@@ -16,6 +16,9 @@
 // the same FilterSelect dropdowns and the same apply(): each one applies at once, the list behind it updates.
 // 2026-12-15 (phone feedback): in the panel the "show" options are a row of buttons at the top instead of a dropdown,
 // and the dropdowns, their options and icons are taller (`large`: 44px, the size of a finger).
+// 2026-12-16 (phone feedback): the panel is titled "Filter events", the "show" buttons are two rows of three tiles
+// (All · New · Seen, then Interested · Liked · Disliked), then venue, category, time, results per page; "Show results"
+// is as tall as the filters. The search's placeholder says what it looks in (artist, venue, city, tag).
 import {
   EyeIcon,
   HeartIcon,
@@ -203,7 +206,8 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
   // dropdown, so the same `filter` analytics event
   const showButtons = () =>
     showOptions && (
-      <div role="group" aria-label={t("filters.show")} className="flex flex-wrap gap-2">
+      // 3 tiles per row, the icon above the label (the labels are too long for 3 side by side on a 375px phone)
+      <div role="group" aria-label={t("filters.show")} className="grid grid-cols-3 gap-2">
         {showOptions.map((o) => {
           const { icon: Icon, className } = SHOW_ICONS[o as Show];
           const on = values.show === o;
@@ -214,7 +218,10 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
               variant={on ? "secondary" : "outline"}
               aria-pressed={on}
               onClick={() => onSelect("show")(o)}
-              className={cn("h-11 rounded-full px-4 text-base", on && "ring-2 ring-primary")}
+              className={cn(
+                "h-auto min-h-14 flex-col gap-1 px-2 py-2 text-sm leading-tight whitespace-normal",
+                on && "ring-2 ring-primary",
+              )}
             >
               <Icon aria-hidden="true" className={cn("size-5", className)} />
               {t(`filters.show_${o}`)}
@@ -304,7 +311,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
             enterKeyHint="search"
             value={values.q}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t("filters.search")}
+            placeholder={t("filters.searchPlaceholder")}
             aria-label={t("filters.search")}
             className="h-9 pr-8"
           />
@@ -358,7 +365,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
       <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
         <SheetContent side="bottom" showCloseButton={false} aria-describedby={undefined} className="gap-0 data-[side=bottom]:h-dvh">
           <SheetHeader className="flex-row items-center justify-between border-b">
-            <SheetTitle>{t("filters.filters")}</SheetTitle>
+            <SheetTitle>{t("filters.panelTitle")}</SheetTitle>
             <SheetClose asChild>
               <Button variant="ghost" size="icon-sm" data-track="filters-close" aria-label={t("filters.closeFilters")}>
                 <XIcon />
@@ -367,8 +374,8 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
           </SheetHeader>
           <div className="flex flex-col gap-3 overflow-y-auto p-4">
             {showButtons()}
-            {categorySelect(true)}
             {venueSelect(true)}
+            {categorySelect(true)}
             {whenSelect(true)}
             {perPageSelect(true)}
             <Button
@@ -384,7 +391,7 @@ export function EventFilters({ venues, categories, whenOptions, perPageOptions, 
           </div>
           <SheetFooter className="border-t">
             <SheetClose asChild>
-              <Button size="lg" data-track="filters-show-results">
+              <Button data-track="filters-show-results" className="h-11 text-base">
                 {t("filters.showResults")}
               </Button>
             </SheetClose>

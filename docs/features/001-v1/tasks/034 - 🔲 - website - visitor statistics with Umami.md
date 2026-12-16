@@ -167,21 +167,17 @@ export function trackClick(target: Element) {
 It only listens, it never blocks the click, so `<Link>` navigation keeps working.
 
 `venue` is the venue's code, as in the `filter` event: `venueCode(event.id)` (`src/lib/events/venue-code.ts`), the part
-of the id before the first `:`. `place` is `card`, `details-image` or `details-link`.
+of the id before the first `:`. `place` is `card` or `preview` (the details, and their `details-image` /
+`details-link` places, were removed on 2026-12-16).
 
 **How** below: *attribute* = `data-track` on the element; *call* = `track()` in the existing handler.
 
 | event | where | data | how |
 |---|---|---|---|
-| `event-open` | `event-card-opener.tsx`: tap on the card | event | call (a tap in the buttons column must not count) |
-| `event-open` | `event-card-opener.tsx`: title | event | attribute |
-| `preview` | `artist-preview.tsx`: the card's ▶ Preview button (task 035, was `play`) | event, venue | attribute |
+| `preview` | `artist-preview.tsx`: the card's ▶ Preview button (task 035, was `play`); `event-card-opener.tsx`: a tap on the card (was `event-open` until the details were removed, 2026-12-16) | event, venue (button), place `card` (tap) | attribute, call (a tap in the button line must not count) |
 | `preview-source`, `preview-clip`, `apple-music-link`, `youtube-link`, `preview-close` | `artist-preview.tsx`: the preview (task 035) | source (`preview-source`, `youtube-link`) | call, attribute |
 | `preview-swipe` | `artist-preview.tsx`: a left / right swipe in the preview on a phone that moves to another event or page (feature 002) | direction (`prev` / `next`) | call |
-| `event-link` | `event-card.tsx`, `event-details.tsx` (image, "View on …") | event, venue, place | attribute |
-| `ticket-link` | `event-details.tsx` | event, venue | attribute |
-| `details-close` | `event-modal.tsx`: ×, tap on the backdrop | – | attribute, call |
-| `details-back` | `events/[id]/page.tsx` | – | attribute |
+| `event-link` | `event-card.tsx` (list and preview) | event, venue, place, sold-out (when every date is) | attribute |
 | `interested`, `seen` | `mark-buttons.tsx` | event, on, loggedIn | call |
 | `like-artist`, `dislike-artist` | `mark-buttons.tsx` | artist, on, loggedIn | call |
 | `previous`, `next` | `pagination.tsx` | – | attribute |

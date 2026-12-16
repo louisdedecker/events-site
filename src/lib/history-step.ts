@@ -17,10 +17,6 @@ export type HistoryWindow = Pick<Window, "history" | "location" | "addEventListe
 export interface HistoryStep {
   /** The pop-up closed (any way): remove the step if the browser is still on it, stop listening. */
   release(): void;
-  /** A navigation is about to take the step's place (ⓘ in the preview → router.replace to the details): stop
-   *  listening and leave the step where it is. true = the browser is on the step (replace it), false = it has
-   *  moved on (e.g. the arrows loaded another page: push as usual). */
-  handOver(): boolean;
 }
 
 const KEY = "__closeOnBack";
@@ -61,11 +57,6 @@ export function openHistoryStep(win: HistoryWindow, onBack: () => void): History
       if (done) return;
       stop();
       if (isCurrent()) win.history.back();
-    },
-    handOver() {
-      if (done) return false;
-      stop();
-      return isCurrent();
     },
   };
 }

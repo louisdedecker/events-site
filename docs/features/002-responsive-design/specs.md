@@ -38,7 +38,7 @@ Input: [briefing.md](briefing.md). Part: website.
 
 | # | Feature | Details |
 |---|---|---|
-| M1 | Card: button line on a phone | Below 640 px, the card's button column becomes one horizontal line under the image and the text, as wide as the card, in this order: 👁, [Link], [▶ Preview]. [▶ Preview], the main action, takes the rest of the line; [Link] is only as wide as its text (36 px tall, like ▶ Preview). |
+| M1 | Card: button line on a phone | Below 640 px, the card's button column becomes one horizontal line under the image and the text, as wide as the card: [Link], [▶ Preview]. [▶ Preview], the main action, takes the rest of the line; [Link] is only as wide as its text (36 px tall, like ▶ Preview). The preview's card: YouTube, Spotify, [Link] (M34). |
 | M2 | Card: narrower image on a phone | Below 640 px the image is ~96 px wide (160 px on a computer), so the text fits on a 375 px screen without titles breaking every word or two. |
 | M3 | Card: everywhere | M1 and M2 apply wherever the card is shown: `/events`, the profile lists, the card at the top of the preview. |
 | M4 | Card: computer unchanged | From 640 px the card keeps today's layout (160 px image, button column on the right). |
@@ -55,10 +55,10 @@ Input: [briefing.md](briefing.md). Part: website.
 | M17 | Filters panel | The button opens a full-screen panel (from the bottom) titled "Filter Events", a × at the top right and a "Show N results" button at the bottom (the number of events the filters give now, updated with each change: "Show 85 results", "Show no results"). Top to bottom: the "show" options (logged in) as two rows of three buttons, the icon left of a short label: All · New · Seen, then Interested · Liked · Disliked (the computer's dropdown keeps "All events", "Liked artists"…), the chosen one highlighted, not a dropdown; then venue, category, time, the tags (M32), results per page, the reset. The dropdowns, their options, the reset and "Show results" and the "show" buttons are 44 px tall, with 20 px icons. |
 | M18 | Filters panel: applies at once | In the panel, each dropdown applies its value at once, as on a computer: the list behind the panel updates. "Show results" only closes the panel. Closing it another way loses nothing. |
 | M19 | Filters panel: closing | The panel closes with ×, with "Show results" or with the phone's Back gesture (which then stays on the list). |
-| M20 | Larger tap areas | On a phone, the heart, the eye and the two thumbs get an invisible tap area of ~44 × 44 px. The icons keep their size. The two thumbs touch each other, on every screen size; on a phone their tap areas grow outwards, away from the other thumb, so they don't overlap. |
+| M20 | Larger tap areas | On a phone, the heart and the two thumbs get an invisible tap area of ~44 × 44 px. The icons keep their size. The two thumbs touch each other, on every screen size; on a phone their tap areas grow outwards, away from the other thumb, so they don't overlap. The "seen" corner (M24) is a 56 px square. |
 | M21 | Analytics: preview swipe | A swipe that moves to another event records `preview-swipe` with `direction` = `prev` / `next`. The arrows keep `preview-prev` / `preview-next`. |
 | M22 | Analytics: Filters | `filters-open` (tap on "Filters", data `active` = N of M16), `filters-show-results` ("Show results"), `filters-close` (× of the panel). Closing with Back records nothing. The dropdowns, the "show" buttons and the reset in the panel keep their events (`filter`, `filters-reset`). |
-| M24 | Seen card: only the image fades | A card marked seen grays out its image only (40 % opacity); the text and buttons stay readable. On every screen size. |
+| M24 | Seen: the image's corner | "Seen" is the bottom-left corner of the card's image, on every card and screen size (no eye button any more): seen → a teal (`bg-primary`) triangle with a white eye; not seen (new) → white sparkles ✨ with a shadow. A tap on the corner (a 56 px square) toggles it (`seen` event, as before). The image no longer fades when seen. Logged out: no corner. |
 | M25 | Grey text readable in dark mode | The grey secondary text (footer, counts…) is lighter in dark mode (zinc-400 instead of zinc-500). The card's date and venue lines: M27. |
 | M26 | Sold out on the card | When every date of an event is sold out, its date line ends with a red "SOLD OUT" label (white text on red, every screen size); the link's tooltip and screen-reader label add "Sold out". Analytics: `event-link` gets `sold-out: true` on those cards. |
 | M27 | Card: date line in teal, with the price | The date line (date, time, +N dates, category) is in the brand teal: `text-brand-text`, the logo's teal in light mode, a lighter teal (#5EC8C2) in dark mode. It ends with the normal ticket price ("€28", "€22.50"): the lowest price labelled Ticket / Tickets / Standard over the dates; no such price (only VIP packages, student or social rates, or none) → no price; sold out → no price. The venue line is zinc-600 / zinc-300 in dark mode. |
@@ -66,8 +66,8 @@ Input: [briefing.md](briefing.md). Part: website.
 | M29 | A concert's title is its artist | A concert without participants (AFAS Dome, Forest National, Lotto Arena) gets its title as its artist: thumbs on the card, the preview plays it, the liked / disliked filters count it. Other categories without participants: no thumbs. |
 | M30 | Search | The website's search looks in the title, subtitle, artists, venue, city and tags; not the description (a word somewhere in a long text gave surprising results). The API and the MCP also search the description. |
 | M31 | Card: the tags | Every card shows the event's tags (Pop, Rock…), when the venue gives any, as small grey pills (20 px tall, 11 px text) at the right of the artist's line (the artist and thumbs stay on the left). The list's card shows the first 2, the preview's card every tag. A tap on a tag shows the events with that tag (`/events?tag=Pop`, the other filters reset): the preview closes and Back returns to the list it was opened from. Analytics: `tag-link` with `tag`. |
-| M34 | Preview: YouTube and Spotify | The preview's card has, in its button line, a YouTube icon (a YouTube search for the artist the preview plays, new tab) and a Spotify icon (`https://open.spotify.com/search/<artist>`, opens the Spotify app when it is installed), 24 / 28 px tall in a 40 px tap area, then 👁 and [Event link]: on a phone one line, [Event link] taking the rest; on a computer [Event link] with the three icons in a row under it. The "More on YouTube" link under the player is gone; the big YouTube link stays when there is nothing else to play. Analytics: `youtube-link` with source `card`, `spotify-link`. |
-| M32 | Tag filter | Every size: the list can be filtered on one tag (`?tag=Pop`, case and accents ignored). The tags offered are those of the events the other filters keep (venue, category, time, search, show), most used first; no tags (OM, Reflektor) → no tag filter at all; spellings that differ only in case or accents are one tag. Computer: a "tag" dropdown after time ("All tags", each tag with a 🏷 icon). Phone panel: under time, a "Tag" heading and the tags as 40 px pills to tap, the chosen one highlighted, a tap on it again = all tags; the 15 most used, then "N more tags" (`filters-more-tags`). A change records `filter` with `tag`. |
+| M34 | Preview: YouTube and Spotify | The preview's card has, in its button line, a YouTube icon (a YouTube search for the artist the preview plays, new tab) and a Spotify icon (`https://open.spotify.com/search/<artist>`, opens the Spotify app when it is installed), 36 px tall, like [Event link], 16 px apart, then [Event link]: on a phone one line, [Event link] taking the rest; on a computer [Event link] with the two icons in a row under it. The "More on YouTube" link under the player is gone; the big YouTube link stays when there is nothing else to play. Analytics: `youtube-link` with source `card`, `spotify-link`. |
+| M32 | Tag filter | Every size: the list can be filtered on one tag (`?tag=Pop`, case and accents ignored). The tags offered are those of the events the other filters keep (venue, category, time, search, show), most used first; no tags (OM, Reflektor) → no tag filter at all; spellings that differ only in case or accents are one tag. Computer: a "tag" dropdown after time ("All tags", each tag with a 🏷 icon). Phone panel: the same dropdown under time (one tag at a time: "All tags" or the chosen one). A change records `filter` with `tag`. |
 | M33 | Card: description on 3 lines | In the list the card's short description (the venue's subtitle) stops after 3 lines with "…"; the preview's card shows it whole. |
 | M23 | Translations | Every new text ("Swipe for more events", "Event 3 / 78", "Filters", "Filter Events", "Show N results", the short "show" labels, "Sold out", the search placeholder, "All tags", "N more tags", the labels of the new buttons for screen readers) exists in EN / FR / NL. |
 
@@ -88,7 +88,7 @@ Input: [briefing.md](briefing.md). Part: website.
 │ ~96 px │ Forest National, Brussels    │   " · SOLD OUT" (M26, M27)
 │        │ Arctic Monkeys 👍 👎   (Rock) │
 ├────────┘                              │
-│ 👁  [ Link ] [      ▶ Preview       ] │
+│ [ Link ] [         ▶ Preview        ] │
 └───────────────────────────────────────┘
 ```
 
@@ -98,14 +98,14 @@ Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a c
 - Image (~96 px wide), title with the heart right after it, date · time · category · price or SOLD OUT (in teal,
   M26, M27), the description (3 lines at most, M33), venue and city, the headliner (or first participant, or a concert's title, M29) with its thumbs, then
   the button line.
-- Seen events stay greyed out as today.
+- Seen / new: the image's bottom-left corner, a teal triangle with an eye or white sparkles (M24).
 
 #### Actions
 - **Card** (tap anywhere outside the buttons) → opens the preview, as today (M1)
 - **Title** (tap) → as a tap on the card: opens the preview (M28)
 - **♡ heart** (tap, ~44 px area) → toggles "interested", as today (M20)
 - **👍 / 👎 thumbs** (tap, ~44 px areas) → like / dislike the artist, as today (M20)
-- **👁 eye** (tap, ~44 px area) → toggles "seen", as today (M1, M20)
+- **Image corner** (tap, 56 px square) → toggles "seen" (M24)
 - **[Link]** (tap) → the event's page on the venue's site, in a new tab, as today (M1)
 - **Tag** (tap) → the events with that tag; in the preview, the preview closes (M31)
 - **[▶ Preview]** (tap) → opens the preview, as today (M1)
@@ -113,7 +113,7 @@ Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a c
 - Analytics: the existing events of every element, unchanged.
 
 #### States and messages
-- Logged out: the heart, eye and thumbs are shown, and a tap goes to the login page, as today.
+- Logged out: the heart and thumbs are shown (no seen corner), and a tap goes to the login page, as today.
 - No participants: no thumbs, except a concert, whose title is its artist (M29).
 
 ### Artist preview (phone)
@@ -122,7 +122,7 @@ Computer (640 px and wider): unchanged, 160 px image, the buttons stacked in a c
 ┌──────────────────────────────┐
 │ Event 3 / 78               × │
 │ [event card + tags]          │
-│ ▶YT ●Spotify 👁 [Event link]  │ ← scrolls with the songs
+│ ▶YT ●Spotify [ Event link ]   │ ← scrolls with the songs
 │ Deezer / songs …             │ ← scrolls
 ├──────────────────────────────┤
 │▓▓‹  Swipe for more events  › │ ← ▓ progress, grows to the right
@@ -147,7 +147,7 @@ Computer: unchanged (box 80 % of the screen tall, ‹ › outside it, no hint, n
 - **Vertical scroll** → scrolls the card and the songs together, never changes the event (M7, M10). Another event starts
   at the top
 - **Back gesture** → closes the preview, back on the list where it was (M11)
-- **The card's buttons** (heart, eye, thumbs, Link) → as in the list, synced with it, as today
+- **The card's buttons** (heart, seen corner, thumbs, Link) → as in the list, synced with it, as today
 - **Player / clips / "Listen on Apple Music" / "More on YouTube"** → as today, with their events
 
 #### States and messages

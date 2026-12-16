@@ -1,10 +1,10 @@
 "use client";
-// The buttons of task 028: "seen" and "interested" (per event), thumbs up / down (per artist).
+// The buttons of task 028: "seen" (since 2026-12-16 a corner of the card's image) and "interested" (per event), thumbs up / down (per artist).
 // Optimistic: a tap changes the button at once (marks-context.tsx), then the Server Action saves it; if saving
 // fails, the button goes back to what it was. Logged out (decision 7): the same buttons, a tap goes to the login
 // page (and back here after logging in); nothing is saved.
 // Task 036: lucide icons (the same as in the "show" filter), no hand-drawn SVGs.
-import { EyeClosedIcon, EyeIcon, HeartIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
+import { EyeIcon, HeartIcon, SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { startTransition } from "react";
 import { setArtistReactionAction, setInterestedAction, setSeenAction } from "@/app/[locale]/events/actions";
@@ -64,23 +64,25 @@ interface EventButtonProps {
 }
 
 /**
- * "Seen" toggle (decision 2): icon only, an open eye when not seen, a closed eye when seen; hovering shows what a tap
- * does ("Mark event as seen" / "… as not seen", the `title` tooltip). `data-seen` lets the card gray itself out with
- * CSS (event-card.tsx: `has-[[data-seen=true]]:…`), so the card stays a Server Component.
+ * "Seen" toggle (decision 2), since 2026-12-16 (phone feedback 6) the bottom-left corner of the card's image instead
+ * of an eye button: seen → a teal triangle with a white eye; not seen (new) → white sparkles. A tap on the corner
+ * (a 56px square, more than a finger) toggles it; hovering shows what a tap does (the `title` tooltip). Inside the
+ * image's box (event-card.tsx), which is `relative`. Logged out: nothing (there is no "seen" without an account).
  */
-export function SeenButton({ eventId, title, initial, loggedIn, className = "", small = false }: EventButtonProps) {
+export function SeenCorner({ eventId, title, initial, loggedIn }: Omit<EventButtonProps, "className" | "small">) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
   const save = useSave(loggedIn);
+  if (!loggedIn) return null;
   const seen = mark.seen;
-  const hint = seen ? t("markNotSeen") : t("markSeen");
+  const Icon = seen ? EyeIcon : SparklesIcon;
   return (
     <button
       type="button"
       data-seen={seen}
       aria-pressed={seen}
       aria-label={t("seenLabel", { title })}
-      title={hint}
+      title={seen ? t("markNotSeen") : t("markSeen")}
       onClick={() => {
         track("seen", { event: eventId, on: !seen, loggedIn });
         save(
@@ -89,13 +91,14 @@ export function SeenButton({ eventId, title, initial, loggedIn, className = "", 
           () => setSeenAction(eventId, !seen),
         );
       }}
-      className={`${small ? iconSmall : icon} ${tapArea} ${className} ${seen ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
+      className="group/seen absolute bottom-0 left-0 z-10 size-14 cursor-pointer"
     >
-      {seen ? (
-        <EyeClosedIcon aria-hidden="true" className={small ? "size-5" : "size-6"} />
-      ) : (
-        <EyeIcon aria-hidden="true" className={small ? "size-5" : "size-6"} />
-      )}
+      {/* the triangle: the square's lower-left half (clip-path), in the brand teal */}
+      {seen && <span aria-hidden="true" className="absolute inset-0 bg-primary [clip-path:polygon(0_0,0_100%,100%_100%)]" />}
+      <Icon
+        aria-hidden="true"
+        className={`absolute bottom-2 left-2 size-5 text-white transition-transform group-hover/seen:scale-110 ${seen ? "" : "drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]"}`}
+      />
     </button>
   );
 }

@@ -6,6 +6,7 @@
 // in the brand teal with the normal ticket price ("€28") or a red "Sold out" label; the preview's copy shows the tags.
 // 2026-12-16 (phone feedback 3): the description cut at 3 lines (…) in the list, whole in the preview; a tag is a link
 // to the events with that tag; on a phone ▶ Preview takes the room, the event link is only as wide as its text.
+// 2026-12-16 (phone feedback 6): "seen" is the image's bottom-left corner (SeenCorner), no eye button.
 // 2026-12-16 (phone feedback 4): the tags on every card, small, at the right of the artist's line; the preview's card
 // has a YouTube and a Spotify icon (a search for the artist) in its button line: [YouTube] [Spotify] 👁 [Event link].
 import { useTranslations } from "next-intl";
@@ -15,7 +16,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EventCardItem, TagLink } from "@/components/event-card-opener";
 import { tagHref } from "@/lib/events/filters-href";
-import { ArtistThumbs, InterestedButton, SeenButton } from "@/components/marks/mark-buttons";
+import { ArtistThumbs, InterestedButton, SeenCorner } from "@/components/marks/mark-buttons";
 import { ticketPrice } from "@/lib/events/ticket-price";
 import { venueCode } from "@/lib/events/venue-code";
 import { spotifySearchUrl, youtubeSearchUrl } from "@/lib/previews/artist-audio";
@@ -82,10 +83,10 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
           absolute (inset-0): it fills that box but doesn't set its height, otherwise a portrait image (its natural
           ratio at 160 px wide) would make the card taller than its text. A tap on it opens the preview like the rest
           of the card. Feature 002 (M2): 96px wide on a phone (w-24), where the button line is under it:
-          mb-0, it stops at the end of its row instead of the card's bottom. A seen card (decision 2, task 028) fades
-          only this image (2026-12-15: the text stays readable): `group-has-[[data-seen=true]]` = "the card (.group)
-          contains an element with data-seen="true"" (CSS :has); the preview's copy has no .group, it never fades */}
-      <div className="relative -my-4 -ml-4 w-40 shrink-0 self-stretch transition-opacity group-has-[[data-seen=true]]:opacity-40 max-sm:mb-0 max-sm:w-24">
+          mb-0, it stops at the end of its row instead of the card's bottom. Its bottom-left corner is the "seen"
+          toggle (2026-12-16, SeenCorner: a teal triangle with an eye when seen, sparkles when new); the image no
+          longer fades when seen */}
+      <div className="relative -my-4 -ml-4 w-40 shrink-0 self-stretch max-sm:mb-0 max-sm:w-24">
         {image ? (
           // next/image would need every venue's image domain in next.config.ts (task 011, decision 6)
           // eslint-disable-next-line @next/next/no-img-element
@@ -93,6 +94,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         ) : (
           <div className="absolute inset-0 bg-zinc-100 dark:bg-zinc-900" />
         )}
+        <SeenCorner eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} />
       </div>
       <div className="min-w-0 flex-1">
         {/* the title, with the "interested" heart (task 028) right after it, in the same line of text: a long title
@@ -156,9 +158,9 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       {/* the buttons on the far right (the text column above is flex-1), stacked, same width (w-24) so they line up;
           data-card-actions: a tap in this column, between or next to the buttons, doesn't open the preview.
           Feature 002 (M1): on a phone, one line under the image and the text, as wide as the card, read left to
-          right 👁 [Link] [▶ Preview]: the reverse of the column's order (▶ Preview first), so flex-row-reverse.
-          2026-12-16: ▶ Preview, the main action, takes the rest of the line (max-sm:flex-1), Link is as wide as its
-          text */}
+          right [Link] [▶ Preview] (the preview's card: YouTube, Spotify, [Link]): the reverse of the column's order,
+          so flex-row-reverse. ▶ Preview, the main action, takes the rest of the line (max-sm:flex-1), Link is as
+          wide as its text */}
       <div
         data-card-actions
         className="flex shrink-0 cursor-default flex-col items-end gap-2 max-sm:col-span-2 max-sm:flex-row-reverse max-sm:items-center"
@@ -195,11 +197,10 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         >
           {t("card.eventLink")}
         </a>
-        {/* under the event link, centred: the "seen" eye (grays the card out, task 028). On a phone mx-2: its 44px tap
-            area (mark-buttons.tsx) stays inside the card. The preview's card: the YouTube and Spotify icons (a search
-            for the artist the preview plays) then the eye, in one row; on a phone left of the event link */}
-        {inPreview ? (
-          <span className="flex items-center gap-1">
+        {/* the preview's card: the YouTube and Spotify icons (a search for the artist the preview plays), under the
+            event link; on a phone left of it. ("Seen" is the image's corner since 2026-12-16, no eye here) */}
+        {inPreview && (
+          <span className="flex items-center gap-4 max-sm:mr-2">
             <a
               href={youtubeSearchUrl(previewOf)}
               target="_blank"
@@ -208,9 +209,9 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
               title={t("card.youtubeLabel", { artist: previewOf })}
               data-track="youtube-link"
               data-track-source="card"
-              className="inline-flex size-10 items-center justify-center rounded-full hover:bg-accent"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full hover:opacity-80"
             >
-              <YoutubeIcon className="h-6 w-auto" />
+              <YoutubeIcon className="h-9 w-auto" />
             </a>
             <a
               href={spotifySearchUrl(previewOf)}
@@ -219,17 +220,10 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
               aria-label={t("card.spotifyLabel", { artist: previewOf })}
               title={t("card.spotifyLabel", { artist: previewOf })}
               data-track="spotify-link"
-              className="inline-flex size-10 items-center justify-center rounded-full hover:bg-accent"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full hover:opacity-80"
             >
-              <SpotifyIcon className="size-7" />
+              <SpotifyIcon className="size-9" />
             </a>
-            <span className="flex size-10 items-center justify-center">
-              <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
-            </span>
-          </span>
-        ) : (
-          <span className="flex w-24 items-center justify-center max-sm:mx-2 max-sm:w-auto">
-            <SeenButton eventId={event.id} title={event.title} initial={mark} loggedIn={loggedIn} small />
           </span>
         )}
       </div>
@@ -242,8 +236,6 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
     );
   }
   return (
-    // decision 2 (task 028): a seen card's image is grayed out. The "seen" button holds the state (it can change without
-    // the page being rendered again); `group` lets the image ask "does my card contain data-seen=true?" (see above)
     <EventCardItem
       eventId={event.id}
       // content-visibility: auto (code review, task 032): the browser skips layout and paint of the cards that are
@@ -252,7 +244,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
       // remembers the real height once drawn
       className={cn(
         layout,
-        "group rounded-lg border border-zinc-200 p-4 [contain-intrinsic-size:auto_146px] [content-visibility:auto] max-sm:[contain-intrinsic-size:auto_198px] dark:border-zinc-800",
+        "rounded-lg border border-zinc-200 p-4 [contain-intrinsic-size:auto_146px] [content-visibility:auto] max-sm:[contain-intrinsic-size:auto_198px] dark:border-zinc-800",
       )}
     >
       {content}

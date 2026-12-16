@@ -55,7 +55,6 @@
     "panelTitle": "Filter Events",
     "tag": "Tag",
     "allTags": "All tags",
-    "moreTags": "{count} more tags",
     "showShort_all": "All",
     "showShort_new": "New",
     "showShort_seen": "Seen",

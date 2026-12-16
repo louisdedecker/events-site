@@ -19,7 +19,7 @@
 // 2026-12-16 (phone feedback): the panel is titled "Filter events", the "show" buttons are two rows of three tiles
 // (All · New · Seen, then Interested · Liked · Disliked; phone feedback 5: icon then a short label, 44px), then venue, category, time, results per page; "Show results"
 // is as tall as the filters. The search's placeholder says what it looks in (artist, venue, city, tag).
-// 2026-12-16 (phone feedback 3): a tag filter (?tag=Pop): a dropdown in the bar, a list of tags to tap in the panel.
+// 2026-12-16 (phone feedback 3): a tag filter (?tag=Pop), a dropdown in the bar and in the panel.
 import {
   EyeIcon,
   HeartIcon,
@@ -72,8 +72,6 @@ const field = "min-w-0 flex-auto sm:flex-none data-[size=default]:h-9";
  *  in the dropdown, "" everywhere else (state, URL). */
 const ALL = "_all";
 
-/** The panel shows the most used tags first; the rest behind "More tags" (there are ~80). */
-const TAGS_SHOWN = 15;
 
 /** Task 036: the icon of each "show" option (lucide, the same icons as the cards' buttons).
  *  Feature 002 (M14): only the icon takes a colour, the one it has in the cards (mark-buttons.tsx); the others stay
@@ -148,7 +146,6 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
   const searchRef = useRef<HTMLInputElement>(null);
   // the phone's Filters panel (task 7)
   const [panelOpen, setPanelOpen] = useState(false);
-  const [allTags, setAllTags] = useState(false); // the panel's "More tags"
 
   // The URL can also change without this bar (browser Back / Forward): show what the page is really filtered on.
   // Not while you are typing in the search, so a list that arrives late never overwrites what you just typed.
@@ -231,11 +228,11 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
               aria-pressed={on}
               onClick={() => onSelect("show")(o)}
               className={cn(
-                "h-11 justify-start gap-2 px-3 text-sm",
+                "h-11 justify-start gap-1 px-1.5 text-sm",
                 on && "ring-2 ring-primary",
               )}
             >
-              <Icon aria-hidden="true" className={cn("size-5 shrink-0", className)} />
+              <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", className)} />
               <span className="truncate">{t(`filters.showShort_${o}`)}</span>
             </Button>
           );
@@ -279,8 +276,8 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
         className={width(inPanel)}
     />
   );
-  // the tag filter (2026-12-16), in the bar: a dropdown, like the others
-  const tagSelect = () =>
+  // the tag filter (2026-12-16): a dropdown, like the others (one tag at a time); none when the events have no tags
+  const tagSelect = (inPanel: boolean) =>
     tags.length > 0 && (
       <FilterSelect
         value={values.tag}
@@ -290,48 +287,10 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
           { value: "", label: t("filters.allTags") },
           ...tags.map((tag) => ({ value: tag, label: tag, icon: TagIcon, iconClassName: "text-muted-foreground" })),
         ]}
-        className="max-w-40"
+        large={inPanel}
+        className={width(inPanel, "max-w-40")}
       />
     );
-  // …in the panel: the tags to tap, the chosen one filled (aria-pressed); a tap on it again = every tag. The first
-  // TAGS_SHOWN, then "More tags" (the chosen tag is always visible). Same onSelect("tag"): the same `filter` event
-  const tagButtons = () => {
-    if (tags.length === 0) return null;
-    const shown = allTags ? tags : tags.filter((tag, i) => i < TAGS_SHOWN || tag === values.tag);
-    return (
-      <div role="group" aria-label={t("filters.tag")} className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-muted-foreground">{t("filters.tag")}</p>
-        <div className="flex flex-wrap gap-2">
-          {shown.map((tag) => {
-            const on = values.tag === tag;
-            return (
-              <Button
-                key={tag}
-                type="button"
-                variant={on ? "secondary" : "outline"}
-                aria-pressed={on}
-                onClick={() => onSelect("tag")(on ? "" : tag)}
-                className={cn("h-10 rounded-full px-4 text-sm", on && "ring-2 ring-primary")}
-              >
-                {tag}
-              </Button>
-            );
-          })}
-          {tags.length > shown.length && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setAllTags(true)}
-              data-track="filters-more-tags"
-              className="h-10 rounded-full px-4 text-sm text-primary"
-            >
-              {t("filters.moreTags", { count: tags.length - shown.length })}
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  };
   const perPageSelect = (inPanel: boolean) => (
     <FilterSelect
       value={values.perPage}
@@ -363,7 +322,7 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
         {categorySelect(false)}
         {venueSelect(false)}
         {whenSelect(false)}
-        {tagSelect()}
+        {tagSelect(false)}
       </div>
       {/* line 2: the search takes what is left, then the number of results per page and (x) reset; on a phone the
           search, then the "Filters · N" button */}
@@ -443,7 +402,7 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
             {venueSelect(true)}
             {categorySelect(true)}
             {whenSelect(true)}
-            {tagButtons()}
+            {tagSelect(true)}
             {perPageSelect(true)}
             <Button
               type="button"

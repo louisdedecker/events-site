@@ -102,7 +102,8 @@ Logged-out visitors see the buttons too: tapping one goes to the login page, whi
 of the artists you like, the events you’re interested in and the new events coming up".
 
 - **"seen"** button (per event)
-  - on the event card, **under the "Event link" button**: an **eye icon** without text: **open** eye when not seen, **closed** eye when seen
+  - on the event card, the **bottom-left corner of the image** (2026-12-16, was an eye under "Event link"): a teal
+    triangle with a white eye when seen, white sparkles when new; a tap toggles it
   - hovering shows what a tap does: "Mark event as seen" (or "Mark event as not seen" when it is seen)
   - a toggle: a seen event is hidden from the list (when the right filter is selected)
   - on tap the card grays out and stays on the page until the next page load
@@ -117,7 +118,7 @@ of the artists you like, the events you’re interested in and the new events co
   - disliking an artist also marks the event it is shown on as **seen**; clearing the dislike
     doesn't un-see it
   - liking does nothing else for now (later: tell the user when a liked artist comes to town)
-- **interested** button (per event): a **heart** icon, left of the "seen" eye (icon only)
+- **interested** button (per event): a **heart** icon, right after the title (icon only)
   - event card: the heart **right after the event title** (in its line of text, small: 20px, lined up with the
     title; a long title wraps and it follows its last line); the eye under the "Event link" button
   - a toggle, independent of the others: outlined when off, filled **red** when on
@@ -161,6 +162,7 @@ of the artists you like, the events you’re interested in and the new events co
 | card: date line in teal, normal ticket price, SOLD OUT label; concert title as artist; search on artist / venue / city / tags | done ✅ | feature 002 |
 | tag filter (dropdown / pills), tags in the preview as links, description on 3 lines, wider ▶ Preview on a phone | done ✅ | feature 002 |
 | tags on every card (artist's line), YouTube and Spotify icons in the preview's card | done ✅ | feature 002 |
+| "seen" as the image's corner (triangle + eye / sparkles), tag dropdown in the Filters panel | done ✅ | feature 002 |
 | shadcn/ui controls + lucide icons, icons in the "show" dropdown | done ✅ | 036 |
 | logo (tab icon, top bar), brand colour #0E7C78 | done ✅ | 037 |
 | responsive centred layout, top bar, footer | done ✅ | 00019 |

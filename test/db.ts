@@ -5,7 +5,7 @@ import { getDb } from "@/db";
 /** Empties every table: each test starts from a known state. RESTART IDENTITY resets sessions.id to 1. */
 export async function resetDatabase() {
   await getDb().execute(
-    sql`truncate table sessions, event_translations, events, scrape_files, venues, users, auth_sessions, auth_accounts, auth_verifications, user_event_marks, user_artist_reactions restart identity cascade`,
+    sql`truncate table sessions, event_translations, events, scrape_files, venues, users, auth_sessions, auth_accounts, auth_verifications, user_event_marks, user_artist_reactions, feedback_messages restart identity cascade`,
   );
 }
 

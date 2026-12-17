@@ -35,7 +35,7 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 | Language | TypeScript 5 (strict) on Node.js 22 | all the app code |
 | Styling | Tailwind CSS 4 | classes in the components |
 | Languages EN / FR / NL | next-intl 4 | URLs, strings and dates per language |
-| Database | PostgreSQL 18 | events, users, marks |
+| Database | PostgreSQL 18 | events, users, marks, feedback messages |
 | Database access | Drizzle ORM + `pg` | queries, schema, migrations |
 | Login | Better Auth | magic link by e-mail, sessions |
 | Mail | Nodemailer | sends the login mail over SMTP |
@@ -111,7 +111,8 @@ export const venues = pgTable("venues", {
   `eventCategory.enumValues` the list of categories (`src/lib/events/categories.ts`)
 
 Tables: events (`venues`, `scrapeFiles`, `events`, `eventTranslations`, `sessions`), login (`users`, `authSessions`,
-`authAccounts`, `authVerifications`), marks (`userEventMarks`, `userArtistReactions`).
+`authAccounts`, `authVerifications`), marks (`userEventMarks`, `userArtistReactions`), feedback
+(`feedbackMessages`, feature 003: the messages of the feedback form, read and written by `src/lib/feedback/`).
 
 #### Connection: `src/db/index.ts`
 - `getDb()` wraps a `pg` pool of up to 10 connections

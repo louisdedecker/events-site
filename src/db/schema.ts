@@ -222,3 +222,31 @@ export const userArtistReactions = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.artistKey] })],
 );
+
+// ─── Feedback messages (feature 003) ───────────────────────────────────────────────────────────────────────────────
+// A visitor's message to the site's owner (venue suggestion, bug, other), read on the admin page.
+
+export const feedbackType = pgEnum("feedback_type", ["venue", "bug", "other"]);
+export const feedbackStatus = pgEnum("feedback_status", ["new", "read", "done"]);
+
+/** One row per message sent with the feedback form. Deleted only by the owner (admin page): no bin. */
+export const feedbackMessages = pgTable(
+  "feedback_messages",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    type: feedbackType("type").notNull(),
+    status: feedbackStatus("status").notNull().default("new"),
+    venueName: text("venue_name"), // venue suggestions only (required there)
+    venueCity: text("venue_city"),
+    venueWebsite: text("venue_website"), // stored with https:// in front when the visitor left it out
+    message: text("message"), // optional for a venue suggestion, required for the other types
+    email: text("email"), // to answer the visitor; optional
+    // the sender's account when logged in; "set null": deleting the account keeps the message, without the link
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    language: char("language", { length: 2 }).notNull(), // the page language: en / fr / nl
+    userAgent: text("user_agent"), // the browser, to help with bugs; cut to 500 characters
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("feedback_messages_created_at_idx").on(t.createdAt)],
+);

@@ -3,7 +3,8 @@
 The tables that hold the scraped events, how they map to the scraped JSON, and why they look this way.
 
 - Source of truth in code: `src/db/schema.ts` (Drizzle). Generated SQL: the migrations in `drizzle/`
-  (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`, `0002_auth_tables.sql`, `0003_user_marks.sql`).
+  (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`, `0002_auth_tables.sql`, `0003_user_marks.sql`, `0004_rename_attending_to_interested.sql`,
+  `0005_feedback_messages.sql`).
 - JSON format they come from: `src/types/events-entities.ts` (copied from the scraper project), envelope
   `ScrapeResult` → `Event[]` → `Session[]`.
 - Filled by `POST /api/events/fetch` (task 005), read by `GET /api/events` (task 006), the website and the MCP.
@@ -32,17 +33,20 @@ venues 1───* events 1───* event_translations   (one row per language
 | `auth_verifications` | login mail not used yet | `id` | – |
 | `user_event_marks` | user × event they marked "seen" or "interested" | `(user_id, event_id)` | – |
 | `user_artist_reactions` | user × artist they liked or disliked | `(user_id, artist_key)` | – |
+| `feedback_messages` | message sent with the feedback form (venue, bug, other) | `id` (generated) | – |
 
-Plus three **enums** (types that only accept a fixed list of values):
+Plus five **enums** (types that only accept a fixed list of values):
 
 | Enum | Values |
 |---|---|
 | `event_category` | `concert`, `movie`, `theatre`, `comedy`, `dance`, `exhibition`, `festival`, `workshop`, `other` |
 | `session_status` | `available`, `last_tickets`, `sold_out`, `cancelled`, `postponed`, `free`, `unknown` |
 | `artist_reaction` | `like`, `dislike` |
+| `feedback_type` | `venue`, `bug`, `other` |
+| `feedback_status` | `new`, `read`, `done` |
 
-The 4 login tables (task 013) and the 2 marks tables (task 028) are described in "Login tables" and "Marks tables"
-below.
+The 4 login tables (task 013), the 2 marks tables (task 028) and the feedback table (feature 003) are described in
+"Login tables", "Marks tables" and "Feedback table" below.
 
 ---
 
@@ -248,6 +252,32 @@ also the ones imported later. No row = no reaction (clearing a reaction deletes 
 | `reaction` | `artist_reaction` | `like` or `dislike`: one column, so never both |
 | `updated_at` | `timestamptz` | last change |
 
+### Feedback table (feature 003)
+
+`feedback_messages`: one row per message a visitor sent with the feedback form (`/<lang>/feedback`): a venue to add,
+a bug, or anything else. The owner reads them on the admin page and sets their status. Written and read by
+`src/lib/feedback/messages.ts` (`createFeedbackMessage`, `listFeedbackMessages`, `countNewFeedbackMessages`,
+`setFeedbackStatus`, `deleteFeedbackMessage`); the values are checked before by `src/lib/feedback/validate.ts`.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `bigint` **PK**, generated | |
+| `type` | `feedback_type` | `venue`, `bug` or `other` |
+| `status` | `feedback_status` default `new` | `new` when it arrives, then `read` / `done` (admin page) |
+| `venue_name` | `text` nullable | venue suggestions only (required there), 200 characters at most |
+| `venue_city` | `text` nullable | venue suggestions only, 100 at most |
+| `venue_website` | `text` nullable | venue suggestions only, 500 at most; `https://` added when the visitor left it out |
+| `message` | `text` nullable | required for `bug` / `other`, optional for `venue`; 2000 at most |
+| `email` | `text` nullable | to answer the visitor, optional; 254 at most |
+| `user_id` | `text` nullable, FK → `users` | the sender's account when logged in; **set null** when the account is deleted: the message stays |
+| `language` | `char(2)` | the page language (`en`, `fr`, `nl`) |
+| `user_agent` | `text` nullable | the browser, to help with bugs; cut to 500 characters |
+| `created_at` | `timestamptz` | sent at; the admin list is sorted on it, newest first |
+| `updated_at` | `timestamptz` | last status change |
+
+A deleted message is gone for good (no bin). The admin cookie is **not** in the database: it's a signed, expiring
+value (feature 003, task 3).
+
 ## Indexes
 
 | Index | Columns | Used for |
@@ -260,6 +290,7 @@ also the ones imported later. No row = no reaction (clearing a reaction deletes 
 | `auth_sessions_user_idx` | `auth_sessions (user_id)` | a user's sessions (log out everywhere) |
 | `auth_accounts_user_idx` | `auth_accounts (user_id)` | a user's login methods |
 | `auth_verifications_identifier_idx` | `auth_verifications (identifier)` | find a login token |
+| `feedback_messages_created_at_idx` | `feedback_messages (created_at)` | admin list, newest first |
 
 Primary keys get an index automatically (`events_pkey`, `event_translations_event_id_language_pk`…).
 

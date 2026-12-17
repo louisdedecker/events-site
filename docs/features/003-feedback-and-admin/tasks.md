@@ -19,21 +19,21 @@ delete (test database, `npm run db:up`). The screens are checked at each STOP, i
 
 ## Task 1: the messages table and its logic
 - Spec: M5, M8, §Data, §Limits and edge cases
-- 🔲 schema: `feedback_type` enum (`venue`, `bug`, `other`), `feedback_status` enum (`new`, `read`, `done`), table
+- ✅ schema: `feedback_type` enum (`venue`, `bug`, `other`), `feedback_status` enum (`new`, `read`, `done`), table
   `feedback_messages` with the columns of §Data (user id → `users.id`, `on delete set null`), an index on
   `created_at`; migration generated with `npm run db:generate -- --name feedback_messages`, SQL read, applied to dev
-- 🔲 `src/lib/feedback/validate.ts`: one Zod schema for the form (type, venue name / city / website, message, e-mail,
+- ✅ `src/lib/feedback/validate.ts`: one Zod schema for the form (type, venue name / city / website, message, e-mail,
   the field rules and lengths of M4–M6 and §Limits; website without `http(s)://` gets `https://`); returns the clean
   values or the field errors as translation keys
-- 🔲 `src/lib/feedback/messages.ts`: `createFeedbackMessage`, `listFeedbackMessages({ type?, status? })` (newest
+- ✅ `src/lib/feedback/messages.ts`: `createFeedbackMessage`, `listFeedbackMessages({ type?, status? })` (newest
   first), `countNewFeedbackMessages`, `setFeedbackStatus(id, status)`, `deleteFeedbackMessage(id)`
-- 🔲 tests: the validation (required fields per type, lengths, website and e-mail, `https://` added); the database
+- ✅ tests: the validation (required fields per type, lengths, website and e-mail, `https://` added); the database
   functions (store, list order, filters, count, status change updates `updated_at`, delete, user deleted → message
   kept with no user)
-- 🔲 docs: `docs/database/schema.md` (the table), `docs/project-documentation.md` (tables list)
+- ✅ docs: `docs/database/schema.md` (the table), `docs/project-documentation.md` (tables list)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 `npm run db:migrate` on the dev database creates `feedback_messages` (visible in `npm run db:studio` or psql)
+  - ✅ (checked: ran all four, 279 tests pass) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: psql `\d feedback_messages`) `npm run db:migrate` on the dev database creates `feedback_messages` (visible in `npm run db:studio` or psql)
 
 ## Task 2: the feedback page and the footer link
 - Spec: M1–M10, M21, M22, §Screens/Footer, §Screens/Feedback page

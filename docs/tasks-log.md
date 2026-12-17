@@ -401,3 +401,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-17 16:40 · Feature 003: new feature, feedback and admin · [003-feedback-and-admin](features/003-feedback-and-admin/)
 - 2026-12-17 16:45 · Feature 003: specs from briefing · [003-feedback-and-admin](features/003-feedback-and-admin/)
 - 2026-12-17 16:48 · Feature 003: tasks from specs · [003-feedback-and-admin](features/003-feedback-and-admin/)
+- 2026-12-17 16:50 · Feature 003 task 1: the messages table and its logic · [003-feedback-and-admin](features/003-feedback-and-admin/)

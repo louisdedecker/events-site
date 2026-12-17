@@ -13,7 +13,8 @@
     "lastRefresh": "Evenementen bijgewerkt op {date}",
     "noRefresh": "Nog geen evenementen geïmporteerd",
     "createdBy": "Gemaakt door",
-    "connectAi": "Verbind je AI"
+    "connectAi": "Verbind je AI",
+    "feedback": "Zaal voorstellen · Bug melden"
   },
   "events": {
     "title": "Evenementen",
@@ -201,5 +202,38 @@
     "festival": "Festivals in België",
     "workshop": "Workshops in België",
     "other": "Andere evenementen in België"
+  },
+  "feedback": {
+    "title": "Zaal voorstellen · Bug melden",
+    "intro": "Ontbreekt er een zaal? Werkt er iets niet? Laat het ons weten.",
+    "type": "Soort",
+    "types": {
+      "venue": "Zaal voorstellen",
+      "bug": "Bug melden",
+      "other": "Andere"
+    },
+    "venueName": "Naam van de zaal",
+    "venueCity": "Stad",
+    "venueWebsite": "Website",
+    "message": "Bericht",
+    "email": "Je e-mailadres",
+    "emailHint": "Zodat we je kunnen antwoorden.",
+    "optional": "optioneel",
+    "required": "verplicht",
+    "send": "Versturen",
+    "sending": "Versturen…",
+    "sent": "Bedankt! Je bericht is verstuurd.",
+    "again": "Nog een bericht versturen",
+    "tooMany": "Te veel berichten, probeer het over enkele minuten opnieuw.",
+    "error": "Er ging iets mis, probeer het later opnieuw.",
+    "honeypot": "Laat dit veld leeg",
+    "errors": {
+      "typeInvalid": "Kies een soort.",
+      "venueNameRequired": "Vul de naam van de zaal in.",
+      "messageRequired": "Schrijf een bericht.",
+      "websiteInvalid": "Vul een geldig webadres in.",
+      "emailInvalid": "Vul een geldig e-mailadres in.",
+      "tooLong": "Maximaal {max} tekens."
+    }
   }
 }

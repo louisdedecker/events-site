@@ -34,35 +34,36 @@ delete (test database, `npm run db:up`). The screens are checked at each STOP, i
 - **STOP**:
   - ✅ (checked: ran all four, 279 tests pass) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: psql `\d feedback_messages`) `npm run db:migrate` on the dev database creates `feedback_messages` (visible in `npm run db:studio` or psql)
+- ⏱️ Agent time: 3 min
 
 ## Task 2: the feedback page and the footer link
 - Spec: M1–M10, M21, M22, §Screens/Footer, §Screens/Feedback page
-- 🔲 footer: the link "Suggest a venue · Report a bug" after "Connect your AI" (`site-footer.tsx`)
-- 🔲 page `src/app/[locale]/feedback/page.tsx` (title, intro, the form) and its metadata title
-- 🔲 client form (shadcn `Select`, `Input`, a textarea styled like `Input` (add shadcn's `textarea`), `Button`): the
+- ✅ footer: the link "Suggest a venue · Report a bug" after "Connect your AI" (`site-footer.tsx`)
+- ✅ page `src/app/[locale]/feedback/page.tsx` (title, intro, the form) and its metadata title
+- ✅ client form (shadcn `Select`, `Input`, a textarea styled like `Input` (add shadcn's `textarea`), `Button`): the
   type shows / hides the venue fields; logged in → e-mail prefilled from the session; a hidden honeypot field
   (off-screen, `tabIndex={-1}`, `autoComplete="off"`, `aria-hidden`); field errors under each field; "Sending…";
   the thank-you state with "Send another message"
-- 🔲 Server Action `sendFeedback`: rate limit 5 / 10 min per IP (M10), honeypot filled → pretend success, store
+- ✅ Server Action `sendFeedback`: rate limit 5 / 10 min per IP (M10), honeypot filled → pretend success, store
   nothing (M9); validate (Task 1); store with language, user id (session), user agent (M8); results: `ok`,
   `fieldErrors`, `tooMany`, `error`
-- 🔲 tests: the action's logic that can be tested without Next (honeypot, rate limit, mapping to the result) put in
+- ✅ tests: the action's logic that can be tested without Next (honeypot, rate limit, mapping to the result) put in
   `src/lib/feedback/` and unit tested
-- 🔲 translations EN / FR / NL: footer link, page title and intro, labels, type names, hints, buttons, every message
+- ✅ translations EN / FR / NL: footer link, page title and intro, labels, type names, hints, buttons, every message
   of §Screens/Feedback page (M22)
-- 🔲 analytics: `feedback-link` on the footer link; `feedback-type` (data `type`) on a type change; `feedback-submit`
+- ✅ analytics: `feedback-link` on the footer link; `feedback-type` (data `type`) on a type change; `feedback-submit`
   (data `type`) on Send; `feedback-sent` (data `type`) when stored; `feedback-again` on "Send another message"; never
   the e-mail, venue or message (M21)
-- 🔲 docs: `docs/features/001-v1/specs/website-specs.md` status line "venue suggestion" → feature 003;
+- ✅ docs: `docs/features/001-v1/specs/website-specs.md` status line "venue suggestion" → feature 003;
   task 034's list of analytics events gets the five new events
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 the footer shows "Suggest a venue · Report a bug" on every page; it opens `/en/feedback` (and `/fr/…`,
+  - ✅ (checked: ran all four, 287 tests pass) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: curl on /en/events, /en/connect-ai, /fr/login, /nl/profile and /en|fr|nl/feedback) the footer shows "Suggest a venue · Report a bug" on every page; it opens `/en/feedback` (and `/fr/…`,
     `/nl/…` translated)
-  - 🔲 send a venue suggestion with only the venue's name: the thank-you message shows and a row is in
+  - ✅ (checked: Playwright in Chrome + psql) send a venue suggestion with only the venue's name: the thank-you message shows and a row is in
     `feedback_messages` with type `venue`, status `new`
-  - 🔲 "Report a bug" without a message: "Enter a message." under the field, the other fields stay filled
-  - 🔲 a sixth message within 10 minutes: "Too many messages, try again in a few minutes."
+  - ✅ (checked: Playwright in Chrome) "Report a bug" without a message: "Enter a message." under the field, the other fields stay filled
+  - ✅ (checked: Playwright in Chrome, five sent then the sixth) a sixth message within 10 minutes: "Too many messages, try again in a few minutes."
   - 🔲 the form looks right on a phone (375 px) and in dark mode
 
 ## Task 3: admin login

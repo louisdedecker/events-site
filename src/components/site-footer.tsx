@@ -1,5 +1,5 @@
-// The bottom bar of every page (task 019): "Connect your AI" (task 027), then one line with the credits, the app
-// version and when the events were last imported.
+// The bottom bar of every page (task 019): "Connect your AI" (task 027) and "Suggest a venue · Report a bug"
+// (feature 003), then one line with the credits, the app version and when the events were last imported.
 import { getFormatter, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -17,6 +17,11 @@ export async function SiteFooter() {
         <p>
           <Link href="/connect-ai" data-track="connect-ai" className={link}>
             {t("connectAi")}
+          </Link>
+          {" · "}
+          {/* feature 003 (M1): the public feedback form */}
+          <Link href="/feedback" data-track="feedback-link" className={link}>
+            {t("feedback")}
           </Link>
         </p>
         <p>

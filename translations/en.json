@@ -13,7 +13,8 @@
     "lastRefresh": "Events updated on {date}",
     "noRefresh": "No events imported yet",
     "createdBy": "Created by",
-    "connectAi": "Connect your AI"
+    "connectAi": "Connect your AI",
+    "feedback": "Suggest a venue · Report a bug"
   },
   "events": {
     "title": "Events",
@@ -201,5 +202,38 @@
     "festival": "Festivals in Belgium",
     "workshop": "Workshops in Belgium",
     "other": "Other events in Belgium"
+  },
+  "feedback": {
+    "title": "Suggest a venue · Report a bug",
+    "intro": "A venue missing? Something broken? Tell us.",
+    "type": "Type",
+    "types": {
+      "venue": "Suggest a venue",
+      "bug": "Report a bug",
+      "other": "Other"
+    },
+    "venueName": "Venue name",
+    "venueCity": "City",
+    "venueWebsite": "Website",
+    "message": "Message",
+    "email": "Your e-mail",
+    "emailHint": "So we can answer you.",
+    "optional": "optional",
+    "required": "required",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Thank you! Your message was sent.",
+    "again": "Send another message",
+    "tooMany": "Too many messages, try again in a few minutes.",
+    "error": "Something went wrong, try again later.",
+    "honeypot": "Leave this field empty",
+    "errors": {
+      "typeInvalid": "Choose a type.",
+      "venueNameRequired": "Enter the venue's name.",
+      "messageRequired": "Enter a message.",
+      "websiteInvalid": "Enter a valid web address.",
+      "emailInvalid": "Enter a valid e-mail address.",
+      "tooLong": "{max} characters at most."
+    }
   }
 }

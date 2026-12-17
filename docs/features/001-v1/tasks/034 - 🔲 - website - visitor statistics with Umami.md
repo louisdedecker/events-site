@@ -190,6 +190,8 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `login-confirm`, `login-new-link` | `verify-form.tsx` | – (never the token) | attribute |
 | `logout` | `logout-button.tsx` | – | attribute |
 | `connect-ai`, `footer-linkedin`, `footer-supertoaster` | `site-footer.tsx` | – | attribute |
+| `feedback-link` | `site-footer.tsx`: "Suggest a venue · Report a bug" (feature 003) | – | attribute |
+| `feedback-type`, `feedback-submit`, `feedback-sent`, `feedback-again` | `feedback/feedback-form.tsx`: type chosen, Send, message stored, "Send another message" (feature 003) | type (`venue`, `bug`, `other`; not `feedback-again`); never the e-mail, venue or message | call, attribute (`feedback-again`) |
 | `copy` | `copy-button.tsx` | – | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |

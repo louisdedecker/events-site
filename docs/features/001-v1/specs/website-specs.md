@@ -175,6 +175,6 @@ of the artists you like, the events you’re interested in and the new events co
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
-| venue suggestion | not started 🔲 | – |
+| venue suggestion · bug report: feedback page + footer link (EN/FR/NL), messages stored in PostgreSQL | built ✅ · admin page 🔲 | feature 003 |
 | light / dark theme button (top bar) | done ✅ | – |
 | production deploy at https://bel-events.supertoaster.be (Coolify, Dockerfile) | image ready ✅ · live in Coolify ✅ | 008 |

@@ -54,8 +54,13 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 - `src/app/[locale]/` = website pages, `src/app/api/` = API routes (Route Handlers)
 - components are Server Components by default; only the interactive ones (filters, buttons, overlay…) start with
   `"use client"`
-- **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`): the browser calls a server
-  function directly, for the seen / interested / like buttons and the login. Each marks action checks the session itself
+- **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`, `feedback/actions.ts`): the
+  browser calls a server function directly, for the seen / interested / like buttons, the login and the feedback
+  form. Each marks action checks the session itself
+- **feedback page** `/<locale>/feedback` (feature 003, footer link "Suggest a venue · Report a bug"): a form open to
+  everyone; its Server Action reads the request (IP, session, user agent) and hands the rest to
+  `src/lib/feedback/send.ts` (hidden "honeypot" field, 5 messages per 10 minutes per IP, checks, then the
+  `feedback_messages` table)
 - no page per event: the details overlay and `/events/[id]` were removed (2026-12-16); `next.config.ts` redirects
   an old `/<locale>/events/<id>` link to the list (307). The preview pop-up (`artist-preview.tsx`) is the one view of
   an event
@@ -250,7 +255,7 @@ More: [`database/`](database/README.md).
 |---|---|
 | `src/app/` | pages and API routes |
 | `src/components/` | React components (`EventCard` is shared by every list and the preview) |
-| `src/lib/` | the logic: events, import, login, marks, MCP, venues |
+| `src/lib/` | the logic: events, feedback, import, login, marks, MCP, venues |
 | `src/db/`, `drizzle/` | schema and connection, migrations |
 | `src/i18n/`, `translations/` | language setup, strings |
 | `test/` | test setup and fixtures |

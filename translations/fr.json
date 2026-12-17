@@ -13,7 +13,8 @@
     "lastRefresh": "Événements mis à jour le {date}",
     "noRefresh": "Aucun événement importé pour l'instant",
     "createdBy": "Créé par",
-    "connectAi": "Connectez votre IA"
+    "connectAi": "Connectez votre IA",
+    "feedback": "Suggérer une salle · Signaler un bug"
   },
   "events": {
     "title": "Événements",
@@ -201,5 +202,38 @@
     "festival": "Festivals en Belgique",
     "workshop": "Ateliers en Belgique",
     "other": "Autres événements en Belgique"
+  },
+  "feedback": {
+    "title": "Suggérer une salle · Signaler un bug",
+    "intro": "Une salle manque ? Quelque chose ne marche pas ? Dites-le-nous.",
+    "type": "Type",
+    "types": {
+      "venue": "Suggérer une salle",
+      "bug": "Signaler un bug",
+      "other": "Autre"
+    },
+    "venueName": "Nom de la salle",
+    "venueCity": "Ville",
+    "venueWebsite": "Site web",
+    "message": "Message",
+    "email": "Votre e-mail",
+    "emailHint": "Pour que nous puissions vous répondre.",
+    "optional": "facultatif",
+    "required": "obligatoire",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "sent": "Merci ! Votre message a été envoyé.",
+    "again": "Envoyer un autre message",
+    "tooMany": "Trop de messages, réessayez dans quelques minutes.",
+    "error": "Un problème est survenu, réessayez plus tard.",
+    "honeypot": "Laissez ce champ vide",
+    "errors": {
+      "typeInvalid": "Choisissez un type.",
+      "venueNameRequired": "Indiquez le nom de la salle.",
+      "messageRequired": "Écrivez un message.",
+      "websiteInvalid": "Indiquez une adresse web valide.",
+      "emailInvalid": "Indiquez une adresse e-mail valide.",
+      "tooLong": "{max} caractères maximum."
+    }
   }
 }

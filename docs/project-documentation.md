@@ -56,7 +56,8 @@ The import is the only code that reads the JSON files. Everything else reads Pos
   `"use client"`
 - **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`, `feedback/actions.ts`,
   `admin/actions.ts`): the browser calls a server function directly, for the seen / interested / like buttons, the
-  login, the feedback form and the admin login. Each marks action checks the session itself
+  login, the feedback form and the admin part. Each marks action checks the session itself, each admin message
+  action the admin cookie
 - **feedback page** `/<locale>/feedback` (feature 003, footer link "Suggest a venue · Report a bug"): a form open to
   everyone; its Server Action reads the request (IP, session, user agent) and hands the rest to
   `src/lib/feedback/send.ts` (hidden "honeypot" field, 5 messages per 10 minutes per IP, checks, then the
@@ -71,7 +72,13 @@ The import is the only code that reads the JSON files. Everything else reads Pos
     `ADMIN_PASSWORD` + `BETTER_AUTH_SECRET`. It can't be forged, it stops working after 7 days, and changing the
     password invalidates every cookie. httpOnly, `sameSite=lax`, `secure` in production, no session table
   - the logic is in `src/lib/admin/` (`session.ts`: password check, token, cookie options, `isAdmin()`;
-    `login.ts`: the rate limit; `paths.ts`: which URLs are admin); "Log out" (`adminLogout`) deletes the cookie
+    `login.ts`: the rate limit; `paths.ts`: which URLs are admin; `filters.ts`: the URL's filters;
+    `messages.ts`: the message actions' checks); "Log out" (`adminLogout`) deletes the cookie
+  - logged in, the page lists the messages newest first ("Messages · N new"), with two shadcn `Select` filters kept
+    in the URL (`?type=bug&status=new`; an unknown value = all) and, per message, buttons for the two other
+    statuses and "Delete" (shadcn `AlertDialog`). Their Server Actions (`setStatus`, `deleteMessage`) check the admin
+    cookie first, then their arguments (Zod), then call `refresh()` (`next/cache`): the page renders again, with the
+    change, or with the password form when the cookie has expired
 - no page per event: the details overlay and `/events/[id]` were removed (2026-12-16); `next.config.ts` redirects
   an old `/<locale>/events/<id>` link to the list (307). The preview pop-up (`artist-preview.tsx`) is the one view of
   an event

@@ -89,23 +89,24 @@ delete (test database, `npm run db:up`). The screens are checked at each STOP, i
   - ✅ (checked: Playwright in Chrome, cookie httpOnly / lax / 7 days) with it: `/en/admin` shows the password form; a wrong password → "Wrong password."; the right one → the
     "Messages" page; reload → still in; "Log out" → the password form again
   - ✅ (checked: Playwright in Chrome, five wrong then the sixth) a sixth wrong try within a minute → "Too many tries, wait a minute."
+- ⏱️ Agent time: 7 min
 
 ## Task 4: admin messages page
 - Spec: M15–M18, §Screens/Admin: messages
-- 🔲 the page (valid cookie): "Messages · N new", "Log out", the two filters (shadcn `Select`, in the URL:
+- ✅ the page (valid cookie): "Messages · N new", "Log out", the two filters (shadcn `Select`, in the URL:
   `?type=bug&status=new`), one block per message with every field of M15, newest first; "No messages."
-- 🔲 Server Actions `setStatus(id, status)` and `deleteMessage(id)`: each checks the admin cookie first (not valid →
+- ✅ Server Actions `setStatus(id, status)` and `deleteMessage(id)`: each checks the admin cookie first (not valid →
   nothing changes, the page shows the password form), then refreshes the page (`revalidatePath` / `refresh`)
-- 🔲 per message: the buttons for the two other statuses; "Delete" with shadcn's `AlertDialog` ("Delete this
+- ✅ per message: the buttons for the two other statuses; "Delete" with shadcn's `AlertDialog` ("Delete this
   message?" [Cancel] [Delete]); e-mail as `mailto:`; website in a new tab (`rel="noopener noreferrer"`)
-- 🔲 tests: the actions refuse without a valid cookie (the check lives in `src/lib/admin/`, unit tested); the filters'
+- ✅ tests: the actions refuse without a valid cookie (the check lives in `src/lib/admin/`, unit tested); the filters'
   URL values are checked (unknown values → all)
-- 🔲 analytics: none (spec principle)
-- 🔲 docs: `docs/project-documentation.md` (the admin page), spec status of `website-specs.md`
+- ✅ analytics: none (spec principle)
+- ✅ docs: `docs/project-documentation.md` (the admin page), spec status of `website-specs.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 the messages sent in Task 2 are listed, newest first, with every field; the title counts the new ones
-  - 🔲 the filters narrow the list; "Mark read" / "Mark done" change the status; "Delete" asks, then removes it
+  - ✅ (checked: ran all four, 313 tests pass) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Playwright in Chrome, three test messages put in the dev database: the Task 2 ones were gone) the messages sent in Task 2 are listed, newest first, with every field; the title counts the new ones
+  - ✅ (checked: Playwright in Chrome + the URL) the filters narrow the list; "Mark read" / "Mark done" change the status; "Delete" asks, then removes it
   - 🔲 the page looks right on a computer and a phone, light and dark
 
 ## After the line

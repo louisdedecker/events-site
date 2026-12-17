@@ -6,8 +6,9 @@ import { getDb } from "@/db";
 import { feedbackMessages } from "@/db/schema";
 import type { FeedbackType, FeedbackValues } from "./validate";
 
-export const FEEDBACK_STATUSES = ["new", "read", "done"] as const;
-export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
+import type { FeedbackStatus } from "./statuses";
+
+export { FEEDBACK_STATUSES, type FeedbackStatus } from "./statuses";
 
 /** A stored message, as the admin page shows it. */
 export type FeedbackMessage = typeof feedbackMessages.$inferSelect;

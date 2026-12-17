@@ -108,6 +108,7 @@ delete (test database, `npm run db:up`). The screens are checked at each STOP, i
   - ✅ (checked: Playwright in Chrome, three test messages put in the dev database: the Task 2 ones were gone) the messages sent in Task 2 are listed, newest first, with every field; the title counts the new ones
   - ✅ (checked: Playwright in Chrome + the URL) the filters narrow the list; "Mark read" / "Mark done" change the status; "Delete" asks, then removes it
   - 🔲 the page looks right on a computer and a phone, light and dark
+- ⏱️ Agent time: 4 min
 
 ## After the line
 No Shoulds.

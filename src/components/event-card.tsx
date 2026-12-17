@@ -9,6 +9,7 @@
 // 2026-12-16 (phone feedback 6): "seen" is the image's bottom-left corner (SeenCorner), no eye button.
 // 2026-12-16 (phone feedback 4): the tags on every card, small, at the right of the artist's line; the preview's card
 // has a YouTube and a Spotify icon (a search for the artist) in its button line: [YouTube] [Spotify] 👁 [Event link].
+// 2026-12-17 (phone feedback 8): the preview's card shows the first 2 tags on a phone, like the list.
 import { useTranslations } from "next-intl";
 import { dateFormat, moneyFormat, utcNoon } from "@/lib/intl-formats";
 import { PreviewButton, type PreviewItem } from "@/components/artist-preview";
@@ -131,7 +132,8 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
         </p>
         {/* the artist's line: the headliner and its thumbs on the left, the venue's tags (Pop, Rock…) on the right;
             a tag is a link to the events with that tag (in the pop-up, the pop-up closes). The list shows the first
-            2 tags (a phone's card is narrow), the preview every tag (they wrap) */}
+            2 tags (a phone's card is narrow), the preview every tag on a computer, the first 2 on a phone (2026-12-17:
+            4 tags covered the artist and its thumbs) */}
         {(artist || tags.length > 0) && (
           <div className="mt-1 flex items-center gap-x-2 gap-y-1 text-sm">
             {artist && (
@@ -147,8 +149,8 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
             )}
             {tags.length > 0 && (
               <ul aria-label={t("card.tags")} className="ml-auto flex shrink-0 flex-wrap justify-end gap-1">
-                {tags.map((tag) => (
-                  <li key={tag}>
+                {tags.map((tag, i) => (
+                  <li key={tag} className={cn(i >= 2 && "max-sm:hidden")}>
                     <TagLink tag={tag} href={tagHref(tag)} label={t("card.tagLabel", { tag })} />
                   </li>
                 ))}

@@ -397,3 +397,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-16 12:50 · Preview on a computer: YouTube and Spotify logos in a bar under the card
   On a phone they stay in the card's button line; one shared MusicLinks component.
 - 2026-12-16 13:15 · Phone feedback 7: preview card's button line on every screen, "Mark all as new", "New" in the show filter · [002-responsive-design](features/002-responsive-design/)
+- 2026-12-17 09:00 · Phone feedback 8: "new" as a cut corner in the background colour, at most 2 tags in the preview on a phone · [002-responsive-design](features/002-responsive-design/)

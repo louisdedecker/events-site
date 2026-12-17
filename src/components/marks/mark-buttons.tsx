@@ -65,7 +65,8 @@ interface EventButtonProps {
 
 /**
  * "Seen" toggle (decision 2), since 2026-12-16 (phone feedback 6) the bottom-left corner of the card's image instead
- * of an eye button: seen → a teal triangle with a white eye; not seen (new) → white sparkles. A tap on the corner
+ * of an eye button: seen → a teal triangle with a white eye; not seen (new, 2026-12-17) → a triangle in the page's
+ * background colour (white / dark) with sparkles in the text colour (dark / white). A tap on the corner
  * (a 56px square, more than a finger) toggles it; hovering shows what a tap does (the `title` tooltip). Inside the
  * image's box (event-card.tsx), which is `relative`. Logged out: nothing (there is no "seen" without an account).
  */
@@ -93,11 +94,15 @@ export function SeenCorner({ eventId, title, initial, loggedIn }: Omit<EventButt
       }}
       className="group/seen absolute bottom-0 left-0 z-10 size-14 cursor-pointer"
     >
-      {/* the triangle: the square's lower-left half (clip-path), in the brand teal */}
-      {seen && <span aria-hidden="true" className="absolute inset-0 bg-primary [clip-path:polygon(0_0,0_100%,100%_100%)]" />}
+      {/* the triangle: the square's lower-left half (clip-path), cut out of the image: the brand teal when seen, the
+          page's background when new (the card and the preview pop-up are both on bg-background) */}
+      <span
+        aria-hidden="true"
+        className={`absolute inset-0 [clip-path:polygon(0_0,0_100%,100%_100%)] ${seen ? "bg-primary" : "bg-background"}`}
+      />
       <Icon
         aria-hidden="true"
-        className={`absolute bottom-2 left-2 size-5 text-white transition-transform group-hover/seen:scale-110 ${seen ? "" : "drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]"}`}
+        className={`absolute bottom-2 left-2 size-5 transition-transform group-hover/seen:scale-110 ${seen ? "text-white" : "text-foreground"}`}
       />
     </button>
   );

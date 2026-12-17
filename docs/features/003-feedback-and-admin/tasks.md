@@ -65,29 +65,30 @@ delete (test database, `npm run db:up`). The screens are checked at each STOP, i
   - ✅ (checked: Playwright in Chrome) "Report a bug" without a message: "Enter a message." under the field, the other fields stay filled
   - ✅ (checked: Playwright in Chrome, five sent then the sixth) a sixth message within 10 minutes: "Too many messages, try again in a few minutes."
   - 🔲 the form looks right on a phone (375 px) and in dark mode
+- ⏱️ Agent time: 6 min
 
 ## Task 3: admin login
 - Spec: M11–M14, M19, M20, §Screens/Admin: password page
-- 🔲 `ADMIN_PASSWORD` in `src/lib/env.ts` (optional getter: `undefined` when not set) and `.env.example` (with how to
+- ✅ `ADMIN_PASSWORD` in `src/lib/env.ts` (optional getter: `undefined` when not set) and `.env.example` (with how to
   generate one, and "Coolify only in prod")
-- 🔲 `src/lib/admin/session.ts`: `checkPassword(sent)` (constant time), `createAdminToken(now)` /
+- ✅ `src/lib/admin/session.ts`: `checkPassword(sent)` (constant time), `createAdminToken(now)` /
   `verifyAdminToken(token, now)` (HMAC, 7 days, see "Tech"), the cookie's name and options (httpOnly, sameSite lax,
   secure when `APP_ENV` is production, path `/`, maxAge 7 days), `isAdmin()` reading the cookie with `cookies()`
-- 🔲 tests: right / wrong password, no password set; token valid, expired, tampered, signed with another password
-- 🔲 `src/app/[locale]/admin/page.tsx`: `ADMIN_PASSWORD` not set → `notFound()`; no valid cookie → the password form;
+- ✅ tests: right / wrong password, no password set; token valid, expired, tampered, signed with another password
+- ✅ `src/app/[locale]/admin/page.tsx`: `ADMIN_PASSWORD` not set → `notFound()`; no valid cookie → the password form;
   valid → a placeholder "Messages" title (Task 4 fills it); metadata `robots: noindex, nofollow`; English texts
-- 🔲 Server Actions `adminLogin` (rate limit 5 / min per IP, then set the cookie) and `adminLogout` (delete the
+- ✅ Server Actions `adminLogin` (rate limit 5 / min per IP, then set the cookie) and `adminLogout` (delete the
   cookie); "Log out" button on the placeholder
-- 🔲 analytics: none on admin pages (spec principle); the Umami tracker may still count the page view
+- ✅ analytics: none on admin pages (spec principle); the Umami tracker may still count the page view
   (`/en/admin`, no data)
-- 🔲 docs: `docs/project-documentation.md` (the admin part, its variable, its cookie), Coolify: add `ADMIN_PASSWORD` in
+- ✅ docs: `docs/project-documentation.md` (the admin part, its variable, its cookie), Coolify: add `ADMIN_PASSWORD` in
   the app's environment variables (written as a step for the owner in the doc)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 without `ADMIN_PASSWORD` in `.env.local`: `/en/admin` is a 404
-  - 🔲 with it: `/en/admin` shows the password form; a wrong password → "Wrong password."; the right one → the
+  - ✅ (checked: ran all four, 301 tests pass) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: curl, dev on :3100 without the variable: /en/admin, /fr/admin, /admin → 404) without `ADMIN_PASSWORD` in `.env.local`: `/en/admin` is a 404
+  - ✅ (checked: Playwright in Chrome, cookie httpOnly / lax / 7 days) with it: `/en/admin` shows the password form; a wrong password → "Wrong password."; the right one → the
     "Messages" page; reload → still in; "Log out" → the password form again
-  - 🔲 a sixth wrong try within a minute → "Too many tries, wait a minute."
+  - ✅ (checked: Playwright in Chrome, five wrong then the sixth) a sixth wrong try within a minute → "Too many tries, wait a minute."
 
 ## Task 4: admin messages page
 - Spec: M15–M18, §Screens/Admin: messages

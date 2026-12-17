@@ -39,4 +39,13 @@ describe("env", () => {
     vi.stubEnv("UMAMI_SCRIPT_URL", "");
     expect(env.umami).toBeUndefined();
   });
+
+  it("has the admin password only when ADMIN_PASSWORD is set and not empty (feature 003, M11)", () => {
+    vi.stubEnv("ADMIN_PASSWORD", "");
+    expect(env.adminPassword).toBeUndefined();
+    vi.stubEnv("ADMIN_PASSWORD", undefined);
+    expect(env.adminPassword).toBeUndefined();
+    vi.stubEnv("ADMIN_PASSWORD", "s3cret");
+    expect(env.adminPassword).toBe("s3cret");
+  });
 });

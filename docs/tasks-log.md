@@ -403,3 +403,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-17 16:48 · Feature 003: tasks from specs · [003-feedback-and-admin](features/003-feedback-and-admin/)
 - 2026-12-17 16:50 · Feature 003 task 1: the messages table and its logic · [003-feedback-and-admin](features/003-feedback-and-admin/)
 - 2026-12-17 16:56 · Feature 003 task 2: the feedback page and the footer link · [003-feedback-and-admin](features/003-feedback-and-admin/)
+- 2026-12-17 17:03 · Feature 003 task 3: admin login · [003-feedback-and-admin](features/003-feedback-and-admin/)

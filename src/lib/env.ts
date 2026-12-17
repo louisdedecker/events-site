@@ -58,6 +58,12 @@ export const env = {
     return process.env.DEV_LOGIN_EMAIL || undefined;
   },
 
+  // ── admin (feature 003) ──
+  /** Opens the admin part (/<lang>/admin). Not set or empty = no admin part (404, M11). Generate with: openssl rand -base64 24 */
+  get adminPassword(): string | undefined {
+    return process.env.ADMIN_PASSWORD || undefined;
+  },
+
   /** Visitor statistics (task 034). Undefined = no tracker (dev). */
   get umami(): { scriptUrl: string; websiteId: string } | undefined {
     const scriptUrl = process.env.UMAMI_SCRIPT_URL;

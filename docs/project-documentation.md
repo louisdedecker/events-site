@@ -54,19 +54,31 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 - `src/app/[locale]/` = website pages, `src/app/api/` = API routes (Route Handlers)
 - components are Server Components by default; only the interactive ones (filters, buttons, overlay…) start with
   `"use client"`
-- **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`, `feedback/actions.ts`): the
-  browser calls a server function directly, for the seen / interested / like buttons, the login and the feedback
-  form. Each marks action checks the session itself
+- **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`, `feedback/actions.ts`,
+  `admin/actions.ts`): the browser calls a server function directly, for the seen / interested / like buttons, the
+  login, the feedback form and the admin login. Each marks action checks the session itself
 - **feedback page** `/<locale>/feedback` (feature 003, footer link "Suggest a venue · Report a bug"): a form open to
   everyone; its Server Action reads the request (IP, session, user agent) and hands the rest to
   `src/lib/feedback/send.ts` (hidden "honeypot" field, 5 messages per 10 minutes per IP, checks, then the
   `feedback_messages` table)
+- **admin part** `/<locale>/admin` (feature 003, English only, `noindex`, no analytics events, no link to it): the
+  owner reads the feedback messages there
+  - opened with one password, `ADMIN_PASSWORD` (no account, independent from the visitors' login); not set or empty
+    → every `/admin…` URL is a 404, answered by `src/proxy.ts` (a page that has started streaming can't change its
+    status any more)
+  - the password form's Server Action (`adminLogin`) allows 5 tries per minute per IP, then sets the cookie
+    `admin_session` = `<expiry>.<signature>`: the signature is an HMAC-SHA256 of the expiry with a key made from
+    `ADMIN_PASSWORD` + `BETTER_AUTH_SECRET`. It can't be forged, it stops working after 7 days, and changing the
+    password invalidates every cookie. httpOnly, `sameSite=lax`, `secure` in production, no session table
+  - the logic is in `src/lib/admin/` (`session.ts`: password check, token, cookie options, `isAdmin()`;
+    `login.ts`: the rate limit; `paths.ts`: which URLs are admin); "Log out" (`adminLogout`) deletes the cookie
 - no page per event: the details overlay and `/events/[id]` were removed (2026-12-16); `next.config.ts` redirects
   an old `/<locale>/events/<id>` link to the list (307). The preview pop-up (`artist-preview.tsx`) is the one view of
   an event
 - **cache** (`cacheComponents`): the functions that read the shared data use `"use cache"`
   (`src/lib/events/cache.ts`). The import clears that cache. Sessions and marks are never cached
-- `src/proxy.ts` runs before each page and redirects a URL without a language (`/events` → `/fr/events`)
+- `src/proxy.ts` runs before each page and redirects a URL without a language (`/events` → `/fr/events`); it also
+  answers 404 for the admin part when `ADMIN_PASSWORD` isn't set
 - event images are plain `<img>`: `next/image` would need every venue's image domain in the config
 
 ### Tailwind CSS
@@ -221,6 +233,9 @@ More: [`database/`](database/README.md).
   output) and runs it at https://bel-events.supertoaster.be
 - Coolify's proxy handles the domain and HTTPS; the database is its own Coolify resource (`bel-events-db`)
 - steps: [task 008](features/001-v1/tasks/008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
+- **admin password** (feature 003), a step for the owner: in Coolify, `bel-events-app` → Environment Variables,
+  add `ADMIN_PASSWORD` (generate one with `openssl rand -base64 24`, keep it in a password manager), then redeploy.
+  Without it the admin part stays a 404. Changing it later logs out every admin browser
 - the image stays small (~350 MB): the rules and the size check are in [docker-images.md](docker-images.md)
 
 ## Dev and production
@@ -233,6 +248,7 @@ More: [`database/`](database/README.md).
 | Visitor statistics | none (variables not set) | https://umami-analytics.supertoaster.be |
 | Scraped files | `data/shared` (copied with `vps-download-shared-json.sh`) | `/data/shared`, written by n8n |
 | Variables | `.env.local` | set in the Coolify UI |
+| Admin part | `ADMIN_PASSWORD` in `.env.local`, http://localhost:3000/en/admin | `ADMIN_PASSWORD` in Coolify, https://bel-events.supertoaster.be/en/admin |
 
 `.env.example` lists every variable; the app reads them through `src/lib/env.ts`.
 
@@ -255,7 +271,7 @@ More: [`database/`](database/README.md).
 |---|---|
 | `src/app/` | pages and API routes |
 | `src/components/` | React components (`EventCard` is shared by every list and the preview) |
-| `src/lib/` | the logic: events, feedback, import, login, marks, MCP, venues |
+| `src/lib/` | the logic: admin, events, feedback, import, login, marks, MCP, venues |
 | `src/db/`, `drizzle/` | schema and connection, migrations |
 | `src/i18n/`, `translations/` | language setup, strings |
 | `test/` | test setup and fixtures |

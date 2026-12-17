@@ -400,3 +400,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-17 09:00 · Phone feedback 8: "new" as a cut corner in the background colour, at most 2 tags in the preview on a phone · [002-responsive-design](features/002-responsive-design/)
 - 2026-12-17 16:40 · Feature 003: new feature, feedback and admin · [003-feedback-and-admin](features/003-feedback-and-admin/)
 - 2026-12-17 16:45 · Feature 003: specs from briefing · [003-feedback-and-admin](features/003-feedback-and-admin/)
+- 2026-12-17 16:48 · Feature 003: tasks from specs · [003-feedback-and-admin](features/003-feedback-and-admin/)

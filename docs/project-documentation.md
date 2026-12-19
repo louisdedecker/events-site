@@ -134,7 +134,7 @@ export const venues = pgTable("venues", {
 - **types and values**: `typeof events.$inferSelect` is the type of a row (`src/lib/events/to-api-event.ts`),
   `eventCategory.enumValues` the list of categories (`src/lib/events/categories.ts`)
 
-Tables: events (`venues`, `scrapeFiles`, `events`, `eventTranslations`, `sessions`), login (`users`, `authSessions`,
+Tables: events (`venues`, `scrapeFiles`, `events`, `eventTranslations`, `eventSourceIds`, `sessions`), login (`users`, `authSessions`,
 `authAccounts`, `authVerifications`), marks (`userEventMarks`, `userArtistReactions`), feedback
 (`feedbackMessages`, feature 003: the messages of the feedback form, read and written by `src/lib/feedback/`).
 
@@ -172,11 +172,14 @@ await getDb()
 `tx`, not `getDb()`. If anything throws, everything is rolled back: a failed import changes nothing. A lock stops two
 imports from running together.
 
-**Same event, other id** (`src/lib/import/same-event.ts`): the scraper should give an event the same `id` in every
-language file, but some venues (Trix, Forest National, Lotto Arena, AFAS Dome) build it from the translated slug. The
-import recognises those: same venue, same image, same session starts, from a language file that doesn't have the event
-yet → stored as one more translation of the id met first (EN files are read first). The rows the old duplicates left
-behind stay in the database but drop out of every list (their `last_seen_at` no longer moves).
+**An event keeps its id** (`src/lib/import/event-ids.ts`, pure; `event-ids-store.ts`, its queries): some venues (Trix,
+Forest National, Lotto Arena, AFAS Dome) build the scraper's id from the page's address, which is translated and can
+change. The table `event_source_ids` remembers every scraper id and its event, so the users' marks stay on it.
+- known scraper id → its event, always
+- unknown → another name of an event we have? Same venue and first day, and: the same page address, else the same
+  title, else (a translation only) the same image and session starts. No match → a new event
+- two pages in the same file are never the same event
+- a show moved to another day under a new id is a new event
 
 **Raw SQL**: `` sql`…` `` for what the query builder doesn't have (`array_position`, `mode()`, `excluded.title`, the
 import's lock). A plain value in `${…}` is sent as a parameter (`$1`), so it can't cause an SQL injection; a table or

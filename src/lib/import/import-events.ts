@@ -7,8 +7,8 @@ import { env } from "@/lib/env";
 import { EVENTS_CACHE_TAG } from "@/lib/events/cache";
 import { FALLBACK_LANGUAGES } from "@/lib/languages";
 import type { Event } from "@/types/events-entities";
+import { loadEventIds, saveEventIds } from "./event-ids-store";
 import { invalidReason, knownCategories, mapEvent } from "./map-event";
-import { SameEventIds } from "./same-event";
 import { listScrapeFiles, readScrapeFile } from "./scrape-files";
 
 /** Thrown when another import holds the lock: the route answers 409. */
@@ -41,7 +41,6 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
 
   const skippedFiles: string[] = [];
   const sessionsDone = new Set<string>();
-  const sameEvent = new SameEventIds(); // translated slugs → one id (same-event.ts)
   let skippedEvents = 0;
 
   // Everything inside: BEGIN … COMMIT. If anything throws, Drizzle runs ROLLBACK and the database is unchanged.
@@ -50,6 +49,9 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
     // A second import started meanwhile (n8n + a manual call) gets `false` and stops right away.
     const lock = await tx.execute<{ ok: boolean }>(sql`select pg_try_advisory_xact_lock(${IMPORT_LOCK_ID}) as ok`);
     if (!lock.rows[0]?.ok) throw new ImportRunningError();
+
+    // which event each scraper id belongs to, from the previous imports (event-ids.ts)
+    const eventIds = await loadEventIds(tx);
 
     for (const file of files) {
       const data = await readScrapeFile(file.filePath);
@@ -69,6 +71,7 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
           set: { name: data.sourceName, sourceUrl: data.sourceUrl, categories, updatedAt: now },
         });
 
+      const idsInFile = new Set((data.events as Event[]).map((e) => e?.id));
       for (const raw of data.events as Event[]) {
         const reason = invalidReason(raw);
         if (reason) {
@@ -76,8 +79,8 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
           skippedEvents++;
           continue;
         }
-        // the same event under another id in an earlier language file (a translated slug): one event, not two
-        const id = sameEvent.idFor(file.venue, file.language, raw);
+        // the id this event got the first time we saw it, whatever its id in today's file (event-ids.ts)
+        const id = eventIds.idFor(file.venue, file.language, raw, idsInFile);
         const e = id === raw.id ? raw : { ...raw, id };
         const row = mapEvent(e, file.venue, file.language, now);
 
@@ -148,6 +151,8 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
           },
         });
     }
+
+    await saveEventIds(tx, eventIds);
   });
 
   // Only here, after the COMMIT: a failed import (rollback) or a taken lock throws before, nothing changed then.

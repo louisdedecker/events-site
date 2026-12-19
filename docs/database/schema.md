@@ -4,7 +4,7 @@ The tables that hold the scraped events, how they map to the scraped JSON, and w
 
 - Source of truth in code: `src/db/schema.ts` (Drizzle). Generated SQL: the migrations in `drizzle/`
   (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`, `0002_auth_tables.sql`, `0003_user_marks.sql`, `0004_rename_attending_to_interested.sql`,
-  `0005_feedback_messages.sql`).
+  `0005_feedback_messages.sql`, `0006_event_source_ids.sql`).
 - JSON format they come from: `src/types/events-entities.ts` (copied from the scraper project), envelope
   `ScrapeResult` → `Event[]` → `Session[]`.
 - Filled by `POST /api/events/fetch` (task 005), read by `GET /api/events` (task 006), the website and the MCP.
@@ -26,6 +26,7 @@ venues 1───* events 1───* event_translations   (one row per language
 | `scrape_files` | imported file (venue × language) | `(venue_code, language)` | ~25 |
 | `events` | event, language-independent part | `id` | ~1 500 |
 | `event_translations` | event × language | `(event_id, language)` | ~4 000 |
+| `event_source_ids` | scraper id of an event (an event can have several) | `source_id` | ~1 500 |
 | `sessions` | date / time / room of an event | `id` (generated) | ~2 000 |
 | `users` | person who logged in at least once | `id` | – |
 | `auth_sessions` | logged-in browser (login session, not an event date) | `id` | – |
@@ -135,7 +136,7 @@ Answers "is the data fresh?" without reading the disk. Also used by `GET` to dec
 
 | Column | Type | From JSON | Notes |
 |---|---|---|---|
-| `id` | `text` **PK** | `id` | `ab:some-slug`, stable across runs and languages |
+| `id` | `text` **PK** | `id` | `ab:some-slug`: the scraper's id the first time we saw the event, never changes (see `event_source_ids`) |
 | `venue_code` | `text` FK → `venues` | `source` (envelope) | |
 | `category` | `event_category` | `category` | |
 | `location_venue` | `text` | `location.venue` | can differ from the venue name |
@@ -149,6 +150,19 @@ Answers "is the data fresh?" without reading the disk. Also used by `GET` to dec
 | `last_date` | `date` | max of `sessions[].end` / `date` | to hide past events cheaply |
 | `first_seen_at` | `timestamptz` | – | first import that saw it, never updated |
 | `last_seen_at` | `timestamptz` | – | last import that saw it |
+
+### `event_source_ids`
+
+The scraper's ids of each event. Some venues build the id from the page's address: Trix's nl page is
+`trix:almost-monday`, its en page `trix:almost-monday-1`, and an address can change. The import looks every id up here
+first, so an event keeps the same `events.id` (and the users' marks) whatever its id in today's file. Filled by
+`src/lib/import/event-ids-store.ts`; how an unknown id is matched: `src/lib/import/event-ids.ts`.
+
+| Column | Type | Notes |
+|---|---|---|
+| `source_id` | `text` **PK** | the id in the scrape file |
+| `event_id` | `text` FK → `events` (cascade) | the event it belongs to; the same value for the first id met |
+| `created_at` | `timestamptz` | first import that met this id |
 
 ### `event_translations`
 
@@ -285,6 +299,7 @@ value (feature 003, task 3).
 | `events_venue_idx` | `events (venue_code)` | `?venue=` filter |
 | `events_first_start_idx` | `events (first_start)` | sort by date |
 | `events_last_date_idx` | `events (last_date)` | "upcoming only" |
+| `event_source_ids_event_idx` | `event_source_ids (event_id)` | an event's scraper ids |
 | `sessions_event_idx` | `sessions (event_id)` | load an event's sessions |
 | `sessions_date_idx` | `sessions (date)` | filter by day |
 | `auth_sessions_user_idx` | `auth_sessions (user_id)` | a user's sessions (log out everywhere) |

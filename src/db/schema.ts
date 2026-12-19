@@ -77,6 +77,21 @@ export const events = pgTable(
   ],
 );
 
+/**
+ * The scraper's ids of each event: an id, once met, belongs to the same event forever (src/lib/import/event-ids.ts).
+ * Some venues build the id from the page's address, which differs per language and can change: without this table the
+ * event got a new `events.id` that day, and the users' "seen" marks stayed on the old one.
+ */
+export const eventSourceIds = pgTable(
+  "event_source_ids",
+  {
+    sourceId: text("source_id").primaryKey(), // as in the scrape file: "trix:kamillas-1"
+    eventId: text("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("event_source_ids_event_idx").on(t.eventId)],
+);
+
 /** The language-dependent part: one row per (event, language). */
 export const eventTranslations = pgTable(
   "event_translations",

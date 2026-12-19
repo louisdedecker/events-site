@@ -238,6 +238,27 @@ export const userArtistReactions = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.artistKey] })],
 );
 
+// ─── Your artists (feature 004) ───────────────────────────────────────────────────────────────────────────────────────
+// The artists a user pasted in their profile. Two tables: a name is stored once, however many users listed it.
+
+/** One row per artist name somebody listed. Not the scraped artists: those are in `sessions.participants`. */
+export const artists = pgTable("artists", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  name: text("name").notNull().unique(), // cleaned by cleanArtistName(): "  Angèle " → "angele"
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One row per (user, artist) of the user's list. */
+export const userArtists = pgTable(
+  "user_artists",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    artistId: bigint("artist_id", { mode: "number" }).notNull().references(() => artists.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.artistId] })],
+);
+
 // ─── Feedback messages (feature 003) ───────────────────────────────────────────────────────────────────────────────
 // A visitor's message to the site's owner (venue suggestion, bug, other), read on the admin page.
 

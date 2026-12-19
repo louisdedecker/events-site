@@ -24,6 +24,7 @@ import {
   EyeIcon,
   HeartIcon,
   ListIcon,
+  MicVocalIcon,
   TagIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
@@ -84,6 +85,7 @@ const SHOW_ICONS: Record<Show, { icon: LucideIcon; className: string }> = {
   interested: { icon: HeartIcon, className: "text-red-600!" },
   liked: { icon: ThumbsUpIcon, className: "text-blue-600!" },
   disliked: { icon: ThumbsDownIcon, className: "text-red-600!" },
+  "your-artists": { icon: MicVocalIcon, className: "text-primary!" },
 };
 
 /** One dropdown of the bar: shadcn's Select, options as { value, label, icon?, iconClassName? }. The icon sits inside
@@ -230,6 +232,8 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
               className={cn(
                 "h-11 justify-start gap-1 px-1.5 text-sm",
                 on && "ring-2 ring-primary",
+                // the 7th option (feature 004): a line of its own, the whole width
+                o === "your-artists" && "col-span-3 justify-center",
               )}
             >
               <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", className)} />

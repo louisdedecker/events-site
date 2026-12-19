@@ -4,6 +4,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { userArtistReactions, userEventMarks } from "@/db/schema";
+import { getYourArtists } from "@/lib/your-artists/your-artists";
 import { artistKey } from "./artists";
 import type { Reaction, UserMarks } from "./types";
 
@@ -76,11 +77,11 @@ export async function markPageNotSeen(userId: string, eventIds: string[]) {
 }
 
 /**
- * Every mark of the user, for the list and the detail overlay. Two small queries (a user marks tens or hundreds of
+ * Every mark of the user, for the list and the detail overlay. Three small queries (a user marks tens or hundreds of
  * events, not millions); the list then filters in TypeScript, like the other filters (filter-events.ts).
  */
 export async function getMarks(userId: string): Promise<UserMarks> {
-  const [eventRows, artistRows] = await Promise.all([
+  const [eventRows, artistRows, yourArtists] = await Promise.all([
     getDb()
       .select({ eventId: userEventMarks.eventId, seen: userEventMarks.seen, interested: userEventMarks.interested })
       .from(userEventMarks)
@@ -89,9 +90,11 @@ export async function getMarks(userId: string): Promise<UserMarks> {
       .select({ artistKey: userArtistReactions.artistKey, reaction: userArtistReactions.reaction })
       .from(userArtistReactions)
       .where(eq(userArtistReactions.userId, userId)),
+    getYourArtists(userId),
   ]);
   return {
     events: Object.fromEntries(eventRows.map((r) => [r.eventId, { seen: r.seen, interested: r.interested }])),
     artists: Object.fromEntries(artistRows.map((r) => [r.artistKey, r.reaction])),
+    yourArtists,
   };
 }

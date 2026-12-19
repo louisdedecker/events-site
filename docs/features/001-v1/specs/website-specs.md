@@ -124,7 +124,7 @@ of the artists you like, the events you’re interested in and the new events co
     title; a long title wraps and it follows its last line); the eye under the "Event link" button
   - a toggle, independent of the others: outlined when off, filled **red** when on
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
-  liked artists / disliked artists
+  liked artists / disliked artists / **your artists** (the list in the profile, feature 004)
 - **"Mark all as seen"** button left of "Next" (logged-in only), with an eye (the seen corner's icon): after a yes / cancel question it
   marks the events of the page as seen (except the "interested" ones); with "new events" the next events move up.
   Once the whole page is seen it becomes **"Mark all as new"** (sparkles, 2026-12-16). "Next" just goes to the next page
@@ -177,5 +177,6 @@ of the artists you like, the events you’re interested in and the new events co
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
 | venue suggestion · bug report: feedback page + footer link (EN/FR/NL), messages stored in PostgreSQL, admin page (password, list, filters, status, delete) | built ✅ | feature 003 |
+| "Your artists": paste a list in the profile, filter on their events | built ✅ | feature 004 |
 | light / dark theme button (top bar) | done ✅ | – |
 | production deploy at https://bel-events.supertoaster.be (Coolify, Dockerfile) | image ready ✅ · live in Coolify ✅ | 008 |

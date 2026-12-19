@@ -23,7 +23,9 @@
     "showing": "showing {from}–{to}",
     "empty": "No events match these filters.",
     "unavailable": "Events are unavailable right now, try again later.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "noArtists": "You haven't listed any artists yet.",
+    "addArtists": "Add your artists"
   },
   "filters": {
     "search": "Search",
@@ -61,7 +63,9 @@
     "showShort_seen": "Seen",
     "showShort_interested": "Interested",
     "showShort_liked": "Liked",
-    "showShort_disliked": "Disliked"
+    "showShort_disliked": "Disliked",
+    "show_your-artists": "Your artists",
+    "showShort_your-artists": "Your artists"
   },
   "pagination": {
     "label": "Pages",
@@ -235,5 +239,18 @@
       "emailInvalid": "Enter a valid e-mail address.",
       "tooLong": "{max} characters at most."
     }
+  },
+  "yourArtists": {
+    "title": "Your artists",
+    "intro": "Paste a list of artists, one per line. The \"Your artists\" filter then shows only their events.",
+    "add": "Add",
+    "adding": "Adding…",
+    "added": "{count, plural, =0 {Already in your list.} one {# artist added.} other {# artists added.}}",
+    "tooMany": "Too many artists: {max} at most.",
+    "nothingFound": "No artist name found in this text.",
+    "error": "Something went wrong, try again later.",
+    "count": "{count, plural, one {# artist} other {# artists}}",
+    "seeEvents": "See their events",
+    "remove": "Remove {name}"
   }
 }

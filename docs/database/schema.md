@@ -4,7 +4,8 @@ The tables that hold the scraped events, how they map to the scraped JSON, and w
 
 - Source of truth in code: `src/db/schema.ts` (Drizzle). Generated SQL: the migrations in `drizzle/`
   (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`, `0002_auth_tables.sql`, `0003_user_marks.sql`, `0004_rename_attending_to_interested.sql`,
-  `0005_feedback_messages.sql`, `0006_event_source_ids.sql`).
+  `0005_feedback_messages.sql`, `0006_event_source_ids.sql`,
+  `0007_your_artists.sql`).
 - JSON format they come from: `src/types/events-entities.ts` (copied from the scraper project), envelope
   `ScrapeResult` → `Event[]` → `Session[]`.
 - Filled by `POST /api/events/fetch` (task 005), read by `GET /api/events` (task 006), the website and the MCP.
@@ -34,6 +35,8 @@ venues 1───* events 1───* event_translations   (one row per language
 | `auth_verifications` | login mail not used yet | `id` | – |
 | `user_event_marks` | user × event they marked "seen" or "interested" | `(user_id, event_id)` | – |
 | `user_artist_reactions` | user × artist they liked or disliked | `(user_id, artist_key)` | – |
+| `artists` | artist name somebody listed in their profile | `id` (generated) | – |
+| `user_artists` | user × artist of their list | `(user_id, artist_id)` | – |
 | `feedback_messages` | message sent with the feedback form (venue, bug, other) | `id` (generated) | – |
 
 Plus five **enums** (types that only accept a fixed list of values):
@@ -265,6 +268,30 @@ also the ones imported later. No row = no reaction (clearing a reaction deletes 
 | `artist_name` | `text` | the name as tapped, for display (profile list, later) |
 | `reaction` | `artist_reaction` | `like` or `dislike`: one column, so never both |
 | `updated_at` | `timestamptz` | last change |
+
+### Your artists tables (feature 004)
+
+The artists a user pasted in their profile ("Your artists"). Written and read by `src/lib/your-artists/`. A
+**many-to-many** relation: a name is stored once in `artists`, `user_artists` says who listed it.
+
+`artists`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `bigint` **PK**, generated | |
+| `name` | `text` unique | lower case, no accents, trimmed: `angele` |
+| `created_at` | `timestamptz` | first time somebody listed it |
+
+`user_artists`
+
+| Column | Type | Notes |
+|---|---|---|
+| `user_id` | `text` **PK**, FK → `users` | cascade: deleting a user deletes their list |
+| `artist_id` | `bigint` **PK**, FK → `artists` | cascade; removing an artist from a list deletes this row only |
+| `created_at` | `timestamptz` | |
+
+There is no link with the scraped artists (`sessions.participants`): the names are compared when the list is filtered
+(`artistMatchKey`).
 
 ### Feedback table (feature 003)
 

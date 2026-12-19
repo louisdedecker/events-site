@@ -13,7 +13,9 @@ export interface UserMarks {
   events: Record<string, EventMark>;
   /** artist key (artistKey(name)) → like / dislike; no key = no reaction. */
   artists: Record<string, Reaction>;
+  /** "Your artists" (feature 004): the names listed in the profile, as stored. */
+  yourArtists: string[];
 }
 
 export const NO_MARK: EventMark = { seen: false, interested: false };
-export const NO_MARKS: UserMarks = { events: {}, artists: {} };
+export const NO_MARKS: UserMarks = { events: {}, artists: {}, yourArtists: [] };

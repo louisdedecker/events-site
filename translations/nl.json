@@ -23,7 +23,9 @@
     "showing": "{from}–{to} getoond",
     "empty": "Geen evenementen voor deze filters.",
     "unavailable": "De evenementen zijn nu niet beschikbaar, probeer het later opnieuw.",
-    "tryAgain": "Opnieuw proberen"
+    "tryAgain": "Opnieuw proberen",
+    "noArtists": "Je hebt nog geen artiesten in je lijst.",
+    "addArtists": "Voeg je artiesten toe"
   },
   "filters": {
     "search": "Zoeken",
@@ -61,7 +63,9 @@
     "showShort_seen": "Gezien",
     "showShort_interested": "Interesse",
     "showShort_liked": "Leuk",
-    "showShort_disliked": "Niet leuk"
+    "showShort_disliked": "Niet leuk",
+    "show_your-artists": "Jouw artiesten",
+    "showShort_your-artists": "Jouw artiesten"
   },
   "pagination": {
     "label": "Pagina's",
@@ -235,5 +239,18 @@
       "emailInvalid": "Vul een geldig e-mailadres in.",
       "tooLong": "Maximaal {max} tekens."
     }
+  },
+  "yourArtists": {
+    "title": "Jouw artiesten",
+    "intro": "Plak een lijst met artiesten, één per regel. Het filter \"Jouw artiesten\" toont dan alleen hun evenementen.",
+    "add": "Toevoegen",
+    "adding": "Toevoegen…",
+    "added": "{count, plural, =0 {Staat al in je lijst.} one {# artiest toegevoegd.} other {# artiesten toegevoegd.}}",
+    "tooMany": "Te veel artiesten: maximaal {max}.",
+    "nothingFound": "Geen artiestennaam gevonden in deze tekst.",
+    "error": "Er ging iets mis, probeer het later opnieuw.",
+    "count": "{count, plural, one {# artiest} other {# artiesten}}",
+    "seeEvents": "Bekijk hun evenementen",
+    "remove": "{name} verwijderen"
   }
 }

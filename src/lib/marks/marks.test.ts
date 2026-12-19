@@ -27,7 +27,7 @@ describe("marks (database)", () => {
   });
 
   it("starts with no marks", async () => {
-    expect(await getMarks(ALICE)).toEqual({ events: {}, artists: {} });
+    expect(await getMarks(ALICE)).toEqual({ events: {}, artists: {}, yourArtists: [] });
   });
 
   it("seen and interested are independent toggles on one row", async () => {

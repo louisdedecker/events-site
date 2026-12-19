@@ -1,10 +1,13 @@
-// /<locale>/profile (task 013): the logged-in user's e-mail and "Log out". Later: liked events, delete my account…
+// /<locale>/profile (task 013): the logged-in user's e-mail, "Your artists" (feature 004) and "Log out".
+// Later: liked events, delete my account…
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/login/session";
+import { getYourArtists } from "@/lib/your-artists/your-artists";
 import { LogoutButton } from "./logout-button";
+import { YourArtists } from "./your-artists";
 
 export async function generateMetadata() {
   const t = await getTranslations("profile");
@@ -29,12 +32,13 @@ async function Profile({ params }: Pick<PageProps<"/[locale]/profile">, "params"
   if (!session) redirect({ href: `/login?redirect=${encodeURIComponent(`/${locale}/profile`)}`, locale });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <p>
         <span className="text-sm text-zinc-500 dark:text-zinc-400">{t("email")}</span>
         <br />
         <span className="font-medium">{session!.user.email}</span>
       </p>
+      <YourArtists initial={await getYourArtists(session!.user.id)} />
       <LogoutButton />
     </div>
   );

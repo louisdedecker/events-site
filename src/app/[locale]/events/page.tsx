@@ -17,6 +17,7 @@ import { paginate } from "@/lib/events/paginate";
 import { WHEN_OPTIONS } from "@/lib/events/date-range";
 import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, parseShow, parseTag, parseWhen, sanitize } from "@/lib/events/params";
 import { filterByShow, SHOW_OPTIONS } from "@/lib/marks/filter-by-show";
+import { Link } from "@/i18n/navigation";
 import { NO_MARK } from "@/lib/marks/types";
 import { getViewer } from "@/lib/marks/viewer";
 import { getVenues } from "@/lib/venues/get-venues";
@@ -100,7 +101,17 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
         {pageCount > 1 && ` · ${t("showing", { from, to })}`}
       </p>
       {total === 0 ? (
-        <p>{t("empty")}</p>
+        // "Your artists" without any artist listed yet: where to list them (feature 004)
+        loggedIn && show === "your-artists" && marks.yourArtists.length === 0 ? (
+          <p>
+            {t("noArtists")}{" "}
+            <Link href="/profile" data-track="your-artists-profile" className="text-primary underline">
+              {t("addArtists")}
+            </Link>
+          </p>
+        ) : (
+          <p>{t("empty")}</p>
+        )
       ) : (
         // task 035: one preview pop-up for the list; its ‹ › arrows walk through the events of this page
         <PreviewProvider

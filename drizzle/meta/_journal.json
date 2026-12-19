@@ -50,6 +50,13 @@
       "when": 1797674971725,
       "tag": "0006_event_source_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797675196074,
+      "tag": "0007_your_artists",
+      "breakpoints": true
     }
   ]
 }

@@ -410,3 +410,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   An event now keeps its id when its id in the scrape file changes (other language, renamed page): table `event_source_ids`.
 - 2026-12-19 11:35 · Preview: Deezer plays the first song by itself
   `autoplay=1` on Deezer's widget, when the pop-up opens and after ‹ ›. The iTunes clips still wait for a tap.
+- 2026-12-19 12:00 · Feature 004: your artists (profile list, filter) · [004-your-artists](features/004-your-artists/)

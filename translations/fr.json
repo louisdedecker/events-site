@@ -23,7 +23,9 @@
     "showing": "affichage {from}–{to}",
     "empty": "Aucun événement ne correspond à ces filtres.",
     "unavailable": "Les événements sont indisponibles pour le moment, réessayez plus tard.",
-    "tryAgain": "Réessayer"
+    "tryAgain": "Réessayer",
+    "noArtists": "Vous n'avez pas encore de liste d'artistes.",
+    "addArtists": "Ajouter vos artistes"
   },
   "filters": {
     "search": "Rechercher",
@@ -61,7 +63,9 @@
     "showShort_seen": "Vus",
     "showShort_interested": "Intéressé",
     "showShort_liked": "Aimés",
-    "showShort_disliked": "Pas aimés"
+    "showShort_disliked": "Pas aimés",
+    "show_your-artists": "Vos artistes",
+    "showShort_your-artists": "Vos artistes"
   },
   "pagination": {
     "label": "Pages",
@@ -235,5 +239,18 @@
       "emailInvalid": "Indiquez une adresse e-mail valide.",
       "tooLong": "{max} caractères maximum."
     }
+  },
+  "yourArtists": {
+    "title": "Vos artistes",
+    "intro": "Collez une liste d'artistes, un par ligne. Le filtre « Vos artistes » n'affiche alors que leurs événements.",
+    "add": "Ajouter",
+    "adding": "Ajout…",
+    "added": "{count, plural, =0 {Déjà dans votre liste.} one {# artiste ajouté.} other {# artistes ajoutés.}}",
+    "tooMany": "Trop d'artistes : {max} au maximum.",
+    "nothingFound": "Aucun nom d'artiste trouvé dans ce texte.",
+    "error": "Une erreur est survenue, réessayez plus tard.",
+    "count": "{count, plural, one {# artiste} other {# artistes}}",
+    "seeEvents": "Voir leurs événements",
+    "remove": "Retirer {name}"
   }
 }

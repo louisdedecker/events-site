@@ -194,6 +194,7 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `feedback-type`, `feedback-submit`, `feedback-sent`, `feedback-again` | `feedback/feedback-form.tsx`: type chosen, Send, message stored, "Send another message" (feature 003) | type (`venue`, `bug`, `other`; not `feedback-again`); never the e-mail, venue or message | call, attribute (`feedback-again`) |
 | `copy` | `copy-button.tsx` | – | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
+| `your-artists-add`, `your-artists-remove`, `your-artists-events`, `your-artists-profile` | `profile/your-artists.tsx`: Add, × on an artist, "See their events"; `events/page.tsx`: the link to the profile when the list is empty (feature 004) | added: how many (`your-artists-add`); never a name | call, attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
 | `tag-link` | `event-card-opener.tsx` (`TagLink`): a tag on a card, in the list or the preview (2026-12-16) | tag | attribute |
 | `spotify-link` | `music-links.tsx`: the Spotify logo in the preview (2026-12-16) | place (`card`) | attribute |

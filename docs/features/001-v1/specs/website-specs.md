@@ -51,7 +51,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - the thumbnail sits at the top of the card
 - every event: a **▶ Preview** button (task 035): on tap a pop-up opens with the top tracks of the card's artist
   (headliner / first participant, else the event title), without leaving the site:
-  - Deezer's player, loaded as soon as the pop-up opens (80% of the screen height)
+  - Deezer's player, loaded as soon as the pop-up opens (80% of the screen height); the first song plays by itself
+    (2026-12-19; the iTunes clips wait for a tap)
   - else up to 10 iTunes 30 s clips (one plays at a time, "Listen on Apple Music" links, iTunes credit)
   - else only a link to a YouTube search (no "no preview found" text); every preview also has a "More on YouTube"
     link with YouTube's icon

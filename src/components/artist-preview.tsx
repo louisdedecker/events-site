@@ -8,7 +8,7 @@
 //
 // The pop-up, top to bottom: ×, the event's card (same component as in the list: marks included),
 // then what our route GET /api/artist-audio found for the artist:
-// - deezer: Deezer's widget, loaded as soon as the event is shown (it sets Deezer's cookies, no consent step)
+// - deezer: Deezer's widget, loaded and playing its first song as soon as the event is shown (it sets Deezer's cookies, no consent step)
 // - itunes: up to 10 songs with a 30 s clip each, one plays at a time, + Apple's credits and links
 // - youtube: nothing to play here, a link to a YouTube search
 // Nothing is fetched for the events nobody opens; each artist's answer is kept, so going back to an event doesn't ask
@@ -451,9 +451,11 @@ function PreviewContent({ artist, state }: { artist: string; state: State }) {
       {audio.source === "deezer" && (
         <iframe
           title={t("deezerTitle", { artist: audio.artist })}
-          src={audio.widgetUrl}
+          // autoplay=1: plays the first song by itself (2026-12-19; the widget ignores "true"), also after ‹ › (a new
+          // iframe). The browser allows it because the visitor just tapped and `allow` passes that on to Deezer's page
+          src={`${audio.widgetUrl}?autoplay=1`}
           className="min-h-[300px] w-full flex-1 rounded"
-          allow="encrypted-media; clipboard-write"
+          allow="autoplay; encrypted-media; clipboard-write"
         />
       )}
 

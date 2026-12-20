@@ -45,8 +45,11 @@ Part: MCP, website
   at once, without writing a message to the AI
 - ✅ one event in the chat has the design of the site's preview: the card, YouTube and Spotify links, the artist's songs
   (Deezer or iTunes), then every date with its tickets
-- ✅ a tap on a small card opens that preview in the chat, in place of the list, with a Back button
-- ✅ without an account: no buttons, one line "Connect your account" with a link
+- ✅ **parity with the site**: the chat shows the site's event cell and preview, not a design of its own: same parts, same
+  order, same icons, labels and behaviour, on a wide and on a narrow screen. When the site's card changes, the chat's
+  follows
+- ✅ **▶ Preview** or a tap on an event opens its preview in the chat, in place of the list; ✕ goes back to the list
+- ✅ without an account: no mark buttons, one line "Connect your account" with a link
 - ✅ an AI app that doesn't show cards: the same actions by asking in words
 
 ### Explanation page
@@ -103,24 +106,32 @@ Part: MCP, website
 
 ### Event cards, connected
 [![Event cards, connected](wireframes/cards.png)](wireframes.html#cards)
-- corner of the image: seen / new; heart: interested; thumbs: like / dislike the artist; a tap saves at once
-- an event without an artist has no thumbs
-- a tap anywhere else on a card opens its preview (the next screen) in place of the list, as on the site; **Back to the
-  events** returns to the list. The venue's site is one tap further, with **Event link**
+- the site's event cell, one under the other (today's chat cards are a grid of small cards):
+  - image, with the seen / new corner; title and heart
+  - date (+ other dates) · category · price, or "Sold out"; the short description, 3 lines at most; venue, city
+  - artist and thumbs; the first 2 tags
+  - **▶ Preview** and **Event link**: on the right, or on one line under the card on a narrow screen
+- a tap on the corner, the heart or a thumb saves at once; an event without an artist has no thumbs
+- **▶ Preview**, or a tap anywhere else on the card → its preview (the next screen), in place of the list
+- **Event link** → the venue's site
 
 ### One event, connected
 [![One event, connected](wireframes/event.png)](wireframes.html#event)
-- the design of the site's preview pop-up: the same card (corner, heart, thumbs, tags), then the player
-- **YouTube**, **Spotify** → a search for the artist; **Event link** → the venue's site
-- listen to the artist's songs: Deezer's player, or 30-second iTunes clips, the same source as the site
-- nothing plays by itself in a chat: the user taps play
-- every date with its status, prices and **Tickets**, as the big card shows today
+- the site's preview pop-up: the same event cell, with **YouTube**, **Spotify** (a search for the artist) and **Event
+  link** under it, then the artist's songs: Deezer's player, or 30-second iTunes clips, the same source as the site
+- opened from a list: "Event 2 / 3" and ✕ (back to the list) on top, ‹ › at the bottom to go through the events, with
+  "Swipe for more events" on a phone; opening it marks the event as seen, like the site
+- the answer to a question about one event: the same preview, without the number, ✕ and ‹ ›
+- what differs from the site:
+  - every date with its status, prices and **Tickets**, under the songs: the chat card shows them today
+  - nothing plays by itself in a chat: the user taps play
+  - ‹ › are always at the bottom (the site's narrow layout): a card in a chat has no room next to it
 - to test first: whether Claude and ChatGPT let a card load Deezer's player and Apple's clips (the MCP Apps standard
   has `frameDomains` and `resourceDomains` for it). An app that refuses: the YouTube and Spotify links stay
 
 ### Event cards, no account
 [![Event cards, no account](wireframes/no-account.png)](wireframes.html#no-account)
-- no buttons on the cards; a tap on a card opens its preview, also without buttons
+- the same event cells and preview, without the corner, the heart and the thumbs
 - **Connect your account** → the "Connect your AI" page
 
 ### Profile, connected AI apps

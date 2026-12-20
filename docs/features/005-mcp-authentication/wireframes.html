@@ -38,24 +38,27 @@
   .chat { min-height: 100vh; background: #f3f3f3; } .chat .in { max-width: 760px; margin: auto; padding: 24px 16px 40px; }
   .me { width: fit-content; max-width: 85%; margin-left: auto; background: #ddd; border-radius: 12px; padding: 10px 14px; }
   .theirs { border: 1px dashed #888; border-radius: 8px; padding: 14px; }
-  /* our cards */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
-  .card[data-open] { cursor: pointer; }
-  .card { background: #fff; border: 1px solid #bbb; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
-  .img { position: relative; aspect-ratio: 16/9; background: #ddd; display: grid; place-items: center; color: #595959; font-size: 13px; }
-  .body { padding: 8px 10px 10px; display: flex; flex-direction: column; flex: 1; gap: 3px; }
-  .t { display: flex; align-items: flex-start; gap: 4px; } .t a { flex: 1; font-weight: 600; text-decoration: none; padding-top: 5px; }
-  .artist { display: flex; align-items: center; margin-top: auto; font-size: 13px; } .artist span { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .i { flex: none; width: 36px; height: 36px; padding: 8px; border: 0; background: none; cursor: pointer; line-height: 0; }
+  /* our cards: the site's event cell (EventCard) and its preview, same parts in the same places */
+  .list { display: grid; gap: 12px; }
+  .cell { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; background: #fff; border: 1px solid #bbb; border-radius: 8px; overflow: hidden; } .cell[data-open] { cursor: pointer; }
+  .img { position: relative; min-height: 130px; background: #ddd; display: grid; place-items: center; color: #595959; font-size: 13px; }
+  .body { padding: 14px 16px; min-width: 0; } .body > * + * { margin-top: 2px; } .t { font-weight: 600; } .when { font-size: 14px; font-weight: 600; color: #444; } .sub { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sold { white-space: nowrap; display: inline-block; background: #1f1f1f; color: #fff; border-radius: 4px; padding: 0 6px; font-size: 12px; text-transform: uppercase; }
+  .artist { display: flex; align-items: center; font-size: 14px; min-height: 32px; } .artist > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 4px; }
+  .tags { display: flex; flex: none; gap: 4px; margin-left: auto; padding: 0; } .tags li { list-style: none; background: #eee; border-radius: 99px; padding: 1px 8px; font-size: 12px; }
+  .acts { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 14px 0; } .acts .btn { width: 108px; padding: 6px 8px; border-radius: 99px; text-align: center; font-size: 14px; min-height: 36px; }
+  .i { width: 32px; height: 32px; padding: 6px; border: 0; background: none; cursor: pointer; line-height: 0; vertical-align: middle; flex: none; }
   svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .i[aria-pressed=true] svg { fill: #1f1f1f; } .i.down svg { transform: rotate(180deg); }
-  .seen { position: absolute; left: 0; bottom: 0; width: 56px; height: 56px; border: 0; padding: 0; background: #aaa; clip-path: polygon(0 0, 100% 100%, 0 100%); cursor: pointer; }
+  .seen { position: absolute; left: 0; bottom: 0; width: 56px; height: 56px; border: 0; padding: 0; background: #fff; clip-path: polygon(0 0, 100% 100%, 0 100%); cursor: pointer; }
   .seen svg { position: absolute; left: 5px; bottom: 5px; } .seen[aria-pressed=true] { background: #1f1f1f; color: #fff; }
-  .prev { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 16px; } .prev .card { display: grid; grid-template-columns: 160px minmax(0, 1fr); }
-  .prev .img { aspect-ratio: auto; min-height: 150px; } .prev .body { gap: 4px; padding: 12px 14px; } .prev .t { display: block; } .prev .t .i { vertical-align: middle; margin-left: 4px; } .prev .artist { justify-content: flex-start; margin-top: 0; } .prev .artist span { margin-right: 4px; }
-  .tags { display: flex; gap: 4px; margin-left: auto; } .tags li { list-style: none; border: 1px solid #bbb; border-radius: 99px; padding: 0 8px; font-size: 12px; } .prev .links { grid-column: 1 / -1; display: flex; gap: 10px; padding: 10px 14px 14px; } .links .btn { border-radius: 99px; text-align: center; } .links .btn:last-child { flex: 1; }
-  .player { border: 1px solid #bbb; border-radius: 8px; padding: 4px 14px 10px; } .player ol { list-style: none; padding: 0; } .player li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd; } .player button { width: 36px; height: 36px; border: 1px solid #999; border-radius: 50%; background: #fff; cursor: pointer; padding: 0; } .player button[aria-pressed=true] { background: #1f1f1f; color: #fff; }
-  @media (max-width: 560px) { .prev { padding: 10px; } .prev .card { grid-template-columns: 96px minmax(0, 1fr); } .prev .links { flex-wrap: wrap; } .prev .artist { flex-wrap: wrap; } }
+  .prev { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 12px 16px 16px; } .prev .cell { grid-template-columns: 160px minmax(0, 1fr); } .prev .sub { display: block; }
+  .prev .acts { grid-column: 1 / -1; flex-direction: row; padding: 12px 16px; border-top: 0; } .prev .acts .btn { width: auto; padding: 6px 16px; } .prev .acts .btn:last-child { flex: 1; }
+  .round { width: 40px; height: 40px; border: 1px solid #bbb; border-radius: 50%; background: #fff; cursor: pointer; display: grid; place-items: center; text-decoration: none; } .round:disabled { visibility: hidden; }
+  .player { border: 1px solid #bbb; border-radius: 8px; overflow: hidden; } .now { background: #ddd; padding: 14px; text-align: center; } .now .row { justify-content: center; margin-top: 6px; }
+  .player ol { list-style: none; padding: 0 14px; } .player li { display: flex; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid #ddd; } .art { width: 32px; height: 32px; background: #ddd; flex: none; } .player li button { border: 0; background: none; padding: 4px 0; cursor: pointer; text-align: left; } .player li button[aria-pressed=true] { font-weight: 700; }
+  .walk { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #ccc; padding-top: 10px; } .walk .hint { display: none; }
+  @media (max-width: 639px) { .cell, .prev .cell { grid-template-columns: 96px minmax(0, 1fr); } .acts, .prev .acts { grid-column: 1 / -1; flex-direction: row-reverse; padding: 10px 12px; } .prev .acts { flex-direction: row; } .acts .btn.main { flex: 1; } .body { padding: 10px 12px; } .prev { padding: 10px; } .prev .acts .btn { padding: 6px 12px; } .walk .hint { display: block; } }
   .dates { list-style: none; padding: 0; } .dates li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0; border-top: 1px solid #ccc; }
   @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } .apps li { flex-wrap: wrap; } }
 </style>
@@ -73,9 +76,9 @@ const sparkle = svg('<path d="m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>');
 
 // Made-up events and apps; the state only lives until the page is reloaded.
 const events = [
-  { title: "Marble Tides", artist: "Marble Tides", cat: "concert", when: "Fri 8 Jan, 20:00", venue: "Botanique", interested: true, seen: true, artistMark: "like" },
-  { title: "Nora Velt Quartet", artist: "Nora Velt", cat: "concert", when: "Sat 16 Jan, 19:30", venue: "Ancienne Belgique", interested: true, seen: false, artistMark: null },
-  { title: "Paper Cities", artist: null, cat: "exhibition", when: "Fri 15 Jan → Sun 31 Jan", venue: "La Madeleine", interested: true, seen: false, artistMark: null },
+  { title: "Marble Tides", sub: "Dream pop from Ghent, with their second album.", artist: "Marble Tides", tags: ["Pop", "Indie"], cat: "Concert", when: "Fri, 8 Jan 20:00 (+1 date)", price: "€22", venue: "Botanique", interested: true, seen: true, artistMark: "like" },
+  { title: "Nora Velt Quartet", sub: "Four voices, one piano and a lot of silence.", artist: "Nora Velt", tags: ["Jazz"], cat: "Concert", when: "Sat, 16 Jan 19:30", soldOut: true, venue: "Ancienne Belgique", interested: true, seen: false, artistMark: null },
+  { title: "Paper Cities", sub: "Twelve artists fold, cut and build the city of tomorrow.", artist: null, tags: ["Installation"], cat: "Exhibition", when: "Fri, 15 Jan (+12 dates)", price: "€9", venue: "La Madeleine", interested: true, seen: false, artistMark: null },
 ];
 let apps = [["Claude", "14 December 2026"], ["ChatGPT", "18 December 2026"]], closing = 0, sent = false;
 
@@ -83,29 +86,27 @@ const site = (content, large = "", loggedIn = true) => `<div class="site"><heade
   <main class="${large}">${content}</main><footer><div class="bar small"><a href="#explain">Connect your AI</a><span>Suggest a venue · Report a bug</span></div></footer></div>`;
 const chat = (question, content) => `<div class="chat"><div class="in stack"><p class="small">The AI app (Claude, ChatGPT…): not ours, only our cards are.</p><p class="me">${question}</p>${content}</div></div>`;
 
-function card(e, i, marks) {
-  const btn = (key, on, label, icon, cls = "i") => `<button class="${cls}" data-do="${key}:${i}" id="${key}${i}" aria-pressed="${on}" aria-label="${label}" title="${label}">${icon}</button>`;
-  return `<article class="card" data-open="${i}"><div class="img">Image${marks ? btn("seen", e.seen, `Seen: ${e.title}`, e.seen ? eye : sparkle, "seen") : ""}</div>
-    <div class="body"><span class="small">${e.cat.toUpperCase()}</span>
-    <div class="t"><a href="#event" data-open="${i}">${e.title}</a>${marks ? btn("heart", e.interested, `Interested: ${e.title}`, heart) : ""}</div>
-    <span class="small">${e.when}<br>${e.venue}, Brussels</span>
-    ${e.artist && marks ? `<div class="artist"><span>${e.artist}</span>${btn("like", e.artistMark === "like", `Like ${e.artist}`, thumb)}${btn("dislike", e.artistMark === "dislike", `Dislike ${e.artist}`, thumb, "i down")}</div>` : ""}
-    </div></article>`;
+// The site's EventCard: one function for the list and the preview (inPreview), as on the site.
+function cell(e, i, marks, inPreview) {
+  const btn = (key, on, label, icon, cls = "i") => !marks ? "" : `<button class="${cls}" data-do="${key}:${i}" id="${key}${i}" aria-pressed="${on}" aria-label="${label}" title="${label}">${icon}</button>`;
+  return `<article class="cell" ${inPreview ? "" : `data-open="${i}"`}><div class="img">Image${btn("seen", e.seen, `Seen: ${e.title}`, e.seen ? eye : sparkle, "seen")}</div>
+    <div class="body"><div class="t">${e.title} ${btn("heart", e.interested, `Interested: ${e.title}`, heart)}</div>
+    <p class="when">${e.when} · ${e.cat} · ${e.soldOut ? `<span class="sold">Sold out</span>` : e.price}</p><p class="sub">${e.sub}</p><p class="small">${e.venue}, Brussels</p>
+    <div class="artist">${e.artist ? `<span>${e.artist}</span>${btn("like", e.artistMark === "like", `Like ${e.artist}`, thumb)}${btn("dislike", e.artistMark === "dislike", `Dislike ${e.artist}`, thumb, "i down")}` : ""}<ul class="tags">${e.tags.map((t) => `<li>${t}</li>`).join("")}</ul></div></div>
+    <div class="acts">${inPreview ? `<span class="btn">YouTube</span><span class="btn">Spotify</span>` : `<button class="btn main" data-open="${i}" aria-label="Preview ${e.artist || e.title}">▶ Preview</button>`}<span class="btn" data-link>Event link</span></div></article>`;
 }
 // One event: the site's preview (its card, then the player), plus every date, which get_event shows today.
 const songs = [["Low Water", "3:42"], ["Harbour Lights", "4:05"], ["Second Moon", "3:18"], ["Glass Season", "5:01"]]; let playing = -1;
 let from = "", opened = 0; // the list a card was tapped in: the preview then takes its place, with a Back button
 function preview(e, i, marks = true) {
-  const btn = (key, on, label, icon, cls = "i") => !marks ? "" : `<button class="${cls}" data-do="${key}:${i}" id="${key}${i}" aria-pressed="${on}" aria-label="${label}" title="${label}">${icon}</button>`;
-  return `<section class="prev stack">${from ? `<a class="btn" href="#${from}">‹ Back to the events</a>` : ""}<article class="card"><div class="img">Image${btn("seen", e.seen, `Seen: ${e.title}`, e.seen ? eye : sparkle, "seen")}</div>
-    <div class="body"><div class="t"><b>${e.title}</b>${btn("heart", e.interested, `Interested: ${e.title}`, heart)}</div>
-    <span class="small"><b>${e.when} · ${e.cat[0].toUpperCase() + e.cat.slice(1)} · €22</b></span><p>The venue's description of the event, whole: not cut at 3 lines as in the site's list.</p><span class="small">${e.venue}, Brussels</span>
-    <div class="artist">${e.artist ? `<span>${e.artist}</span>${btn("like", e.artistMark === "like", `Like ${e.artist}`, thumb)}${btn("dislike", e.artistMark === "dislike", `Dislike ${e.artist}`, thumb, "i down")}` : ""}<ul class="tags"><li>Tag one</li><li>Tag two</li></ul></div></div>
-    <div class="links"><span class="btn">YouTube</span><span class="btn">Spotify</span><span class="btn">Event link</span></div></article>
-    <div class="player"><p class="small">Deezer's player, as on the site (or 30-second iTunes clips when Deezer doesn't have the artist)</p><ol>${songs.map(([n, d], k) => `<li><button data-do="play:${k}" id="play${k}" aria-pressed="${playing === k}" aria-label="${playing === k ? "Pause" : "Play"} ${n}">${playing === k ? "❚❚" : "▶"}</button><span>${n}</span><span class="push small">${d}</span></li>`).join("")}</ol></div>
-    <div><h2>Dates and tickets</h2><ul class="dates"><li><b>${e.when}</b><span>available</span><span class="small">Presale €18 · Door €22</span><span class="push"><u>Tickets</u></span></li>${i ? "" : `<li><b>Sat 9 Jan, 20:00</b><span>sold out</span></li>`}</ul></div></section>`;
+  return `<section class="prev stack" aria-label="Preview of ${e.artist || e.title}">${from ? `<div class="row"><span class="small">Event ${i + 1} / ${events.length}</span><a class="round push" href="#${from}" aria-label="Close" title="Close: back to the list">✕</a></div>` : ""}
+    ${cell(e, i, marks, true)}
+    <div class="player"><div class="now"><b>${songs[Math.max(playing, 0)][0]}</b><div class="row"><button class="round" data-do="play:${Math.max(playing, 0)}" id="playnow" aria-label="${playing < 0 ? "Play" : "Pause"}">${playing < 0 ? "▶" : "❚❚"}</button></div><p class="small">Deezer's player, as on the site (30-second iTunes clips when Deezer doesn't have the artist)</p></div>
+    <ol>${songs.map(([n], k) => `<li><span class="art"></span><button data-do="play:${k}" id="play${k}" aria-pressed="${playing === k}">${n}</button></li>`).join("")}</ol></div>
+    <div><h2>Dates and tickets</h2><ul class="dates"><li><b>${e.when.replace(/ \(.*/, "")}</b>${e.soldOut ? "<span>sold out</span>" : `<span>available</span><span class="small">Ticket ${e.price}</span><span class="push"><u>Tickets</u></span>`}</li>${i ? "" : `<li><b>Sat, 9 Jan 20:00</b><span>sold out</span></li>`}</ul></div>
+    ${from ? `<div class="walk"><button class="round" data-do="step:-1" id="step-1" aria-label="Previous event" ${i ? "" : "disabled"}>‹</button><span class="hint">Swipe for more events</span><button class="round" data-do="step:1" id="step1" aria-label="Next event" ${i < events.length - 1 ? "" : "disabled"}>›</button></div>` : ""}</section>`;
 }
-const grid = (marks) => `<div class="grid">${events.map((e, i) => card(e, i, marks)).join("")}</div>`;
+const grid = (marks) => `<div class="list">${events.map((e, i) => cell(e, i, marks)).join("")}</div>`;
 
 const profile = () => site(`<div class="wide"><h1>Profile</h1><p><span class="small">E-mail</span><br><b>you@example.com</b></p>
   <section class="box small">Your artists (exists already, unchanged)</section>
@@ -134,13 +135,14 @@ const draw = {
     <section class="box stack"><h2>Claude won't see</h2><ul><li>your e-mail address</li></ul></section>
     <p class="small">You can disconnect it at any time on your profile.</p>
     <div class="row"><a class="btn main" href="#cards">Allow</a><a class="btn" href="#connect">Cancel</a></div></div>`),
-  cards: () => chat("Show my interested events in Brussels in January", `<p>You're interested in 3 events in Brussels in January.</p>${grid(true)}<p class="small">Corner of the image: seen or new · heart: interested · thumbs: like or dislike the artist. A tap anywhere else on a card: its preview.</p>`),
+  cards: () => chat("Show my interested events in Brussels in January", `<p>You're interested in 3 events in Brussels in January.</p>${grid(true)}<p class="small">Corner of the image: seen or new · heart: interested · thumbs: like or dislike the artist. ▶ Preview, or a tap anywhere else on a card: its preview.</p>`),
   event: () => !from ? chat("Tell me more about Marble Tides", `${preview(events[0], 0)}<p>They play two nights, and the second one is sold out.</p>`)
     : chat(from === "cards" ? "Show my interested events in Brussels in January" : "What's on in Brussels in January?", `${preview(events[opened], opened, from === "cards")}${from === "cards" ? "" : connectLine}`),
   "no-account": () => chat("What's on in Brussels in January?", `<p>Here are 3 events in Brussels in January.</p>${grid(false)}${connectLine}`),
   profile, disconnect: profile,
 };
 
+const look = () => { if (from === "cards") events[opened].seen = true; }; // a preview marks the event as seen, as on the site
 const app = document.getElementById("app"), nav = document.querySelector("nav.review");
 function show() {
   const [hash, shot] = (location.hash.slice(1) || "explain").split("!"), screen = draw[hash] ? hash : "explain";
@@ -160,13 +162,15 @@ nav.addEventListener("click", () => (from = "")); // the menu shows screen 6 as 
 addEventListener("hashchange", () => { sent = false; playing = -1; if (!location.hash.startsWith("#event")) from = ""; show(); scrollTo(0, 0); });
 app.addEventListener("submit", (e) => { e.preventDefault(); sent = true; show(); });
 app.addEventListener("click", (e) => {
+  if (e.target.closest("[data-link]")) return; // Event link: the venue's site
   const b = e.target.closest("[data-do]"), tapped = e.target.closest("[data-open]");
-  if (!b && tapped) { e.preventDefault(); from = location.hash.slice(1); opened = +tapped.dataset.open; location.hash = "event"; return; }
+  if (!b && tapped) { e.preventDefault(); from = location.hash.slice(1); opened = +tapped.dataset.open; look(); location.hash = "event"; return; }
   if (!b) return;
   const [what, i] = b.dataset.do.split(":"), ev = events[i];
   if (what === "heart") ev.interested = !ev.interested;
   if (what === "seen") ev.seen = !ev.seen;
   if (what === "like" || what === "dislike") ev.artistMark = ev.artistMark === what ? null : what;
+  if (what === "step") { opened += +i; playing = -1; look(); }
   if (what === "play") playing = playing === +i ? -1 : +i;
   if (what === "back") sent = false;
   if (what === "ask") { closing = +i; location.hash = "disconnect"; return; }

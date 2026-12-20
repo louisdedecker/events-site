@@ -105,6 +105,10 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
   schedule's **S3 storage** section: **S3 storages** → pick `bel-events-backups` (the storage added above), **Local copy**
   → "Keep local backup" (the 7 days on the VPS), then **Enable S3**. **Retention**: local backups 0 / 7 / 0, S3 backups
   0 / 30 / 0 (backups to keep / days to keep / maximum storage; 0 = no limit).
+  Top of the schedule's window, **Backup schedule**: **Database selection** → "Specific databases", **Databases to back
+  up** → type `bel_events` and press Enter. "All databases" makes one `pg-dump-all-….gz` of the whole server (users and
+  password hashes included), which `db:pull` and `pg_restore` can't use: the file must be `pg-dump-bel_events-….dmp`.
+
   Check after saving: close the schedule, open it again. The days to keep go back to 0 and the button still says
   **Enable S3** when the change wasn't saved (0 days = kept forever, never cleaned up).
 
@@ -120,13 +124,13 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
 * **STOP**:
 
-  * 🔲 "Back up now": the run is green, the file isn't 0 bytes
+  * ✅ "Back up now": the run is green, the file isn't 0 bytes
 
-  * 🔲 the same file is in the bucket (Cloudflare dashboard)
+  * ✅ the same file is in the bucket (Cloudflare dashboard)
 
   * 🔲 the next day: the run of 03:00 is in the list
 
-  * 🔲 note the folder of the files ("Backup path" of a run): task 3 needs it
+  * ✅ note the folder of the files ("Backup path" of a run): task 3 needs it (in `PROD_BACKUP_DIR` in `.env.local`)
 
 * ⏱️ Agent time: 2 min
 

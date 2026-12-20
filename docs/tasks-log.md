@@ -484,3 +484,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 00:11 · Feature 007 task 1: R2 bucket created, how to add it in Coolify · [007-backup-db](features/007-backup-db/)
 - 2026-12-21 00:29 · Feature 007 task 1: guides for the R2 token and Coolify's storage form · [007-backup-db](features/007-backup-db/)
 - 2026-12-21 00:38 · Feature 007 task 1: R2 storage and nightly schedule set up in Coolify · [007-backup-db](features/007-backup-db/)
+- 2026-12-21 00:43 · Feature 007 task 1: first backups checked on the VPS and R2 · [007-backup-db](features/007-backup-db/)

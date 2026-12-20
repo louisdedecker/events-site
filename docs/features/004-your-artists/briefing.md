@@ -27,3 +27,5 @@ Revised by the user on 2026-12-20. The first version (a separate "Your artists" 
   added and a message says so
 - ✅ the artists already in "Your artists" become liked, except those the user disliked. They show in lower case without
   accents (the typed spelling wasn't stored) until the user pastes them again, which makes no duplicates
+- ✅ the events list puts what the user likes first: events with a liked artist at the top, events with a disliked one at
+  the bottom

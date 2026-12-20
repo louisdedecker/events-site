@@ -36,6 +36,9 @@ Input: [briefing.md](briefing.md). Part: website.
 | M15 | Account deleted | The user's lists go with the account; the artist rows stay. |
 | M16 | Languages | Every text in EN / FR / NL. |
 | M17 | Analytics | `your-artists-list` (which list is opened: `list`), `your-artists-add` (`list`, `added`: how many), `your-artists-remove` (`list`), `your-artists-clear` (`list`, `answer`), `your-artists-events` (`list`, "See their events"), `your-artists-profile` (link of M12). The filter is the existing `filter` event. Never a name. |
+| M18 | Order "For you" | Logged in, the events list is in three groups, each by date as today: **1** events with an artist the user likes, or marked "interested"; **2** the others; **3** events with an artist the user dislikes. A liked artist or "interested" wins over a disliked one. It applies to what the filters and the search leave, across all the pages. |
+| M19 | Sort choice | Logged in, a "Sort" control next to the other filters, on a computer and in the phone's panel: "For you" (default, the plain URL) or "By date" (`?sort=date`). Logged out: no control, always by date. |
+| M20 | Seen doesn't move events | "Seen" greys an event out but doesn't change its place: otherwise marking a page seen would pull the next events up, and "Next" would skip them. With the "New" filter the seen events leave the list, as before. |
 
 ## Screens
 
@@ -86,8 +89,15 @@ The Black Keys                            ×
   wrong, try again later."
 
 ### Events list
-- **Content**: the "show" filter without "Your artists": six options, on a computer and in the phone's panel (M11).
-- **Actions**: **link to the profile** (tap) → the profile (M12)
+```
+computer:  [ search ] [ venue ▾ ] … [ show ▾ ] [ For you ▾ ]
+phone, Filters panel:  Sort   [ For you ] [ By date ]
+```
+- **Content**: the "show" filter without "Your artists": six options, on a computer and in the phone's panel (M11); the
+  sort control (M19); the events in the order of M18.
+- **Actions**:
+  - **link to the profile** (tap) → the profile, on that list (M12)
+  - **Sort** (choose) → the list in that order, from page 1 (M19)
 - **States and messages**: "You haven't liked any artists yet." / "You haven't disliked any artists yet." + "Add
   artists" (M12)
 
@@ -102,6 +112,8 @@ The Black Keys                            ×
   most recent one stays.
 - A name with (almost) nothing left after M6 ("!!!", another alphabet) is compared in lower case without accents.
 - A pasted text over 100,000 characters: the "too many" message.
+- A thumb or a heart tapped on a page changes the order only when a page is loaded again: the card doesn't jump away. An
+  event can then be missed when going to the next page, one per event that changed group.
 
 ## Open questions
 None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
@@ -115,3 +127,4 @@ None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 - the two lists in the profile, filter, texts, analytics (M1–M3, M8, M9, M11, M12, M16, M17) · built ✅ · task 4
 - changes from the answers: limit message on the cards, link to the matching list (M12, M13) · built ✅ · task 5
 - a dislike no longer marks events as seen (M10) · done ✅ · task 7
+- order "For you" and the sort choice (M18–M20) · to do 🔲

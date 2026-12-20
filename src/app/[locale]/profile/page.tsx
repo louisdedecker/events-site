@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/login/session";
-import { getYourArtists } from "@/lib/your-artists/your-artists";
+import { getArtistList } from "@/lib/your-artists/artist-lists";
 import { LogoutButton } from "./logout-button";
 import { YourArtists } from "./your-artists";
 
@@ -38,7 +38,7 @@ async function Profile({ params }: Pick<PageProps<"/[locale]/profile">, "params"
         <br />
         <span className="font-medium">{session!.user.email}</span>
       </p>
-      <YourArtists initial={await getYourArtists(session!.user.id)} />
+      <YourArtists initial={await getArtistList(session!.user.id, "like")} />
       <LogoutButton />
     </div>
   );

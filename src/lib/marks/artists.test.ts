@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Event, Participant } from "@/types/events-entities";
-import { artistKey, cardArtist, eventArtists } from "./artists";
+import { cardArtist, eventArtists } from "./artists";
 
 // Minimal event: only the sessions' participants matter here.
 const withParticipants = (...sessions: (Participant[] | undefined)[]) =>
@@ -11,16 +11,9 @@ const withParticipants = (...sessions: (Participant[] | undefined)[]) =>
     sessions: sessions.map((participants) => ({ start: "2026-12-01", date: "2026-12-01", status: "available", participants })),
   }) as Event;
 
-describe("artistKey", () => {
-  it("ignores upper / lower case and spaces around the name", () => {
-    expect(artistKey("Pierre De Maere")).toBe("pierre de maere");
-    expect(artistKey("  Pierre de Maere ")).toBe("pierre de maere");
-  });
-});
-
 describe("eventArtists", () => {
   it("lists every participant once, across sessions", () => {
-    const e = withParticipants([{ name: "Lorde" }, { name: "Support" }], [{ name: "LORDE" }], undefined);
+    const e = withParticipants([{ name: "Lorde" }, { name: "Support" }], [{ name: "LORDE" }, { name: "The Support" }], undefined);
     expect(eventArtists(e).map((p) => p.name)).toEqual(["Lorde", "Support"]);
   });
 });

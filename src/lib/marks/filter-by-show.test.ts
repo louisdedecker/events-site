@@ -14,8 +14,7 @@ const make = (id: string, artists: string[] = []) =>
 const events = [make("a", ["Lorde"]), make("b", ["Pierre de Maere"]), make("c"), make("d", ["Support", "Angèle"])];
 const marks: UserMarks = {
   events: { a: { seen: true, interested: false }, b: { seen: true, interested: true }, c: { seen: false, interested: true } },
-  artists: { lorde: "like", "pierre de maere": "dislike", "angèle": "like" },
-  yourArtists: ["angele", "black keys"],
+  artists: { lorde: "like", pierredemaere: "dislike", angele: "like", blackkeys: "dislike" },
 };
 const ids = (show: Parameters<typeof filterByShow>[1]) => filterByShow(events, show, marks).map((e) => e.id);
 
@@ -39,14 +38,18 @@ describe("filterByShow (decision 5)", () => {
     expect(upper.map((e) => e.id)).toEqual(["e"]);
   });
 
-  it("your artists: any participant of the list, accents, case and a leading 'The' ignored", () => {
-    expect(ids("your-artists")).toEqual(["d"]);
-    const keys = filterByShow([make("e", ["THE BLACK KEYS"]), make("f", ["Black Keys Tribute"])], "your-artists", marks);
-    expect(keys.map((e) => e.id)).toEqual(["e"]);
+  it("liked / disliked: accents, punctuation and a leading 'The' ignored, whole names only", () => {
+    const some = [make("e", ["THE BLACK KEYS"]), make("f", ["Black Keys Tribute"]), make("g", ["Angele"])];
+    expect(filterByShow(some, "liked", marks).map((e) => e.id)).toEqual(["g"]);
+    expect(filterByShow(some, "disliked", marks).map((e) => e.id)).toEqual(["e"]);
+  });
+
+  it("your artists: the liked ones", () => {
+    expect(ids("your-artists")).toEqual(ids("liked"));
   });
 
   it("with no marks: new = every event, the others are empty", () => {
-    const none: UserMarks = { events: {}, artists: {}, yourArtists: [] };
+    const none: UserMarks = { events: {}, artists: {} };
     expect(filterByShow(events, "new", none)).toHaveLength(4);
     expect(filterByShow(events, "liked", none)).toEqual([]);
     expect(filterByShow(events, "your-artists", none)).toEqual([]);

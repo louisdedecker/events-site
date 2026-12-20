@@ -21,8 +21,9 @@ import { ArtistThumbs, InterestedButton, SeenCorner } from "@/components/marks/m
 import { ticketPrice } from "@/lib/events/ticket-price";
 import { venueCode } from "@/lib/events/venue-code";
 import { MusicLinks } from "@/components/music-links";
-import { artistKey, cardArtist } from "@/lib/marks/artists";
+import { cardArtist } from "@/lib/marks/artists";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
+import { artistMatchKey } from "@/lib/your-artists/names";
 import type { Event } from "@/types/events-entities";
 
 interface Props {
@@ -141,7 +142,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
                 <span className="truncate">{artist.name}</span>
                 <ArtistThumbs
                   name={artist.name}
-                  initial={marks.artists[artistKey(artist.name)] ?? null}
+                  initial={marks.artists[artistMatchKey(artist.name)] ?? null}
                   loggedIn={loggedIn}
                   event={{ id: event.id, initial: mark }}
                 />

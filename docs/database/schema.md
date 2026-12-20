@@ -5,7 +5,7 @@ The tables that hold the scraped events, how they map to the scraped JSON, and w
 - Source of truth in code: `src/db/schema.ts` (Drizzle). Generated SQL: the migrations in `drizzle/`
   (`0000_initial_schema.sql`, `0001_venues_categories_enum.sql`, `0002_auth_tables.sql`, `0003_user_marks.sql`, `0004_rename_attending_to_interested.sql`,
   `0005_feedback_messages.sql`, `0006_event_source_ids.sql`,
-  `0007_your_artists.sql`).
+  `0007_your_artists.sql`, `0008_artist_reactions_merged.sql`).
 - JSON format they come from: `src/types/events-entities.ts` (copied from the scraper project), envelope
   `ScrapeResult` → `Event[]` → `Session[]`.
 - Filled by `POST /api/events/fetch` (task 005), read by `GET /api/events` (task 006), the website and the MCP.
@@ -34,9 +34,8 @@ venues 1───* events 1───* event_translations   (one row per language
 | `auth_accounts` | login method of a user | `id` | – |
 | `auth_verifications` | login mail not used yet | `id` | – |
 | `user_event_marks` | user × event they marked "seen" or "interested" | `(user_id, event_id)` | – |
-| `user_artist_reactions` | user × artist they liked or disliked | `(user_id, artist_key)` | – |
-| `artists` | artist name somebody listed in their profile | `id` (generated) | – |
-| `user_artists` | user × artist of their list | `(user_id, artist_id)` | – |
+| `user_artist_reactions` | user × artist they liked or disliked | `(user_id, artist_id)` | – |
+| `artists` | artist somebody liked or disliked | `id` (generated) | – |
 | `feedback_messages` | message sent with the feedback form (venue, bug, other) | `id` (generated) | – |
 
 Plus five **enums** (types that only accept a fixed list of values):
@@ -243,8 +242,8 @@ The row is deleted when the link is used; expired rows are deleted by Better Aut
 ### Marks tables (task 028)
 
 What a logged-in user marked. Two kinds of marks: "seen" / "interested" are about an **event**, "like" /
-"dislike" about an **artist**. Written by `src/lib/marks/marks.ts` (`setSeen`, `setInterested`, `setArtistReaction`,
-`markPageSeen`, `markPageNotSeen`), read by `getMarks`. Both tables have a **composite primary key**: one row per user and event /
+"dislike" about an **artist** (next section). `user_event_marks` is written by `src/lib/marks/marks.ts` (`setSeen`,
+`setInterested`, `markPageSeen`, `markPageNotSeen`); `getMarks` reads both. Both tables have a **composite primary key**: one row per user and event /
 artist is a rule of the database, so a write is an upsert (`INSERT … ON CONFLICT DO UPDATE`).
 
 `user_event_marks`: one row per event the user marked. No row = neither seen nor interested.
@@ -259,41 +258,38 @@ artist is a rule of the database, so a write is an upsert (`INSERT … ON CONFLI
 | `interested` | `boolean` default `false` | the heart toggle; independent of `seen`; kept by "mark page as seen" |
 | `updated_at` | `timestamptz` | last change |
 
-`user_artist_reactions`: one row per artist the user liked or disliked. Artists are not a table: they are the
-`participants` JSON of `sessions`, so the reaction is stored by **name** and applies to every event of that artist,
-also the ones imported later. No row = no reaction (clearing a reaction deletes the row).
+### Artists tables (task 028, feature 004)
 
-| Column | Type | Notes |
-|---|---|---|
-| `user_id` | `text` **PK**, FK → `users` | cascade |
-| `artist_key` | `text` **PK** | `lower(trim(name))`: "Pierre De Maere" and "Pierre de Maere" are one artist |
-| `artist_name` | `text` | the name as tapped, for display (profile list, later) |
-| `reaction` | `artist_reaction` | `like` or `dislike`: one column, so never both |
-| `updated_at` | `timestamptz` | last change |
+One state per user and artist: liked, disliked or nothing (no row). The thumbs on the cards and the lists in the
+profile write the same rows, with `src/lib/your-artists/artist-lists.ts`. A **many-to-many** relation: an artist is
+stored once in `artists`, `user_artist_reactions` says who likes or dislikes it.
 
-### Your artists tables (feature 004)
-
-The artists a user pasted in their profile ("Your artists"). Written and read by `src/lib/your-artists/`. A
-**many-to-many** relation: a name is stored once in `artists`, `user_artists` says who listed it.
-
-`artists`
+`artists`: one row per artist somebody liked or disliked, shared by every user. A row is never deleted.
 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | `bigint` **PK**, generated | |
-| `name` | `text` unique | lower case, no accents, trimmed: `angele` |
-| `created_at` | `timestamptz` | first time somebody listed it |
+| `match_key` | `text` unique | `artistMatchKey(name)`: no accents, case, punctuation or leading "The": `blackkeys` |
+| `name` | `text` | a spelling, the one of the first user who had it |
+| `created_at` | `timestamptz` | first time somebody had it |
 
-`user_artists`
+`user_artist_reactions`: one row per artist the user liked or disliked. At most 2000 per user, both reactions together
+(checked by the code).
 
 | Column | Type | Notes |
 |---|---|---|
-| `user_id` | `text` **PK**, FK → `users` | cascade: deleting a user deletes their list |
-| `artist_id` | `bigint` **PK**, FK → `artists` | cascade; removing an artist from a list deletes this row only |
-| `created_at` | `timestamptz` | |
+| `user_id` | `text` **PK**, FK → `users` | cascade: deleting a user deletes their lists |
+| `artist_id` | `bigint` **PK**, FK → `artists` | no cascade: an artist somebody reacted to can't be deleted |
+| `artist_name` | `text` | as this user typed it, or as on the card they tapped |
+| `reaction` | `artist_reaction` | `like` or `dislike`: one column, so never both |
+| `updated_at` | `timestamptz` | last change |
 
-There is no link with the scraped artists (`sessions.participants`): the names are compared when the list is filtered
-(`artistMatchKey`).
+- there is no link with the scraped artists (`sessions.participants`): the names are compared in TypeScript with
+  `artistMatchKey`, so a reaction also applies to events imported later
+- `match_key` holds the result of `artistMatchKey`: changing that function needs a migration that computes the keys
+  again. `0008_artist_reactions_merged.sql` has the same rule in SQL, tested in `src/db/merge-artists-migration.test.ts`
+- adding names to the disliked list also writes `user_event_marks`: the upcoming events of those artists become seen,
+  except the interested ones
 
 ### Feedback table (feature 003)
 
@@ -373,13 +369,12 @@ SELECT s.date, p ->> 'name' AS name, p ->> 'role' AS role
 FROM sessions s, jsonb_array_elements(s.participants) AS p
 WHERE s.event_id = 'ab:some-slug';
 
--- A user's liked artists and their upcoming events (task 028)
-SELECT r.artist_name, s.event_id, s.date
+-- A user's liked artists (their events: the app compares the names in TypeScript, see "Artists tables")
+SELECT r.artist_name, a.match_key
 FROM user_artist_reactions r
-JOIN sessions s ON TRUE
-CROSS JOIN jsonb_array_elements(s.participants) AS p
+JOIN artists a ON a.id = r.artist_id
 WHERE r.user_id = '<user id>' AND r.reaction = 'like'
-  AND lower(trim(p ->> 'name')) = r.artist_key AND s.date >= current_date;
+ORDER BY r.artist_name;
 
 -- Events that left the venue's website (kept, but no longer returned by the API)
 SELECT e.id, e.last_seen_at

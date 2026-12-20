@@ -101,8 +101,8 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
         {pageCount > 1 && ` · ${t("showing", { from, to })}`}
       </p>
       {total === 0 ? (
-        // "Your artists" without any artist listed yet: where to list them (feature 004)
-        loggedIn && show === "your-artists" && marks.yourArtists.length === 0 ? (
+        // "Your artists" (= liked) without any liked artist yet: where to list them (feature 004)
+        loggedIn && show === "your-artists" && !Object.values(marks.artists).includes("like") ? (
           <p>
             {t("noArtists")}{" "}
             <Link href="/profile" data-track="your-artists-profile" className="text-primary underline">

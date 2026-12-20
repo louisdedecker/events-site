@@ -57,6 +57,13 @@
       "when": 1797675196074,
       "tag": "0007_your_artists",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797772933206,
+      "tag": "0008_artist_reactions_merged",
+      "breakpoints": true
     }
   ]
 }

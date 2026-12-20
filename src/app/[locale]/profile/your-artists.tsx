@@ -91,7 +91,7 @@ export function YourArtists({ initial }: { initial: string[] }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-medium">{t("count", { count: artists.length })}</h3>
             <Link
-              href="/events?show=your-artists"
+              href="/events?show=liked"
               data-track="your-artists-events"
               className={cn(buttonVariants({ variant: "outline" }), "h-11 sm:h-8")}
             >

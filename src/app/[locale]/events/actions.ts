@@ -6,7 +6,8 @@
 // load (decision 2); the buttons already show the new state.
 import { z } from "zod";
 import { getSession } from "@/lib/login/session";
-import { markPageNotSeen, markPageSeen, setArtistReaction, setInterested, setSeen } from "@/lib/marks/marks";
+import { markPageNotSeen, markPageSeen, setInterested, setSeen } from "@/lib/marks/marks";
+import { setArtistReaction } from "@/lib/your-artists/artist-lists";
 
 const eventId = z.string().min(1).max(200);
 const artistName = z.string().trim().min(1).max(200);
@@ -27,6 +28,7 @@ export async function setInterestedAction(id: string, interested: boolean) {
   await setInterested(await userId(), eventId.parse(id), z.boolean().parse(interested));
 }
 
+/** Above the limit of artists it throws, like any failed save: the thumb goes back to what it was. */
 export async function setArtistReactionAction(name: string, reaction: "like" | "dislike" | null) {
   await setArtistReaction(await userId(), artistName.parse(name), z.enum(["like", "dislike"]).nullable().parse(reaction));
 }

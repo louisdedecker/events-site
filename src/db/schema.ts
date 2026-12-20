@@ -222,39 +222,30 @@ export const userEventMarks = pgTable(
 export const artistReaction = pgEnum("artist_reaction", ["like", "dislike"]);
 
 /**
- * One row per (user, artist) the user liked or disliked. Artists are not a table: they are the `participants` JSON
- * of `sessions`, so the reaction is stored by NAME and applies to every event of that artist, also future ones.
- * One `reaction` column: like and dislike at the same time is impossible. Clearing the reaction deletes the row.
+ * One row per artist somebody liked or disliked, shared by every user (genres can be attached to it later). Not the
+ * scraped artists: those are in `sessions.participants`, compared by name when the list is filtered.
+ */
+export const artists = pgTable("artists", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  matchKey: text("match_key").notNull().unique(), // artistMatchKey(name): "The Black Keys" → "blackkeys"
+  name: text("name").notNull(), // the spelling of the first user who had it
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * One row per (user, artist) the user liked or disliked: the thumbs on the cards and the lists of the profile
+ * (feature 004). It applies to every event of that artist, also future ones. One `reaction` column: like and dislike
+ * at the same time is impossible. Clearing the reaction deletes the row.
  */
 export const userArtistReactions = pgTable(
   "user_artist_reactions",
   {
     userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-    artistKey: text("artist_key").notNull(), // lower(trim(name)): "Pierre De Maere" and "Pierre de Maere" are one artist
-    artistName: text("artist_name").notNull(), // as tapped, for display (profile list, later)
+    // no cascade: an artist somebody reacted to can't be deleted
+    artistId: bigint("artist_id", { mode: "number" }).notNull().references(() => artists.id),
+    artistName: text("artist_name").notNull(), // as this user typed it, or as on the card they tapped
     reaction: artistReaction("reaction").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.artistKey] })],
-);
-
-// ─── Your artists (feature 004) ───────────────────────────────────────────────────────────────────────────────────────
-// The artists a user pasted in their profile. Two tables: a name is stored once, however many users listed it.
-
-/** One row per artist name somebody listed. Not the scraped artists: those are in `sessions.participants`. */
-export const artists = pgTable("artists", {
-  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
-  name: text("name").notNull().unique(), // cleaned by cleanArtistName(): "  Angèle " → "angele"
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-/** One row per (user, artist) of the user's list. */
-export const userArtists = pgTable(
-  "user_artists",
-  {
-    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-    artistId: bigint("artist_id", { mode: "number" }).notNull().references(() => artists.id, { onDelete: "cascade" }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.artistId] })],
 );

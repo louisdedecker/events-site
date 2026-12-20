@@ -11,8 +11,8 @@ import { setArtistReactionAction, setInterestedAction, setSeenAction } from "@/a
 import { loginHref } from "@/components/login-button";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
-import { artistKey } from "@/lib/marks/artists";
 import type { EventMark, Reaction } from "@/lib/marks/types";
+import { artistMatchKey } from "@/lib/your-artists/names";
 import { useArtistReaction, useEventMark, useEventMarks } from "./marks-context";
 
 /** Runs the save in a transition; on error, puts the previous state back. Logged out: to the login page. */
@@ -156,7 +156,7 @@ export function ArtistThumbs({
   event: { id: string; initial: EventMark };
 }) {
   const t = useTranslations("marks");
-  const [reaction, setReaction] = useArtistReaction(artistKey(name), initial);
+  const [reaction, setReaction] = useArtistReaction(artistMatchKey(name), initial);
   const [mark, setMark] = useEventMark(event.id, event.initial);
   const { setOtherDates } = useEventMarks();
   const save = useSave(loggedIn);

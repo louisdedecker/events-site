@@ -11,17 +11,17 @@ describe("cleanArtistName", () => {
 });
 
 describe("parseArtistNames", () => {
-  it("one per line; empty lines and doubles left out", () => {
-    expect(parseArtistNames("Korn\r\n\r\n  Angèle\nKORN\nangele\n")).toEqual(["korn", "angele"]);
+  it("one per line, as typed; empty lines and doubles left out (the first spelling stays)", () => {
+    expect(parseArtistNames("Korn\r\n\r\n  Angèle\nKORN\nangele\nThe  Black Keys\nblack keys\n")).toEqual(["Korn", "Angèle", "The Black Keys"]);
   });
   it("one line: split on commas and semicolons", () => {
-    expect(parseArtistNames("Korn, Angèle; Moby,")).toEqual(["korn", "angele", "moby"]);
+    expect(parseArtistNames("Korn, Angèle; Moby,")).toEqual(["Korn", "Angèle", "Moby"]);
   });
   it("several lines: a comma belongs to the name", () => {
-    expect(parseArtistNames("Tyler, The Creator\nEarth, Wind & Fire,")).toEqual(["tyler, the creator", "earth, wind & fire"]);
+    expect(parseArtistNames("Tyler, The Creator\nEarth, Wind & Fire,")).toEqual(["Tyler, The Creator", "Earth, Wind & Fire"]);
   });
   it("bullets, numbers and table rows", () => {
-    expect(parseArtistNames("1. Korn\n- Moby\n• Air\n4\tM83\t12 plays\n311")).toEqual(["korn", "moby", "air", "m83", "311"]);
+    expect(parseArtistNames("1. Korn\n- Moby\n• Air\n4\tM83\t12 plays\n311")).toEqual(["Korn", "Moby", "Air", "M83", "311"]);
   });
   it("nothing usable: empty", () => {
     expect(parseArtistNames(" \n , ")).toEqual([]);

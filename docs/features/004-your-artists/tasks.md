@@ -9,15 +9,15 @@ How it works, from the paste to the filter:
 1. `profile/your-artists.tsx` (Client Component) sends the text as pasted to a **Server Action** (`profile/actions.ts`)
 2. `parseArtistNames` (`src/lib/your-artists/names.ts`) takes the names out of it and cleans them:
    `"Angèle".normalize("NFD")` splits "è" into "e" + an accent character, which a regex then removes
-3. `addYourArtists` (`your-artists.ts`) writes them in two queries, in one transaction:
+3. `addToArtistList` (`src/lib/your-artists/artist-lists.ts`) writes them in one transaction:
    ```sql
-   INSERT INTO artists (name) VALUES ('angele'), ('korn') ON CONFLICT DO NOTHING;   -- known names: nothing happens
-   INSERT INTO user_artists (user_id, artist_id)
-     SELECT '<user>', id FROM artists WHERE name IN ('angele', 'korn') ON CONFLICT DO NOTHING;
+   INSERT INTO artists (match_key, name) VALUES ('angele', 'Angèle') ON CONFLICT DO NOTHING;  -- known artist: nothing
+   INSERT INTO user_artist_reactions (user_id, artist_id, artist_name, reaction) VALUES ('<user>', 12, 'Angèle', 'like')
+     ON CONFLICT (user_id, artist_id) DO UPDATE SET reaction = 'like', artist_name = 'Angèle';  -- moves / new spelling
    ```
    This is a **many-to-many** relation: a user has many artists, an artist has many users, so a table in between
    holds the pairs
-4. `getMarks` reads the list with the other marks; `filterByShow` keeps the events with one of those artists
+4. `getMarks` reads the artists with the other marks; `filterByShow` keeps the events with one of them
 
 ## Task 1: tables and logic
 - Spec: M2–M4, M7, M9, M10
@@ -40,30 +40,32 @@ How it works, from the paste to the filter:
 
 ## Task 3: one liked / disliked state per artist (data and logic)
 - Spec: M4–M7, M10, M13–M15, §Data, §Limits and edge cases
-- 🔲 migration: `artists` gets a unique match key, `user_artist_reactions` points to `artists` and keeps the typed
+- ✅ migration: `artists` gets a unique match key, `user_artist_reactions` points to `artists` and keeps the typed
   name, the rows of both old tables move over (M14, the most recent reaction wins), then `user_artists` goes. The keys
   written by the SQL are the same as `artistMatchKey` gives (accents, "The", punctuation, "!!!", other alphabets)
-- 🔲 tests for the migration on old data: likes and dislikes kept, pasted names liked unless disliked, "The Black
+- ✅ tests for the migration on old data: likes and dislikes kept, pasted names liked unless disliked, "The Black
   Keys" + "black keys" = one row
-- 🔲 one module for the lists (read a list, add names to it, take one off, clear it) that the thumbs use too; the limit
+- ✅ one module for the lists (read a list, add names to it, take one off, clear it) that the thumbs use too; the limit
   counts both lists (M13); the old `your-artists` functions and table go
-- 🔲 adding to the disliked list marks the upcoming events of those artists seen, with the other dates
+- ✅ adding to the disliked list marks the upcoming events of those artists seen, with the other dates
   (`src/lib/marks/same-show.ts`), except the interested ones (M10)
-- 🔲 the thumbs and the liked / disliked filters compare with `artistMatchKey` (M6, M7)
-- 🔲 a thumb tap over the limit is refused and the button goes back (M13)
-- 🔲 the profile's current section and its actions work on the liked list, so the app builds and runs after this task
+- ✅ the thumbs and the liked / disliked filters compare with `artistMatchKey` (M6, M7)
+- ✅ a thumb tap over the limit is refused and the button goes back (M13)
+- ✅ the profile's current section and its actions work on the liked list, so the app builds and runs after this task
   (task 4 replaces its screen)
-- 🔲 tests: database (add, move, spelling replaced, limit, clear one list, user deleted, disliked = seen, interested
+- ✅ tests: database (add, move, spelling replaced, limit, clear one list, user deleted, disliked = seen, interested
   stays) and unit (matching in the filter)
-- 🔲 docs: `docs/database/schema.md`, `docs/project-documentation.md`
+- ✅ docs: `docs/database/schema.md`, `docs/project-documentation.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 the migration runs on the dev database: the number of likes and dislikes is the same before and after, plus the
+  - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: psql before and after) the migration runs on the dev database: the number of likes and dislikes is the same before and after, plus the
     pasted artists
 - ⚠️ **Questions**:
   - 🔲 Importing a disliked list leaves the events you marked "interested" as they are (like "Mark all as seen" does).
     OK, or mark them seen too?
   - 🔲 At the 2000 limit, a thumb tapped on a card just goes back, without a message. OK, or show one?
+  - 🔲 A thumb down on a card still marks only that show seen; only names added in the profile mark all the upcoming
+    events of the artist. OK, or should a thumb down mark them all too?
 
 ## Task 4: the two lists in the profile, and the filter
 - Spec: M1–M3, M5, M8, M9, M11, M12, M16, M17, §Screens
@@ -79,6 +81,8 @@ How it works, from the paste to the filter:
   (`list`), `your-artists-profile`; task 034's list updated (M17)
 - 🔲 tests: the "show" options and the old link
 - 🔲 docs: `docs/project-documentation.md`, `docs/features/001-v1/specs/website-specs.md` (filter, status)
+- 🔲 going from the profile back to the events without a reload, a thumb tapped before shows what the profile's list
+  says now, and the other way round: today an artist taken off the list keeps its lit thumb (M7, from Task 3)
 - **STOP**:
   - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - 🔲 paste "Angèle" in liked, then in disliked: it moves, the counts follow, it shows as typed

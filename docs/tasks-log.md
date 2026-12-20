@@ -421,3 +421,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Same venue + exact same title = one show (also dates added later, at the import); the first iTunes clip plays alone.
 - 2026-12-20 14:11 · Feature 005: new feature, MCP authentication · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 14:20 · Feature 004: specs and tasks for the liked / disliked lists · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 14:26 · Feature 004 task 3: one liked / disliked state per artist (data and logic) · [004-your-artists](features/004-your-artists/)

@@ -135,8 +135,8 @@ export const venues = pgTable("venues", {
   `eventCategory.enumValues` the list of categories (`src/lib/events/categories.ts`)
 
 Tables: events (`venues`, `scrapeFiles`, `events`, `eventTranslations`, `eventSourceIds`, `sessions`), login (`users`, `authSessions`,
-`authAccounts`, `authVerifications`), marks (`userEventMarks`, `userArtistReactions`), your
-artists (`artists`, `userArtists`, feature 004), feedback
+`authAccounts`, `authVerifications`), marks (`userEventMarks`; liked / disliked
+artists: `artists`, `userArtistReactions`), feedback
 (`feedbackMessages`, feature 003: the messages of the feedback form, read and written by `src/lib/feedback/`).
 
 #### Connection: `src/db/index.ts`
@@ -214,8 +214,8 @@ More: [`database/`](database/README.md).
 - `src/lib/login/auth.ts`: magic link valid 15 minutes, session of 30 days; the first login creates the user
 - the link opens our own page with a "Log in" button, so a mail scanner can't use the link up
 - `src/lib/mail.ts` sends over SMTP: Mailpit in dev, Resend in production (only the `SMTP_*` variables change)
-- marks (seen, interested, liked / disliked artists) live in `src/lib/marks/`, the profile's "Your artists" list in
-  `src/lib/your-artists/`
+- marks (seen, interested) live in `src/lib/marks/`; the liked / disliked artists, for the thumbs and the profile's
+  lists, in `src/lib/your-artists/` (`artist-lists.ts`; names are compared with `artistMatchKey`, `names.ts`)
 
 ### REST API
 - `GET /api/events` needs `Authorization: Bearer <EVENTS_API_TOKEN>`; `POST /api/events/fetch` needs

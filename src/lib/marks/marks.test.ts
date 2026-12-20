@@ -4,8 +4,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { importEvents } from "@/lib/import/import-events";
+import { setArtistReaction } from "@/lib/your-artists/artist-lists";
 import { resetDatabase } from "../../../test/db";
-import { getMarks, markPageNotSeen, markPageSeen, setArtistReaction, setInterested, setSeen } from "./marks";
+import { getMarks, markPageNotSeen, markPageSeen, setInterested, setSeen } from "./marks";
 
 const ALICE = "user-alice";
 const BOB = "user-bob";
@@ -27,7 +28,7 @@ describe("marks (database)", () => {
   });
 
   it("starts with no marks", async () => {
-    expect(await getMarks(ALICE)).toEqual({ events: {}, artists: {}, yourArtists: [] });
+    expect(await getMarks(ALICE)).toEqual({ events: {}, artists: {} });
   });
 
   it("seen and interested are independent toggles on one row", async () => {

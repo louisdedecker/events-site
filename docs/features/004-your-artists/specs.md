@@ -111,5 +111,5 @@ None that blocks the build. The choices Claude made are asked at the end, in [ta
 
 # Status
 - first version: a separate "Your artists" list · replaced
-- one liked / disliked state, data moved (M4–M7, M10, M13–M15) · to do 🔲
+- one liked / disliked state, data moved (M4–M7, M10, M13–M15) · done ✅ · task 3
 - the two lists in the profile, filter, texts, analytics (M1–M3, M8, M9, M11, M12, M16, M17) · to do 🔲

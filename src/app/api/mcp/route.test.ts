@@ -85,9 +85,20 @@ describe("POST /api/mcp", () => {
     expect(page.text).toContain('<div id="root">');
     expect(page._meta.ui.csp.resourceDomains).toEqual(["https://www.abconcerts.be"]); // the fixtures' images
 
-    // the same data twice: JSON text for the model, structuredContent for the page
+    // the data twice: short JSON text for the model, structuredContent for the page, with what the cells need in `ui`
     const { result: found } = await rpc("tools/call", { name: "search_events", arguments: { q: "lorde" } });
-    expect(found.structuredContent).toEqual(JSON.parse(found.content[0].text));
+    const { ui: forPage, ...same } = found.structuredContent;
+    expect(same).toEqual(JSON.parse(found.content[0].text));
+    expect(forPage).toMatchObject({
+      account: false,
+      language: "en",
+      connectUrl: expect.stringMatching(/^http.*\/en\/connect-ai$/),
+      search: { q: "lorde", language: "en" },
+      cards: [{ id: "ab:lorde", artist: "Lorde", tags: ["Pop", "Indie"], soldOut: true }],
+    });
+    expect(found.content[0].text).not.toContain("cards");
+    const { result: one } = await rpc("tools/call", { name: "get_event", arguments: { id: "ab:lorde", language: "fr" } });
+    expect(one.structuredContent.ui).toMatchObject({ language: "fr", cards: [{ id: "ab:lorde" }] });
     expect(found.structuredContent.events[0].thumbnail).toContain("lorde-small.jpg");
     const { result: venues } = await rpc("tools/call", { name: "list_venues", arguments: {} });
     expect(venues.structuredContent).toBeUndefined(); // no cards for list_venues

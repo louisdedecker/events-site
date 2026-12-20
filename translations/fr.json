@@ -289,5 +289,13 @@
     "cancel": "Annuler",
     "expired": "Cette demande a expiré. Retournez dans votre application d'IA et reconnectez-vous.",
     "error": "Une erreur s'est produite, réessayez plus tard."
+  },
+  "chatCards": {
+    "loading": "Chargement des événements…",
+    "empty": "Aucun événement trouvé.",
+    "count": "{shown} sur {total, plural, one {# événement} other {# événements}}",
+    "showMore": "Afficher plus",
+    "connect": "<link>Connectez votre compte</link> pour marquer des événements et aimer des artistes d'ici.",
+    "error": "Une erreur s'est produite, réessayez plus tard."
   }
 }

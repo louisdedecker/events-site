@@ -19,7 +19,15 @@ export const languageInput = z
  * A problem the MODEL can fix (unknown venue, unknown id…). The route turns it into a tool result with
  * `isError: true` and this message, so the model reads it and retries, instead of a protocol error.
  */
-export class ToolInputError extends Error {}
+export class ToolInputError extends Error {
+  /** `reason`: for the event cards page, which shows its own message in the user's language. */
+  constructor(
+    message: string,
+    readonly reason?: "tooManyArtists",
+  ) {
+    super(message);
+  }
+}
 
 /**
  * An error as the log may hold it. Drizzle puts the values of a failed query in its message (a user's id, the name of an

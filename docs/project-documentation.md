@@ -265,7 +265,9 @@ More: [`database/`](database/README.md).
   `list_my_artists`, `mark_event`, `react_to_artist` and a search for the user's own events need the
   user's account (an access token of the OAuth server, checked in `src/lib/mcp/caller.ts`)
 - 60 requests per minute, per user with an account, per IP without (in memory, `src/lib/rate-limit.ts`)
-- the event cards shown in the chat are one HTML page built by esbuild (`npm run mcp:ui`, also before each build)
+- the event cards shown in the chat are one HTML page (`src/lib/mcp/ui/`): React and the shared parts of `event-cell/`,
+  bundled by esbuild (`npm run mcp:ui`, also before each build). Its CSS comes from `globals.css`, compiled with only the
+  classes the page uses by `@tailwindcss/node` and `@tailwindcss/oxide` (installed with `@tailwindcss/turbopack`)
 - details: [`mcp-documentation.md`](mcp-documentation.md)
 
 ### Umami (visitor statistics)

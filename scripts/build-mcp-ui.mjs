@@ -1,66 +1,50 @@
-// Builds the MCP event cards page (task 031): bundles src/lib/mcp/ui/event-cards.page.ts (+ the MCP Apps `App`
-// class) with esbuild, puts it in one self-contained HTML page with its CSS, and writes it as a TypeScript string to
-// src/lib/mcp/ui/event-cards.generated.ts, which the MCP route serves as ui://bel-events/event-cards.html.
-// Why one string: the host loads the page in a sandboxed iframe with no access to our server's files, so every
-// script and style must be inside the HTML.
-// Runs with `npm run mcp:ui`, and before every `npm run build` (prebuild). The generated file is committed.
-import { writeFileSync } from "node:fs";
+// Builds the event cards page shown in the chat (task 031, feature 005): bundles src/lib/mcp/ui/event-cards.page.tsx
+// (React, the site's event cell, the MCP Apps `App` class) with esbuild, compiles its CSS with Tailwind, and writes both as
+// one self-contained HTML page in a TypeScript string: src/lib/mcp/ui/event-cards.generated.ts, which the MCP route serves
+// as ui://bel-events/event-cards.html.
+// Why one string: the AI app loads the page in a sandboxed iframe with no access to our server's files, so every script
+// and style must be inside the HTML.
+// Runs with `npm run mcp:ui`, and before every `npm run build` (prebuild, also in the Docker build). The generated file is
+// committed.
+import { readFileSync, writeFileSync } from "node:fs";
+import { extname, resolve } from "node:path";
+import { compile, optimize } from "@tailwindcss/node";
+import { Scanner } from "@tailwindcss/oxide";
 import { build } from "esbuild";
 
+const UI = "src/lib/mcp/ui";
+
+/** zod (inside the `App` class) brings its error messages in ~50 languages, 260 KB that nobody sees: left out. */
+const withoutZodLanguages = {
+  name: "without-zod-languages",
+  setup: ({ onLoad }) => onLoad({ filter: /zod\/v4\/locales\/index\.js$/ }, () => ({ contents: "export {}" })),
+};
+
 const result = await build({
-  entryPoints: ["src/lib/mcp/ui/event-cards.page.ts"],
+  entryPoints: [`${UI}/event-cards.page.tsx`],
   bundle: true,
-  minify: true,
+  minify: true, // also picks React's production build
   format: "esm", // the page uses top-level await (app.connect()): an inline <script type="module">
   target: "es2022",
+  jsx: "automatic",
   write: false,
+  metafile: true,
   legalComments: "none",
+  plugins: [withoutZodLanguages],
 });
-const js = result.outputFiles[0].text.replaceAll("</script", "<\\/script"); // never close the <script> early
+// inside an HTML page, "</script" would close the script early and "<!--" would start a comment
+const js = result.outputFiles[0].text.replaceAll("</script", "<\\/script").replaceAll("<!--", "\\x3C!--");
 
-// Host CSS variables (MCP Apps) first, our fallbacks after: decision 4, the cards follow the host's theme
-const css = `
-:root { color-scheme: light dark; }
-* { box-sizing: border-box; }
-body { margin: 0; padding: 4px; background: transparent;
-  font-family: var(--font-sans, system-ui, sans-serif); font-size: var(--font-text-sm-size, 14px);
-  color: var(--color-text-primary, CanvasText); }
-a { color: inherit; text-decoration: none; }
-.note { margin: 6px 2px; color: var(--color-text-secondary, GrayText); font-size: var(--font-text-xs-size, 12px); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-.card, .big { display: flex; flex-direction: column; overflow: hidden;
-  border: var(--border-width-regular, 1px) solid var(--color-border-secondary, rgba(128,128,128,.3));
-  border-radius: var(--border-radius-lg, 10px); background: var(--color-background-primary, Canvas); }
-.card:hover { border-color: var(--color-border-primary, rgba(128,128,128,.6)); }
-.thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
-.hero { width: 100%; max-height: 260px; object-fit: cover; display: block; }
-.noimg { background: var(--color-background-secondary, rgba(128,128,128,.12)); }
-.hero.noimg { display: none; }
-.body { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; min-width: 0; }
-.label { align-self: flex-start; font-size: var(--font-text-xs-size, 11px); text-transform: uppercase;
-  letter-spacing: .04em; color: var(--color-text-secondary, GrayText); }
-.title { font-weight: var(--font-weight-semibold, 600); font-size: var(--font-text-md-size, 15px);
-  overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.big .title { font-size: var(--font-heading-sm-size, 18px); -webkit-line-clamp: unset; }
-.sub, .meta { color: var(--color-text-secondary, GrayText); font-size: var(--font-text-xs-size, 12px);
-  overflow: hidden; text-overflow: ellipsis; }
-.card .sub, .card .meta { white-space: nowrap; }
-.more { font-weight: var(--font-weight-medium, 500); }
-.desc { margin: 6px 0; line-height: 1.45; }
-.sessions { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.sessions li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0;
-  border-top: var(--border-width-regular, 1px) solid var(--color-border-tertiary, rgba(128,128,128,.2)); }
-.when { font-weight: var(--font-weight-medium, 500); }
-.status { font-size: var(--font-text-xs-size, 11px); padding: 1px 6px; border-radius: var(--border-radius-full, 99px);
-  background: var(--color-background-secondary, rgba(128,128,128,.15)); }
-.status.sold_out, .status.cancelled { color: var(--color-text-danger, #c0392b); }
-.status.last_tickets, .status.postponed { color: var(--color-text-warning, #b9770e); }
-.status.available, .status.free { color: var(--color-text-success, #1e8449); }
-.tickets { margin-left: auto; text-decoration: underline; }
-.button { align-self: flex-start; margin-top: 4px; padding: 6px 12px; border-radius: var(--border-radius-md, 8px);
-  background: var(--color-background-inverse, CanvasText); color: var(--color-text-inverse, Canvas);
-  font-weight: var(--font-weight-medium, 500); }
-`.trim();
+// Only the Tailwind classes of our own files that ended up in the bundle (the site's CSS has those of every page)
+const ours = Object.keys(result.metafile.inputs).filter((file) => /^src\/.*\.tsx?$/.test(file));
+const classes = new Scanner({ sources: [] }).scanFiles(
+  ours.map((file) => ({ content: readFileSync(file, "utf8"), extension: extname(file).slice(1) })),
+);
+const compiler = await compile(readFileSync(`${UI}/event-cards.css`, "utf8"), {
+  base: resolve(UI),
+  onDependency: () => {},
+});
+const css = optimize(compiler.build(classes), { minify: true }).code.trim();
 
 const html = `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,8 +52,9 @@ const html = `<!doctype html>
 <body><div id="root"></div><script type="module">${js}</script></body></html>`;
 
 writeFileSync(
-  "src/lib/mcp/ui/event-cards.generated.ts",
-  "// GENERATED by scripts/build-mcp-ui.mjs (npm run mcp:ui) from event-cards.page.ts: don't edit by hand.\n" +
+  `${UI}/event-cards.generated.ts`,
+  "// GENERATED by scripts/build-mcp-ui.mjs (npm run mcp:ui) from event-cards.page.tsx: don't edit by hand.\n" +
     `export const EVENT_CARDS_HTML = ${JSON.stringify(html)};\n`,
 );
-console.log(`event-cards.generated.ts: ${(html.length / 1024).toFixed(0)} KB`);
+const kb = (text) => `${(Buffer.byteLength(text) / 1024).toFixed(0)} KB`;
+console.log(`event-cards.generated.ts: ${kb(html)} (JavaScript ${kb(js)}, CSS ${kb(css)}, ${ours.length} of our files)`);

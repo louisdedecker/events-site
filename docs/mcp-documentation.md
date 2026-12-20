@@ -30,8 +30,9 @@ way is in task 024 (tasks 025–027 for the build).
 | `src/lib/mcp/cities.ts` | city names in other languages ("Anvers" → Antwerp) for the `city` argument |
 | `src/lib/mcp/common.ts` | `language` argument, `resolveVenue()` (venue name → code), "never past events" helper, `ToolInputError` (an error the model can fix → `isError: true`), `errorForLog()` (an error without the values of a failed query) |
 | `src/lib/mcp/image-origins.ts` | the image origins of every event, for the cards page's CSP |
-| `src/lib/mcp/ui/event-cards.page.ts` | the event cards page (browser code, runs in the host's iframe), see "Event cards" |
-| `scripts/build-mcp-ui.mjs` → `src/lib/mcp/ui/event-cards.generated.ts` | `npm run mcp:ui`: bundles the page into one HTML string (generated, committed, rebuilt by `prebuild`) |
+| `src/lib/mcp/card-data.ts` | `structuredContent.ui`: what the event cards page needs besides the text for the model |
+| `src/lib/mcp/ui/` | the event cards page (browser code, runs in the host's iframe), see "Event cards" |
+| `scripts/build-mcp-ui.mjs` → `src/lib/mcp/ui/event-cards.generated.ts` | `npm run mcp:ui`: bundles the page and its CSS into one HTML string (generated, committed, rebuilt by `prebuild`) |
 | `src/app/api/mcp/route.test.ts` · `account.test.ts` | the protocol: JSON-RPC messages POSTed to the handler · the same with accounts and tokens |
 
 ## Accounts (feature 005)
@@ -74,28 +75,65 @@ event" means its main artist.
 - database down: the old handler, or one without the venue list; the next request tries again
 - a client sees new instructions when it reconnects
 
-## Event cards (MCP Apps, task 031)
-Hosts that support **MCP Apps** (claude.ai, Claude Desktop, ChatGPT, VS Code…) show `search_events` and
-`get_event` results as cards under the answer: a grid of small cards for a search, one big card (description,
-every date with its status, prices, ticket links) for `get_event`. Other hosts ignore it and read the JSON text.
+## Event cards (MCP Apps, task 031, feature 005)
+Hosts that support **MCP Apps** (claude.ai, Claude Desktop, ChatGPT, VS Code…) show `search_events` and `get_event` results
+as the **site's event cells** under the answer. Other hosts ignore it and read the JSON text.
 
 How it works:
 1. `search_events` and `get_event` carry `_meta.ui.resourceUri = "ui://bel-events/event-cards.html"`
    (`registerAppTool` from `@modelcontextprotocol/ext-apps/server`)
 2. the host reads that resource once (`resources/read`): one self-contained HTML page (`text/html;profile=mcp-app`)
    with `_meta.ui.csp.resourceDomains` = the venues' image origins, read from the database (`imageOrigins()`)
-3. on each call, the result holds the data twice: `content[0].text` (JSON, for the model) and `structuredContent`
-   (for the page); the host loads the page in a sandboxed iframe and sends it the result by `postMessage`
-4. the page (`App` from `@modelcontextprotocol/ext-apps`) draws the cards with the host's theme and fonts (CSS
-   variables), dates in Belgian time; links open through the host (`app.openLink`)
-5. the server `instructions` tell the model not to repeat every event when the cards are shown, and give a one-line
+3. on each call, the result holds the data twice: `content[0].text` (short JSON, for the model) and `structuredContent`
+   (for the page): the same data plus `ui`, see below. The host loads the page in a sandboxed iframe and sends it the
+   result by `postMessage`
+4. the page draws the cells with React, in the host's light or dark theme and its font, texts in the `language` of the
+   search; links open through the host (`app.openLink`)
+5. **Show more** and the mark buttons call our tools **through the host** (`app.callServerTool`), which adds the user's
+   token: the page never sees it, and the AI gets no message
+6. the server `instructions` tell the model not to repeat every event when the cards are shown, and give a one-line
    format (`**title** · date and time · venue (city) · url`) for hosts without cards
 
-Change the page: edit `src/lib/mcp/ui/event-cards.page.ts` (or the CSS in `scripts/build-mcp-ui.mjs`), run
-`npm run mcp:ui`, commit the regenerated `event-cards.generated.ts`. The page is ~650 KB (the `App` class pulls in
-the MCP client and zod); the host reads it once, not per call.
+`structuredContent.ui` (type `CardsUi`, `src/lib/mcp/card-data.ts`):
 
-Test it without claude.ai: the resource with curl (below). claude.ai needs a public URL: prod, or a tunnel to dev
+| Key | What |
+|---|---|
+| `cards` | per event, in the same order: `id`, `image`, `date`, `time`, `moreDates` (after the first), `soldOut`, `price`, `tags`, `artist` |
+| `language` | of the texts |
+| `account` | `true` with an account: the cards have the seen corner, the heart and the thumbs |
+| `connectUrl` | the "Connect your AI" page, for the line "Connect your account…" |
+| `search` | the arguments of the search, for "Show more"; not for `get_event` |
+
+The files:
+
+| File (`src/lib/mcp/ui/`) | What |
+|---|---|
+| `event-cards.page.tsx` | the link with the host: result, theme, font, tool calls, links |
+| `cards-store.ts` | the state, without browser or React (tested in `cards-store.test.ts`) |
+| `event-cards.tsx` | what you see, made of the shared parts of `src/components/event-cell/` |
+| `event-cards.css` | the site's `globals.css` plus what differs in a chat |
+
+How it behaves (`cards-store.ts`):
+- 5 events, "Show more" adds 5: first those that came with the answer, then 20 at a time from `search_events`
+- a saved mark can change the search ("for you" moves events, `show: new` loses the seen ones), so the next load looks again
+  from the start and leaves out the events already there: none twice, none skipped
+- a tap shows at once, then saves with `mark_event` / `react_to_artist`; one save at a time per button, the last tap wins.
+  The other cards of the show (`changed` in the answer) or of the artist (`artistMatchKey`) follow
+- failed: the button goes back, with a message under that card; login gone (`401`): the cards become those without an
+  account, with the "Connect your account" line
+- ▶ Preview and a tap on a card open the event's page for now; the preview is feature 005, task 7. Until then `get_event`
+  shows its cell only, without the list of dates
+
+Change the page: edit the files above or the shared parts, run `npm run mcp:ui`, commit the regenerated
+`event-cards.generated.ts`. Not doing it after a change to `src/components/event-cell/`, a `card` / `marks` text or
+`globals.css` leaves the old look in the chat until the next build (`prebuild` runs it too).
+
+Size: **749 KB** (JavaScript 715, CSS 34); before feature 005, without React and Tailwind: 656 KB. The largest parts are
+React and the `App` class with the MCP client and zod; zod's error messages in other languages (260 KB) are left out. The
+host reads it once, not per call.
+
+Test it without claude.ai: the resource with curl (below), or a small page that plays the host with `AppBridge`
+(`@modelcontextprotocol/ext-apps/app-bridge`) around an iframe. claude.ai needs a public URL: prod, or a tunnel to dev
 (see "Connect to localhost").
 
 ## Connect a client (developers)
@@ -209,7 +247,7 @@ Bottom up (task 024, Part 4):
 | `limit` | integer | no | `10` | 1–50 |
 | `offset` | integer | no | `0` | ≥ 0: how many events to skip, for the next ones. Past the last one: `events` is empty, `total` stays |
 
-Result (the `text` of the result's first `content` item, as JSON, and the same object in `structuredContent` for the
+Result (the `text` of the result's first `content` item, as JSON, and the same object plus `ui` in `structuredContent` for the
 event cards): `total` = all matches; `events` = at most `limit`; `dates` = the first 3 sessions not over yet (the
 scraper's `start`, `"start → end"` when there is an end), `moreDates` when there are more; `thumbnail` = the card's
 image (the small version, else the big one); `hint` only when the city has no venues and nothing is found
@@ -237,7 +275,7 @@ card), left out when the event has none; `reaction`: `"like"`, `"dislike"` or `n
 Result: `id`, `title`, `subtitle`, `category`, `description` (cut to 500 characters), `tags`, `language`, `venue`,
 `address`, `city`, `sessions` (every session not over yet, the scraper's JSON: status, prices, ticketUrl,
 participants…), `details` (category-specific), `image` (the big version, else the small one), `url`. Keys without a
-value are left out. With an account also `marks`, as above; asking for an event doesn't mark it as seen. Also in `structuredContent` (the big event card).
+value are left out. With an account also `marks`, as above; asking for an event doesn't mark it as seen. Also in `structuredContent`, plus `ui`, for the event card.
 
 **`list_venues`**: no arguments. `{ "venues": [{ "code": "ab", "name": "Ancienne Belgique", "city": "Brussels" }, …], "categories": [ … ] }`;
 only venues with current events, sorted by name. No `structuredContent`, no card.
@@ -253,6 +291,8 @@ user's two lists, as typed, A to Z. No card.
 | `mark` | string | yes | – | `interested` (this date), `seen` (every date of the show) |
 | `on` | boolean | no | `true` | `false` takes the mark off |
 | `language` | string | no | `en` | `en`, `fr`, `nl` |
+
+Called by the model and by the buttons on the event cards, like `react_to_artist`; both also answer in `structuredContent`.
 
 Result: the event's marks after the change, and the ids of every event changed (with `seen`, the other dates of the show too):
 ```json
@@ -270,7 +310,7 @@ Result: the event's marks after the change, and the ids of every event changed (
 | `language` | string | no | `en` | the language the event was shown in: without a list of artists, a concert's title is its artist |
 
 Result: `{ "artist": "Lorde", "reaction": "like" }`, `reaction: null` after `clear`. More than 2000 artists (both lists
-together) → `isError`, nothing changed.
+together) → `isError`, nothing changed, with `_meta["bel-events/reason"] = "tooManyArtists"` for the cards.
 
 ### Errors
 

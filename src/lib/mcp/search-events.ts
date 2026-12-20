@@ -10,6 +10,7 @@ import { SORT_OPTIONS, sortEvents } from "@/lib/marks/sort-events";
 import { NO_MARKS } from "@/lib/marks/types";
 import { getVenues } from "@/lib/venues/get-venues";
 import type { IsoDate } from "@/types/events-entities";
+import { eventCardData } from "./card-data";
 import { normalizeCity } from "./cities";
 import { dayOf, languageInput, resolveVenue, ToolInputError, upcomingSessions } from "./common";
 import { marksOf } from "./event-marks";
@@ -81,7 +82,10 @@ export function isPersonalSearch(args: unknown): boolean {
   return searchEventsInput.shape.show.unwrap().safeParse(show).success || sort === "for-you";
 }
 
-/** `userId`: the search is for this user, with their marks and order (feature 005). */
+/**
+ * `userId`: the search is for this user, with their marks and order (feature 005).
+ * `cards` is only for the event cards in the chat: the route keeps it out of the text for the model.
+ */
 export async function searchEvents(
   args: SearchEventsArgs,
   { userId, today }: { userId?: string; today?: IsoDate } = {},
@@ -112,10 +116,13 @@ export async function searchEvents(
   const unknownCity = found.length === 0 && city && !venues.some((v) => normalizeCity(v.city) === city);
   const cities = [...new Set(venues.map((v) => v.city))].join(", ");
 
+  const page = found
+    .slice(args.offset, args.offset + args.limit)
+    .map((event) => ({ event, sessions: upcomingSessions(event.sessions, day) }));
+
   return {
     total: found.length, // all matches: the model knows when there are more than it got
-    events: found.slice(args.offset, args.offset + args.limit).map((e) => {
-      const sessions = upcomingSessions(e.sessions, day);
+    events: page.map(({ event: e, sessions }) => {
       return {
         id: e.id,
         title: e.title,
@@ -132,6 +139,7 @@ export async function searchEvents(
         ...(marks && { marks: marksOf(e, marks) }),
       };
     }),
+    cards: page.map(({ event, sessions }) => eventCardData(event, sessions)),
     ...(unknownCity && { hint: `No venues in ${args.city?.trim()} yet. Cities: ${cities}.` }),
   };
 }

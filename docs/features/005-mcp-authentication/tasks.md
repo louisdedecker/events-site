@@ -118,23 +118,27 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: curl, 3 languages, logged out and with marks, 25 and all 623 events) the HTML of the events list is the same before and after, apart from generated ids
   - 🔲 the events list and the preview look and work as before on your computer and your phone
+- ⏱️ Agent time: 11 min
 
 ## Task 6: the event cells in the chat
 - Spec: M15–M17, M21, M28, §Screens/Event cards, connected, §Screens/Event cards, no account
-- 🔲 the build of the chat page: React, the shared parts and only the Tailwind classes used, in one HTML string; the size
+- ✅ the build of the chat page: React, the shared parts and only the Tailwind classes used, in one HTML string; the size
   before and after in the docs
-- 🔲 the list: the shared cell, 5 events, "Show more", "5 of 63 events", nothing found; the theme of the AI app (light and
+- ✅ the list: the shared cell, 5 events, "Show more", "5 of 63 events", nothing found; the theme of the AI app (light and
   dark)
-- 🔲 the data the cell needs in `structuredContent` (tags, artist, price, sold out), while the text for the model stays short
-- 🔲 the buttons call the marking tools; a failed save goes back; the other cards of the show or artist follow
-- 🔲 without an account: no mark buttons, the "Connect your account" line
-- 🔲 texts EN / FR / NL, from the `language` of the search
-- 🔲 tests: the state behind the list (more, marks, failed save, no event twice), without a browser
-- 🔲 docs: `docs/mcp-documentation.md`, `docs/project-documentation.md`
+- ✅ the data the cell needs in `structuredContent` (tags, artist, price, sold out), while the text for the model stays short
+- ✅ the buttons call the marking tools; a failed save goes back; the other cards of the show or artist follow
+- ✅ without an account: no mark buttons, the "Connect your account" line
+- ✅ texts EN / FR / NL, from the `language` of the search
+- ✅ tests: the state behind the list (more, marks, failed save, no event twice), without a browser
+- ✅ docs: `docs/mcp-documentation.md`, `docs/project-documentation.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 the page in a local test host (an iframe that plays the AI app): 5 cells, Show more, a heart is saved in the
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Chrome, production build, a token from the whole flow) the page in a local test host (an iframe that plays the AI app): 5 cells, Show more, a heart is saved in the
     database, no account = no buttons; at 375 px and 760 px, light and dark
+- ⚠️ **Questions**:
+  - 🔲 The cells have the site's own white or black background, also when the AI app's is cream or dark grey (Claude). Keep
+    it, or take over the AI app's background colour?
 
 ## Task 7: the preview in the chat
 - Spec: M18–M20, M22, M28, §Screens/One event, connected

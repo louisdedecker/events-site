@@ -289,5 +289,13 @@
     "cancel": "Annuleren",
     "expired": "Deze aanvraag is verlopen. Ga terug naar je AI-app en verbind opnieuw.",
     "error": "Er ging iets mis, probeer het later opnieuw."
+  },
+  "chatCards": {
+    "loading": "Evenementen laden…",
+    "empty": "Geen evenementen gevonden.",
+    "count": "{shown} van {total, plural, one {# evenement} other {# evenementen}}",
+    "showMore": "Meer tonen",
+    "connect": "<link>Verbind je account</link> om hier evenementen te markeren en artiesten leuk te vinden.",
+    "error": "Er ging iets mis, probeer het later opnieuw."
   }
 }

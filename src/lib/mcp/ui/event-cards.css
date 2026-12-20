@@ -1,0 +1,22 @@
+/* The CSS of the event cards page in the chat (feature 005): the site's theme and base rules, plus what differs inside an
+   AI app. scripts/build-mcp-ui.mjs compiles it with only the Tailwind classes the page uses. */
+@import "../../../app/globals.css";
+
+body {
+  /* the conversation shows through, the cells have their own background (below) */
+  background: transparent;
+  padding: 4px;
+  /* the AI app's font, when it gives one */
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+/* The page is as tall as its content, and the AI app follows that height: the site's "don't draw what is off screen" would
+   give a guessed height first. */
+#root > ul > li {
+  content-visibility: visible;
+}
+/* the background the "new" corner is cut out of */
+#root > ul > li.border,
+#root > div.border {
+  background: var(--background);
+}

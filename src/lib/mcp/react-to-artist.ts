@@ -43,6 +43,7 @@ export async function reactToArtist(args: ReactToArtistArgs, userId: string, tod
     throw new ToolInputError(
       `Nothing changed: the user's lists are full (${YOUR_ARTISTS_LIMITS.artists} artists, liked and disliked together). ` +
         "They can remove artists on their bel-events profile.",
+      "tooManyArtists",
     );
   }
   return { artist: name, reaction };

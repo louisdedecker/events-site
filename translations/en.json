@@ -289,5 +289,13 @@
     "cancel": "Cancel",
     "expired": "This request has expired. Go back to your AI app and connect again.",
     "error": "Something went wrong, try again later."
+  },
+  "chatCards": {
+    "loading": "Loading events…",
+    "empty": "No events found.",
+    "count": "{shown} of {total, plural, one {# event} other {# events}}",
+    "showMore": "Show more",
+    "connect": "<link>Connect your account</link> to mark events and like artists from here.",
+    "error": "Something went wrong, try again later."
   }
 }

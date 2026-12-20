@@ -5,6 +5,7 @@
 import { RESOURCE_MIME_TYPE, registerAppResource, registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { createMcpHandler } from "mcp-handler";
 import { type Caller, identifyCaller } from "@/lib/mcp/caller";
+import type { CardsUi, EventCardData } from "@/lib/mcp/card-data";
 import { errorForLog, ToolInputError } from "@/lib/mcp/common";
 import { getEventDetails, getEventInput } from "@/lib/mcp/get-event";
 import { createHandlerCache } from "@/lib/mcp/handler-cache";
@@ -17,6 +18,7 @@ import { markEvent, markEventInput } from "@/lib/mcp/mark-event";
 import { reactionForLog, reactToArtist, reactToArtistInput } from "@/lib/mcp/react-to-artist";
 import { searchEvents, searchEventsInput } from "@/lib/mcp/search-events";
 import { EVENT_CARDS_HTML } from "@/lib/mcp/ui/event-cards.generated";
+import { env } from "@/lib/env";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { getVenues } from "@/lib/venues/get-venues";
 import { APP_VERSION } from "@/lib/version";
@@ -25,20 +27,22 @@ type ToolResult = {
   content: { type: "text"; text: string }[];
   structuredContent?: Record<string, unknown>;
   isError?: boolean;
+  _meta?: Record<string, unknown>;
 };
 
 /**
  * The event cards page (task 031, MCP Apps). search_events and get_event point to it (`_meta.ui.resourceUri`): a
  * host that supports MCP Apps (claude.ai, Claude Desktop, ChatGPT, VS Code…) loads it in an iframe under the answer
  * and passes it the tool's `structuredContent`; other hosts ignore it and only read the text.
- * The page is src/lib/mcp/ui/event-cards.page.ts, bundled into one HTML string by `npm run mcp:ui`.
+ * The page is src/lib/mcp/ui/event-cards.page.tsx, bundled into one HTML string by `npm run mcp:ui`.
  */
 const CARDS_URI = "ui://bel-events/event-cards.html";
 
 /**
  * Runs one tool and turns its outcome into an MCP tool result:
- * - data → JSON text (the model reads JSON fine, and it is what the MCP Inspector shows), plus the same data as
- *   `structuredContent` when `cards` is set: what the event cards page draws (task 031)
+ * - data → JSON text (the model reads JSON fine, and it is what the MCP Inspector shows)
+ *   - `ui` set: the same data as `structuredContent`, with what the event cards page needs besides in its `ui`
+ *   - `structured`: the same data as `structuredContent`, for a tool the buttons on the cards call
  * - ToolInputError → `isError: true` + the message, so the model can fix its call (unknown venue, unknown id…)
  * - anything else (database down…) → `isError: true` + a generic message; the details go to the server log only
  * One log line per call (tool, arguments, time): enough to see what the model asked for (task 024, Part 4). `args` is
@@ -47,18 +51,24 @@ const CARDS_URI = "ui://bel-events/event-cards.html";
 async function run(
   tool: string,
   args: unknown,
-  fn: () => Promise<Record<string, unknown>>,
-  { cards = false } = {},
+  fn: () => Promise<Record<string, unknown> & { cards?: EventCardData[] }>,
+  { ui, structured = false }: { ui?: Omit<CardsUi, "cards" | "connectUrl">; structured?: boolean } = {},
 ): Promise<ToolResult> {
   const started = Date.now();
   try {
-    const data = await fn();
+    const { cards = [], ...data } = await fn();
     console.log(`[mcp] ${tool} ${JSON.stringify(args)} ok ${Date.now() - started}ms`);
-    return { content: [{ type: "text", text: JSON.stringify(data) }], ...(cards && { structuredContent: data }) };
+    const content: ToolResult["content"] = [{ type: "text", text: JSON.stringify(data) }];
+    if (ui) {
+      const connectUrl = new URL(`/${ui.language}/connect-ai`, env.betterAuthUrl).href;
+      return { content, structuredContent: { ...data, ui: { ...ui, cards, connectUrl } satisfies CardsUi } };
+    }
+    return { content, ...(structured && { structuredContent: data }) };
   } catch (err) {
     if (err instanceof ToolInputError) {
       console.log(`[mcp] ${tool} ${JSON.stringify(args)} rejected: ${err.message}`);
-      return { content: [{ type: "text", text: err.message }], isError: true };
+      const _meta = err.reason && { "bel-events/reason": err.reason };
+      return { content: [{ type: "text", text: err.message }], isError: true, ...(_meta && { _meta }) };
     }
     console.error(`[mcp] ${tool} ${JSON.stringify(args)} failed`, errorForLog(err));
     return { content: [{ type: "text", text: "The events service is unavailable, try again later." }], isError: true };
@@ -81,6 +91,9 @@ function userIdOf(ctx: ToolContext): string {
 
 /** A tool that changes the user's marks (M14): the AI app may ask to confirm. Nothing is lost: each change can be undone. */
 const WRITES = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
+/** MCP Apps: the model calls these tools, and so do the buttons on the event cards (M16). */
+const FOR_CARDS_TOO = { visibility: ["model", "app"] };
 
 type Venues = Awaited<ReturnType<typeof getVenues>>;
 
@@ -110,7 +123,9 @@ function makeHandler(venues: Venues) {
           _meta: { ui: { resourceUri: CARDS_URI }, securitySchemes: SECURITY_SCHEMES.withOrWithoutAccount },
         },
         async (args, ctx) =>
-          run("search_events", args, () => searchEvents(args, { userId: userOf(ctx) }), { cards: true }),
+          run("search_events", args, () => searchEvents(args, { userId: userOf(ctx) }), {
+            ui: { language: args.language, account: Boolean(userOf(ctx)), search: args },
+          }),
       );
 
       registerAppTool(
@@ -128,7 +143,9 @@ function makeHandler(venues: Venues) {
           _meta: { ui: { resourceUri: CARDS_URI }, securitySchemes: SECURITY_SCHEMES.withOrWithoutAccount },
         },
         async (args, ctx) =>
-          run("get_event", args, () => getEventDetails(args, { userId: userOf(ctx) }), { cards: true }),
+          run("get_event", args, () => getEventDetails(args, { userId: userOf(ctx) }), {
+            ui: { language: args.language, account: Boolean(userOf(ctx)) },
+          }),
       );
 
       server.registerTool(
@@ -170,9 +187,9 @@ function makeHandler(venues: Venues) {
             "changed ('seen' covers every date of the show). Needs the user's bel-events account: the app asks the user to connect it.",
           inputSchema: markEventInput,
           annotations: WRITES,
-          _meta: { securitySchemes: SECURITY_SCHEMES.accountNeeded },
+          _meta: { ui: FOR_CARDS_TOO, securitySchemes: SECURITY_SCHEMES.accountNeeded },
         },
-        async (args, ctx) => run("mark_event", args, () => markEvent(args, userIdOf(ctx))),
+        async (args, ctx) => run("mark_event", args, () => markEvent(args, userIdOf(ctx)), { structured: true }),
       );
 
       server.registerTool(
@@ -187,10 +204,10 @@ function makeHandler(venues: Venues) {
             "bel-events account: the app asks the user to connect it.",
           inputSchema: reactToArtistInput,
           annotations: WRITES,
-          _meta: { securitySchemes: SECURITY_SCHEMES.accountNeeded },
+          _meta: { ui: FOR_CARDS_TOO, securitySchemes: SECURITY_SCHEMES.accountNeeded },
         },
         async (args, ctx) =>
-          run("react_to_artist", reactionForLog(args), () => reactToArtist(args, userIdOf(ctx))),
+          run("react_to_artist", reactionForLog(args), () => reactToArtist(args, userIdOf(ctx)), { structured: true }),
       );
 
       // The page itself (task 031). The CSP lists the image origins, read from the database: without them the

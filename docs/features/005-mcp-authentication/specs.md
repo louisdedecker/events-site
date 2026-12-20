@@ -163,6 +163,7 @@ Decided without the user on 2026-12-20, at their request. Each is built with the
 - tokens checked by the MCP, login asked when needed, list my artists (M1, M4–M7, M13) · done ✅ · task 3
 - tools: marks, show, sort, marking, artists (M6, M8–M12, M14, M23) · done ✅ · task 4
 - shared components (M24) · done ✅ · task 5
-- cards and preview in the chat (M15–M22) · to do 🔲 · tasks 6–7
+- event cells in the chat (M15–M17, M21) · done ✅ · task 6
+- preview in the chat (M18–M20, M22) · to do 🔲 · task 7
 - profile and "Connect your AI" (M25, M26, M30) · to do 🔲 · tasks 8–9
 - languages and analytics (M28, M29) · to do 🔲 · in each task

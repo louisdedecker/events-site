@@ -4,6 +4,7 @@ import { filterEvents } from "@/lib/events/filter-events";
 import { getEvent } from "@/lib/events/get-events";
 import { getMarks } from "@/lib/marks/marks";
 import type { Event, IsoDate } from "@/types/events-entities";
+import { eventCardData } from "./card-data";
 import { dayOf, languageInput, ToolInputError, upcomingSessions } from "./common";
 import { marksOf } from "./event-marks";
 
@@ -34,13 +35,14 @@ export async function findUpcomingEvent(id: string, language: string, today?: Is
   return e;
 }
 
-/** `userId`: the user's marks come along (feature 005). Reading an event never marks it as seen. */
+/** `userId`: the user's marks come along (feature 005). Reading an event never marks it as seen. `cards`: as in searchEvents. */
 export async function getEventDetails(
   { id, language }: GetEventArgs,
   { userId, today }: { userId?: string; today?: IsoDate } = {},
 ) {
   const day = dayOf(today);
   const [e, marks] = await Promise.all([findUpcomingEvent(id, language, day), userId ? getMarks(userId) : undefined]);
+  const sessions = upcomingSessions(e.sessions, day);
   return {
     id: e.id,
     title: e.title,
@@ -53,11 +55,12 @@ export async function getEventDetails(
     ...(e.location.address && { address: e.location.address }),
     city: e.location.city,
     // all the sessions not over yet, with status, prices, ticket link, performers… (the scraper's JSON as is)
-    sessions: upcomingSessions(e.sessions, day),
+    sessions,
     ...(e.details && { details: e.details }),
     // the big card's image (task 031): the full size, else the small one
     ...((e.image ?? e.thumbnail) && { image: e.image ?? e.thumbnail }),
     url: e.url,
     ...(marks && { marks: marksOf(e, marks) }),
+    cards: [eventCardData(e, sessions)],
   };
 }

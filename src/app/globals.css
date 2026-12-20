@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* the chat's page as one string of minified code: Tailwind would read class names in it that aren't any */
+@source not "../lib/mcp/ui/event-cards.generated.ts";
 
 /* Task 036: shadcn/ui (`npx shadcn init`, preset nova). Its theme lives in the CSS variables below (:root, dark).
    No `.dark` class (shadcn's default): see the `dark:` variant just below. */

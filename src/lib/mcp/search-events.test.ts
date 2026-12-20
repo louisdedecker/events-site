@@ -61,10 +61,10 @@ describe("searchEvents (database)", () => {
 
   it("a city without venues: no events, and a hint with the cities we have", async () => {
     expect(await search({ city: "Ghent" })).toEqual({
-      total: 0, events: [], hint: "No venues in Ghent yet. Cities: Brussels, Antwerp.",
+      total: 0, events: [], cards: [], hint: "No venues in Ghent yet. Cities: Brussels, Antwerp.",
     });
     // a known city where nothing matches: simply nothing, no hint
-    expect(await search({ city: "Antwerp", q: "jazz" })).toEqual({ total: 0, events: [] });
+    expect(await search({ city: "Antwerp", q: "jazz" })).toEqual({ total: 0, events: [], cards: [] });
   });
 
   it("never returns past events, also with a `from` before today", async () => {
@@ -99,7 +99,19 @@ describe("searchEvents (database)", () => {
       expect(ids(rest)).toEqual(ids(whole).slice(1));
       expect(rest.total).toBe(whole.total);
     }
-    expect(await search({ offset: 4 })).toEqual({ total: 4, events: [] });
+    expect(await search({ offset: 4 })).toEqual({ total: 4, events: [], cards: [] });
+  });
+
+  it("`cards`: what the cells in the chat show, one per event, from the dates still to come", async () => {
+    const { cards } = await search();
+    expect(cards.map((c) => c.id)).toEqual(["trix:expo-posters", "ab:jazz-night", "ab:lorde", "botanique:two-nights"]);
+    expect(cards[2]).toMatchObject({
+      image: "https://www.abconcerts.be/img/lorde-small.jpg",
+      date: "2027-03-10", time: "20:00", moreDates: 0, soldOut: true, tags: ["Pop", "Indie"], artist: "Lorde",
+    });
+    expect(cards[0].artist).toBeUndefined();
+    expect(cards[3]).toMatchObject({ date: "2027-05-02", moreDates: 1 }); // the venue's own order, like the site's card
+    expect((await search({}, "2027-05-02")).cards[0]).toMatchObject({ date: "2027-05-02", moreDates: 0 });
   });
 
   it("uses the requested language, with the usual fallback", async () => {

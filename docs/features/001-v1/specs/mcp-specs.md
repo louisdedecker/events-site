@@ -17,9 +17,9 @@ model is in the user's client.
   - `list_venues`: the venues (code, name, city) and categories
 - the **instructions name the venues and cities**, from the database (task 030), so the model recognises a question
   about a venue; a city is accepted in English, French, Dutch or German
-- **event cards** (task 031): in hosts that support MCP Apps (claude.ai, Claude Desktop, ChatGPT…), `search_events`
-  shows small cards and `get_event` one big card (image, title, dates, venue, link to the venue's site), following
-  the host's theme; other hosts get the JSON text, and the instructions give the model a one-line format
+- **event cards** (task 031, feature 005): in hosts that support MCP Apps (claude.ai, Claude Desktop, ChatGPT…),
+  `search_events` shows the site's event cells, 5 and then "Show more", and `get_event` one cell, in the host's light or
+  dark theme; with an account the cells have the mark buttons, without one a line to connect it; other hosts get the JSON text, and the instructions give the model a one-line format
 - **never past events**: only events with a session from the day of the request on (decision in task 024)
 - results stay **small** (short fields, a `limit`): an AI's context is limited; descriptions are capped at
   ~500 chars for the MCP (scraper docs)
@@ -65,3 +65,4 @@ How it is built, how to connect a client, test and debug, and the endpoint's ref
 - auth v1: open, no login · decided ✅ · task 024
 - tokens checked, login asked when needed, rate limit per user, `list_my_artists` · done ✅ · feature 005 task 3
 - user tools (marks, `show`, `sort`, `offset`, `mark_event`, `react_to_artist`) · done ✅ · feature 005 task 4
+- the site's event cells in the chat: Show more, mark buttons, EN / FR / NL · done ✅ · feature 005 task 6

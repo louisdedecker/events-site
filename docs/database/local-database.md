@@ -154,7 +154,83 @@ docker compose up -d db     # new empty database with the current settings
 ```
 
 Then recreate the tables with the migrations (`npm run db:migrate`, see `migrations.md`) and re-import events
-(`POST /api/events/fetch`, task 005). This is fine in dev: the local database only holds test data.
+(`POST /api/events/fetch`, task 005). This is fine in dev: the local database only holds test data, or a
+copy of prod (see the next section).
+
+## Prod data on the Mac (`npm run db:pull`)
+
+Replaces the dev database with the latest backup of the prod database (made by Coolify, see [backups.md](backups.md)).
+Code: `scripts/db-pull.sh`.
+
+### Set up once
+
+In `.env.local`:
+
+| Variable | Value |
+|---|---|
+| `PROD_SSH` | the login on the VPS, `user@host`: with an SSH key, and `sudo` there without a password (the backups belong to root) |
+| `PROD_BACKUP_DIR` | the folder of the backups on the VPS: **Backup path** of a run in Coolify, without the file name |
+
+### Use it
+
+```bash
+npm run db:pull
+```
+
+```
+Latest prod backup: 2026-12-21 03:00 (11 h ago)
+Restoring… migrating…
+Done: 892 events, 14 users. Previous database kept as bel_events_before_pull.
+This copy holds visitors' real data: don't share it. Restart npm run dev.
+```
+
+Then restart `npm run dev` (it keeps the old events in its cache) and log in again through Mailpit
+(http://localhost:8025): the dev login was in the replaced database. Use your prod address to get your prod likes.
+
+What it does:
+
+```
+VPS: newest .dmp ──ssh──▶ temporary file ──pg_restore──▶ bel_events_pull ──migrations──▶ bel_events_pull
+                                                                                              │ swap the names
+                                              bel_events ──▶ bel_events_before_pull    bel_events ◀──┘
+```
+
+- everything slow or risky happens in `bel_events_pull`, next to the dev database. An error (connection lost, damaged
+  file, full disk) or `Ctrl+C` before the swap: the dev database stays as it was
+- the temporary file is deleted at the end, also after an error
+- the migrations prod doesn't have yet are applied to the copy
+- it closes the open connections to the dev database (DBeaver, `npm run dev`): PostgreSQL only renames a database that
+  nobody uses
+- it never writes to prod: on the VPS it only reads files, and `DATABASE_URL` isn't used
+- the time shown is the Mac's; "⚠️ … a scheduled backup is missing" = the newest backup is 26 hours old or more
+
+### Go back to the database from before
+
+The replaced database is kept as `bel_events_before_pull`, until the next `db:pull`. To put it back and delete the prod
+copy:
+
+```bash
+docker compose exec -T db psql -U bel_events -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN;
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('bel_events', 'bel_events_before_pull');
+ALTER DATABASE bel_events RENAME TO bel_events_pull;
+ALTER DATABASE bel_events_before_pull RENAME TO bel_events;
+COMMIT;
+SQL
+docker compose exec db dropdb -U bel_events --if-exists --force bel_events_pull
+```
+
+Then restart `npm run dev`. A migration made since the import: `npm run db:migrate`.
+
+### Remove the prod data from the Mac
+
+The copy holds visitors' real e-mail addresses: don't share it, and remove it when you no longer need it.
+
+- after one `db:pull`: go back, as above. The prod copy is deleted
+- after several: `bel_events_before_pull` is a prod copy too. Reset everything: "5. Starting from scratch"
+
+While the copy is there, keep `SMTP_HOST=localhost` in `.env.local`: the mails of the dev app then only reach Mailpit,
+never a visitor.
 
 ## 6. Troubleshooting
 

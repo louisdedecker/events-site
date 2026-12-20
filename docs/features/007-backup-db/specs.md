@@ -95,4 +95,5 @@ None.
 
 # Status
 - specs · approved ✅
-- M1–M15, S1 · not built 🔲 · tasks 1–5
+- M6–M11 (`db:pull`) · built ✅ · tested on a real prod backup 🔲 · task 3
+- M1–M5, M12–M15, S1 · not built 🔲 · tasks 1, 2, 4, 5

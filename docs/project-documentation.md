@@ -328,6 +328,7 @@ More: [`database/`](database/README.md).
 | `npm run build` | builds for production |
 | `npm run db:generate` · `npm run db:migrate` | creates · applies a migration |
 | `npm run db:studio` | opens Drizzle Studio to browse the data |
+| `npm run db:pull` | replaces the dev database with the latest prod backup ([how](database/local-database.md#prod-data-on-the-mac-npm-run-dbpull)) |
 
 ## Folders
 
@@ -339,5 +340,5 @@ More: [`database/`](database/README.md).
 | `src/db/`, `drizzle/` | schema and connection, migrations |
 | `src/i18n/`, `translations/` | language setup, strings |
 | `test/` | test setup and fixtures |
-| `scripts/` | production migrations, MCP cards build |
+| `scripts/` | production migrations, MCP cards build, import of the prod database (`db:pull`) |
 | `docs/` | features (specs, tasks), reference documents, the task log |

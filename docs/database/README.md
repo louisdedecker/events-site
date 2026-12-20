@@ -8,7 +8,7 @@ task documents (`../tasks/`).
 
 | Document | Content | Status |
 |---|---|---|
-| [`local-database.md`](local-database.md) | the dev database on the Mac (Docker): ports, daily commands, DBeaver, Drizzle Studio, reset, troubleshooting | ✅ |
+| [`local-database.md`](local-database.md) | the dev database on the Mac (Docker): ports, daily commands, DBeaver, Drizzle Studio, prod data on the Mac (`npm run db:pull`), reset, troubleshooting | ✅ |
 | [`schema.md`](schema.md) | table structure, based on the scraped JSON format: every table, column, key and index, why, example queries | ✅ |
 | [`migrations.md`](migrations.md) | how structure changes are made and applied (dev / test / prod), the list of migrations, troubleshooting | ✅ |
 | [`backups.md`](backups.md) | backups of the prod database: how, where, how often, "Back up now", settings, concepts | ✅ |

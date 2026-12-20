@@ -3,7 +3,7 @@
 Input: [specs.md](specs.md). No new library. Tasks 1, 2 and 4 are mostly done by the owner in Coolify and Cloudflare,
 guided step by step; task 3 is code.
 
-How `db:pull` works (sample, **not run yet**: task 3 tests it):
+How `db:pull` works (simplified, the real one: `scripts/db-pull.sh`):
 ```bash
 # 1. copy the newest backup file from the VPS into a temporary folder, removed at the end (trap … EXIT)
 ssh "$PROD_SSH" "sudo cat '$file'" > "$tmp/prod.dmp"
@@ -54,13 +54,16 @@ task.
   - 🔲 a temporary second schedule to a storage with a wrong key → "Back up now" → the failure mail arrives; remove both
     (Coolify refuses to save a wrong key: save a second storage with a temporary Cloudflare token, then delete that
     token. Expected mail: "Backup succeeded locally but the storage upload failed")
+- ⏱️ Agent time: 2 min
 
 ## Task 3: `npm run db:pull`
 - Spec: M6–M11, §Screens
 - 🔲 check first, read-only: SSH to the VPS works, `sudo` there asks no password, where the newest file is
-- 🔲 `scripts/db-pull.sh`: the 4 steps above, the messages of the spec, temporary file and database removed on every exit
-- 🔲 `PROD_SSH` and `PROD_BACKUP_DIR` in `.env.example` (empty) and `.env.local`; `db:pull` in `package.json`
-- 🔲 docs: `docs/database/local-database.md` (use, way back to `bel_events_before_pull`,
+  (login ✅ · `sudo` without a password ✅ · no backup file there yet: once task 1 runs, put its folder in
+  `PROD_BACKUP_DIR` in `.env.local` 🔲)
+- ✅ `scripts/db-pull.sh`: the 4 steps above, the messages of the spec, temporary file and database removed on every exit
+- ✅ `PROD_SSH` and `PROD_BACKUP_DIR` in `.env.example` (empty) and `.env.local`; `db:pull` in `package.json`
+- ✅ docs: `docs/database/local-database.md` (use, way back to `bel_events_before_pull`,
   removing the prod data), `docs/project-documentation.md`
   (command)
 - **STOP**:
@@ -68,8 +71,8 @@ task.
   - 🔲 the number of rows in `users` and `user_event_marks` is the one of the backup
   - 🔲 no `.dmp` file left on the Mac
   - 🔲 log in through Mailpit with your prod address: your likes of prod are there
-  - 🔲 a damaged backup file (cut in half): error message, the dev database is unchanged, no `bel_events_pull` left
-  - 🔲 go back to `bel_events_before_pull` with the documented commands
+  - ✅ (checked: `db:pull` on a local backup file) a damaged backup file (cut in half): error message, the dev database is unchanged, no `bel_events_pull` left
+  - ✅ (checked: commands run as documented, after a local import) go back to `bel_events_before_pull` with the documented commands
 
 ## Task 4: restore for real, and the rest of the VPS
 - Spec: M12, M13, M14

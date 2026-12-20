@@ -22,6 +22,7 @@ import { ticketPrice } from "@/lib/events/ticket-price";
 import { venueCode } from "@/lib/events/venue-code";
 import { MusicLinks } from "@/components/music-links";
 import { cardArtist } from "@/lib/marks/artists";
+import type { Sort } from "@/lib/marks/sort-events";
 import { NO_MARK, type UserMarks } from "@/lib/marks/types";
 import { artistMatchKey } from "@/lib/your-artists/names";
 import type { Event } from "@/types/events-entities";
@@ -32,6 +33,8 @@ interface Props {
   /** Logged out, the mark buttons go to the login page (task 028, decision 7). */
   loggedIn: boolean;
   marks: UserMarks;
+  /** The order of the list, kept by the links of the tags. */
+  sort: Sort;
   /** Task 035: the copy of the card at the top of the preview pop-up: no ▶ button, not grayed out when seen, a plain
    *  <div> (not the list's <li>), every tag (the list: the first 2), on a phone the YouTube and Spotify logos. */
   inPreview?: boolean;
@@ -44,12 +47,12 @@ function previewArtist(event: Event): string {
 }
 
 /** Task 035: an event of the page as the preview pop-up shows it, with its card (every category has a preview). */
-export function eventPreviewItem({ event, language, loggedIn, marks }: Props): PreviewItem {
+export function eventPreviewItem({ event, language, loggedIn, marks, sort }: Props): PreviewItem {
   return {
     eventId: event.id,
     artist: previewArtist(event),
     mark: marks.events[event.id] ?? NO_MARK,
-    card: <EventCard event={event} language={language} loggedIn={loggedIn} marks={marks} inPreview />,
+    card: <EventCard event={event} language={language} loggedIn={loggedIn} marks={marks} sort={sort} inPreview />,
   };
 }
 
@@ -63,7 +66,7 @@ const layout =
  *  link) under the image and the text; the image keeps its computer width there (w-40). */
 const previewLayout = "grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 overflow-hidden max-sm:gap-x-3";
 
-export function EventCard({ event, language, loggedIn, marks, inPreview = false }: Props) {
+export function EventCard({ event, language, loggedIn, marks, sort, inPreview = false }: Props) {
   const t = useTranslations();
   const first = event.sessions[0];
   // first.date is "YYYY-MM-DD", shown at noon UTC; the formatter is built once and reused (lib/intl-formats.ts)
@@ -151,7 +154,7 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
               <ul aria-label={t("card.tags")} className="ml-auto flex shrink-0 flex-wrap justify-end gap-1">
                 {tags.map((tag, i) => (
                   <li key={tag} className={cn(i >= 2 && "max-sm:hidden")}>
-                    <TagLink tag={tag} href={tagHref(tag)} label={t("card.tagLabel", { tag })} />
+                    <TagLink tag={tag} href={tagHref(tag, sort)} label={t("card.tagLabel", { tag })} />
                   </li>
                 ))}
               </ul>

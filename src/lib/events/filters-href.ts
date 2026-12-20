@@ -3,7 +3,7 @@
 // No language (task 019): it's the URL's /<locale>/ prefix, added by the i18n router (src/i18n/navigation.ts).
 // `page` is never kept: new filters always start at page 1 (task 012).
 import { DEFAULT_SHOW } from "@/lib/marks/filter-by-show";
-import { DEFAULT_SORT } from "@/lib/marks/sort-events";
+import { DEFAULT_SORT, type Sort } from "@/lib/marks/sort-events";
 import { DEFAULT_PER_PAGE } from "./per-page";
 
 export interface FilterValues {
@@ -33,8 +33,9 @@ const PARAM: Record<keyof FilterValues, string> = {
   tag: "tag",
 };
 
-/** Only a tag, the other filters at their default: where a tag in the preview leads ("/events?tag=Pop"). */
-export function tagHref(tag: string): string {
+/** Only a tag, the other filters at their default: where a tag on a card leads ("/events?tag=Pop"). The order the
+ *  user chose stays: it hides nothing, it's not a filter (feature 004). */
+export function tagHref(tag: string, sort: Sort = DEFAULT_SORT): string {
   return filtersHref({
     q: "",
     category: "",
@@ -42,7 +43,7 @@ export function tagHref(tag: string): string {
     when: "",
     perPage: DEFAULT_PER_PAGE,
     show: DEFAULT_SHOW,
-    sort: DEFAULT_SORT,
+    sort,
     tag,
   });
 }

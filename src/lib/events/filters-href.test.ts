@@ -39,4 +39,9 @@ describe("filtersHref", () => {
     expect(filtersHref({ ...none, venue: "ab", tag: "R&B" })).toBe("/events?venue=ab&tag=R%26B");
     expect(tagHref("Pop")).toBe("/events?tag=Pop");
   });
+
+  it("tagHref keeps the chosen order: it hides nothing, it's not a filter (feature 004, M19)", () => {
+    expect(tagHref("Pop", "date")).toBe("/events?sort=date&tag=Pop");
+    expect(tagHref("Pop", "for-you")).toBe("/events?tag=Pop");
+  });
 });

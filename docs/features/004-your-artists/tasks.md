@@ -158,9 +158,8 @@ looking at an event, a dislike is about an artist).
   - 🔲 the sort control looks right on your computer and in your phone's Filters panel
 - ⏱️ Agent time: 4 min
 - ⚠️ **Questions**:
-  - 🔲 "For you" is the default when logged in, "By date" one tap away. OK, or the other way round?
-  - 🔲 Events marked "interested" are at the top with the liked artists' ones. OK?
-  - 🔲 On a computer the sort control is on the second line, left of "25 results": next to "show" the first line would
-    wrap. OK there?
-  - 🔲 A tap on a tag of a card clears all the other filters, as before, so "By date" goes back to "For you" too. OK, or
-    should the order stay?
+  - ✅ Which order is the default when logged in? → "For you", "By date" one tap away
+  - ✅ Are events marked "interested" at the top with the liked artists' ones? → yes
+  - ✅ Where is the sort control on a computer? → on the second line, left of "25 results"
+  - ✅ Does a tap on a card's tag, which clears the other filters, reset the order too? → no, the chosen order stays
+    (built)

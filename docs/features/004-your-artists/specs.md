@@ -37,7 +37,7 @@ Input: [briefing.md](briefing.md). Part: website.
 | M16 | Languages | Every text in EN / FR / NL. |
 | M17 | Analytics | `your-artists-list` (which list is opened: `list`), `your-artists-add` (`list`, `added`: how many), `your-artists-remove` (`list`), `your-artists-clear` (`list`, `answer`), `your-artists-events` (`list`, "See their events"), `your-artists-profile` (link of M12). The filter is the existing `filter` event. Never a name. |
 | M18 | Order "For you" | Logged in, the events list is in three groups, each by date as today: **1** events with an artist the user likes, or marked "interested"; **2** the others; **3** events with an artist the user dislikes. A liked artist or "interested" wins over a disliked one. It applies to what the filters and the search leave, across all the pages. |
-| M19 | Sort choice | Logged in, a "Sort" control next to the other filters, on a computer and in the phone's panel: "For you" (default, the plain URL) or "By date" (`?sort=date`). Logged out: no control, always by date. |
+| M19 | Sort choice | Logged in, a "Sort" control next to the other filters, on a computer and in the phone's panel: "For you" (default, the plain URL) or "By date" (`?sort=date`). A tap on a card's tag clears the filters but keeps the order. Logged out: no control, always by date. |
 | M20 | Seen doesn't move events | "Seen" greys an event out but doesn't change its place: otherwise marking a page seen would pull the next events up, and "Next" would skip them. With the "New" filter the seen events leave the list, as before. |
 
 ## Screens

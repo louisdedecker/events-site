@@ -125,7 +125,7 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
       ) : (
         // task 035: one preview pop-up for the list; its ‹ › arrows walk through the events of this page
         <PreviewProvider
-          items={events.map((e) => eventPreviewItem({ event: e, language, loggedIn, marks }))}
+          items={events.map((e) => eventPreviewItem({ event: e, language, loggedIn, marks, sort }))}
           loggedIn={loggedIn}
           // after the last event of the page, the arrow loads the next page. With "new events", the events seen in
           // the pop-up leave the list: the SAME page number, rendered again, holds the next events
@@ -137,7 +137,7 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
         >
           <ul className="flex flex-col gap-3">
             {events.map((e) => (
-              <EventCard key={e.id} event={e} language={language} loggedIn={loggedIn} marks={marks} />
+              <EventCard key={e.id} event={e} language={language} loggedIn={loggedIn} marks={marks} sort={sort} />
             ))}
           </ul>
         </PreviewProvider>

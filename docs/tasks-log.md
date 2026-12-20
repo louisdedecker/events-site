@@ -456,3 +456,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 15:55 · Feature 004 done: "Nothing added." message, checks OK · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 16:07 · Feature 005: the site and the chat share their card components · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 16:09 · Feature 006: new feature, legal / about page · [006-legal-about-page](features/006-legal-about-page/)
+- 2026-12-20 16:10 · Feature 006: wireframe validated · [006-legal-about-page](features/006-legal-about-page/)

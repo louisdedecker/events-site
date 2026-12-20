@@ -13,7 +13,7 @@ Part: website
 - ✅ one page with sections, linked from the footer
 - ✅ who is responsible for the site and the visitors' data: a value in the `.env` file too, not written in the code
 - 🔲 address `/<lang>/about`, title "About and legal"
-- 🔲 four sections: what the site does, what it doesn't do, your data, contact; links to them at the top
+- ✅ four sections: what the site does, what it doesn't do, your data, contact; links to them at the top
 - 🔲 what people can write for: delete their account, get a copy of their data or correct it, report wrong information or
   ask to remove an event, any other question
 - 🔲 variable names: `CONTACT_EMAIL` and `LEGAL_NAME`, in `.env.local` (dev) and Coolify (prod)
@@ -29,7 +29,7 @@ Part: website
 ## Screens
 | | Screen | What it is for |
 |---|---|---|
-| 🔲 | Legal / about page, and its link in the footer | read what the site does, doesn't do and stores, and find who to write to |
+| ✅ | Legal / about page, and its link in the footer | read what the site does, doesn't do and stores, and find who to write to |
 
 **Click an image to open that screen in the clickable prototype** ([wireframes.html](wireframes.html)).
 

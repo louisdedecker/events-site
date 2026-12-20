@@ -36,6 +36,11 @@ When an item's status changes, update this section in the same task.
 The purpose of this project is for me to learn and observe what you do 
 I'm not fluent with next.js/postgresql, so whenever i ask you to perform a big task you'll create a feature folder in ./docs/features (see `docs/project-methodology.md`) in which you'll put a highlevel overview of what you're going to do, then go a little more indepth (with sample code?) of the implementation so I as a developer can learn from the process
 
+# QUESTIONS
+- every time Claude Code asks me a question, it asks **interactively**, with the `AskUserQuestion` dialog: the options,
+  what each one means, the recommended one first; never as plain text in the chat
+  - this wins over the skills that say to ask in plain chat text
+
 # TECH
 
 ## stack and hosting

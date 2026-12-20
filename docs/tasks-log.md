@@ -445,3 +445,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Added the `html-wireframe` skill; one clickable page per feature, with a screenshot of each screen in the briefing and the spec.
 - 2026-12-20 15:01 · Feature 004 task 8: the events you like first · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 15:02 · Feature 004: agent time of task 8 · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 15:03 · CLAUDE.md: questions are asked interactively
+  New "# QUESTIONS" section: every question goes through the AskUserQuestion dialog, not plain chat text.

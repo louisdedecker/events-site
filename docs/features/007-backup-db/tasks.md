@@ -170,17 +170,17 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
 * **STOP**:
 
-  * 🔲 `npm run db:pull`, restart `npm run dev`: the events of prod are there
+  * ✅ `npm run db:pull`, restart `npm run dev`: the events of prod are there
 
-  * 🔲 the number of rows in `users` and `user_event_marks` is the one of the backup
+  * ✅ (checked: counts, 1077 events · 2 users · 727 marks, as on prod) the number of rows in `users` and `user_event_marks` is the one of the backup
 
-  * 🔲 no `.dmp` file left on the Mac
+  * ✅ (checked: none in Downloads or the temporary folders) no `.dmp` file left on the Mac
 
   * 🔲 `npm run db:pull -- <a pg-dump-postgres-….dmp downloaded from Coolify or R2>`: its date is shown, the same result as from the VPS, the file is still there; then delete it (trash included)
 
   * ✅ (checked: `db:pull` on local files) a `pg-dump-all-….gz` given: refused with a clear message, no database touched; on the (stand-in) VPS a newer `pg-dump-all-….gz` is ignored, the newest `pg-dump-postgres-….dmp` taken
 
-  * 🔲 log in through Mailpit with your prod address: your likes of prod are there
+  * ✅ log in through Mailpit with your prod address: your likes of prod are there
 
   * ✅ (checked: `db:pull` on a local backup file) a damaged backup file (cut in half): error message, the dev database is unchanged, no `bel_events_pull` left
 

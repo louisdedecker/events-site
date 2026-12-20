@@ -8,3 +8,4 @@ One line per feature: number · folder · part · status. How it works: [project
 - 004 · [your artists](features/004-your-artists/) · website · done ✅
 - 005 · [MCP authentication](features/005-mcp-authentication/) · MCP, website · tasks 9/9 🔲
 - 006 · [legal / about page](features/006-legal-about-page/) · website · briefing 🔲
+- 007 · [backup DB](features/007-backup-db/) · infrastructure, dev tools · tasks 0/5 🔲 (specs and tasks to approve)

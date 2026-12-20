@@ -1,0 +1,88 @@
+# Feature 007: backup DB · tasks
+
+Input: [specs.md](specs.md). No new library. Tasks 1, 2 and 4 are mostly done by the owner in Coolify and Cloudflare,
+guided step by step; task 3 is code.
+
+How `db:pull` works (sample, **not run yet**: task 3 tests it):
+```bash
+# 1. copy the newest backup file from the VPS into a temporary folder, removed at the end (trap … EXIT)
+ssh "$PROD_SSH" "sudo cat '$file'" > "$tmp/prod.dmp"
+
+# 2. restore it NEXT TO the dev database, in a new one. Everything or nothing (--single-transaction).
+#    --no-owner --no-acl: skip prod's users and rights (bel_events_dev_ro doesn't exist on the Mac)
+docker compose exec -T db createdb -U bel_events bel_events_pull
+docker compose exec -T db pg_restore -U bel_events -d bel_events_pull \
+  --no-owner --no-acl --single-transaction --exit-on-error < "$tmp/prod.dmp"
+
+# 3. apply the missing migrations to bel_events_pull
+
+# 4. swap the names: the dev database is only touched here
+#    bel_events → bel_events_before_pull, bel_events_pull → bel_events
+```
+`docker compose exec db` always means the local container: the script has no way to write to prod (M11).
+
+## Task 1: automatic backups on the VPS and R2
+- Spec: M1, M2, M3, M5
+- 🔲 (owner) Cloudflare: R2 bucket `bel-events-backups`, jurisdiction **EU** (can't be changed later), private; API token
+  "Object Read & Write" for this bucket only; keys in the password manager
+- 🔲 (owner) Coolify → Storage → new S3 storage: the bucket's EU endpoint (`<account id>.eu.r2.cloudflarestorage.com`),
+  then "Validate Connection"
+- 🔲 (owner) Coolify → `bel-events-db` → Backups → add: `0 3 * * *`, the R2 storage on, "Days to keep" 7 on the VPS and 30
+  on R2, the other limits at 0 (= none)
+- 🔲 `docs/database/backups.md`: how it works, where, how often, "Back up now" and when to use it; takes over the concepts
+  of the old `postgresql backups on coolify.md`, which is removed, its links updated; line in `docs/database/README.md`
+- 🔲 `docs/project-documentation.md`: the backups under Hosting
+- **STOP**:
+  - 🔲 "Back up now": the run is green, the file isn't 0 bytes
+  - 🔲 the same file is in the bucket (Cloudflare dashboard)
+  - 🔲 the next day: the run of 03:00 is in the list
+  - 🔲 note the folder of the files ("Backup path" of a run): task 3 needs it
+
+## Task 2: alert by e-mail
+- Spec: M4
+- 🔲 (owner) Coolify → Notifications → Email: Resend, with its own API key, "Backup failure" on, "Backup success" off
+- 🔲 `docs/database/backups.md`: what to do when the mail arrives
+- **STOP**:
+  - 🔲 "Send test" arrives in the inbox
+  - 🔲 a temporary second schedule to a storage with a wrong key → "Back up now" → the failure mail arrives; remove both
+
+## Task 3: `npm run db:pull`
+- Spec: M6–M11, §Screens
+- 🔲 check first, read-only: SSH to the VPS works, `sudo` there asks no password, where the newest file is
+- 🔲 `scripts/db-pull.sh`: the 4 steps above, the messages of the spec, temporary file and database removed on every exit
+- 🔲 `PROD_SSH` and `PROD_BACKUP_DIR` in `.env.example` (empty) and `.env.local`; `db:pull` in `package.json`
+- 🔲 docs: `docs/database/local-database.md` (use, way back to `bel_events_before_pull`,
+  removing the prod data), `docs/project-documentation.md`
+  (command)
+- **STOP**:
+  - 🔲 `npm run db:pull`, restart `npm run dev`: the events of prod are there
+  - 🔲 the number of rows in `users` and `user_event_marks` is the one of the backup
+  - 🔲 no `.dmp` file left on the Mac
+  - 🔲 log in through Mailpit with your prod address: your likes of prod are there
+  - 🔲 a damaged backup file (cut in half): error message, the dev database is unchanged, no `bel_events_pull` left
+  - 🔲 go back to `bel_events_before_pull` with the documented commands
+
+## Task 4: restore for real, and the rest of the VPS
+- Spec: M12, M13, M14
+- 🔲 restore procedure in `docs/database/backups.md`: stop the app → back up the current state → restore → start the app →
+  delete again the accounts deleted since → `POST /api/events/fetch`; plus the "VPS gone" case (new VPS, Coolify
+  with the saved `APP_KEY`, databases from R2)
+- 🔲 (owner) Umami's database: daily backup, R2, 7 / 30 days
+- 🔲 (owner) Coolify → Settings → Backup: daily, R2, 7 / 30 days; `APP_KEY` (`/data/coolify/source/.env`) in the password
+  manager
+- **STOP**:
+  - 🔲 download a backup from R2, import it in a temporary `postgres:18-alpine` resource in Coolify ("Import backup")
+  - 🔲 the counts of `events`, `users`, `user_event_marks` and `user_artist_reactions` match prod, or nearly
+  - 🔲 delete the temporary resource and the downloaded file
+  - 🔲 the first Umami and Coolify backups are in the bucket
+
+## Task 5: legal text
+- Spec: M15
+- 🔲 the legal / about page (EN, FR, NL): backups kept 30 days, stored by Cloudflare in the EU, a
+  copy possible on the owner's computer for development; page not built yet → a
+  line in [feature 006's briefing](../006-legal-about-page/briefing.md)
+- **STOP**:
+  - 🔲 read the text in the three languages (or the line in the briefing)
+
+## After the line
+- 🔲 S1: (owner) R2 bucket lock of 14 days on the bucket; check that deleting a recent file is refused

@@ -55,8 +55,8 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 - components are Server Components by default; only the interactive ones (filters, buttons, overlay…) start with
   `"use client"`
 - **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`, `feedback/actions.ts`,
-  `admin/actions.ts`): the browser calls a server function directly, for the seen / interested / like buttons, the
-  login, the feedback form and the admin part. Each marks action checks the session itself, each admin message
+  `profile/actions.ts`, `admin/actions.ts`): the browser calls a server function directly, for the seen / interested / like buttons, the
+  login, the feedback form, the profile's artist lists and the admin part. Each marks action checks the session itself, each admin message
   action the admin cookie
 - **feedback page** `/<locale>/feedback` (feature 003, footer link "Suggest a venue · Report a bug"): a form open to
   everyone; its Server Action reads the request (IP, session, user agent) and hands the rest to
@@ -216,6 +216,9 @@ More: [`database/`](database/README.md).
 - `src/lib/mail.ts` sends over SMTP: Mailpit in dev, Resend in production (only the `SMTP_*` variables change)
 - marks (seen, interested) live in `src/lib/marks/`; the liked / disliked artists, for the thumbs and the profile's
   lists, in `src/lib/your-artists/` (`artist-lists.ts`; names are compared with `artistMatchKey`, `names.ts`)
+- a tap on a mark button shows at once: it is kept in the browser tab (`src/components/marks/marks-context.tsx`, its
+  `MarksProvider` is in the root layout) on top of what the server sent. The profile forgets those taps when it is
+  shown (`useForgetTaps`) and its Server Actions call `refresh()`, so the thumbs and the lists always agree
 
 ### REST API
 - `GET /api/events` needs `Authorization: Bearer <EVENTS_API_TOKEN>`; `POST /api/events/fetch` needs

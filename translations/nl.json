@@ -24,8 +24,9 @@
     "empty": "Geen evenementen voor deze filters.",
     "unavailable": "De evenementen zijn nu niet beschikbaar, probeer het later opnieuw.",
     "tryAgain": "Opnieuw proberen",
-    "noArtists": "Je hebt nog geen artiesten in je lijst.",
-    "addArtists": "Voeg je artiesten toe"
+    "noLiked": "Je hebt nog geen leuke artiesten.",
+    "noDisliked": "Je hebt nog geen niet leuke artiesten.",
+    "addArtists": "Artiesten toevoegen"
   },
   "filters": {
     "search": "Zoeken",
@@ -63,9 +64,7 @@
     "showShort_seen": "Gezien",
     "showShort_interested": "Interesse",
     "showShort_liked": "Leuk",
-    "showShort_disliked": "Niet leuk",
-    "show_your-artists": "Jouw artiesten",
-    "showShort_your-artists": "Jouw artiesten"
+    "showShort_disliked": "Niet leuk"
   },
   "pagination": {
     "label": "Pagina's",
@@ -242,7 +241,7 @@
   },
   "yourArtists": {
     "title": "Jouw artiesten",
-    "intro": "Plak een lijst met artiesten, één per regel. Het filter \"Jouw artiesten\" toont dan alleen hun evenementen.",
+    "intro": "{list, select, dislike {Plak een lijst met artiesten die je niet leuk vindt, één per regel. Hun komende evenementen worden als gezien gemarkeerd.} other {Plak een lijst met artiesten die je leuk vindt, één per regel.}}",
     "add": "Toevoegen",
     "adding": "Toevoegen…",
     "added": "{count, plural, =0 {Staat al in je lijst.} one {# artiest toegevoegd.} other {# artiesten toegevoegd.}}",
@@ -251,6 +250,15 @@
     "error": "Er ging iets mis, probeer het later opnieuw.",
     "count": "{count, plural, one {# artiest} other {# artiesten}}",
     "seeEvents": "Bekijk hun evenementen",
-    "remove": "{name} verwijderen"
+    "remove": "{name} verwijderen",
+    "lists": "Welke artiesten",
+    "like": "Leuk",
+    "dislike": "Niet leuk",
+    "clear": "Alles wissen",
+    "clearTitle": "{list, select, dislike {Je niet leuke artiesten wissen?} other {Je leuke artiesten wissen?}}",
+    "clearText": "{count, plural, one {De artiest verdwijnt} other {De # artiesten verdwijnen}} uit deze lijst.",
+    "cancel": "Annuleren",
+    "clearYes": "Wissen",
+    "clearing": "Wissen…"
   }
 }

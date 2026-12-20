@@ -194,7 +194,9 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `feedback-type`, `feedback-submit`, `feedback-sent`, `feedback-again` | `feedback/feedback-form.tsx`: type chosen, Send, message stored, "Send another message" (feature 003) | type (`venue`, `bug`, `other`; not `feedback-again`); never the e-mail, venue or message | call, attribute (`feedback-again`) |
 | `copy` | `copy-button.tsx` | – | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
-| `your-artists-add`, `your-artists-remove`, `your-artists-events`, `your-artists-profile` | `profile/your-artists.tsx`: Add, × on an artist, "See their events"; `events/page.tsx`: the link to the profile when the list is empty (feature 004) | added: how many (`your-artists-add`); never a name | call, attribute |
+| `your-artists-list`, `your-artists-add`, `your-artists-remove`, `your-artists-events` | `profile/your-artists.tsx`: Liked / Disliked, Add, × on an artist, "See their events" (feature 004) | list: `like` / `dislike`, added: how many (`your-artists-add`); never a name | call, attribute (`your-artists-events`) |
+| `your-artists-clear` | `profile/clear-artists.tsx`: the answer to "Clear all" (feature 004) | list: `like` / `dislike`, answer: yes / cancel | call |
+| `your-artists-profile` | `events/page.tsx`: the link to the profile when the liked / disliked list is empty (feature 004) | – | attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
 | `tag-link` | `event-card-opener.tsx` (`TagLink`): a tag on a card, in the list or the preview (2026-12-16) | tag | attribute |
 | `spotify-link` | `music-links.tsx`: the Spotify logo in the preview (2026-12-16) | place (`card`) | attribute |

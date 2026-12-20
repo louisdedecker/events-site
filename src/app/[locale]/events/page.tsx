@@ -74,6 +74,8 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   // every filter but the tag: the tags the Filters offer are those of these events (none → no tag filter shown)
   const untagged = filterByShow(filterEvents(all, { category, q, when, inDescription: false }), loggedIn ? show : "all", marks);
   const filtered = tag ? filterEvents(untagged, { tag }) : untagged;
+  const reaction = loggedIn ? ({ liked: "like", disliked: "dislike" } as const)[show as string] : undefined;
+  const emptyList = reaction && !Object.values(marks.artists).includes(reaction) ? reaction : undefined;
   // task 012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
   const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
 
@@ -101,10 +103,10 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
         {pageCount > 1 && ` · ${t("showing", { from, to })}`}
       </p>
       {total === 0 ? (
-        // "Your artists" (= liked) without any liked artist yet: where to list them (feature 004)
-        loggedIn && show === "your-artists" && !Object.values(marks.artists).includes("like") ? (
+        // liked / disliked artists without any yet: where to list them (feature 004, M12)
+        emptyList ? (
           <p>
-            {t("noArtists")}{" "}
+            {t(emptyList === "like" ? "noLiked" : "noDisliked")}{" "}
             <Link href="/profile" data-track="your-artists-profile" className="text-primary underline">
               {t("addArtists")}
             </Link>

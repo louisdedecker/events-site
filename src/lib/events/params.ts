@@ -67,7 +67,7 @@ export function parseDate(params: URLSearchParams, name: "from" | "to"): IsoDate
   return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) === value ? value : undefined;
 }
 
-/** `show` (logged-in users, task 028): all / new / seen / interested / liked / disliked / your-artists; anything else → "all". */
+/** `show` (logged-in users, task 028): all / new / seen / interested / liked / disliked; anything else → "all". */
 export function parseShow(params: URLSearchParams): Show {
   const value = sanitize(params.get("show"));
   return (SHOW_OPTIONS as readonly string[]).includes(value ?? "") ? (value as Show) : DEFAULT_SHOW;

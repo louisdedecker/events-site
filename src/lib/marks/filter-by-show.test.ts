@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Event } from "@/types/events-entities";
-import { filterByShow } from "./filter-by-show";
+import { filterByShow, SHOW_OPTIONS } from "./filter-by-show";
 import type { UserMarks } from "./types";
 
 const make = (id: string, artists: string[] = []) =>
@@ -44,14 +44,14 @@ describe("filterByShow (decision 5)", () => {
     expect(filterByShow(some, "disliked", marks).map((e) => e.id)).toEqual(["e"]);
   });
 
-  it("your artists: the liked ones", () => {
-    expect(ids("your-artists")).toEqual(ids("liked"));
+  it("six options, without the old your-artists (feature 004, M11)", () => {
+    expect(SHOW_OPTIONS).toEqual(["all", "new", "seen", "interested", "liked", "disliked"]);
   });
 
   it("with no marks: new = every event, the others are empty", () => {
     const none: UserMarks = { events: {}, artists: {} };
     expect(filterByShow(events, "new", none)).toHaveLength(4);
     expect(filterByShow(events, "liked", none)).toEqual([]);
-    expect(filterByShow(events, "your-artists", none)).toEqual([]);
+    expect(filterByShow(events, "disliked", none)).toEqual([]);
   });
 });

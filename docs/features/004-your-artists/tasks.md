@@ -60,6 +60,7 @@ How it works, from the paste to the filter:
   - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: psql before and after) the migration runs on the dev database: the number of likes and dislikes is the same before and after, plus the
     pasted artists
+- ⏱️ Agent time: 6 min
 - ⚠️ **Questions**:
   - 🔲 Importing a disliked list leaves the events you marked "interested" as they are (like "Mark all as seen" does).
     OK, or mark them seen too?
@@ -69,27 +70,29 @@ How it works, from the paste to the filter:
 
 ## Task 4: the two lists in the profile, and the filter
 - Spec: M1–M3, M5, M8, M9, M11, M12, M16, M17, §Screens
-- 🔲 profile: liked / disliked buttons with their count, the field adding to the open list, the open list with ×, "See
+- ✅ profile: liked / disliked buttons with their count, the field adding to the open list, the open list with ×, "See
   their events" (M1–M3, M5, M8)
-- 🔲 "Clear all" under the list with its confirmation (shadcn `AlertDialog`) (M9)
-- 🔲 "Your artists" leaves the "show" filter (dropdown, phone panel, icon, texts); an old `?show=your-artists` shows
+- ✅ "Clear all" under the list with its confirmation (shadcn `AlertDialog`) (M9)
+- ✅ "Your artists" leaves the "show" filter (dropdown, phone panel, icon, texts); an old `?show=your-artists` shows
   all the events (M11)
-- 🔲 the message and link for an empty liked / disliked list (M12)
-- 🔲 translations EN / FR / NL, unused texts removed (M16)
-- 🔲 analytics: `your-artists-list` on the two buttons (`list`), `your-artists-add` (`list`, `added`),
+- ✅ the message and link for an empty liked / disliked list (M12)
+- ✅ translations EN / FR / NL, unused texts removed (M16)
+- ✅ analytics: `your-artists-list` on the two buttons (`list`), `your-artists-add` (`list`, `added`),
   `your-artists-remove` (`list`), `your-artists-clear` on the confirmation (`list`, `answer`), `your-artists-events`
   (`list`), `your-artists-profile`; task 034's list updated (M17)
-- 🔲 tests: the "show" options and the old link
-- 🔲 docs: `docs/project-documentation.md`, `docs/features/001-v1/specs/website-specs.md` (filter, status)
-- 🔲 going from the profile back to the events without a reload, a thumb tapped before shows what the profile's list
+- ✅ tests: the "show" options and the old link
+- ✅ docs: `docs/project-documentation.md`, `docs/features/001-v1/specs/website-specs.md` (filter, status)
+- ✅ going from the profile back to the events without a reload, a thumb tapped before shows what the profile's list
   says now, and the other way round: today an artist taken off the list keeps its lit thumb (M7, from Task 3)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 paste "Angèle" in liked, then in disliked: it moves, the counts follow, it shows as typed
-  - 🔲 on the events list, the thumbs of a pasted artist are lit; clearing the thumb takes it off the profile's list
-  - 🔲 "Clear all" asks first, then empties the open list only
+  - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Chrome, throwaway user) paste "Angèle" in liked, then in disliked: it moves, the counts follow, it shows as typed
+  - ✅ (checked: Chrome, throwaway user) on the events list, the thumbs of a pasted artist are lit; clearing the thumb takes it off the profile's list
+  - ✅ (checked: Chrome, throwaway user) "Clear all" asks first, then empties the open list only
   - 🔲 on your phone: the two buttons, the field and the list look right, light and dark
   - 🔲 paste your own real lists and check that the events are the ones you expect
 - ⚠️ **Questions**:
-  - 🔲 The section opens on the liked list each time. OK?
-  - 🔲 With the liked or disliked filter on and an empty list, a link goes to the profile. Keep it?
+  - 🔲 The section opens on the liked list when the page loads; coming back to the profile without a reload, the list you
+    had open is still open. OK?
+  - 🔲 With the liked or disliked filter on and an empty list, a link goes to the profile. Keep it? From the disliked
+    filter too it opens on the liked list: should it open on the disliked one?

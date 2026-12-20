@@ -106,6 +106,10 @@ describe("parseShow (task 028)", () => {
     expect(show("show=everything")).toBe("all");
     expect(show("show=new")).toBe("new");
   });
+
+  it("an old ?show=your-artists link shows all the events (feature 004, M11)", () => {
+    expect(show("show=your-artists")).toBe("all");
+  });
 });
 
 describe("parseTag", () => {

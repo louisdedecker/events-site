@@ -115,7 +115,8 @@ of the artists you like, the events you’re interested in and the new events co
     - "Mark all as seen" leaves the interested dates as they are, as before
   - on tap the card grays out and stays on the page until the next page load
 - **"like artist"** / **"dislike artist"** buttons (per artist, not per event)
-  - an artist is a **participant** of the event (scraped `participants`), matched on the name ignoring case
+  - an artist is a **participant** of the event (scraped `participants`), matched on the name ignoring case, accents,
+    punctuation and a leading "The" (feature 004)
   - a **concert** without participants (AFAS Dome, Forest National and Lotto Arena almost never list them) has its
     **title** as its artist ("Nothing But Thieves"): thumbs on the card, counted by the liked / disliked filters
     (2026-12-16). Other categories without participants: no thumbs (a show's title is not an artist)
@@ -130,7 +131,9 @@ of the artists you like, the events you’re interested in and the new events co
     title; a long title wraps and it follows its last line); the eye under the "Event link" button
   - a toggle, independent of the others: outlined when off, filled **red** when on
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
-  liked artists / disliked artists / **your artists** (the list in the profile, feature 004)
+  liked artists / disliked artists; with an empty liked / disliked list, a message and a link to the profile
+- **"Your artists"** in the profile (feature 004): the liked and the disliked list, the same data as the thumbs; paste
+  names into the open list, × takes one off, "Clear all" empties it after a question
 - **"Mark all as seen"** button left of "Next" (logged-in only), with an eye (the seen corner's icon): after a yes / cancel question it
   marks the events of the page as seen (except the "interested" ones); with "new events" the next events move up.
   Once the whole page is seen it becomes **"Mark all as new"** (sparkles, 2026-12-16). "Next" just goes to the next page
@@ -183,7 +186,7 @@ of the artists you like, the events you’re interested in and the new events co
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
 | venue suggestion · bug report: feedback page + footer link (EN/FR/NL), messages stored in PostgreSQL, admin page (password, list, filters, status, delete) | built ✅ | feature 003 |
-| "Your artists": paste a list in the profile, filter on their events | built ✅ · to merge into the liked / disliked artists 🔲 | feature 004 |
+| "Your artists": the liked and disliked lists in the profile (paste, remove, clear), the same data as the thumbs | built ✅ | feature 004 |
 | "seen" applies to every date of a show (same venue + title) | done ✅ | – |
 | preview: the first iTunes clip plays by itself | done ✅ | – |
 | light / dark theme button (top bar) | done ✅ | – |

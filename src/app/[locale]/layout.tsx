@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Analytics } from "@/components/analytics";
 import { ClickAnalytics } from "@/components/click-analytics";
+import { MarksProvider } from "@/components/marks/marks-context";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeScript } from "@/components/theme-script";
@@ -55,7 +56,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
         {/* gives Client Components (filters, language button, …) the language and the strings */}
         <NextIntlClientProvider>
           <SiteHeader />
-          {children}
+          {/* the marks tapped in this tab: the events list shows them, the profile's artist lists replace them */}
+          <MarksProvider>{children}</MarksProvider>
           <SiteFooter />
         </NextIntlClientProvider>
         {/* visitor statistics (task 034); <Suspense>: the variables are read per request, the rest stays static */}

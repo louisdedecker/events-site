@@ -30,6 +30,21 @@ describe("marks store: the taps belong to one user", () => {
     expect(store.eventOverride("ab:1")).toBeUndefined();
   });
 
+  it("forget(): drops every tap, and says whether there was one (feature 004: the profile shows the server's state)", () => {
+    const store = createMarksStore();
+    let calls = 0;
+    store.subscribe(() => calls++);
+    expect(store.forget()).toBe(false);
+    expect(calls).toBe(0);
+    store.setOwner("user-a");
+    store.setArtist("korn", null); // a cleared thumb is a tap too
+    store.setEvent("ab:1", { seen: true });
+    expect(store.forget()).toBe(true);
+    expect(store.artistOverride("korn")).toBeUndefined();
+    expect(store.eventOverride("ab:1")).toBeUndefined();
+    expect(store.forget()).toBe(false);
+  });
+
   it("tells the buttons to re-render when it forgets the taps, not when the owner stays the same", () => {
     const store = createMarksStore();
     let calls = 0;

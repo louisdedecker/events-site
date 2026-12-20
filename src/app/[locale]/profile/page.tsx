@@ -31,6 +31,10 @@ async function Profile({ params }: Pick<PageProps<"/[locale]/profile">, "params"
   // not logged in: to the login page, coming back here afterwards
   if (!session) redirect({ href: `/login?redirect=${encodeURIComponent(`/${locale}/profile`)}`, locale });
 
+  const [like, dislike] = await Promise.all([
+    getArtistList(session!.user.id, "like"),
+    getArtistList(session!.user.id, "dislike"),
+  ]);
   return (
     <div className="space-y-8">
       <p>
@@ -38,7 +42,7 @@ async function Profile({ params }: Pick<PageProps<"/[locale]/profile">, "params"
         <br />
         <span className="font-medium">{session!.user.email}</span>
       </p>
-      <YourArtists initial={await getArtistList(session!.user.id, "like")} />
+      <YourArtists lists={{ like, dislike }} />
       <LogoutButton />
     </div>
   );

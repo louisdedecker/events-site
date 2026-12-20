@@ -4,9 +4,8 @@ import { artistMatchKey } from "@/lib/your-artists/names";
 import { eventArtists } from "./artists";
 import type { Reaction, UserMarks } from "./types";
 
-/** "all" is the default (the plain URL, no ?show=); "new" = not seen yet, `?show=new`; "your-artists" = "liked"
- *  (feature 004, leaves in its task 4). */
-export const SHOW_OPTIONS = ["all", "new", "seen", "interested", "liked", "disliked", "your-artists"] as const;
+/** "all" is the default (the plain URL, no ?show=); "new" = not seen yet, `?show=new`. */
+export const SHOW_OPTIONS = ["all", "new", "seen", "interested", "liked", "disliked"] as const;
 export type Show = (typeof SHOW_OPTIONS)[number];
 export const DEFAULT_SHOW: Show = "all";
 
@@ -27,7 +26,6 @@ export function filterByShow(events: Event[], show: Show, marks: UserMarks): Eve
     case "interested":
       return events.filter((e) => mark(e)?.interested);
     case "liked":
-    case "your-artists": // until it leaves the filter (feature 004, task 4): the pasted artists are liked now
       return events.filter((e) => hasArtistWith(e, marks, "like"));
     case "disliked":
       return events.filter((e) => hasArtistWith(e, marks, "dislike"));

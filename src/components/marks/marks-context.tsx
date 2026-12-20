@@ -4,8 +4,8 @@
 //
 // Why shared state and not a useState per button: the same artist can be on 3 cards of the page, and the same event
 // is on its card AND in the detail overlay. They all read the state from here, so a tap updates every copy.
-// It lives in the /events layout (around the list and the @modal overlay), so it survives a client-side navigation;
-// a page load starts again from the database.
+// It lives in the root layout ([locale]/layout.tsx), so it survives a client-side navigation; a page load starts again
+// from the database, and so does a visit to the profile (useForgetTaps: its artist lists change the same data).
 //
 // The taps belong to ONE user. With cacheComponents, Next keeps a page you leave alive but hidden (React <Activity>),
 // so this store survives a trip to /profile and the logout there: back on /events, the old taps would still show on
@@ -17,8 +17,9 @@
 // reads it: ~4 per card, so ~800 buttons on a page of 200 (~3500 with "all") for one tap. Now the context only holds
 // the store (the same object for the whole visit, so it never triggers a render), and each button subscribes to ITS
 // slice (`events[id]`, `artists[key]`): React re-renders a button only when its own slice changes.
-import { createContext, use, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, use, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { pageAllSeen } from "@/lib/marks/page-seen";
+import { useRouter } from "@/i18n/navigation";
 import type { EventMark, Reaction } from "@/lib/marks/types";
 
 interface Overrides {
@@ -41,7 +42,15 @@ export function createMarksStore() {
     for (const listener of listeners) listener(); // each subscribed button compares its slice, re-renders if changed
   }
 
+  /** Back to what the server says. Returns whether there was a tap to forget. */
+  function forget(): boolean {
+    if (Object.keys(overrides.events).length + Object.keys(overrides.artists).length === 0) return false;
+    update({ events: {}, artists: {} });
+    return true;
+  }
+
   return {
+    forget,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
@@ -50,7 +59,7 @@ export function createMarksStore() {
     setOwner(userId: string | null) {
       const changed = owner !== undefined && owner !== userId;
       owner = userId;
-      if (changed) update({ events: {}, artists: {} });
+      if (changed) forget();
     },
     eventOverride: (id: string) => overrides.events[id],
     artistOverride: (key: string) => (key in overrides.artists ? overrides.artists[key] : undefined),
@@ -75,14 +84,14 @@ type MarksStore = ReturnType<typeof createMarksStore>;
 const MarksContext = createContext<MarksStore | null>(null);
 
 export function MarksProvider({ children }: { children: ReactNode }) {
-  // one store per mount of the /events layout; useState(fn) creates it on the first render only
+  // one store per mount of the root layout; useState(fn) creates it on the first render only
   const [store] = useState(createMarksStore);
   return <MarksContext value={store}>{children}</MarksContext>;
 }
 
 function useMarksStore(): MarksStore {
   const store = use(MarksContext);
-  if (!store) throw new Error("mark buttons must be inside <MarksProvider> (events/layout.tsx)");
+  if (!store) throw new Error("mark buttons must be inside <MarksProvider> ([locale]/layout.tsx)");
   return store;
 }
 
@@ -92,6 +101,20 @@ export function MarksOwner({ userId }: { userId: string | null }) {
   const store = useMarksStore();
   useLayoutEffect(() => store.setOwner(userId), [store, userId]);
   return null;
+}
+
+/**
+ * For a page that changes the same data without the mark buttons (the profile's artist lists, feature 004). Each time
+ * it is shown, coming back included (<Activity> runs the effects again): the taps are saved, so forget them and render
+ * again from the database. router.refresh() also empties the browser's cache of visited pages, so the events list gets
+ * its marks from the server next time, without an old tap on top.
+ */
+export function useForgetTaps() {
+  const store = useMarksStore();
+  const router = useRouter();
+  useEffect(() => {
+    if (store.forget()) router.refresh();
+  }, [store, router]);
 }
 
 // on the server (and while hydrating) nothing has been tapped yet: no override

@@ -24,8 +24,9 @@
     "empty": "Aucun événement ne correspond à ces filtres.",
     "unavailable": "Les événements sont indisponibles pour le moment, réessayez plus tard.",
     "tryAgain": "Réessayer",
-    "noArtists": "Vous n'avez pas encore de liste d'artistes.",
-    "addArtists": "Ajouter vos artistes"
+    "noLiked": "Vous n'avez pas encore d'artistes aimés.",
+    "noDisliked": "Vous n'avez pas encore d'artistes pas aimés.",
+    "addArtists": "Ajouter des artistes"
   },
   "filters": {
     "search": "Rechercher",
@@ -63,9 +64,7 @@
     "showShort_seen": "Vus",
     "showShort_interested": "Intéressé",
     "showShort_liked": "Aimés",
-    "showShort_disliked": "Pas aimés",
-    "show_your-artists": "Vos artistes",
-    "showShort_your-artists": "Vos artistes"
+    "showShort_disliked": "Pas aimés"
   },
   "pagination": {
     "label": "Pages",
@@ -242,7 +241,7 @@
   },
   "yourArtists": {
     "title": "Vos artistes",
-    "intro": "Collez une liste d'artistes, un par ligne. Le filtre « Vos artistes » n'affiche alors que leurs événements.",
+    "intro": "{list, select, dislike {Collez une liste d'artistes que vous n'aimez pas, un par ligne. Leurs événements à venir sont marqués comme vus.} other {Collez une liste d'artistes que vous aimez, un par ligne.}}",
     "add": "Ajouter",
     "adding": "Ajout…",
     "added": "{count, plural, =0 {Déjà dans votre liste.} one {# artiste ajouté.} other {# artistes ajoutés.}}",
@@ -251,6 +250,15 @@
     "error": "Une erreur est survenue, réessayez plus tard.",
     "count": "{count, plural, one {# artiste} other {# artistes}}",
     "seeEvents": "Voir leurs événements",
-    "remove": "Retirer {name}"
+    "remove": "Retirer {name}",
+    "lists": "Quels artistes",
+    "like": "Aimés",
+    "dislike": "Pas aimés",
+    "clear": "Tout effacer",
+    "clearTitle": "{list, select, dislike {Effacer vos artistes pas aimés ?} other {Effacer vos artistes aimés ?}}",
+    "clearText": "{count, plural, one {L'artiste quitte} other {Les # artistes quittent}} cette liste.",
+    "cancel": "Annuler",
+    "clearYes": "Effacer",
+    "clearing": "Effacement…"
   }
 }

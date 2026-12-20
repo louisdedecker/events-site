@@ -499,7 +499,7 @@ The form shows "The mail couldn't be sent" for **any** failed request, so first 
 - 6-digit code (`emailOTP`), before the mobile app → `mobile app.md`
 - mobile app: Expo, Better Auth bearer + Expo plugins, Universal Links / App Links
 - Google login (+ Sign in with Apple once there's an iOS app) → `google login.md`; passkeys
-- MCP authentication (OAuth for MCP clients) → `MCP v2 - authenticated.md`
+- MCP authentication (OAuth for MCP clients) → `docs/features/005-mcp-authentication/`
 - delete my account (GDPR: needed before real users, add a later task)
 - safer Resend key: a new key with **Sending access → `email.supertoaster.be`** only, put it in Coolify
   (`SMTP_PASSWORD`), delete the old all-domains key `bel-events-prod`

@@ -44,7 +44,6 @@ an overview, sample code and a `# Status` section. The status emoji is in the fi
 
 Ideas without a number. When one gets planned, it becomes a new feature folder (see `docs/features.md`).
 
-- [MCP v2 - authenticated](tasks/MCP%20v2%20-%20authenticated.md)
 - [abuse protection](tasks/abuse%20protection.md)
 - [bruno collection](tasks/bruno%20collection.md)
 - [google login](tasks/google%20login.md)

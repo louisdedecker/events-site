@@ -23,7 +23,7 @@ model is in the user's client.
 - **never past events**: only events with a session from the day of the request on (decision in task 024)
 - results stay **small** (short fields, a `limit`): an AI's context is limited; descriptions are capped at
   ~500 chars for the MCP (scraper docs)
-- later: like / dislike / interested and "my" events for a logged-in user (`MCP v2 - authenticated.md`, needs OAuth)
+- later: like / dislike / interested and "my" events for a logged-in user (`docs/features/005-mcp-authentication/`, needs OAuth)
 
 ## Tech
 - lives in the **same Next.js app** (D1), as a Route Handler at `/api/mcp`
@@ -36,7 +36,7 @@ model is in the user's client.
 ## Auth
 - v1, read-only tools: **open, no login** (decision in task 024), protected by rate limiting: **60 requests / minute
   per IP**, in memory (`src/lib/rate-limit.ts`, task 027), then `429`
-- v2: **OAuth 2.1** login + user tools, later (`MCP v2 - authenticated.md`)
+- v2: **OAuth 2.1** login + user tools, later (`docs/features/005-mcp-authentication/`)
 
 ## Documentation
 How it is built, how to connect a client, test and debug, and the endpoint's reference:
@@ -54,4 +54,4 @@ How it is built, how to connect a client, test and debug, and the endpoint's ref
 - venue names and cities in the instructions, venue by name, `city` filter · built ✅, to-dos from the review 🔲 · task 030
 - event cards in the chat (MCP Apps) + format hints · built ✅, claude.ai check with prod data 🔲 · task 031
 - auth v1: open, no login · decided ✅ · task 024
-- MCP v2: OAuth 2.1 + user tools (like, dislike, interested) · later 🔲 · `MCP v2 - authenticated.md`
+- MCP v2: OAuth 2.1 + user tools (like, dislike, interested) · later 🔲 · `docs/features/005-mcp-authentication/`

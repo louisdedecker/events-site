@@ -268,7 +268,7 @@ What to do in the UI:
 Change the code, save (Next.js reloads), call the tool again: no need to reconnect for a stateless server; if the
 tool list changed, click **List tools** again.
 
-**Auth (MCP v2):** v1 is open, so there's nothing to add. With OAuth (`MCP v2 - authenticated.md`), the
+**Auth (MCP v2):** v1 is open, so there's nothing to add. With OAuth (`docs/features/005-mcp-authentication/`), the
 Inspector runs the OAuth login flow for you (its auth section), or you pass a token by hand:
 `--header "Authorization: Bearer <access token>"`.
 
@@ -412,7 +412,7 @@ arguments (= the descriptions are good). Debug bottom-up: tests â†’ Inspector â†
 
 ## Scope: simple
 - **read-only**: search events, get one event's details, list venues and categories
-- no login, no like / dislike / interested through MCP: that's MCP v2, `MCP v2 - authenticated.md` (OAuth 2.1)
+- no login, no like / dislike / interested through MCP: that's MCP v2, `docs/features/005-mcp-authentication/` (OAuth 2.1)
 
 ## Tasks
 
@@ -426,7 +426,7 @@ arguments (= the descriptions are good). Debug bottom-up: tests â†’ Inspector â†
 - **Who can call it: open, no login** (2026-11-30). Anyone with the URL can connect: the data is public and the tools
   are read-only. Abuse is handled by rate limiting per IP (`abuse protection.md`). No static token: claude.ai
   custom connectors expect no auth or OAuth. Login comes in **MCP v2** with **OAuth 2.1**, together with the user
-  tools: `MCP v2 - authenticated.md`
+  tools: `docs/features/005-mcp-authentication/`
 - **Which AI hosts first** (2026-11-30): **Claude Code** for local development (tasks 025â€“026), **claude.ai / Claude
   Desktop** as the prod target (task 027). **ChatGPT** is tested once in task 027 as a "nice to have", no promise.
   It should work, since MCP is a standard and ChatGPT accepts remote servers with no auth, but only on paid plans and

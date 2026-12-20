@@ -21,7 +21,7 @@
 | **clients that only speak stdio** | through the `mcp-remote` bridge: `npx -y mcp-remote https://…/api/mcp` |
 
 No auth is needed to connect: claude.ai's custom connectors accept a server with no auth (or OAuth, which comes in
-MCP v2: `MCP v2 - authenticated.md`).
+MCP v2: `docs/features/005-mcp-authentication/`).
 
 ## Protection
 - no auth (task 024): the in-app rate limiter and the Traefik limit from `abuse protection.md` should cover

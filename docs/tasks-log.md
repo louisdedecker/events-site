@@ -419,3 +419,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 14:06 · Feature 004: briefing validated · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:09 · Seen covers every date of a show, iTunes clips autoplay
   Same venue + exact same title = one show (also dates added later, at the import); the first iTunes clip plays alone.
+- 2026-12-20 14:11 · Feature 005: new feature, MCP authentication · [005-mcp-authentication](features/005-mcp-authentication/)

@@ -6,3 +6,4 @@ One line per feature: number · folder · part · status. How it works: [project
 - 002 · [responsive design](features/002-responsive-design/) · website · tasks 3/8 🔲
 - 003 · [feedback and admin](features/003-feedback-and-admin/) · website · tasks 2/4 🔲
 - 004 · [your artists](features/004-your-artists/) · website · first version built, briefing revised: specs 🔲
+- 005 · [MCP authentication](features/005-mcp-authentication/) · MCP, website · briefing 🔲

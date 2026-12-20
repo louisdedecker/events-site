@@ -6,7 +6,7 @@
  */
 export const EVENT_FIELDS = [
   "event", "venue", "place", "soldOut", "artist", "tag", // what was clicked
-  "on", "loggedIn", "via", "source", "direction", "list", "added", "active", "type", "answer", "from", "to", // how
+  "on", "loggedIn", "via", "source", "direction", "list", "added", "count", "active", "type", "answer", "from", "to", // how
   "q", "category", "when", "show", "sort", "perPage", // the search and the filters (with venue and tag)
 ] as const;
 

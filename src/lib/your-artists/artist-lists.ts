@@ -17,8 +17,12 @@ export async function getArtistList(userId: string, list: Reaction): Promise<str
     .select({ name: userArtistReactions.artistName })
     .from(userArtistReactions)
     .where(and(eq(userArtistReactions.userId, userId), eq(userArtistReactions.reaction, list)));
-  // sorted here: PostgreSQL's order depends on the server's locale ("Étienne" after "Zaz" on Alpine)
-  return rows.map((r) => r.name).sort(new Intl.Collator("en").compare);
+  return aToZ(rows.map((r) => r.name));
+}
+
+/** Sorted here: PostgreSQL's order depends on the server's locale ("Étienne" after "Zaz" on Alpine). */
+function aToZ(names: string[]): string[] {
+  return names.sort(new Intl.Collator("en").compare);
 }
 
 /** Every artist of the user: match key → like / dislike, what the cards and the filter look names up in. */
@@ -31,11 +35,20 @@ export async function getArtistReactions(userId: string): Promise<Record<string,
   return Object.fromEntries(rows.map((r) => [r.key, r.reaction]));
 }
 
+/** The user's answer to "move these artists from the other list?" */
+export type MoveAnswer = "yes" | "no";
+
 /**
- * Adds names (from parseArtistNames) to a list; one that was in the other list moves. Returns how many are
- * new in this list, or "tooMany" (nothing is changed).
+ * Adds names (from parseArtistNames) to a list. Artists that are in the other list never move silently (M4): without
+ * an answer nothing is changed and their names come back, as written in that list; "yes" moves them, "no" leaves them
+ * there and adds the rest. Returns how many are new in this list, or "tooMany" (nothing is changed).
  */
-export async function addToArtistList(userId: string, list: Reaction, names: string[]): Promise<number | "tooMany"> {
+export async function addToArtistList(
+  userId: string,
+  list: Reaction,
+  names: string[],
+  move?: MoveAnswer,
+): Promise<number | "tooMany" | { inOtherList: string[] }> {
   const byKey = new Map<string, string>();
   for (const name of names) {
     const key = artistMatchKey(name);
@@ -43,7 +56,22 @@ export async function addToArtistList(userId: string, list: Reaction, names: str
   }
   if (byKey.size === 0) return 0;
   if (byKey.size > YOUR_ARTISTS_LIMITS.artists) return "tooMany";
-  return withinLimit((tx) => upsertReactions(tx, userId, list, byKey));
+  return withinLimit(async (tx) => {
+    const listed = await tx
+      .select({ key: artists.matchKey, name: userArtistReactions.artistName, reaction: userArtistReactions.reaction })
+      .from(userArtistReactions)
+      .innerJoin(artists, eq(artists.id, userArtistReactions.artistId))
+      .where(eq(userArtistReactions.userId, userId));
+    const pasted = listed.filter((r) => byKey.has(r.key));
+    const inOther = pasted.filter((r) => r.reaction !== list);
+    if (inOther.length > 0 && !move) {
+      // too many whatever the answer: say it now, don't ask first
+      if (listed.length + byKey.size - pasted.length > YOUR_ARTISTS_LIMITS.artists) throw new TooManyArtists();
+      return { inOtherList: aToZ(inOther.map((r) => r.name)) };
+    }
+    if (move === "no") for (const { key } of inOther) byKey.delete(key);
+    return byKey.size > 0 ? upsertReactions(tx, userId, list, byKey) : 0;
+  });
 }
 
 /**

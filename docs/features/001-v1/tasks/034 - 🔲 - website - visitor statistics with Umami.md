@@ -196,6 +196,7 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `your-artists-list`, `your-artists-add`, `your-artists-remove`, `your-artists-events` | `profile/your-artists.tsx`: Liked / Disliked, Add, × on an artist, "See their events" (feature 004) | list: `like` / `dislike`, added: how many (`your-artists-add`); never a name | call, attribute (`your-artists-events`) |
 | `your-artists-clear` | `profile/clear-artists.tsx`: the answer to "Clear all" (feature 004) | list: `like` / `dislike`, answer: yes / cancel | call |
+| `your-artists-move` | `profile/move-artists.tsx`: the answer to "Move these artists to this list?" (feature 004) | list: the one pasted in, `like` / `dislike`, count: how many artists, answer: yes / no / cancel (Escape); never a name | call |
 | `your-artists-profile` | `events/page.tsx`: the link to the profile when the liked / disliked list is empty (feature 004) | – | attribute |
 | `filter`, `search`, `search-clear`, `filters-reset` | `event-filters.tsx` | part E | call, attribute |
 | `tag-link` | `event-card-opener.tsx` (`TagLink`): a tag on a card, in the list or the preview (2026-12-16) | tag | attribute |

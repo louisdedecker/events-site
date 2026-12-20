@@ -6,7 +6,7 @@
 import { ThumbsDownIcon, ThumbsUpIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { startTransition, useId, useRef, useState, useTransition } from "react";
 import { useForgetTaps } from "@/components/marks/marks-context";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,9 +14,11 @@ import { Link } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import type { Reaction } from "@/lib/marks/types";
 import { cn } from "@/lib/utils";
+import type { MoveAnswer } from "@/lib/your-artists/artist-lists";
 import { YOUR_ARTISTS_LIMITS } from "@/lib/your-artists/names";
 import { addArtistsAction, removeArtistAction } from "./actions";
 import { ClearArtists } from "./clear-artists";
+import { MoveArtists } from "./move-artists";
 
 type Message = { kind: "added"; count: number } | { kind: "tooMany" | "empty" | "error" };
 
@@ -37,6 +39,10 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
   const openButton = useRef<HTMLButtonElement>(null);
   const [text, setText] = useState("");
   const [message, setMessage] = useState<Message | null>(null);
+  // pasted artists that are in the other list: the question about them. The names stay while the pop-up closes
+  const [asking, setAsking] = useState<{ open: boolean; names: string[] }>({ open: false, names: [] });
+  const addButton = useRef<HTMLButtonElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
   const [adding, startAdding] = useTransition();
   const [removing, startRemoving] = useTransition();
   useForgetTaps(); // a thumb tapped on the events list before: its list shows it, and × here turns the thumb off
@@ -49,18 +55,25 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
     setMessage(null); // it was about the other list; the text in the field stays
   }
 
-  function add(e: React.FormEvent) {
-    e.preventDefault();
+  /** `move`: the answer about the artists that are in the other list, none the first time. */
+  function add(move?: MoveAnswer) {
+    setMessage(null);
     startAdding(async () => {
       try {
-        const result = await addArtistsAction(list, text);
+        const result = await addArtistsAction(list, text, move);
+        if (result.status === "inOtherList") {
+          // in a transition: opens once `adding` is over, else its buttons are still off and can't get the focus
+          return startTransition(() => setAsking({ open: true, names: result.names }));
+        }
+        setAsking((a) => ({ ...a, open: false }));
         if (result.status !== "ok") return setMessage({ kind: result.status });
         track("your-artists-add", { list, added: result.added }); // how many, never the names
         setText("");
-        setMessage({ kind: "added", count: result.added });
+        // "No" and nothing else to add: "already in your list" would be wrong, they are in the other one
+        if (move !== "no" || result.added > 0) setMessage({ kind: "added", count: result.added });
       } catch (err) {
         console.error("[your-artists] not added", err);
-        setMessage({ kind: "error" }); // the text stays in the field
+        setMessage({ kind: "error" }); // the text stays in the field, the question stays open
       }
     });
   }
@@ -101,7 +114,13 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
           </Button>
         ))}
       </div>
-      <form onSubmit={add} className="space-y-2">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          add();
+        }}
+        className="space-y-2"
+      >
         <label htmlFor={`${id}-text`} className="block text-sm text-muted-foreground">
           {t("intro", { list })}
         </label>
@@ -109,6 +128,7 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
           id={`${id}-text`}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          readOnly={adding} // the question is about the text that was sent
           rows={8}
           placeholder={"Angèle\nThe Black Keys\nStromae"}
           autoCapitalize="words"
@@ -118,10 +138,15 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
           className="max-h-96 min-h-48"
         />
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={adding || !text.trim()} className="h-11 px-5 sm:h-9">
+          <Button ref={addButton} type="submit" disabled={adding || !text.trim()} className="h-11 px-5 sm:h-9">
             {adding ? t("adding") : t("add")}
           </Button>
-          <p role="status" className={cn("text-sm", message && message.kind !== "added" && "text-destructive")}>
+          <p
+            ref={status}
+            role="status"
+            tabIndex={-1} // gets the focus after the question
+            className={cn("text-sm outline-none", message && message.kind !== "added" && "text-destructive")}
+          >
             {message?.kind === "added" && t("added", { count: message.count })}
             {message?.kind === "tooMany" && t("tooMany", { max: YOUR_ARTISTS_LIMITS.artists })}
             {message?.kind === "empty" && t("nothingFound")}
@@ -163,6 +188,20 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
           </ul>
         </>
       )}
+      <MoveArtists
+        open={asking.open}
+        names={asking.names}
+        list={list}
+        pending={adding}
+        failed={message?.kind === "error"}
+        onAnswer={add}
+        onCancel={() => {
+          setAsking((a) => ({ ...a, open: false }));
+          setMessage(null);
+        }}
+        // added: the field is empty and "Add" is off, so the message gets the focus and is read out
+        onClosed={() => (addButton.current?.disabled ? status : addButton).current?.focus()}
+      />
       <ClearArtists list={list} count={artists.length} onCleared={() => openButton.current?.focus()} />
     </section>
   );

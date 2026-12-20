@@ -262,6 +262,10 @@
     "clearText": "{count, plural, one {L'artiste quitte} other {Les # artistes quittent}} cette liste.",
     "cancel": "Annuler",
     "clearYes": "Effacer",
-    "clearing": "Effacement…"
+    "clearing": "Effacement…",
+    "moveTitle": "{count, plural, one {Déplacer # artiste} other {Déplacer # artistes}} vers vos artistes {list, select, dislike {pas aimés} other {aimés}} ?",
+    "moveText": "{count, plural, one {Il est} other {Ils sont}} dans vos artistes {list, select, dislike {aimés} other {pas aimés}} :",
+    "moveNo": "Non",
+    "moveYes": "Oui"
   }
 }

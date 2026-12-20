@@ -216,6 +216,8 @@ More: [`database/`](database/README.md).
 - `src/lib/mail.ts` sends over SMTP: Mailpit in dev, Resend in production (only the `SMTP_*` variables change)
 - marks (seen, interested) live in `src/lib/marks/`; the liked / disliked artists, for the thumbs and the profile's
   lists, in `src/lib/your-artists/` (`artist-lists.ts`; names are compared with `artistMatchKey`, `names.ts`)
+- pasted artists that are in the other list: `addArtistsAction` writes nothing and answers their names; the profile asks
+  (`profile/move-artists.tsx`) and sends the same text again with the answer, `yes` or `no`
 - a tap on a mark button shows at once: it is kept in the browser tab (`src/components/marks/marks-context.tsx`, its
   `MarksProvider` is in the root layout) on top of what the server sent. The profile forgets those taps when it is
   shown (`useForgetTaps`) and its Server Actions call `refresh()`, so the thumbs and the lists always agree

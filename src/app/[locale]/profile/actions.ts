@@ -8,11 +8,15 @@ import { z } from "zod";
 import { getSession } from "@/lib/login/session";
 import type { Reaction } from "@/lib/marks/types";
 import { parseArtistNames, YOUR_ARTISTS_LIMITS } from "@/lib/your-artists/names";
-import { addToArtistList, clearArtistList, removeFromArtistList } from "@/lib/your-artists/artist-lists";
+import { addToArtistList, clearArtistList, removeFromArtistList, type MoveAnswer } from "@/lib/your-artists/artist-lists";
 
-export type AddArtistsResult = { status: "ok"; added: number } | { status: "tooMany" | "empty" };
+export type AddArtistsResult =
+  | { status: "ok"; added: number }
+  | { status: "tooMany" | "empty" }
+  | { status: "inOtherList"; names: string[] }; // nothing is written: ask, then send the same text with the answer
 
 const reaction = z.enum(["like", "dislike"]);
+const moveAnswer = z.enum(["yes", "no"]).optional();
 
 async function userId(): Promise<string> {
   const session = await getSession();
@@ -20,15 +24,19 @@ async function userId(): Promise<string> {
   return session.user.id;
 }
 
-/** The text as pasted: the names are taken out of it here, never trusted from the browser. */
-export async function addArtistsAction(list: Reaction, text: string): Promise<AddArtistsResult> {
+/**
+ * The text as pasted: the names are taken out of it here, never trusted from the browser. `move`: the answer about the
+ * artists that are in the other list, none the first time.
+ */
+export async function addArtistsAction(list: Reaction, text: string, move?: MoveAnswer): Promise<AddArtistsResult> {
   const user = await userId();
   const pasted = z.string().parse(text);
   if (pasted.length > YOUR_ARTISTS_LIMITS.text) return { status: "tooMany" };
   const names = parseArtistNames(pasted);
   if (names.length === 0) return { status: "empty" };
-  const added = await addToArtistList(user, reaction.parse(list), names);
+  const added = await addToArtistList(user, reaction.parse(list), names, moveAnswer.parse(move));
   if (added === "tooMany") return { status: "tooMany" };
+  if (typeof added === "object") return { status: "inOtherList", names: added.inOtherList };
   refresh(); // also when nothing is new: a name can have another spelling
   return { status: "ok", added };
 }

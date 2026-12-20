@@ -262,6 +262,10 @@
     "clearText": "{count, plural, one {De artiest verdwijnt} other {De # artiesten verdwijnen}} uit deze lijst.",
     "cancel": "Annuleren",
     "clearYes": "Wissen",
-    "clearing": "Wissen…"
+    "clearing": "Wissen…",
+    "moveTitle": "{count, plural, one {# artiest} other {# artiesten}} verplaatsen naar je {list, select, dislike {niet leuke} other {leuke}} artiesten?",
+    "moveText": "{count, plural, one {Staat} other {Staan}} nu bij je {list, select, dislike {leuke} other {niet leuke}} artiesten:",
+    "moveNo": "Nee",
+    "moveYes": "Ja"
   }
 }

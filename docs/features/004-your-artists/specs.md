@@ -143,4 +143,4 @@ None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 - changes from the answers: limit message on the cards, link to the matching list (M12, M13) · built ✅ · task 5
 - a dislike no longer marks events as seen (M10) · done ✅ · task 7
 - order "For you" and the sort choice (M18–M20) · built ✅ · task 8
-- question before moving an artist from one list to the other (M4) · to do 🔲
+- question before moving an artist from one list to the other (M4) · built ✅ · task 9

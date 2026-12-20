@@ -449,3 +449,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   New "# QUESTIONS" section: every question goes through the AskUserQuestion dialog, not plain chat text.
 - 2026-12-20 15:05 · Feature 004: a tap on a tag keeps the chosen order · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 15:09 · Feature 004: ask before moving an artist, task 9 · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 15:12 · Feature 004 task 9: ask before moving an artist to the other list · [004-your-artists](features/004-your-artists/)

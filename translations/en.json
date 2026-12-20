@@ -262,6 +262,10 @@
     "clearText": "{count, plural, one {The artist leaves} other {The # artists leave}} this list.",
     "cancel": "Cancel",
     "clearYes": "Clear",
-    "clearing": "Clearing…"
+    "clearing": "Clearing…",
+    "moveTitle": "{count, plural, one {Move # artist} other {Move # artists}} to your {list, select, dislike {disliked} other {liked}} list?",
+    "moveText": "{count, plural, one {It is} other {They are}} in your {list, select, dislike {liked} other {disliked}} list:",
+    "moveNo": "No",
+    "moveYes": "Yes"
   }
 }

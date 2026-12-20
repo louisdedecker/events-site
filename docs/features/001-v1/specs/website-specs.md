@@ -142,6 +142,8 @@ of the artists you like, the events you’re interested in and the new events co
   - "seen" doesn't move an event; a thumb or a heart changes the order at the next page load only
 - **"Your artists"** in the profile (feature 004): the liked and the disliked list, the same data as the thumbs; paste
   names into the open list, × takes one off, "Clear all" empties it after a question
+  - a pasted artist that is in the other list: a question names it first (Yes moves it, No leaves it there, the rest is
+    added either way; Escape adds nothing). A thumb on a card switches without a question
 - **"Mark all as seen"** button left of "Next" (logged-in only), with an eye (the seen corner's icon): after a yes / cancel question it
   marks the events of the page as seen (except the "interested" ones); with "new events" the next events move up.
   Once the whole page is seen it becomes **"Mark all as new"** (sparkles, 2026-12-16). "Next" just goes to the next page

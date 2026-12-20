@@ -30,11 +30,36 @@ describe("liked / disliked lists (database)", () => {
     expect(await getArtistList(ALICE, "dislike")).toEqual([]);
   });
 
-  it("a name of the other list moves", async () => {
-    await addToArtistList(ALICE, "like", ["Angèle", "Korn"]);
-    expect(await addToArtistList(ALICE, "dislike", ["angele"])).toBe(1);
-    expect(await getArtistList(ALICE, "like")).toEqual(["Korn"]);
-    expect(await getArtistList(ALICE, "dislike")).toEqual(["angele"]);
+  describe("a name that is in the other list", () => {
+    beforeEach(async () => {
+      await addToArtistList(ALICE, "dislike", ["The Black Keys", "Korn", "Angèle"]);
+    });
+
+    it("is asked about, with the spelling of that list, and nothing is written", async () => {
+      const asked = await addToArtistList(ALICE, "like", ["korn", "Moby", "the black keys"]);
+      expect(asked).toEqual({ inOtherList: ["Korn", "The Black Keys"] });
+      expect(await getArtistList(ALICE, "like")).toEqual([]);
+      expect(await getArtistList(ALICE, "dislike")).toEqual(["Angèle", "Korn", "The Black Keys"]);
+      expect(await countOf("artists")).toBe(3);
+    });
+
+    it("yes: it moves, as typed now, with the rest", async () => {
+      expect(await addToArtistList(ALICE, "like", ["black keys", "Moby"], "yes")).toBe(2);
+      expect(await getArtistList(ALICE, "like")).toEqual(["black keys", "Moby"]);
+      expect(await getArtistList(ALICE, "dislike")).toEqual(["Angèle", "Korn"]);
+    });
+
+    it("no: it stays as it was, the rest is added", async () => {
+      expect(await addToArtistList(ALICE, "like", ["black keys", "Moby"], "no")).toBe(1);
+      expect(await addToArtistList(ALICE, "like", ["black keys"], "no")).toBe(0);
+      expect(await getArtistList(ALICE, "like")).toEqual(["Moby"]);
+      expect(await getArtistList(ALICE, "dislike")).toEqual(["Angèle", "Korn", "The Black Keys"]);
+    });
+
+    it("is not asked about for another user, or for a name already in this list", async () => {
+      expect(await addToArtistList(BOB, "like", ["Korn"])).toBe(1);
+      expect(await addToArtistList(ALICE, "dislike", ["korn", "Moby"])).toBe(1);
+    });
   });
 
   it("the same artist again: the spelling is replaced, no duplicate; twice in one paste: the first spelling", async () => {
@@ -79,14 +104,18 @@ describe("liked / disliked lists (database)", () => {
 
   it("the limit counts both lists: nothing is added above it, a thumb is refused", async () => {
     await addToArtistList(ALICE, "like", bands(1999));
-    expect(await addToArtistList(ALICE, "dislike", ["Korn", "Moby", "band 1"])).toBe("tooMany");
+    // "band 1" is liked, but no question: too many whatever the answer
+    for (const move of [undefined, "yes", "no"] as const) {
+      expect(await addToArtistList(ALICE, "dislike", ["Korn", "Moby", "band 1"], move)).toBe("tooMany");
+    }
     expect(await getArtistList(ALICE, "dislike")).toEqual([]);
     expect(await getArtistList(ALICE, "like")).toHaveLength(1999);
     expect(await countOf("artists")).toBe(1999);
     await setArtistReaction(ALICE, "Korn", "like");
     expect(await setArtistReaction(ALICE, "Moby", "like")).toBe("tooMany");
     // at the limit, an artist already listed can still move
-    expect(await addToArtistList(ALICE, "dislike", ["Korn"])).toBe(1);
+    expect(await addToArtistList(ALICE, "dislike", ["Korn"])).toEqual({ inOtherList: ["Korn"] });
+    expect(await addToArtistList(ALICE, "dislike", ["Korn"], "yes")).toBe(1);
     await setArtistReaction(ALICE, "Korn", "like");
     expect(await getArtistList(ALICE, "like")).toHaveLength(2000);
     expect(await addToArtistList(BOB, "like", bands(2001))).toBe("tooMany");

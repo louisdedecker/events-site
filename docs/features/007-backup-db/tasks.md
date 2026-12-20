@@ -27,10 +27,37 @@ task.
 
 ## Task 1: automatic backups on the VPS and R2
 - Spec: M1, M2, M3, M5
-- 🔲 (owner) Cloudflare: R2 bucket `bel-events-backups`, jurisdiction **EU** (can't be changed later), private; API token
+- ✅ (owner) Cloudflare: R2 bucket `bel-events-backups`, jurisdiction **EU** (can't be changed later), private; API token
   "Object Read & Write" for this bucket only; keys in the password manager
 - 🔲 (owner) Coolify → Storage → new S3 storage: the bucket's EU endpoint (`<account id>.eu.r2.cloudflarestorage.com`),
-  then "Validate Connection"
+  then "Validate Connection". How, step by step:
+  1. **Copy the endpoint from Cloudflare**: R2 → `bel-events-backups` → **Settings** → **S3 API**. It looks like
+     `https://<account id>.eu.r2.cloudflarestorage.com/bel-events-backups`: keep it **without** `/bel-events-backups` at
+     the end (Coolify asks for the bucket separately). The `.eu` must be there: the normal endpoint, without `.eu`, can't
+     see a bucket in the EU jurisdiction (error "bucket not found").
+  2. **Open the form in Coolify**: left menu → **S3 Storages** → **+ Add**.
+  3. **Fill it in**:
+
+     | Field | Value |
+     |---|---|
+     | Name | `cloudflare-r2-eu` (only a label) |
+     | Description | empty, or "Backups, Cloudflare R2, EU" |
+     | Endpoint | the address of step 1, with `https://`, without the bucket |
+     | Bucket | `bel-events-backups` |
+     | Region | `auto` (R2 has no regions; Coolify needs a value) |
+     | Access Key | the token's **Access Key ID** (password manager) |
+     | Secret Key | the token's **Secret Access Key** (password manager) |
+
+     Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
+  4. Click **Validate Connection** (in some versions "Validate Connection & Continue"). Coolify tries the bucket with these
+     keys and saves the storage only if that works: a green message, and the storage is in the list.
+  5. It fails:
+
+     | Error | Cause |
+     |---|---|
+     | bucket not found, `NoSuchBucket` | endpoint without `.eu`, or a typo in the bucket's name |
+     | access denied, `InvalidAccessKeyId`, `SignatureDoesNotMatch` | a key swapped or cut when copying, the Token value used, or a token not applied to this bucket |
+     | timeout | `/bel-events-backups` left at the end of the endpoint, or `http://` instead of `https://` |
 - 🔲 (owner) Coolify → `bel-events-db` → Backups → add: `0 3 * * *`, the R2 storage on, "Days to keep" 7 on the VPS and 30
   on R2, the other limits at 0 (= none)
 - ✅ `docs/database/backups.md`: how it works, where, how often, "Back up now" and when to use it; takes over the concepts

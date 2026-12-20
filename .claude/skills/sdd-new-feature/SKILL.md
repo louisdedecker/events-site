@@ -70,6 +70,11 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
      - 🔲 <another approach, kept for the spec step>: <trade-offs>
      ```
      `/sdd-briefing-to-specs` asks the user about every 🔲 before writing the spec.
+   - **Legal / about page**: does the feature change what the site does or doesn't do, what it stores about a visitor
+     (account, e-mail, IP address, cookies, browser storage, statistics), how long, or which outside service receives
+     data (mail, analytics, player, AI…)? Then add under `## Notes`:
+     `- Legal: update the legal / about page (EN, FR, NL) in this feature: <what changes>`. The spec and the tasks
+     carry it on as a requirement. This line is the one thing you may add to the user's words. No such change: no line.
 5. **Index**: add the feature's line at the bottom of `docs/features.md`:
    `- NNN · [<name>](features/NNN-feature-name/) · <part> · briefing 🔲`.
 6. **Commit** as `CLAUDE.md` says (docs only: no version bump), one `docs/tasks-log.md` entry with a
@@ -88,5 +93,6 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
 | "I'll ask about screens, data and edge cases now" | Without a brainstorm: name and explanation only. The spec step asks the rest. |
 | "The idea is clear, I'll skip the brainstorm question" | Ask it: the user picks. Recommend no when the idea is clear. |
 | "Brainstorm done, I'll write its design doc and the plan" | The result goes into `briefing.md`; then stop. |
+| "The legal page can be updated later" | Write the `Legal:` line in the briefing now, so the spec and tasks include it. |
 | "Number 002 looks free" | Take the highest number in `docs/features/` + 1. |
 | "Briefing done, I'll write the spec" | Stop. The user refines the briefing first. |

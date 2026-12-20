@@ -425,3 +425,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 14:32 · Feature 004 task 4: liked and disliked lists in the profile, filter · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:32 · Feature 004: agent time · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:43 · Feature 004: answers to the questions, task 5 · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 14:45 · New feature skill: a feature that touches legal updates the legal / about page
+  The briefing gets a "Legal:" note when the feature changes what the site does, stores or sends to outside services.

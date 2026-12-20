@@ -24,14 +24,17 @@ const tool = (name: string, args: object = {}, id = 1) => ({
 });
 const LIST = { jsonrpc: "2.0", id: 1, method: "tools/list" };
 
-function post(body: unknown, headers: Record<string, string> = {}) {
-  return POST(
+/** Reads the answer to the end: it is a stream, sent while the tools still run. A test that only looks at the status would
+ *  leave a query running, which blocks the next test's resetDatabase() ("deadlock detected"). */
+async function post(body: unknown, headers: Record<string, string> = {}) {
+  const response = await POST(
     new Request(MCP, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers },
       body: typeof body === "string" ? body : JSON.stringify(body),
     }),
   );
+  return new Response((await response.text()) || null, response);
 }
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 

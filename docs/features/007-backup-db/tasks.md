@@ -28,7 +28,7 @@ docker compose exec -T db pg_restore -U bel_events -d bel_events_pull \
 
 * Spec: M1, M2, M3, M5
 
-* 🔲 (owner) Cloudflare: R2 bucket `bel-events-backups`, jurisdiction **EU** (can't be changed later), private; API token "Object Read & Write" for this bucket only; keys in the password manager (bucket ✅ · token 🔲). The token, step by step:
+* ✅ (owner) Cloudflare: R2 bucket `bel-events-backups`, jurisdiction **EU** (can't be changed later), private; API token "Object Read & Write" for this bucket only; keys in the password manager (bucket ✅ · token ✅). The token, step by step:
 
   Use **R2's own token page**, not Cloudflare's general "Create token" page (Policies, Token expiration…): that one gives a "Token value", not the Access Key ID and Secret Access Key that Coolify asks for.
 
@@ -50,7 +50,7 @@ docker compose exec -T db pg_restore -U bel_events -d bel_events_pull \
 
 2. Lost the secret? Delete the token and make a new one: it can't be shown again.
 
-* 🔲 (owner) Coolify → Integrations → Storage → new S3 storage: the bucket's EU host (`<account id>.eu.r2.cloudflarestorage.com`), then "Validate Connection". How, step by step:
+* ✅ (owner) Coolify → Integrations → Storage → new S3 storage: the bucket's EU host (`<account id>.eu.r2.cloudflarestorage.com`), then "Validate Connection". How, step by step:
 
   1. **Copy the address from Cloudflare**: R2 → `bel-events-backups` → **Settings** → **S3 API**. It looks like `https://<account id>.eu.r2.cloudflarestorage.com/bel-events-backups`. Coolify wants only the middle part, the host: `<account id>.eu.r2.cloudflarestorage.com`, without `https://` and without `/bel-events-backups`. The `.eu` must be there: the host without `.eu` (the one shown on R2's overview page) can't see a bucket in the EU jurisdiction (error "bucket not found").
 
@@ -64,7 +64,7 @@ docker compose exec -T db pg_restore -U bel_events -d bel_events_pull \
 | Name                              | `bel-events-backups` (only a label)                             |
 | Description                       | empty, or "Backups, Cloudflare R2, EU"                          |
 | Protocol                          | `https`                                                         |
-| Host                              | the host of step 1: `<account id>.eu.r2.cloudflarestorage.com`  |
+| Host                              | the host of step 1: `<account id>.eu.r2.cloudflarestorage.com`, **without** `https://` (the Protocol field has it) |
 | Port                              | empty (the grey `3000` is only an example; https uses 443)      |
 | Path                              | empty                                                           |
 | Bucket                            | `bel-events-backups`                                            |
@@ -86,7 +86,31 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 | access denied, `InvalidAccessKeyId`, `SignatureDoesNotMatch` | a key swapped or cut when copying, the Token value used, or a token not applied to this bucket |
 | timeout, can't connect                                       | `https://` or `/bel-events-backups` left in Host, a port other than empty or 443               |
 
-* 🔲 (owner) Coolify → `bel-events-db` → Backups → add: `0 3 * * *`, the R2 storage on, "Days to keep" 7 on the VPS and 30 on R2, the other limits at 0 (= none)
+* ✅ (owner) Coolify → `bel-events-db` → Backups → add: `0 3 * * *`, the R2 storage on, "Days to keep" 7 on the VPS and 30 on R2, the other limits at 0 (= none)
+
+  What `0 3 * * *` means: it is a **cron expression**, five fields separated by spaces, read left to right:
+
+  | Field | Value | Means |
+  |---|---|---|
+  | minute | `0` | at minute 0 |
+  | hour | `3` | at 3 o'clock (24 h clock) |
+  | day of the month | `*` | every day |
+  | month | `*` | every month |
+  | day of the week | `*` | every day of the week |
+
+  Together: **every day at 03:00**. Other examples: `0 */6 * * *` = every 6 hours (00:00, 06:00, 12:00, 18:00);
+  `30 2 * * 1` = Mondays at 02:30. Check one on [crontab.guru](https://crontab.guru/#0_3_*_*_*).
+
+  "S3" in Coolify = the R2 bucket: R2 speaks S3, the protocol of Amazon's storage that most providers copy. In the
+  schedule's **S3 storage** section: **S3 storages** → pick `bel-events-backups` (the storage added above), **Local copy**
+  → "Keep local backup" (the 7 days on the VPS), then **Enable S3**. **Retention**: local backups 0 / 7 / 0, S3 backups
+  0 / 30 / 0 (backups to keep / days to keep / maximum storage; 0 = no limit).
+  Check after saving: close the schedule, open it again. The days to keep go back to 0 and the button still says
+  **Enable S3** when the change wasn't saved (0 days = kept forever, never cleaned up).
+
+  03:00 in which time zone: the server's, set in Coolify → **Servers** → `localhost` → **Server Timezone**. If it is
+  `UTC`, the backup runs at 04:00 in Belgium in winter and 05:00 in summer: also fine, the site is quiet then.
+
 
 * ✅ `docs/database/backups.md`: how it works, where, how often, "Back up now" and when to use it; takes over the concepts of the old `postgresql backups on coolify.md`, which is removed, its links updated; line in `docs/database/README.md`
 

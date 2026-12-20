@@ -97,6 +97,7 @@ task.
   line in [feature 006's briefing](../006-legal-about-page/briefing.md)
 - **STOP**:
   - 🔲 read the text in the three languages (or the line in the briefing)
+- ⏱️ Agent time: 1 min
 
 ## After the line
 - 🔲 S1: (owner) R2 bucket lock of 14 days on the bucket; check that deleting a recent file is refused

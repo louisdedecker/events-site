@@ -74,7 +74,12 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
      (account, e-mail, IP address, cookies, browser storage, statistics), how long, or which outside service receives
      data (mail, analytics, player, AI…)? Then add under `## Notes`:
      `- Legal: update the legal / about page (EN, FR, NL) in this feature: <what changes>`. The spec and the tasks
-     carry it on as a requirement. This line is the one thing you may add to the user's words. No such change: no line.
+     carry it on as a requirement. No such change: no line.
+   - **Analytics**: every new feature records Umami events (`CLAUDE.md` "# ANALYTICS"). Always add under `## Notes`:
+     `- Analytics: add Umami events for every clickable item and every action that matters in this feature`. The spec
+     and the tasks carry it on as a requirement; the tasks name the events. A feature without any web page (API or
+     MCP only: the tracker runs in a browser): `- Analytics: no Umami events, this feature has no web page`.
+   - The `Legal:` and `Analytics:` lines are the only things you may add to the user's words.
 5. **Index**: add the feature's line at the bottom of `docs/features.md`:
    `- NNN · [<name>](features/NNN-feature-name/) · <part> · briefing 🔲`.
 6. **Commit** as `CLAUDE.md` says (docs only: no version bump), one `docs/tasks-log.md` entry with a
@@ -94,5 +99,6 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
 | "The idea is clear, I'll skip the brainstorm question" | Ask it: the user picks. Recommend no when the idea is clear. |
 | "Brainstorm done, I'll write its design doc and the plan" | The result goes into `briefing.md`; then stop. |
 | "The legal page can be updated later" | Write the `Legal:` line in the briefing now, so the spec and tasks include it. |
+| "Analytics is for the tasks step" | Write the `Analytics:` line in every briefing, so the spec and tasks include it. |
 | "Number 002 looks free" | Take the highest number in `docs/features/` + 1. |
 | "Briefing done, I'll write the spec" | Stop. The user refines the briefing first. |

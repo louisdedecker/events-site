@@ -66,6 +66,9 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅ for statuses). Sections,
    - Must table: `| # | Feature | Details |`, ids `M1`, `M2`, …
    - Should table: same shape, ids `S1`, `S2`, …
    - Each row is testable: someone can say "done" or "not done".
+   - Always one Must for analytics: Umami events for every element under **Actions** and every action that matters
+     (`CLAUDE.md` "# ANALYTICS"), also when an older briefing has no `Analytics:` line. Only a feature without any
+     web page (API or MCP only) has none.
 4. **Screens**: one section per screen (or per part of a screen the feature changes):
    - starts with an ASCII wireframe of the layout (take the briefing's sketches when it has them, updated to the
      decisions of this step; draw one when it doesn't). Step 3 only reads the spec, so the layout must be here.

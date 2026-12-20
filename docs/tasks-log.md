@@ -430,3 +430,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 14:46 · Feature 005: decisions (OAuth for Claude and ChatGPT, likes as on the site) · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 14:48 · Feature 004 task 5: a thumb down marks all the artist's events seen, limit message, link to the matching list · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:49 · Feature 005: briefing validated · [005-mcp-authentication](features/005-mcp-authentication/)
+- 2026-12-20 14:50 · SDD skills: every new feature adds Umami events
+  The briefing always gets an "Analytics:" note (`sdd-new-feature`), and the spec a Must for it (`sdd-briefing-to-specs`).

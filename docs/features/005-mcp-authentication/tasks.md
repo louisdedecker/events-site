@@ -161,21 +161,27 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
     past its end. OK?
   - 🔲 Showing a preview marks the event as seen with `mark_event`, a writing tool: an AI app could ask to confirm at each
     preview. Only a test in Claude and ChatGPT tells (task 9). If it does: no automatic "seen" there, or leave it?
+- ⏱️ Agent time: 9 min
 
 ## Task 8: connected AI apps on the profile
 - Spec: M25, M27–M29, §Screens/Profile, §Screens/Disconnect
-- 🔲 reading a user's connected apps and disconnecting one (its permission and all its tokens, in one transaction), only
+- ✅ reading a user's connected apps and disconnecting one (its permission and all its tokens, in one transaction), only
   for the logged-in user
-- 🔲 the section on the profile with its confirmation (shadcn `AlertDialog`) and its messages
-- 🔲 translations EN / FR / NL
-- 🔲 analytics: `ai-app-disconnect`, `ai-app-disconnect-confirm` (`answer`), `connect-ai-link` (`place: profile`); task
+- ✅ the section on the profile with its confirmation (shadcn `AlertDialog`) and its messages
+- ✅ translations EN / FR / NL
+- ✅ analytics: `ai-app-disconnect`, `ai-app-disconnect-confirm` (`answer`), `connect-ai-link` (`place: profile`); task
   034's list updated
-- 🔲 tests: database (two apps, two users, the same app twice, the token refused afterwards)
-- 🔲 docs: `docs/features/001-v1/specs/website-specs.md`
+- ✅ tests: database (two apps, two users, the same app twice, the token refused afterwards)
+- ✅ docs: `docs/features/001-v1/specs/website-specs.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 in the browser: a connected app is listed; Cancel changes nothing; Disconnect removes it and its token gets `401`
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Chrome, production build, tokens from the whole flow) in the browser: a connected app is listed; Cancel changes nothing; Disconnect removes it and its token gets `401`
   - 🔲 the section looks right on your computer and your phone, light and dark
+- ⚠️ **Questions**:
+  - 🔲 An app unused for 30 days leaves the list by itself, but your "Allow" is kept: connecting it again while you're
+    logged in skips the Allow page. OK, or ask again?
+  - 🔲 The list shows the name the app gives itself, as in the spec. Another app could also call itself "Claude": add the
+    app's web address under the name, as on the Allow page?
 
 ## Task 9: "Connect your AI" and the documentation
 - Spec: M26, M28–M30, §Screens/Connect your AI

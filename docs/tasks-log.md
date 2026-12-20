@@ -466,3 +466,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 17:03 · Feature 005 task 5: the site's card split in look and actions · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 17:12 · Feature 005 task 6: the event cells in the chat · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 17:25 · Feature 005 task 7: the preview in the chat · [005-mcp-authentication](features/005-mcp-authentication/)
+- 2026-12-20 17:29 · Feature 005 task 8: connected AI apps on the profile · [005-mcp-authentication](features/005-mcp-authentication/)

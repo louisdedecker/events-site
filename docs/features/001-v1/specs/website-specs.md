@@ -154,6 +154,11 @@ of the artists you like, the events you’re interested in and the new events co
   names into the open list, × takes one off, "Clear all" empties it after a question
   - a pasted artist that is in the other list: a question names it first (Yes moves it, No leaves it there, the rest is
     added either way; Escape adds nothing). A thumb on a card switches without a question
+- **"Connected AI apps"** in the profile (feature 005): the apps the user allowed, with their name and the day, the oldest
+  first; an app allowed twice is one line. **Disconnect** asks first ("Your marks stay on bel-events."), then the app's
+  access stops at once. Logging out of the website disconnects nothing
+  - an app not used for 30 days is no longer listed: it has to connect again
+  - none: "No AI app connected yet." and a link to the "Connect your AI" page
 - **"Mark all as seen"** button left of "Next" (logged-in only), with an eye (the seen corner's icon): after a yes / cancel question it
   marks the events of the page as seen (except the "interested" ones); with "new events" the next events move up.
   Once the whole page is seen it becomes **"Mark all as new"** (sparkles, 2026-12-16). "Next" just goes to the next page
@@ -203,6 +208,7 @@ of the artists you like, the events you’re interested in and the new events co
 | authentication: Log in / Profile button, login, verify and profile pages, prod mail (Resend) | done ✅ | 00013 |
 | seen, like / dislike artist, interested (heart), new filter, "mark all as seen / not seen" button | done ✅ | 028 |
 | connecting an AI app: its name on the login page, the Allow page (EN/FR/NL) | built ✅ | feature 005 |
+| "Connected AI apps" in the profile: the list, Disconnect with a confirmation (EN/FR/NL) | built ✅ | feature 005 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |

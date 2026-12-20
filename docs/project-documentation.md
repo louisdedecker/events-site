@@ -69,7 +69,7 @@ The import is the only code that reads the JSON files. Everything else reads Pos
     site-only code
 - **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`, `feedback/actions.ts`,
   `profile/actions.ts`, `admin/actions.ts`): the browser calls a server function directly, for the seen / interested / like buttons, the
-  login, the feedback form, the profile's artist lists and the admin part. Each marks action checks the session itself, each admin message
+  login, the feedback form, the profile's artist lists and connected AI apps, and the admin part. Each marks action checks the session itself, each admin message
   action the admin cookie
 - **feedback page** `/<locale>/feedback` (feature 003, footer link "Suggest a venue · Report a bug"): a form open to
   everyone; its Server Action reads the request (IP, session, user agent) and hands the rest to
@@ -239,6 +239,8 @@ More: [`database/`](database/README.md).
     (`src/lib/login/connect-request.ts`): it checks the signature first, and cleans and cuts the app's name
   - the login mail's link leads back to the authorize address, not to a page, so the browser goes there itself
     (`goTo` in `login/verify/actions.ts`): a `redirect()` would make Next.js fetch it and use up the app's code
+  - the connected apps on the profile: `src/lib/login/connected-apps.ts` (list, disconnect = the permission and every token,
+    in one transaction)
   - `next.config.ts` forbids showing the Allow page inside another site (`frame-ancestors 'none'`)
   - endpoints: [`api-reference.md`](api-reference.md), "OAuth server"
 - `src/lib/mail.ts` sends over SMTP: Mailpit in dev, Resend in production (only the `SMTP_*` variables change)

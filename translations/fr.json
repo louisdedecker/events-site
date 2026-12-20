@@ -290,6 +290,20 @@
     "expired": "Cette demande a expiré. Retournez dans votre application d'IA et reconnectez-vous.",
     "error": "Une erreur s'est produite, réessayez plus tard."
   },
+  "connectedApps": {
+    "title": "Applications d'IA connectées",
+    "intro": "Ces applications peuvent voir et modifier vos marques sur bel-events.",
+    "since": "Connectée le {date}",
+    "disconnect": "Déconnecter",
+    "disconnectApp": "Déconnecter {app}",
+    "none": "Aucune application d'IA connectée pour l'instant.",
+    "connect": "Connectez votre IA",
+    "question": "Déconnecter {app} ?",
+    "text": "{app} ne pourra plus voir ni modifier vos marques. Vos marques restent sur bel-events.",
+    "cancel": "Annuler",
+    "disconnecting": "Déconnexion…",
+    "error": "Une erreur s'est produite, réessayez plus tard."
+  },
   "chatCards": {
     "loading": "Chargement des événements…",
     "empty": "Aucun événement trouvé.",

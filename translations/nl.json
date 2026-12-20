@@ -290,6 +290,20 @@
     "expired": "Deze aanvraag is verlopen. Ga terug naar je AI-app en verbind opnieuw.",
     "error": "Er ging iets mis, probeer het later opnieuw."
   },
+  "connectedApps": {
+    "title": "Verbonden AI-apps",
+    "intro": "Deze apps kunnen je markeringen op bel-events zien en wijzigen.",
+    "since": "Verbonden op {date}",
+    "disconnect": "Loskoppelen",
+    "disconnectApp": "{app} loskoppelen",
+    "none": "Nog geen AI-app verbonden.",
+    "connect": "Verbind je AI",
+    "question": "{app} loskoppelen?",
+    "text": "{app} kan je markeringen niet meer zien of wijzigen. Je markeringen blijven op bel-events.",
+    "cancel": "Annuleren",
+    "disconnecting": "Loskoppelen…",
+    "error": "Er ging iets mis, probeer het later opnieuw."
+  },
   "chatCards": {
     "loading": "Evenementen laden…",
     "empty": "Geen evenementen gevonden.",

@@ -290,6 +290,20 @@
     "expired": "This request has expired. Go back to your AI app and connect again.",
     "error": "Something went wrong, try again later."
   },
+  "connectedApps": {
+    "title": "Connected AI apps",
+    "intro": "These apps can see and change your marks on bel-events.",
+    "since": "Connected on {date}",
+    "disconnect": "Disconnect",
+    "disconnectApp": "Disconnect {app}",
+    "none": "No AI app connected yet.",
+    "connect": "Connect your AI",
+    "question": "Disconnect {app}?",
+    "text": "{app} can no longer see or change your marks. Your marks stay on bel-events.",
+    "cancel": "Cancel",
+    "disconnecting": "Disconnecting…",
+    "error": "Something went wrong, try again later."
+  },
   "chatCards": {
     "loading": "Loading events…",
     "empty": "No events found.",

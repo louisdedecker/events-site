@@ -1,10 +1,11 @@
 "use server";
-// Server Actions of the profile's "Your artists" (feature 004): the liked and the disliked list. Anyone can send such a
-// POST: every action checks the session itself and validates its arguments.
+// Server Actions of the profile: "Your artists" (feature 004), the liked and the disliked list, and "Connected AI apps"
+// (feature 005). Anyone can send such a POST: every action checks the session itself and validates its arguments.
 // refresh() (next/cache) renders the profile again in the same answer, so the lists and their counts come from the
 // database; it also empties the browser's cache of visited pages, so the events list follows.
 import { refresh } from "next/cache";
 import { z } from "zod";
+import { disconnectApp } from "@/lib/login/connected-apps";
 import { getSession } from "@/lib/login/session";
 import type { Reaction } from "@/lib/marks/types";
 import { parseArtistNames, YOUR_ARTISTS_LIMITS } from "@/lib/your-artists/names";
@@ -49,5 +50,11 @@ export async function removeArtistAction(list: Reaction, name: string) {
 
 export async function clearArtistsAction(list: Reaction) {
   await clearArtistList(await userId(), reaction.parse(list));
+  refresh();
+}
+
+/** Only an app of the logged-in user: the user id comes from the session, never from the browser. */
+export async function disconnectAppAction(appId: string) {
+  await disconnectApp(await userId(), z.string().min(1).max(2000).parse(appId));
   refresh();
 }

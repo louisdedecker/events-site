@@ -194,6 +194,9 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `feedback-type`, `feedback-submit`, `feedback-sent`, `feedback-again` | `feedback/feedback-form.tsx`: type chosen, Send, message stored, "Send another message" (feature 003) | type (`venue`, `bug`, `other`; not `feedback-again`); never the e-mail, venue or message | call, attribute (`feedback-again`) |
 | `copy` | `copy-button.tsx` | – | attribute |
 | `ai-app-allow`, `ai-app-cancel` | `connect-ai/allow/allow-buttons.tsx`: the answer to "Connect Claude to bel-events?" (feature 005) | – (never the app's name) | call |
+| `ai-app-disconnect` | `profile/connected-apps.tsx`: "Disconnect" on a connected AI app (feature 005) | – (never the app's name) | attribute |
+| `ai-app-disconnect-confirm` | `profile/connected-apps.tsx`: the answer to "Disconnect Claude?" (feature 005) | answer: yes / cancel | call |
+| `connect-ai-link` | `profile/connected-apps.tsx`: the link to "Connect your AI" when no app is connected (feature 005) | place: `profile` | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `your-artists-list`, `your-artists-add`, `your-artists-remove`, `your-artists-events` | `profile/your-artists.tsx`: Liked / Disliked, Add, × on an artist, "See their events" (feature 004) | list: `like` / `dislike`, added: how many (`your-artists-add`); never a name | call, attribute (`your-artists-events`) |
 | `your-artists-clear` | `profile/clear-artists.tsx`: the answer to "Clear all" (feature 004) | list: `like` / `dislike`, answer: yes / cancel | call |

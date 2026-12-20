@@ -2,7 +2,7 @@
 // the same route handlers as in the app. Only the download of an AI app's metadata document is replaced: the documents
 // below are copies of the real ones (2026-12-20).
 import { createHash, randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/db";
 import { authSessions, oauthAccessTokens, oauthClients, oauthConsents, oauthRefreshTokens, users } from "@/db/schema";
@@ -56,6 +56,7 @@ vi.mock("@/lib/mail", () => ({ sendMail: async (mail: Mail) => void sent.push(ma
 
 const { getAuth } = await import("./auth");
 const { readConnectRequest } = await import("./connect-request");
+const { disconnectApp, getConnectedApps } = await import("./connected-apps");
 const authRoute = await import("@/app/api/auth/[...all]/route");
 const authorizationServer = await import("@/app/.well-known/oauth-authorization-server/api/auth/route");
 const mcpRoute = await import("@/app/api/mcp/route");
@@ -140,15 +141,15 @@ const refreshRequest = (app: App, token: string) => ({
 });
 
 /** Authorize + Allow, up to the one-time code. */
-async function getCode(app: App, cookie: string) {
-  const { location, verifier } = await authorize(app, cookie);
+async function getCode(app: App, cookie: string, change?: Record<string, string>) {
+  const { location, verifier } = await authorize(app, cookie, change);
   const back = await answerRequest(location!, cookie, true);
   return { back, code: back.searchParams.get("code")!, verifier };
 }
 
 /** The whole flow. */
-async function connect(app: App, cookie: string) {
-  const { code, verifier } = await getCode(app, cookie);
+async function connect(app: App, cookie: string, change?: Record<string, string>) {
+  const { code, verifier } = await getCode(app, cookie, change);
   const { status, body } = await postToken(codeRequest(app, code, verifier));
   expect(status, JSON.stringify(body)).toBe(200);
   return body;
@@ -465,6 +466,87 @@ describe("staying connected", () => {
     expect(await getDb().select().from(oauthRefreshTokens)).toHaveLength(1);
     expect((await postToken(refreshRequest(CLAUDE, tokens.refresh_token))).body.error).toBe("invalid_grant");
     expect((await postToken(refreshRequest(CLAUDE, other.refresh_token))).status).toBe(200);
+  });
+});
+
+describe("the connected AI apps on the profile", () => {
+  const userId = async (email = EMAIL) =>
+    (await getDb().select({ id: users.id }).from(users).where(eq(users.email, email)))[0].id;
+  const names = async (user: string) => (await getConnectedApps(user)).map((app) => app.name);
+
+  it("none, then each app with its name and when it was allowed, the oldest first", async () => {
+    const cookie = await login();
+    const user = await userId();
+    expect(await getConnectedApps(user)).toEqual([]);
+
+    await connect(CLAUDE, cookie);
+    const allowed = new Date("2026-12-14T10:00:00Z");
+    await getDb().update(oauthConsents).set({ createdAt: allowed });
+    await connect(CLAUDE_CODE, cookie);
+    const apps = await getConnectedApps(user);
+    expect(apps[0]).toEqual({ id: CLAUDE.client_id, name: "Claude", connectedAt: allowed });
+    expect(apps[1]).toMatchObject({ id: CLAUDE_CODE.client_id, name: "Claude Code" });
+    expect(apps).toHaveLength(2);
+  });
+
+  it("the same app allowed twice: one line, and one disconnect ends both connections", async () => {
+    const cookie = await login();
+    const user = await userId();
+    const tokens = [await connect(CLAUDE, cookie), await connect(CLAUDE, cookie, { prompt: "consent" })];
+    // two "Allow" at the same moment: Better Auth has no rule against a second row
+    const [consent] = await getDb().select().from(oauthConsents);
+    await getDb().insert(oauthConsents).values({ ...consent, id: "second" });
+    expect(await names(user)).toEqual(["Claude"]);
+
+    await disconnectApp(user, CLAUDE.client_id);
+    expect(await names(user)).toEqual([]);
+    for (const { access_token, refresh_token } of tokens) {
+      expect(await listMyArtists(access_token)).toBe(401);
+      expect((await postToken(refreshRequest(CLAUDE, refresh_token))).body.error).toBe("invalid_grant");
+    }
+  });
+
+  it("disconnects one app of one user: the other app and the other user stay connected", async () => {
+    const cookie = await login();
+    const [user, claude, claudeCode] = [await userId(), await connect(CLAUDE, cookie), await connect(CLAUDE_CODE, cookie)];
+    const otherClaude = await connect(CLAUDE, await login("other@example.be"));
+    const other = await userId("other@example.be");
+
+    await disconnectApp(user, CLAUDE.client_id);
+    expect(await names(user)).toEqual(["Claude Code"]);
+    expect(await names(other)).toEqual(["Claude"]);
+    expect(await listMyArtists(claude.access_token)).toBe(401);
+    expect(await listMyArtists(claudeCode.access_token)).toBe(200);
+    expect(await listMyArtists(otherClaude.access_token)).toBe(200);
+    expect((await postToken(refreshRequest(CLAUDE, otherClaude.refresh_token))).status).toBe(200);
+
+    await disconnectApp(user, CLAUDE.client_id); // again, from another tab: nothing happens
+    expect(await names(user)).toEqual(["Claude Code"]);
+  });
+
+  it("removes every stored token, also one asked without naming /api/mcp", async () => {
+    const cookie = await login();
+    const { location, verifier } = await authorize(CLAUDE, cookie, { resource: "", scope: "marks" });
+    const back = await answerRequest(location!, cookie, true);
+    const request: Record<string, string> = codeRequest(CLAUDE, back.searchParams.get("code")!, verifier);
+    delete request.resource;
+    expect((await postToken(request)).status).toBe(200);
+    expect(await getDb().select().from(oauthAccessTokens)).toHaveLength(1);
+    expect(await names(await userId())).toEqual(["Claude"]); // without a refresh token too
+
+    await disconnectApp(await userId(), CLAUDE.client_id);
+    for (const table of [oauthConsents, oauthRefreshTokens, oauthAccessTokens]) {
+      expect(await getDb().select().from(table)).toHaveLength(0);
+    }
+  });
+
+  it("an app not used for 30 days is no longer listed", async () => {
+    const tokens = await connect(CLAUDE, await login());
+    await postToken(refreshRequest(CLAUDE, tokens.refresh_token)); // used: the first token is over, the second isn't
+    await getDb().update(oauthRefreshTokens).set({ expiresAt: new Date(Date.now() - 1000) }).where(isNotNull(oauthRefreshTokens.revoked));
+    expect(await names(await userId())).toEqual(["Claude"]);
+    await getDb().update(oauthRefreshTokens).set({ expiresAt: new Date(Date.now() - 1000) });
+    expect(await names(await userId())).toEqual([]);
   });
 });
 

@@ -1,5 +1,8 @@
 # Feature 004: your artists · tasks
 
+Tasks 1 and 2 built the first version (a separate "Your artists" list; their `M` numbers are those of the first spec).
+Tasks 3 and 4 merge it into the liked / disliked artists (briefing revised on 2026-12-20).
+
 Input: [specs.md](specs.md). Part: website. No new library.
 
 How it works, from the paste to the filter:
@@ -34,4 +37,55 @@ How it works, from the paste to the filter:
     finds "Étienne Daho" (AB) and "ETIENNE DAHO" (OM)
   - ✅ (checked: Chrome) add and remove an artist, back to the list: the events follow
   - ✅ (checked: screenshots at 375 px, dark) profile and Filters panel
-  - 🔲 paste your own real list and check that the events are the ones you expect
+
+## Task 3: one liked / disliked state per artist (data and logic)
+- Spec: M4–M7, M10, M13–M15, §Data, §Limits and edge cases
+- 🔲 migration: `artists` gets a unique match key, `user_artist_reactions` points to `artists` and keeps the typed
+  name, the rows of both old tables move over (M14, the most recent reaction wins), then `user_artists` goes. The keys
+  written by the SQL are the same as `artistMatchKey` gives (accents, "The", punctuation, "!!!", other alphabets)
+- 🔲 tests for the migration on old data: likes and dislikes kept, pasted names liked unless disliked, "The Black
+  Keys" + "black keys" = one row
+- 🔲 one module for the lists (read a list, add names to it, take one off, clear it) that the thumbs use too; the limit
+  counts both lists (M13); the old `your-artists` functions and table go
+- 🔲 adding to the disliked list marks the upcoming events of those artists seen, with the other dates
+  (`src/lib/marks/same-show.ts`), except the interested ones (M10)
+- 🔲 the thumbs and the liked / disliked filters compare with `artistMatchKey` (M6, M7)
+- 🔲 a thumb tap over the limit is refused and the button goes back (M13)
+- 🔲 the profile's current section and its actions work on the liked list, so the app builds and runs after this task
+  (task 4 replaces its screen)
+- 🔲 tests: database (add, move, spelling replaced, limit, clear one list, user deleted, disliked = seen, interested
+  stays) and unit (matching in the filter)
+- 🔲 docs: `docs/database/schema.md`, `docs/project-documentation.md`
+- **STOP**:
+  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - 🔲 the migration runs on the dev database: the number of likes and dislikes is the same before and after, plus the
+    pasted artists
+- ⚠️ **Questions**:
+  - 🔲 Importing a disliked list leaves the events you marked "interested" as they are (like "Mark all as seen" does).
+    OK, or mark them seen too?
+  - 🔲 At the 2000 limit, a thumb tapped on a card just goes back, without a message. OK, or show one?
+
+## Task 4: the two lists in the profile, and the filter
+- Spec: M1–M3, M5, M8, M9, M11, M12, M16, M17, §Screens
+- 🔲 profile: liked / disliked buttons with their count, the field adding to the open list, the open list with ×, "See
+  their events" (M1–M3, M5, M8)
+- 🔲 "Clear all" under the list with its confirmation (shadcn `AlertDialog`) (M9)
+- 🔲 "Your artists" leaves the "show" filter (dropdown, phone panel, icon, texts); an old `?show=your-artists` shows
+  all the events (M11)
+- 🔲 the message and link for an empty liked / disliked list (M12)
+- 🔲 translations EN / FR / NL, unused texts removed (M16)
+- 🔲 analytics: `your-artists-list` on the two buttons (`list`), `your-artists-add` (`list`, `added`),
+  `your-artists-remove` (`list`), `your-artists-clear` on the confirmation (`list`, `answer`), `your-artists-events`
+  (`list`), `your-artists-profile`; task 034's list updated (M17)
+- 🔲 tests: the "show" options and the old link
+- 🔲 docs: `docs/project-documentation.md`, `docs/features/001-v1/specs/website-specs.md` (filter, status)
+- **STOP**:
+  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - 🔲 paste "Angèle" in liked, then in disliked: it moves, the counts follow, it shows as typed
+  - 🔲 on the events list, the thumbs of a pasted artist are lit; clearing the thumb takes it off the profile's list
+  - 🔲 "Clear all" asks first, then empties the open list only
+  - 🔲 on your phone: the two buttons, the field and the list look right, light and dark
+  - 🔲 paste your own real lists and check that the events are the ones you expect
+- ⚠️ **Questions**:
+  - 🔲 The section opens on the liked list each time. OK?
+  - 🔲 With the liked or disliked filter on and an empty list, a link goes to the profile. Keep it?

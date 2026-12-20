@@ -21,6 +21,10 @@ docker compose exec -T db pg_restore -U bel_events -d bel_events_pull \
 ```
 `docker compose exec db` always means the local container: the script has no way to write to prod (M11).
 
+**Order** (decided): the docs and the script of every task first, the script tested on a local backup file. The
+`(owner)` steps and the STOP steps come after task 5, guided one by one: they stay 🔲 until then and don't block the next
+task.
+
 ## Task 1: automatic backups on the VPS and R2
 - Spec: M1, M2, M3, M5
 - 🔲 (owner) Cloudflare: R2 bucket `bel-events-backups`, jurisdiction **EU** (can't be changed later), private; API token

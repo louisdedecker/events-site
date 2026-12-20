@@ -92,5 +92,5 @@ None.
 - Backups of n8n and its scrapers (a separate project).
 
 # Status
-- specs · to approve 🔲
+- specs · approved ✅
 - M1–M15, S1 · not built 🔲 · tasks 1–5

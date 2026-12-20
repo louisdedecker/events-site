@@ -156,7 +156,7 @@ looking at an event, a dislike is about an artist).
     other's at the end of the last page; "By date" puts them back at their date
   - ✅ (checked: Chrome) logged out: no "Sort", the list is by date
   - 🔲 the sort control looks right on your computer and in your phone's Filters panel
-- ⏱️ Agent time: 6 min
+- ⏱️ Agent time: 4 min
 - ⚠️ **Questions**:
   - 🔲 "For you" is the default when logged in, "By date" one tap away. OK, or the other way round?
   - 🔲 Events marked "interested" are at the top with the liked artists' ones. OK?

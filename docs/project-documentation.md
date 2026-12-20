@@ -219,6 +219,9 @@ More: [`database/`](database/README.md).
 - a tap on a mark button shows at once: it is kept in the browser tab (`src/components/marks/marks-context.tsx`, its
   `MarksProvider` is in the root layout) on top of what the server sent. The profile forgets those taps when it is
   shown (`useForgetTaps`) and its Server Actions call `refresh()`, so the thumbs and the lists always agree
+- the order of the list, logged in: `sortEvents` (`src/lib/marks/sort-events.ts`), a pure function like `filterByShow`, run
+  after the filters and before `paginate`. "For you" makes three groups (liked or interested, the others, disliked), each
+  in the date order of `getEvents`; `?sort=date` keeps the list by date. "Seen" is left out on purpose
 - `setSeenAction` answers the ids of the other dates it changed: the browser updates their cards without a reload
 - `/profile?artists=liked` or `?artists=disliked` opens the profile on that list
 
@@ -239,6 +242,8 @@ More: [`database/`](database/README.md).
   `UMAMI_WEBSITE_ID` are set (production). URLs are sent without what follows `?` (the login token)
 - `src/components/click-analytics.tsx`: one click listener; an element with `data-track="event-name"` (+
   `data-track-…` for data) records its clicks. Other actions call `track()` (`src/lib/analytics.ts`)
+- anonymous events: `track()` only sends the fields of `EVENT_FIELDS` and replaces e-mail addresses with `[e-mail]`;
+  `analytics.test.ts` also checks the source code (no `identify()`, no tracker call outside `track()`)
 - the list of events: [task 034](features/001-v1/tasks/034%20-%20🔲%20-%20website%20-%20visitor%20statistics%20with%20Umami.md)
 
 ### Tests

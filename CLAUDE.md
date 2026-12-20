@@ -93,7 +93,10 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
   - **never call** `umami.identify()`, it ties the visits to a person
   - keep `data-exclude-search="true"` on the tracker (URLs are sent without what follows `?`), and never put personal
     data in a page's path or title
-  - new data in an event: check it against this list before adding it; in doubt, ask me
+  - new data in an event: check it against this list before adding it to `EVENT_FIELDS` (`src/lib/analytics.ts`); in
+    doubt, ask me
+  - enforced in code: `track()` drops fields that aren't in `EVENT_FIELDS` and removes e-mail addresses from values;
+    `analytics.test.ts` fails on `identify()` or a tracker call outside `track()`. Never weaken these to make a test pass
   - don't write "fully anonymous" on the site: Umami groups a visitor's events under a pseudonymous id (a hash of IP
     address + browser, changes monthly by default) with country, region, city and device
 

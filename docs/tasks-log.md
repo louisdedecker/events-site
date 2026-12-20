@@ -439,3 +439,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   Checked in Umami's source (v3.5.0): no IP stored, but event data is kept as sent; the rules list what is never sent.
 - 2026-12-20 14:57 · Feature 004 task 7: a dislike no longer marks events as seen · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:57 · Feature 004: the events you like first, task 8 · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 14:59 · Analytics: events are kept anonymous in code
+  `track()` drops unknown fields and removes e-mail addresses (also in searches); a test fails on `umami.identify()`.

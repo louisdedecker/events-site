@@ -84,7 +84,18 @@ Visitor statistics go to **Umami**, self-hosted (`https://umami-analytics.supert
 - how: `data-track="event-name"` (+ `data-track-…` for data) on the element, or `track()` from `src/lib/analytics.ts`
   in an existing handler; never Umami's own `data-umami-event` (it reloads the page on a `<Link>`)
 - names: kebab-case, what the user did (`event-link`, `ticket-link`)
-- **never send** an e-mail, a user id, or a token; URLs are sent without what follows `?`
+- **events must stay anonymous, and our code is what guarantees it**: Umami doesn't store the IP address and sets no
+  cookie, but it stores the event data, page path and page title **exactly as we send them** (no filtering)
+  - **never send** anything that says who the visitor is: e-mail, name, user id, session id, token, IP address, or a
+    hash of one of these
+  - **never send** text typed by a visitor (feedback message, venue suggestion, artist names added in a form…): send a
+    type or a count instead. Only exception: the search text (task 034, decision 7)
+  - **never call** `umami.identify()`, it ties the visits to a person
+  - keep `data-exclude-search="true"` on the tracker (URLs are sent without what follows `?`), and never put personal
+    data in a page's path or title
+  - new data in an event: check it against this list before adding it; in doubt, ask me
+  - don't write "fully anonymous" on the site: Umami groups a visitor's events under a pseudonymous id (a hash of IP
+    address + browser, changes monthly by default) with country, region, city and device
 
 # TASKS
 

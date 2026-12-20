@@ -435,3 +435,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 14:51 · Feature 004: an event with a liked artist stays new, task 6 · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:52 · Feature 004 task 6: disliking an artist leaves the events with a liked artist new · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:55 · Feature 004: a dislike no longer marks events as seen, task 7 · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 14:56 · CLAUDE.md: analytics events must stay anonymous
+  Checked in Umami's source (v3.5.0): no IP stored, but event data is kept as sent; the rules list what is never sent.

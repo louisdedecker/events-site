@@ -91,6 +91,7 @@ How it works, from the paste to the filter:
   - ✅ (checked: Chrome, throwaway user) "Clear all" asks first, then empties the open list only
   - 🔲 on your phone: the two buttons, the field and the list look right, light and dark
   - 🔲 paste your own real lists and check that the events are the ones you expect
+- ⏱️ Agent time: 6 min
 - ⚠️ **Questions**:
   - 🔲 The section opens on the liked list when the page loads; coming back to the profile without a reload, the list you
     had open is still open. OK?

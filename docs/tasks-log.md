@@ -423,3 +423,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 14:20 · Feature 004: specs and tasks for the liked / disliked lists · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:26 · Feature 004 task 3: one liked / disliked state per artist (data and logic) · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 14:32 · Feature 004 task 4: liked and disliked lists in the profile, filter · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 14:32 · Feature 004: agent time · [004-your-artists](features/004-your-artists/)

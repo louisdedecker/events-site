@@ -219,8 +219,7 @@ More: [`database/`](database/README.md).
 - a tap on a mark button shows at once: it is kept in the browser tab (`src/components/marks/marks-context.tsx`, its
   `MarksProvider` is in the root layout) on top of what the server sent. The profile forgets those taps when it is
   shown (`useForgetTaps`) and its Server Actions call `refresh()`, so the thumbs and the lists always agree
-- `setSeenAction` and `setArtistReactionAction` answer the ids of the other events they marked seen: the browser updates
-  their cards without a reload
+- `setSeenAction` answers the ids of the other dates it changed: the browser updates their cards without a reload
 - `/profile?artists=liked` or `?artists=disliked` opens the profile on that list
 
 ### REST API

@@ -241,7 +241,7 @@
   },
   "yourArtists": {
     "title": "Your artists",
-    "intro": "{list, select, dislike {Paste a list of artists you dislike, one per line. Their upcoming events are marked as seen.} other {Paste a list of artists you like, one per line.}}",
+    "intro": "{list, select, dislike {Paste a list of artists you dislike, one per line.} other {Paste a list of artists you like, one per line.}}",
     "add": "Add",
     "adding": "Adding…",
     "added": "{count, plural, =0 {Already in your list.} one {# artist added.} other {# artists added.}}",

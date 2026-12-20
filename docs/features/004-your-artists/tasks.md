@@ -127,12 +127,12 @@ How it works, from the paste to the filter:
 Replaces what tasks 3, 5 and 6 built for "disliked = seen" (decided on 2026-12-20: "seen" / "new" is about the user
 looking at an event, a dislike is about an artist).
 - Spec: M10
-- 🔲 a thumb down on a card, and names added to the disliked list, change only the artist's reaction; the code for
+- ✅ a thumb down on a card, and names added to the disliked list, change only the artist's reaction; the code for
   "disliked = seen" goes (server, the card's buttons, what only it used). "Seen" on every date of a show stays
-- 🔲 tests: database (a dislike from a thumb and from a pasted list leaves the marks as they are); the tests of the old
+- ✅ tests: database (a dislike from a thumb and from a pasted list leaves the marks as they are); the tests of the old
   rule go
-- 🔲 docs: `docs/features/001-v1/specs/website-specs.md`, `docs/database/schema.md`, `docs/project-documentation.md`
+- ✅ docs: `docs/features/001-v1/specs/website-specs.md`, `docs/database/schema.md`, `docs/project-documentation.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 a thumb down on a new event: the thumb turns red, the corner keeps its sparkles, also after a reload, and the
+  - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Chrome, throwaway user) a thumb down on a new event: the thumb turns red, the corner keeps its sparkles, also after a reload, and the
     event is still in "New events"

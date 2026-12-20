@@ -111,9 +111,7 @@ None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 
 # Status
 - first version: a separate "Your artists" list · replaced
-- one liked / disliked state, data moved (M4–M7, M10, M13–M15) · done ✅ · task 3
+- one liked / disliked state, data moved (M4–M7, M13–M15) · done ✅ · task 3
 - the two lists in the profile, filter, texts, analytics (M1–M3, M8, M9, M11, M12, M16, M17) · built ✅ · task 4
-- changes from the answers: thumb down = all the artist's events seen, limit message on the cards, link to the matching
-  list (M10, M12, M13) · built ✅ · task 5
-- an event with a liked artist stays new when another artist of it is disliked (M10) · done ✅ · task 6
-- a dislike no longer marks events as seen (M10) · to do 🔲
+- changes from the answers: limit message on the cards, link to the matching list (M12, M13) · built ✅ · task 5
+- a dislike no longer marks events as seen (M10) · done ✅ · task 7

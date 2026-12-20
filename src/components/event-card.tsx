@@ -144,7 +144,6 @@ export function EventCard({ event, language, loggedIn, marks, inPreview = false 
                   name={artist.name}
                   initial={marks.artists[artistMatchKey(artist.name)] ?? null}
                   loggedIn={loggedIn}
-                  event={{ id: event.id, initial: mark }}
                 />
               </p>
             )}

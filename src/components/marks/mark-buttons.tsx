@@ -141,49 +141,38 @@ export function InterestedButton({ eventId, title, initial, loggedIn, className 
 
 /**
  * Thumbs up / down right of an artist name (decision 3): one or the other, the tapped one is highlighted, tapping it
- * again clears it. Disliking the artist also marks their upcoming events as seen (feature 004, M10): `event`, the one
- * on this card, at once; the others when the server has answered which ones (not the interested ones, nor those where
- * a liked artist plays too). Clearing the dislike doesn't un-see them. At the limit of artists the thumb goes back and a message says why (M13).
+ * again clears it. They never change "seen" (feature 004, M10). At the limit of artists the thumb goes back and a
+ * message says why (M13).
  */
 export function ArtistThumbs({
   name,
   initial,
   loggedIn,
-  event,
 }: {
   name: string;
   initial: Reaction | null;
   loggedIn: boolean;
-  event: { id: string; initial: EventMark };
 }) {
   const t = useTranslations("marks");
   const [reaction, setReaction] = useArtistReaction(artistMatchKey(name), initial);
-  const [mark, setMark] = useEventMark(event.id, event.initial);
-  const { setOthers } = useEventMarks();
   const save = useSave(loggedIn);
   const [tooMany, setTooMany] = useState(false);
 
   function tap(target: Reaction) {
     const next = reaction === target ? null : target; // tapping the highlighted one clears it
-    const seeEvent = next === "dislike" && !mark.seen;
     track(`${target}-artist`, { artist: name, on: next !== null, loggedIn });
-    const undo = () => {
-      setReaction(reaction);
-      if (seeEvent) setMark({ seen: false });
-    };
+    const undo = () => setReaction(reaction);
     save(
       () => {
         setTooMany(false);
         setReaction(next);
-        if (seeEvent) setMark({ seen: true });
       },
       undo,
       async () => {
-        const seen = await setArtistReactionAction(name, next, event.id);
-        if (seen === "tooMany") {
+        if ((await setArtistReactionAction(name, next)) === "tooMany") {
           undo();
           setTooMany(true);
-        } else setOthers(event.id, seen, true);
+        }
       },
     );
   }

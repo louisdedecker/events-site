@@ -123,11 +123,8 @@ of the artists you like, the events you’re interested in and the new events co
   - right of the artist name, thumbs up / thumbs down icons
   - event card: for the headliner only (or the first participant when there is no headliner); no artist = no thumbs
   - one or the other, never both; the tapped button is highlighted, tapping it again clears it
-  - disliking an artist also marks all their upcoming events as **seen**, every date included, and the cards on the page
-    follow without a reload (feature 004)
-    - the events marked "interested", and the events where an artist the user likes plays too (a festival, a support
-      act; their other dates included), stay as they are, except the show whose card was tapped
-    - clearing the dislike doesn't un-see them
+  - disliking an artist never changes **"seen"** (feature 004): "seen" / "new" says whether the user looked at the event,
+    so the artist's events stay new until then
   - at most 2000 artists per user, both reactions together: above it the thumb goes back and a message says so
   - liking does nothing else for now (later: tell the user when a liked artist comes to town)
 - **interested** button (per event): a **heart** icon, right after the title (icon only)

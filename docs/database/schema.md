@@ -288,9 +288,7 @@ stored once in `artists`, `user_artist_reactions` says who likes or dislikes it.
   `artistMatchKey`, so a reaction also applies to events imported later
 - `match_key` holds the result of `artistMatchKey`: changing that function needs a migration that computes the keys
   again. `0008_artist_reactions_merged.sql` has the same rule in SQL, tested in `src/db/merge-artists-migration.test.ts`
-- disliking an artist, in the profile or with a thumb, also writes `user_event_marks`: their upcoming events become seen,
-  except the interested ones and the shows where an artist they like plays too (with a thumb, the show of the tapped
-  card always does)
+- a reaction never writes `user_event_marks`: "seen" is about an event the user looked at, a dislike about an artist
 
 ### Feedback table (feature 003)
 

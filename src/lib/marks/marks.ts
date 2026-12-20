@@ -5,7 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { userEventMarks } from "@/db/schema";
 import { getArtistReactions } from "@/lib/your-artists/artist-lists";
-import { markSeenUnlessInterested, setShowSeen, withOtherDates } from "./same-show";
+import { withOtherDates } from "./same-show";
 import type { UserMarks } from "./types";
 
 /**
@@ -13,7 +13,15 @@ import type { UserMarks } from "./types";
  * can update their cards too. A row with seen and interested both false stays: harmless, the next tap reuses it.
  */
 export async function setSeen(userId: string, eventId: string, seen: boolean): Promise<string[]> {
-  return setShowSeen(getDb(), userId, eventId, seen);
+  const ids = await withOtherDates(getDb(), [eventId]);
+  await getDb()
+    .insert(userEventMarks)
+    .values(ids.map((id) => ({ userId, eventId: id, seen })))
+    .onConflictDoUpdate({
+      target: [userEventMarks.userId, userEventMarks.eventId],
+      set: { seen, updatedAt: new Date() },
+    });
+  return ids;
 }
 
 /** "interested" on / off, independent of "seen" (decision 4), for this date only. */
@@ -29,12 +37,25 @@ export async function setInterested(userId: string, eventId: string, interested:
 }
 
 /**
- * "Mark all events as seen" (decision 6): every event of the page marked seen, except the events the
+ * "Mark all events as seen" (decision 6): every event of the page marked seen, in ONE query, except the events the
  * user is interested in: they stay in the "new events" list. The other dates of the page's shows too, on whatever page
  * they are. Returns the ids of the events marked.
  */
 export async function markPageSeen(userId: string, eventIds: string[]): Promise<string[]> {
-  return markSeenUnlessInterested(getDb(), userId, eventIds);
+  // each id once: the same id twice in one INSERT … ON CONFLICT would be an error
+  const ids = await withOtherDates(getDb(), eventIds);
+  if (ids.length === 0) return [];
+  const marked = await getDb()
+    .insert(userEventMarks)
+    .values(ids.map((eventId) => ({ userId, eventId, seen: true }))) // new rows: interested is false (default)
+    .onConflictDoUpdate({
+      target: [userEventMarks.userId, userEventMarks.eventId],
+      set: { seen: true, updatedAt: new Date() },
+      // existing rows: only those not marked "interested" (the WHERE of ON CONFLICT DO UPDATE)
+      setWhere: eq(userEventMarks.interested, false),
+    })
+    .returning({ id: userEventMarks.eventId }); // the rows skipped by setWhere are not in it
+  return marked.map((m) => m.id);
 }
 
 /**

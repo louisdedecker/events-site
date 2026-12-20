@@ -29,19 +29,17 @@ export async function setInterestedAction(id: string, interested: boolean) {
 }
 
 /**
- * A thumb on the card of `tappedEvent`. Answers the ids of the events a dislike marked seen, or "tooMany" above the
- * limit of artists: an answer, not an error, because in production the browser doesn't get an error's message.
+ * A thumb on a card. "tooMany" above the limit of artists is an answer, not an error, because in production the
+ * browser doesn't get an error's message.
  */
 export async function setArtistReactionAction(
   name: string,
   reaction: "like" | "dislike" | null,
-  tappedEvent: string,
-): Promise<string[] | "tooMany"> {
+): Promise<"ok" | "tooMany"> {
   return setArtistReaction(
     await userId(),
     artistName.parse(name),
     z.enum(["like", "dislike"]).nullable().parse(reaction),
-    eventId.parse(tappedEvent),
   );
 }
 

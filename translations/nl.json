@@ -241,7 +241,7 @@
   },
   "yourArtists": {
     "title": "Jouw artiesten",
-    "intro": "{list, select, dislike {Plak een lijst met artiesten die je niet leuk vindt, één per regel. Hun komende evenementen worden als gezien gemarkeerd.} other {Plak een lijst met artiesten die je leuk vindt, één per regel.}}",
+    "intro": "{list, select, dislike {Plak een lijst met artiesten die je niet leuk vindt, één per regel.} other {Plak een lijst met artiesten die je leuk vindt, één per regel.}}",
     "add": "Toevoegen",
     "adding": "Toevoegen…",
     "added": "{count, plural, =0 {Staat al in je lijst.} one {# artiest toegevoegd.} other {# artiesten toegevoegd.}}",

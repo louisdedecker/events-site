@@ -1,13 +1,11 @@
 // A user's liked and disliked artists (feature 004): one state per artist. The thumbs on the cards and the lists in the
-// profile both write here. Like lib/marks/marks.ts: plain functions that take a userId and never check WHO is calling,
-// the caller (Server Action, page) checks the session first.
+// profile both write here. A dislike never changes "seen": that is about an event the user looked at (M10).
+// Like lib/marks/marks.ts: plain functions that take a userId and never check WHO is calling, the caller (Server
+// Action, page) checks the session first.
 import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { artists, events, eventTranslations, sessions, userArtistReactions } from "@/db/schema";
-import { eventArtists } from "@/lib/marks/artists";
-import { markSeenUnlessInterested, setShowSeen } from "@/lib/marks/same-show";
+import { artists, userArtistReactions } from "@/db/schema";
 import type { Reaction } from "@/lib/marks/types";
-import type { Event } from "@/types/events-entities";
 import { artistMatchKey, YOUR_ARTISTS_LIMITS } from "./names";
 
 type Db = ReturnType<typeof getDb>;
@@ -34,9 +32,8 @@ export async function getArtistReactions(userId: string): Promise<Record<string,
 }
 
 /**
- * Adds names (from parseArtistNames) to a list; one that was in the other list moves. Disliked: the upcoming events of
- * those artists become seen (markDislikedSeen). Returns how many are new in this list, or "tooMany" (nothing is
- * changed).
+ * Adds names (from parseArtistNames) to a list; one that was in the other list moves. Returns how many are
+ * new in this list, or "tooMany" (nothing is changed).
  */
 export async function addToArtistList(userId: string, list: Reaction, names: string[]): Promise<number | "tooMany"> {
   const byKey = new Map<string, string>();
@@ -46,38 +43,26 @@ export async function addToArtistList(userId: string, list: Reaction, names: str
   }
   if (byKey.size === 0) return 0;
   if (byKey.size > YOUR_ARTISTS_LIMITS.artists) return "tooMany";
-  return withinLimit(async (tx) => {
-    const added = await upsertReactions(tx, userId, list, byKey);
-    if (list === "dislike") await markDislikedSeen(tx, userId, byKey);
-    return added;
-  });
+  return withinLimit((tx) => upsertReactions(tx, userId, list, byKey));
 }
 
 /**
- * A thumb on a card: puts the artist in that list, null takes it off. Disliked: the artist's upcoming events become
- * seen (markDislikedSeen says which ones stay); the show of `tappedEvent` (the card) always does. Returns the ids of the events
- * marked seen, so the browser can update their cards, or "tooMany" (nothing is changed).
+ * A thumb on a card: puts the artist in that list, null takes it off. "tooMany": above the limit, nothing is
+ * changed.
  */
 export async function setArtistReaction(
   userId: string,
   name: string,
   reaction: Reaction | null,
-  tappedEvent?: string,
-): Promise<string[] | "tooMany"> {
+): Promise<"ok" | "tooMany"> {
   const key = artistMatchKey(name);
   if (!key) throw new Error("empty artist name");
   if (reaction === null) {
     await removeReaction(userId, key);
-    return [];
+    return "ok";
   }
-  const byKey = new Map([[key, name.trim()]]);
-  return withinLimit(async (tx) => {
-    await upsertReactions(tx, userId, reaction, byKey);
-    if (reaction === "like") return [];
-    const marked = await markDislikedSeen(tx, userId, byKey);
-    const tapped = tappedEvent ? await setShowSeen(tx, userId, tappedEvent, true) : [];
-    return [...new Set([...marked, ...tapped])];
-  });
+  const saved = await withinLimit((tx) => upsertReactions(tx, userId, reaction, new Map([[key, name.trim()]])));
+  return saved === "tooMany" ? "tooMany" : "ok";
 }
 
 /** Takes one artist off a list (not off the other one, if it moved there meanwhile). */
@@ -85,7 +70,7 @@ export async function removeFromArtistList(userId: string, list: Reaction, name:
   await removeReaction(userId, artistMatchKey(name), list);
 }
 
-/** Empties one list. The events marked seen stay seen. */
+/** Empties one list. */
 export async function clearArtistList(userId: string, list: Reaction) {
   await getDb()
     .delete(userArtistReactions)
@@ -146,37 +131,4 @@ async function upsertReactions(tx: Tx, userId: string, reaction: Reaction, byKey
     if (total > YOUR_ARTISTS_LIMITS.artists) throw new TooManyArtists(); // a throw undoes the whole transaction
   }
   return rows.filter((r) => r.before !== reaction).length;
-}
-
-/**
- * Marks the upcoming events of these disliked artists (match keys) seen, with their other dates. Left as they are: the
- * interested ones, and the shows where an artist the user likes plays too. Called after the reactions are written: an
- * artist that just moved from liked to disliked is not a liked one any more. Returns the ids of the events marked.
- */
-async function markDislikedSeen(tx: Tx, userId: string, disliked: { has(key: string): boolean }): Promise<string[]> {
-  const likedRows = await tx
-    .select({ key: artists.matchKey })
-    .from(userArtistReactions)
-    .innerJoin(artists, eq(artists.id, userArtistReactions.artistId))
-    .where(and(eq(userArtistReactions.userId, userId), eq(userArtistReactions.reaction, "like")));
-  const liked = new Set(likedRows.map((r) => r.key));
-  const upcoming = await upcomingEventArtists(tx);
-  const eventsOf = (keys: { has(key: string): boolean }) =>
-    upcoming.filter((e) => e.artistKeys.some((key) => keys.has(key))).map((e) => e.id);
-  return markSeenUnlessInterested(tx, userId, eventsOf(disliked), eventsOf(liked));
-}
-
-/**
- * The upcoming events with the match keys of their artists, one row per language (the title can be the artist).
- * Compared in TypeScript (~900 events), with the same eventArtists + artistMatchKey as the filter: the rule is written
- * once.
- */
-async function upcomingEventArtists(tx: Tx): Promise<{ id: string; artistKeys: string[] }[]> {
-  const { rows } = await tx.execute<{ id: string } & Pick<Event, "category" | "title" | "sessions">>(sql`
-    select e.id, e.category, t.title, coalesce(
-      (select jsonb_agg(jsonb_build_object('participants', s.participants))
-       from ${sessions} s where s.event_id = e.id and s.participants is not null), '[]') as sessions
-    from ${events} e join ${eventTranslations} t on t.event_id = e.id
-    where e.last_date >= current_date`);
-  return rows.map((e) => ({ id: e.id, artistKeys: eventArtists(e).map((p) => artistMatchKey(p.name)) }));
 }

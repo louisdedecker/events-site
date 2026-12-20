@@ -156,8 +156,8 @@ export function useEventMarks() {
   return {
     read: (id: string, initial: EventMark): EventMark => ({ ...initial, ...store.eventOverride(id) }),
     set: store.setEvent,
-    /** After a "seen" tap or a dislike is saved: the other events it changed, from the server's answer. Not the
-     *  tapped event: it already shows the last tap, which can be newer than this answer. */
+    /** After a "seen" tap is saved: the other dates of the show, from the server's answer. Not the tapped event:
+     *  it already shows the last tap, which can be newer than this answer. */
     setOthers: (tapped: string, ids: string[], seen: boolean) => store.setSeen(ids.filter((id) => id !== tapped), seen),
   };
 }

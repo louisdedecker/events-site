@@ -39,3 +39,7 @@ The MCP's `get_event` tool still returns all of this to Claude: only the website
   feedback "maybe use AI for that", 2026-12-16).
 - **Search on a date** 🔲: typing "31/1" or "friday" in the search. Not done: the time filter covers it for now
   (2026-12-16).
+- **Genres per artist** 🔲: give each artist its own genre tags (rock, techno, chanson…), filled in later by an import
+  where an AI looks up the genres of an artist by name (2026-12-20). In the database: a genres column on the `artists`
+  row, shared by every user who liked or disliked that artist. Could also give tags to the events of venues that have
+  none (see "Tags for every venue").

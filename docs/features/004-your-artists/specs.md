@@ -26,4 +26,5 @@ A logged-in user lists the artists they care about once, and sees in one tap whi
 - paste field, list, × (M1–M5, M9, M10) · done ✅
 - filter "Your artists" (M6–M8) · done ✅
 - translations, analytics (M11, M12) · done ✅
-- the user's review of the decisions in the briefing 🔲
+- rewrite for the revised briefing (merged into the liked / disliked artists, 2026-12-20); the table above describes the
+  first version, as built 🔲

@@ -414,3 +414,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 13:45 · Filter bar: venues before categories
   The venue dropdown now comes right after "All events" on a computer; the phone's Filters panel already had this order.
 - 2026-12-20 13:47 · Your artists: plain vertical list · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 14:01 · Feature 004: decisions after the build (one liked / disliked list) · [004-your-artists](features/004-your-artists/)
+  Also decided: "seen" covers every date of a show, iTunes clips autoplay; backlog: genres per artist. No code yet.

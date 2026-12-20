@@ -184,7 +184,7 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
 - ⚠️ **Questions**:
   - ✅ An app unused for 30 days: ask to allow it again when it is connected again? → yes, the Allow page shows again
   - ✅ Add the app's web address under its name in the list? → yes, as on the Allow page
-- ⏱️ Agent time: 4 min
+- ⏱️ Agent time: 4 min (+ 3 min changes)
 
 ## Task 9: "Connect your AI" and the documentation
 - Spec: M26, M28–M30, §Screens/Connect your AI

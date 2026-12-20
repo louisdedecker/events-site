@@ -411,3 +411,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-19 11:35 · Preview: Deezer plays the first song by itself
   `autoplay=1` on Deezer's widget, when the pop-up opens and after ‹ ›. The iTunes clips still wait for a tap.
 - 2026-12-19 12:00 · Feature 004: your artists (profile list, filter) · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 13:45 · Filter bar: venues before categories
+  The venue dropdown now comes right after "All events" on a computer; the phone's Filters panel already had this order.

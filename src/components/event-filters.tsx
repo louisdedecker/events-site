@@ -320,11 +320,11 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
       className="flex flex-col gap-2"
     >
       {/* line 1 (from 640 px; on a phone these are in the Filters panel): what to show (logged in: "All events",
-          "New events"…), then category, venue, time, tag */}
+          "New events"…), then venue, category, time, tag (same order as the panel) */}
       <div className="flex flex-wrap items-center gap-2 max-sm:hidden">
         {showSelect()}
-        {categorySelect(false)}
         {venueSelect(false)}
+        {categorySelect(false)}
         {whenSelect(false)}
         {tagSelect(false)}
       </div>

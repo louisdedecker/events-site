@@ -66,7 +66,7 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - closing the pop-up stops the music
 
 ### filter bar layout (2026-12-11)
-- line 1: "All events" (the "show" dropdown, logged in only), then category, venue, time, tag (the tags of the
+- line 1: "All events" (the "show" dropdown, logged in only), then venue, category, time, tag (the tags of the
   upcoming events, most used first; `?tag=Pop`, 2026-12-16)
 - line 2: the search (takes the rest of the line), then the number of results ("25 results" / "25 résultats" /
   "25 resultaten", "All results"), then (x) reset

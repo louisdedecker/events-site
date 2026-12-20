@@ -68,7 +68,7 @@ What to do:
    | Reason | Where to look |
    |---|---|
    | disk full (`No space left on device`) | `df -h /` on the VPS; free space in Coolify → the server → Docker clean-up. Don't delete the last good backup. |
-   | access refused, wrong key | Cloudflare → R2 → API tokens: is the token still there? If not, make a new one (see "Settings"), put it in Coolify → Storage, "Validate Connection" |
+   | access refused, wrong key | Cloudflare → R2 → API tokens: is the token still there? If not, make a new one (see "Settings"), put it in Coolify → Integrations → Storage, "Validate Connection" |
    | bucket not found | the bucket's name, and the endpoint with `.eu` |
    | timeout, connection lost | often temporary: go to step 3 |
    | database or container not found | is `bel-events-db` running? |
@@ -279,8 +279,10 @@ Where each setting lives, to check or redo it. The secrets are in the password m
 |---|---|---|
 | Cloudflare → R2 | bucket | `bel-events-backups`, jurisdiction **EU** (can't be changed later), no public access |
 | Cloudflare → R2 → API tokens | token | "Object Read & Write", for this bucket only |
-| Coolify → Storage | endpoint | `https://<account id>.eu.r2.cloudflarestorage.com` (with `.eu`: the normal endpoint doesn't see an EU bucket) |
-| | region | `auto` |
+| Coolify → Integrations → Storage | type, protocol | `S3`, `https` |
+| | host | `<account id>.eu.r2.cloudflarestorage.com` (with `.eu`: the host without it doesn't see an EU bucket), port and path empty |
+| | bucket, region | `bel-events-backups`, `auto` |
+| | path-style URLs | on |
 | `bel-events-db` → Backups | frequency | `0 3 * * *` |
 | | S3 | on, the R2 storage |
 | | days to keep | 7 on the VPS, 30 on R2 |

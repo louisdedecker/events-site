@@ -163,3 +163,17 @@ looking at an event, a dislike is about an artist).
   - ✅ Where is the sort control on a computer? → on the second line, left of "25 results"
   - ✅ Does a tap on a card's tag, which clears the other filters, reset the order too? → no, the chosen order stays
     (built)
+
+## Task 9: ask before moving an artist to the other list
+- Spec: M4, M17, §Screens/"Already in the other list" question
+- 🔲 the "Add" action finds the pasted artists that are in the other list (compared with `artistMatchKey`) and, without an
+  answer, writes nothing and returns their names; with an answer it moves them or leaves them, and adds the rest
+- 🔲 the question in the profile (shadcn `AlertDialog`, like "Clear all")
+- 🔲 translations EN / FR / NL
+- 🔲 analytics: `your-artists-move` (`list`, `count`, `answer`), never a name; task 034's list updated
+- 🔲 tests: database (asked and nothing written; yes; no; a name written differently, "the black keys"; the 2000 limit)
+- 🔲 docs: `docs/features/001-v1/specs/website-specs.md` or `docs/project-documentation.md` where they describe the lists
+- **STOP**:
+  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - 🔲 an artist in "Disliked", pasted in "Liked" with a new one: the question names the artist; No → only the new one is
+    added; again with Yes → it leaves "Disliked" and is in "Liked"; Escape → nothing changes, the text stays

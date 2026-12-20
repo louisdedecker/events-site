@@ -22,7 +22,7 @@ Input: [briefing.md](briefing.md). Part: website.
 | M1 | Two lists | `/<lang>/profile`, section "Your artists": two buttons, liked (thumbs up) and disliked (thumbs down), each with its number of artists. A tap shows that list under them. Liked is open at first. |
 | M2 | Paste field | A big text field and an "Add" button. The names are added to the **open** list; what was already in it stays. |
 | M3 | Reading the text | One name per line (a comma belongs to the name); a text of one line is split on commas and semicolons. Bullets, numbers ("1.") and the other columns of a table row are left out. A name over 200 characters is left out. |
-| M4 | Moving | A pasted name that was in the other list moves to the open one. |
+| M4 | Moving | A pasted name that is in the other list is never moved silently: a pop-up names these artists and asks. Yes → they leave the other list and go into the open one, with the rest of the paste. No → they stay where they are, the rest of the paste is added. No such name → no pop-up. A thumb on a card switches at once, without a question: the tap says it. |
 | M5 | Names as typed | The lists show the names as the user typed them ("Angèle", "Étienne Daho"). Pasting a name again replaces its spelling, without a duplicate. A name that comes from a thumb shows as on the card. |
 | M6 | Matching | Two names are the same artist without accents, case, punctuation and a leading "The": "black keys" = "The Black Keys", not "Black Keys Tribute". Whole names only. The same rule for the thumbs, the lists and the filter. |
 | M7 | Thumbs = lists | A thumb tapped on a card puts the artist in that list, tapped again takes it off; the thumbs of a pasted artist are lit on every card of that artist. |
@@ -35,7 +35,7 @@ Input: [briefing.md](briefing.md). Part: website.
 | M14 | Existing data | Every like and dislike stays. The artists of the first "Your artists" list become liked, except those the user disliked; they show in lower case until pasted again. |
 | M15 | Account deleted | The user's lists go with the account; the artist rows stay. |
 | M16 | Languages | Every text in EN / FR / NL. |
-| M17 | Analytics | `your-artists-list` (which list is opened: `list`), `your-artists-add` (`list`, `added`: how many), `your-artists-remove` (`list`), `your-artists-clear` (`list`, `answer`), `your-artists-events` (`list`, "See their events"), `your-artists-profile` (link of M12). The filter is the existing `filter` event. Never a name. |
+| M17 | Analytics | `your-artists-list` (which list is opened: `list`), `your-artists-add` (`list`, `added`: how many), `your-artists-move` (`list`, `count`, `answer`: yes / no / cancel), `your-artists-remove` (`list`), `your-artists-clear` (`list`, `answer`), `your-artists-events` (`list`, "See their events"), `your-artists-profile` (link of M12). The filter is the existing `filter` event. Never a name. |
 | M18 | Order "For you" | Logged in, the events list is in three groups, each by date as today: **1** events with an artist the user likes, or marked "interested"; **2** the others; **3** events with an artist the user dislikes. A liked artist or "interested" wins over a disliked one. It applies to what the filters and the search leave, across all the pages. |
 | M19 | Sort choice | Logged in, a "Sort" control next to the other filters, on a computer and in the phone's panel: "For you" (default, the plain URL) or "By date" (`?sort=date`). A tap on a card's tag clears the filters but keeps the order. Logged out: no control, always by date. |
 | M20 | Seen doesn't move events | "Seen" greys an event out but doesn't change its place: otherwise marking a page seen would pull the next events up, and "Next" would skip them. With the "New" filter the seen events leave the list, as before. |
@@ -74,6 +74,21 @@ The Black Keys                            ×
   - added: "2 artists added." · nothing new: "Already in your list."
   - "Too many artists: 2000 at most." · "No artist name found in this text." · "Something went wrong, try again later."
   - an empty list: only the buttons and the field, no "See their events", no "Clear all"
+
+### "Already in the other list" question
+```
+┌────────────────────────────────────────┐
+│ Move 2 artists to your liked list?     │
+│ They are in your disliked list:        │
+│ Angèle, Korn                           │
+│                       [ No ]  [ Yes ]  │
+└────────────────────────────────────────┘
+```
+- **Content**: how many artists, which list they are in, their names as shown in that list; a long list of names scrolls.
+- **Actions** (M4): **Yes** (tap) → moves them and adds the rest · **No** (tap) → adds the rest only · **Escape** → closes,
+  nothing is added, the text stays in the field
+- **States and messages**: while saving the buttons are disabled; an error keeps the dialog open with "Something went
+  wrong, try again later."; afterwards the usual "… artists added." message
 
 ### "Clear all" confirmation
 ```
@@ -128,3 +143,4 @@ None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 - changes from the answers: limit message on the cards, link to the matching list (M12, M13) · built ✅ · task 5
 - a dislike no longer marks events as seen (M10) · done ✅ · task 7
 - order "For you" and the sort choice (M18–M20) · built ✅ · task 8
+- question before moving an artist from one list to the other (M4) · to do 🔲

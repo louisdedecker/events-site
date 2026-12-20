@@ -15,7 +15,8 @@ Revised by the user on 2026-12-20. The first version (a separate "Your artists" 
 
 ## Decisions
 - ✅ pasting **adds** to the list; every artist has a × to take it off
-- ✅ a name pasted in one list that was in the other moves to the open list
+- ✅ a name pasted in one list that is in the other: a pop-up says so and asks; yes → it leaves the other list and goes
+  into the open one
 - ✅ an event matches when one of its artists has the same **whole** name (accents, case, punctuation and a leading
   "The" ignored): "Goldman" doesn't find "Goldman Symphonique"; looser would bring wrong finds (Air, M, Nits)
 - ✅ the `artists` table stays, one row per artist: genres will be attached to it later (`docs/backlog.md`)

@@ -457,3 +457,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 16:07 · Feature 005: the site and the chat share their card components · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 16:09 · Feature 006: new feature, legal / about page · [006-legal-about-page](features/006-legal-about-page/)
 - 2026-12-20 16:10 · Feature 006: wireframe validated · [006-legal-about-page](features/006-legal-about-page/)
+- 2026-12-20 16:12 · Feature 005: seen, order and list length in the chat decided · [005-mcp-authentication](features/005-mcp-authentication/)

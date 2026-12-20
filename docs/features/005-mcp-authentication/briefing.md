@@ -35,6 +35,8 @@ Part: MCP, website
 - ✅ an expired or disconnected login makes the AI app ask to connect again, it is not silently treated as "no account"
 - ✅ `search_events` gets the site's "show" filter (new, seen, interested, liked artists, disliked artists): "my
   interested events in Brussels this month" works with the filters that exist already
+- ✅ with an account, `search_events` sorts like the site's default, "For you" (feature 004, M18); "by date" on request.
+  Without an account: by date, as today
 - ✅ `search_events` and `get_event` return the user's marks for each event
 - ✅ new tools: mark an event (interested, seen; on or off), react to an artist (like, dislike, clear), list my artists
   (liked and disliked)
@@ -49,6 +51,9 @@ Part: MCP, website
   order, same icons, labels and behaviour, on a wide and on a narrow screen. When the site's card changes, the chat's
   follows
 - ✅ **▶ Preview** or a tap on an event opens its preview in the chat, in place of the list; ✕ goes back to the list
+- ✅ the preview shown as the answer to a question about one event marks it as seen too, like a tap on a card; the seen
+  corner undoes it. An AI app that doesn't show cards changes nothing: "seen" means the user saw the preview
+- ✅ a list shows 5 events, then **Show more** adds the next ones in the same place, with "5 of 63 events" next to it
 - ✅ without an account: no mark buttons, one line "Connect your account" with a link
 - ✅ an AI app that doesn't show cards: the same actions by asking in words
 
@@ -132,14 +137,16 @@ Part: MCP, website
 - a tap on the corner, the heart or a thumb saves at once; an event without an artist has no thumbs
 - **▶ Preview**, or a tap anywhere else on the card → its preview (the next screen), in place of the list
 - **Event link** → the venue's site
+- 5 events, then **Show more** → the next ones under them; "5 of 8 events" says how many there are
 
 ### One event, connected
 [![One event, connected](wireframes/event.png)](wireframes.html#event)
 - the site's preview pop-up: the same event cell, with **YouTube**, **Spotify** (a search for the artist) and **Event
   link** under it, then the artist's songs: Deezer's player, or 30-second iTunes clips, the same source as the site
-- opened from a list: "Event 2 / 3" and ✕ (back to the list) on top, ‹ › at the bottom to go through the events, with
+- opened from a list: "Event 2 / 8" and ✕ (back to the list) on top, ‹ › at the bottom to go through the events, with
   "Swipe for more events" on a phone; opening it marks the event as seen, like the site
-- the answer to a question about one event: the same preview, without the number, ✕ and ‹ ›
+- the answer to a question about one event: the same preview, without the number, ✕ and ‹ ›; it marks the event as
+  seen too
 - what differs from the site:
   - every date with its status, prices and **Tickets**, under the songs: the chat card shows them today
   - nothing plays by itself in a chat: the user taps play
@@ -149,7 +156,7 @@ Part: MCP, website
 
 ### Event cards, no account
 [![Event cards, no account](wireframes/no-account.png)](wireframes.html#no-account)
-- the same event cells and preview, without the corner, the heart and the thumbs
+- the same event cells (5, then **Show more**) and preview, without the corner, the heart and the thumbs
 - **Connect your account** → the "Connect your AI" page
 
 ### Profile, connected AI apps

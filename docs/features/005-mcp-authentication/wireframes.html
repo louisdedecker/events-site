@@ -77,9 +77,15 @@ const sparkle = svg('<path d="m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>');
 // Made-up events and apps; the state only lives until the page is reloaded.
 const events = [
   { title: "Marble Tides", sub: "Dream pop from Ghent, with their second album.", artist: "Marble Tides", tags: ["Pop", "Indie"], cat: "Concert", when: "Fri, 8 Jan 20:00 (+1 date)", price: "€22", venue: "Botanique", interested: true, seen: true, artistMark: "like" },
-  { title: "Nora Velt Quartet", sub: "Four voices, one piano and a lot of silence.", artist: "Nora Velt", tags: ["Jazz"], cat: "Concert", when: "Sat, 16 Jan 19:30", soldOut: true, venue: "Ancienne Belgique", interested: true, seen: false, artistMark: null },
   { title: "Paper Cities", sub: "Twelve artists fold, cut and build the city of tomorrow.", artist: null, tags: ["Installation"], cat: "Exhibition", when: "Fri, 15 Jan (+12 dates)", price: "€9", venue: "La Madeleine", interested: true, seen: false, artistMark: null },
+  { title: "Nora Velt Quartet", sub: "Four voices, one piano and a lot of silence.", artist: "Nora Velt", tags: ["Jazz"], cat: "Concert", when: "Sat, 16 Jan 19:30", soldOut: true, venue: "Ancienne Belgique", interested: true, seen: false, artistMark: null },
+  { title: "Tin Harbour", sub: "Folk songs for rainy ports.", artist: "Tin Harbour", tags: ["Folk"], cat: "Concert", when: "Sun, 17 Jan 20:00", price: "€18", venue: "Botanique", interested: true, seen: false, artistMark: null },
+  { title: "The Late Ferry", sub: "A comedy in one act and two delays.", artist: null, tags: ["Comedy"], cat: "Theatre", when: "Wed, 20 Jan 20:15", price: "€25", venue: "Cirque Royal", interested: true, seen: false, artistMark: null },
+  { title: "Odd Lanterns", sub: "Electronic trio, live visuals.", artist: "Odd Lanterns", tags: ["Electronic"], cat: "Concert", when: "Fri, 22 Jan 21:00", price: "€20", venue: "Ancienne Belgique", interested: true, seen: false, artistMark: null },
+  { title: "Ines Corvo", sub: "Solo piano, new pieces.", artist: "Ines Corvo", tags: ["Classical"], cat: "Concert", when: "Sat, 23 Jan 20:00", price: "€24", venue: "La Madeleine", interested: true, seen: false, artistMark: null },
+  { title: "Slow Comet", sub: "The farewell tour.", artist: "Slow Comet", tags: ["Rock"], cat: "Concert", when: "Fri, 29 Jan 20:00", price: "€30", venue: "Cirque Royal", interested: true, seen: false, artistMark: null },
 ];
+let shown = 5; // a list shows 5 events, "Show more" adds the next ones
 let apps = [["Claude", "14 December 2026"], ["ChatGPT", "18 December 2026"]], closing = 0, sent = false;
 
 const site = (content, large = "", loggedIn = true) => `<div class="site"><header><div class="bar"><b>Events in Belgium</b><span class="push small">EN ▾</span><span class="small">Theme</span>${loggedIn ? `<a href="#profile" class="small">Profile</a>` : `<span class="small">Log in</span>`}</div></header>
@@ -106,7 +112,7 @@ function preview(e, i, marks = true) {
     <div><h2>Dates and tickets</h2><ul class="dates"><li><b>${e.when.replace(/ \(.*/, "")}</b>${e.soldOut ? "<span>sold out</span>" : `<span>available</span><span class="small">Ticket ${e.price}</span><span class="push"><u>Tickets</u></span>`}</li>${i ? "" : `<li><b>Sat, 9 Jan 20:00</b><span>sold out</span></li>`}</ul></div>
     ${from ? `<div class="walk"><button class="round" data-do="step:-1" id="step-1" aria-label="Previous event" ${i ? "" : "disabled"}>‹</button><span class="hint">Swipe for more events</span><button class="round" data-do="step:1" id="step1" aria-label="Next event" ${i < events.length - 1 ? "" : "disabled"}>›</button></div>` : ""}</section>`;
 }
-const grid = (marks) => `<div class="list">${events.map((e, i) => cell(e, i, marks)).join("")}</div>`;
+const grid = (marks) => `<div class="list">${events.slice(0, shown).map((e, i) => cell(e, i, marks)).join("")}</div><div class="row"><span class="small">${Math.min(shown, events.length)} of ${events.length} events</span>${shown < events.length ? `<button class="btn" data-do="more" id="more">Show more</button>` : ""}</div>`;
 
 const profile = () => site(`<div class="wide"><h1>Profile</h1><p><span class="small">E-mail</span><br><b>you@example.com</b></p>
   <section class="box small">Your artists (exists already, unchanged)</section>
@@ -135,10 +141,10 @@ const draw = {
     <section class="box stack"><h2>Claude won't see</h2><ul><li>your e-mail address</li></ul></section>
     <p class="small">You can disconnect it at any time on your profile.</p>
     <div class="row"><a class="btn main" href="#cards">Allow</a><a class="btn" href="#connect">Cancel</a></div></div>`),
-  cards: () => chat("Show my interested events in Brussels in January", `<p>You're interested in 3 events in Brussels in January.</p>${grid(true)}<p class="small">Corner of the image: seen or new · heart: interested · thumbs: like or dislike the artist. ▶ Preview, or a tap anywhere else on a card: its preview.</p>`),
+  cards: () => chat("Show my interested events in Brussels in January", `<p>You're interested in ${events.length} events in Brussels in January.</p>${grid(true)}<p class="small">Corner of the image: seen or new · heart: interested · thumbs: like or dislike the artist. ▶ Preview, or a tap anywhere else on a card: its preview.</p>`),
   event: () => !from ? chat("Tell me more about Marble Tides", `${preview(events[0], 0)}<p>They play two nights, and the second one is sold out.</p>`)
     : chat(from === "cards" ? "Show my interested events in Brussels in January" : "What's on in Brussels in January?", `${preview(events[opened], opened, from === "cards")}${from === "cards" ? "" : connectLine}`),
-  "no-account": () => chat("What's on in Brussels in January?", `<p>Here are 3 events in Brussels in January.</p>${grid(false)}${connectLine}`),
+  "no-account": () => chat("What's on in Brussels in January?", `<p>Here are ${events.length} events in Brussels in January.</p>${grid(false)}${connectLine}`),
   profile, disconnect: profile,
 };
 
@@ -158,7 +164,7 @@ function show() {
     const d = app.querySelector("dialog"); d.showModal(); d.addEventListener("cancel", () => (location.hash = "profile"));
   }
 }
-nav.addEventListener("click", () => (from = "")); // the menu shows screen 6 as the answer to a question
+nav.addEventListener("click", () => { from = ""; shown = 5; }); // the menu shows screen 6 as the answer to a question
 addEventListener("hashchange", () => { sent = false; playing = -1; if (!location.hash.startsWith("#event")) from = ""; show(); scrollTo(0, 0); });
 app.addEventListener("submit", (e) => { e.preventDefault(); sent = true; show(); });
 app.addEventListener("click", (e) => {
@@ -170,6 +176,7 @@ app.addEventListener("click", (e) => {
   if (what === "heart") ev.interested = !ev.interested;
   if (what === "seen") ev.seen = !ev.seen;
   if (what === "like" || what === "dislike") ev.artistMark = ev.artistMark === what ? null : what;
+  if (what === "more") shown += 5;
   if (what === "step") { opened += +i; playing = -1; look(); }
   if (what === "play") playing = playing === +i ? -1 : +i;
   if (what === "back") sent = false;

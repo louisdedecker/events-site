@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes · Feature 006: legal / about page</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1f1f1f; background: #fff; }
+  h1, h2, p, ul { margin: 0; }
+  h1 { font-size: 24px; line-height: 1.25; } h2 { font-size: 16px; scroll-margin-top: 16px; }
+  ul { padding-left: 20px; } a { color: inherit; } li + li { margin-top: 4px; }
+  :focus-visible { outline: 3px solid #555; outline-offset: 2px; }
+  .small { font-size: 13px; color: #595959; }
+  .stack > * + * { margin-top: 10px; } .wide > * + * { margin-top: 30px; }
+  .env { border: 1px dashed #777; padding: 0 5px; overflow-wrap: anywhere; }
+  nav.review { padding: 10px 16px; background: #333; color: #fff; font-size: 13px; }
+  body.shot nav.review { display: none; }
+  .site header { border-bottom: 1px solid #ccc; } .site footer { border-top: 1px solid #ccc; margin-top: 40px; }
+  .bar { max-width: 768px; margin: auto; padding: 12px 20px; } .top { display: flex; justify-content: space-between; gap: 12px; }
+  main { max-width: 672px; margin: auto; padding: 36px 20px 0; }
+  .jump { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+</style>
+</head>
+<body>
+<nav class="review" aria-label="Wireframe">Feature 006 · one screen: the legal / about page. Dashed boxes: values from the .env file.</nav>
+<div class="site" data-screen="main">
+  <header><div class="bar top"><strong>bel-events</strong><span class="small">EN · FR · NL &nbsp; Log in</span></div></header>
+  <main class="wide">
+    <div class="stack">
+      <h1>About and legal</h1>
+      <p>bel-events brings the events of venues in Belgium together in one list.</p>
+      <nav class="jump" aria-label="On this page"><a href="#does" data-jump>What it does</a><a href="#doesnt" data-jump>What it doesn't do</a><a href="#privacy" data-jump>Your data</a><a href="#contact" data-jump>Contact</a></nav>
+    </div>
+    <section class="stack"><h2 id="does">What this site does</h2><ul>
+      <li>Lists events copied from the venues' own websites, with a link to the original page.</li>
+      <li>Lets you search and filter them, and preview the artists' music.</li>
+      <li>With an account: remembers the events you have seen or are interested in, and the artists you like or dislike.</li>
+    </ul></section>
+    <section class="stack"><h2 id="doesnt">What this site doesn't do</h2><ul>
+      <li>It doesn't sell tickets: you buy them from the venue or the organiser.</li>
+      <li>It doesn't organise the events, and isn't the venues' official website.</li>
+      <li>It can't promise that everything is right or up to date: check the date, price and availability on the venue's page.</li>
+      <li>It never asks for a password: you log in with a link sent by e-mail.</li>
+    </ul></section>
+    <section class="stack"><h2 id="privacy">Your data</h2><ul>
+      <li><strong>Account:</strong> your e-mail address, your marks and your artists. For each login: IP address and browser.</li>
+      <li><strong>Messages you send us:</strong> your text, your browser, and your e-mail address if you give it.</li>
+      <li><strong>Statistics:</strong> our own Umami counts visits, searches and clicks, without cookies.</li>
+      <li><strong>In your browser:</strong> a cookie that keeps you logged in, your language and your light / dark choice.</li>
+      <li><strong>Other services:</strong> a music preview loads from Deezer (which sets its own cookies) or Apple. Login mails go out through a mail service.</li>
+    </ul></section>
+    <section class="stack"><h2 id="contact">Contact</h2>
+      <p>Responsible for this site and your data: <span class="env">name from .env</span></p>
+      <p>Write to <a class="env" href="#contact" data-jump>e-mail from .env</a> to:</p>
+      <ul><li>delete your account and its data</li><li>get a copy of your data, or correct it</li><li>report wrong information or ask to remove an event</li><li>ask anything else about this page</li></ul>
+    </section>
+    <p class="small">Last changed on 20 December 2026</p>
+  </main>
+  <footer><div class="bar small"><p><u>Connect your AI</u> · <u>Suggest a venue · Report a bug</u> · <a href="#main"><strong>About and legal</strong></a> (new)</p><p>Created by Louis de Decker · supertoaster.be · v0.1 · Events updated on …</p></div></footer>
+</div>
+<script>
+  function show() {
+    const [screen, shot] = (location.hash.slice(1) || "main").split("!");
+    document.body.classList.toggle("shot", shot === "shot");
+    document.querySelectorAll("[data-screen]").forEach((s) => (s.hidden = s.dataset.screen !== screen));
+  }
+  document.querySelectorAll("[data-jump]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault(); document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView();
+  }));
+  document.querySelector('a[href="#main"]').addEventListener("click", () => scrollTo(0, 0));
+  addEventListener("hashchange", show); show();
+</script>
+</body>
+</html>

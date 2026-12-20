@@ -7,3 +7,4 @@ One line per feature: number · folder · part · status. How it works: [project
 - 003 · [feedback and admin](features/003-feedback-and-admin/) · website · tasks 2/4 🔲
 - 004 · [your artists](features/004-your-artists/) · website · done ✅
 - 005 · [MCP authentication](features/005-mcp-authentication/) · MCP, website · briefing ✅, specs 🔲
+- 006 · [legal / about page](features/006-legal-about-page/) · website · briefing 🔲

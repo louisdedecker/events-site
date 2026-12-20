@@ -64,7 +64,10 @@
     "showShort_seen": "Vus",
     "showShort_interested": "Intéressé",
     "showShort_liked": "Aimés",
-    "showShort_disliked": "Pas aimés"
+    "showShort_disliked": "Pas aimés",
+    "sort": "Trier",
+    "sort_for-you": "Pour vous",
+    "sort_date": "Par date"
   },
   "pagination": {
     "label": "Pages",

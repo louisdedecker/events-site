@@ -3,6 +3,7 @@
 // No language (task 019): it's the URL's /<locale>/ prefix, added by the i18n router (src/i18n/navigation.ts).
 // `page` is never kept: new filters always start at page 1 (task 012).
 import { DEFAULT_SHOW } from "@/lib/marks/filter-by-show";
+import { DEFAULT_SORT } from "@/lib/marks/sort-events";
 import { DEFAULT_PER_PAGE } from "./per-page";
 
 export interface FilterValues {
@@ -14,11 +15,13 @@ export interface FilterValues {
   perPage: string;
   /** "all" (default, left out of the URL), "new", "seen"… (task 028, logged-in users) */
   show: string;
+  /** "for-you" (default, left out of the URL) or "date" (feature 004, logged-in users) */
+  sort: string;
   /** "" (every tag) or a tag of the events, "Pop" (2026-12-16) */
   tag: string;
 }
 
-const DEFAULTS: Partial<FilterValues> = { perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW };
+const DEFAULTS: Partial<FilterValues> = { perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW, sort: DEFAULT_SORT };
 const PARAM: Record<keyof FilterValues, string> = {
   q: "q",
   category: "category",
@@ -26,12 +29,22 @@ const PARAM: Record<keyof FilterValues, string> = {
   when: "when",
   perPage: "per_page",
   show: "show",
+  sort: "sort",
   tag: "tag",
 };
 
 /** Only a tag, the other filters at their default: where a tag in the preview leads ("/events?tag=Pop"). */
 export function tagHref(tag: string): string {
-  return filtersHref({ q: "", category: "", venue: "", when: "", perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW, tag });
+  return filtersHref({
+    q: "",
+    category: "",
+    venue: "",
+    when: "",
+    perPage: DEFAULT_PER_PAGE,
+    show: DEFAULT_SHOW,
+    sort: DEFAULT_SORT,
+    tag,
+  });
 }
 
 /** { q: " jazz ", category: "concert", venue: "", perPage: "25" } → "/events?q=jazz&category=concert" */

@@ -15,8 +15,9 @@ import { filterEvents } from "@/lib/events/filter-events";
 import { getEvents } from "@/lib/events/get-events";
 import { paginate } from "@/lib/events/paginate";
 import { WHEN_OPTIONS } from "@/lib/events/date-range";
-import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, parseShow, parseTag, parseWhen, sanitize } from "@/lib/events/params";
+import { PER_PAGE_OPTIONS, parseCategory, parsePage, parsePerPage, parseSearch, parseShow, parseSort, parseTag, parseWhen, sanitize } from "@/lib/events/params";
 import { filterByShow, SHOW_OPTIONS } from "@/lib/marks/filter-by-show";
+import { SORT_OPTIONS, sortEvents } from "@/lib/marks/sort-events";
 import { Link } from "@/i18n/navigation";
 import { NO_MARK } from "@/lib/marks/types";
 import { getViewer } from "@/lib/marks/viewer";
@@ -69,6 +70,7 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const { loggedIn, userId, marks } = viewer;
   // task 028: "show" (new / all / seen…) only for logged-in users; logged out, every event is shown, as before
   const show = parseShow(query);
+  const sort = parseSort(query); // feature 004: "for you" or by date; logged out, always by date
   // task 022: the site never shows events whose dates are all before today (the API still returns them)
   const all = filterEvents(current, { upcoming: true });
   // every filter but the tag: the tags the Filters offer are those of these events (none → no tag filter shown)
@@ -76,8 +78,9 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
   const filtered = tag ? filterEvents(untagged, { tag }) : untagged;
   const reaction = loggedIn ? ({ liked: "like", disliked: "dislike" } as const)[show as string] : undefined;
   const emptyList = reaction && !Object.values(marks.artists).includes(reaction) ? reaction : undefined;
+  const sorted = sortEvents(filtered, loggedIn ? sort : "date", marks);
   // task 012: render only one page of cards (888 cards = ~2 MB of HTML); the filters still run on the full list
-  const { items: events, page, pageCount, total, from, to } = paginate(filtered, perPage, parsePage(query));
+  const { items: events, page, pageCount, total, from, to } = paginate(sorted, perPage, parsePage(query));
 
   return (
     <>
@@ -96,7 +99,8 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
         perPageOptions={PER_PAGE_OPTIONS}
         // null: logged out, no "show" dropdown (decision 5)
         showOptions={loggedIn ? SHOW_OPTIONS : null}
-        current={{ category, venue, q, when, perPage, show, tag }}
+        sortOptions={loggedIn ? SORT_OPTIONS : null}
+        current={{ category, venue, q, when, perPage, show, sort, tag }}
       />
       <p className="my-4 text-sm text-zinc-500 dark:text-zinc-400">
         {t("count", { total })}

@@ -443,3 +443,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   `track()` drops unknown fields and removes e-mail addresses (also in searches); a test fails on `umami.identify()`.
 - 2026-12-20 15:01 · SDD skills: HTML wireframes for the screens of a feature
   Added the `html-wireframe` skill; one clickable page per feature, with a screenshot of each screen in the briefing and the spec.
+- 2026-12-20 15:01 · Feature 004 task 8: the events you like first · [004-your-artists](features/004-your-artists/)

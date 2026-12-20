@@ -10,7 +10,7 @@ export type Show = (typeof SHOW_OPTIONS)[number];
 export const DEFAULT_SHOW: Show = "all";
 
 /** True when any artist of the event (its participants, or a concert's title: eventArtists) has this reaction. */
-function hasArtistWith(event: Event, marks: UserMarks, reaction: Reaction): boolean {
+export function hasArtistWith(event: Event, marks: UserMarks, reaction: Reaction): boolean {
   return eventArtists(event).some((p) => marks.artists[artistMatchKey(p.name)] === reaction);
 }
 

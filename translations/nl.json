@@ -64,7 +64,10 @@
     "showShort_seen": "Gezien",
     "showShort_interested": "Interesse",
     "showShort_liked": "Leuk",
-    "showShort_disliked": "Niet leuk"
+    "showShort_disliked": "Niet leuk",
+    "sort": "Sorteren",
+    "sort_for-you": "Voor jou",
+    "sort_date": "Op datum"
   },
   "pagination": {
     "label": "Pagina's",

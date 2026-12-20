@@ -140,22 +140,27 @@ looking at an event, a dislike is about an artist).
 
 ## Task 8: the events you like first
 - Spec: M18–M20, §Screens/Events list
-- 🔲 the order "For you", a pure function in `src/lib/marks/` next to `filterByShow`, used by the events page before the
+- ✅ the order "For you", a pure function in `src/lib/marks/` next to `filterByShow`, used by the events page before the
   pages are cut (M18, M20)
-- 🔲 the "Sort" control, in the filter bar and the phone's panel, logged in only, `?sort=date`; it survives the other
+- ✅ the "Sort" control, in the filter bar and the phone's panel, logged in only, `?sort=date`; it survives the other
   filters, the pages and the preview's ‹ › arrows; "reset" goes back to "For you" (M19)
-- 🔲 translations EN / FR / NL
-- 🔲 analytics: the existing `filter` event with `filter: sort`, in the shape the other filters use; task 034's list
+- ✅ translations EN / FR / NL
+- ✅ analytics: the existing `filter` event with `filter: sort`, in the shape the other filters use; task 034's list
   updated
-- 🔲 tests: unit (the three groups, by date inside each, a liked or interested event with a disliked artist, seen
+- ✅ tests: unit (the three groups, by date inside each, a liked or interested event with a disliked artist, seen
   doesn't move anything, no marks = by date), the `sort` parameter
-- 🔲 docs: `docs/features/001-v1/specs/website-specs.md` (order, filter), `docs/project-documentation.md`
+- ✅ docs: `docs/features/001-v1/specs/website-specs.md` (order, filter), `docs/project-documentation.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 like one artist and dislike another, reload the list: the first one's events are at the top of page 1, the
+  - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Chrome, throwaway user) like one artist and dislike another, reload the list: the first one's events are at the top of page 1, the
     other's at the end of the last page; "By date" puts them back at their date
-  - 🔲 logged out: no "Sort", the list is by date
+  - ✅ (checked: Chrome) logged out: no "Sort", the list is by date
   - 🔲 the sort control looks right on your computer and in your phone's Filters panel
+- ⏱️ Agent time: 6 min
 - ⚠️ **Questions**:
   - 🔲 "For you" is the default when logged in, "By date" one tap away. OK, or the other way round?
   - 🔲 Events marked "interested" are at the top with the liked artists' ones. OK?
+  - 🔲 On a computer the sort control is on the second line, left of "25 results": next to "show" the first line would
+    wrap. OK there?
+  - 🔲 A tap on a tag of a card clears all the other filters, as before, so "By date" goes back to "For you" too. OK, or
+    should the order stay?

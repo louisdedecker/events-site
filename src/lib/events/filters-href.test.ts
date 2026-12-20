@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { filtersHref, tagHref } from "./filters-href";
 
-const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "all", tag: "" };
+const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "all", sort: "for-you", tag: "" };
 
 describe("filtersHref", () => {
   it("is the plain /events when every filter is empty or the default", () => {
@@ -28,6 +28,11 @@ describe("filtersHref", () => {
     expect(filtersHref({ ...none, show: "all" })).toBe("/events");
     expect(filtersHref({ ...none, show: "new" })).toBe("/events?show=new");
     expect(filtersHref({ ...none, category: "concert", show: "liked" })).toBe("/events?category=concert&show=liked");
+  });
+
+  it("leaves out the default order and keeps sort=date with the other filters (feature 004, M19)", () => {
+    expect(filtersHref({ ...none, sort: "for-you" })).toBe("/events");
+    expect(filtersHref({ ...none, venue: "ab", show: "new", sort: "date" })).toBe("/events?venue=ab&show=new&sort=date");
   });
 
   it("adds the tag last; tagHref keeps only the tag", () => {

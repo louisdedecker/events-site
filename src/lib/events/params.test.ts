@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCategory, parseDate, parseLanguage, parseSearch, parseShow, parseTag, parseWhen, sanitize } from "./params";
+import { parseCategory, parseDate, parseLanguage, parseSearch, parseShow, parseSort, parseTag, parseWhen, sanitize } from "./params";
 
 describe("sanitize", () => {
   it("lowercases and keeps only [a-z0-9-]", () => {
@@ -109,6 +109,17 @@ describe("parseShow (task 028)", () => {
 
   it("an old ?show=your-artists link shows all the events (feature 004, M11)", () => {
     expect(show("show=your-artists")).toBe("all");
+  });
+});
+
+describe("parseSort (feature 004, M19)", () => {
+  const sort = (qs: string) => parseSort(new URLSearchParams(qs));
+
+  it("reads date, case-insensitive; a missing or unknown value is for-you", () => {
+    expect(sort("sort=date")).toBe("date");
+    expect(sort("sort=DATE")).toBe("date");
+    expect(sort("")).toBe("for-you");
+    expect(sort("sort=price")).toBe("for-you");
   });
 });
 

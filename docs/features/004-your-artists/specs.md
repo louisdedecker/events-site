@@ -127,4 +127,4 @@ None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 - the two lists in the profile, filter, texts, analytics (M1–M3, M8, M9, M11, M12, M16, M17) · built ✅ · task 4
 - changes from the answers: limit message on the cards, link to the matching list (M12, M13) · built ✅ · task 5
 - a dislike no longer marks events as seen (M10) · done ✅ · task 7
-- order "For you" and the sort choice (M18–M20) · to do 🔲
+- order "For you" and the sort choice (M18–M20) · built ✅ · task 8

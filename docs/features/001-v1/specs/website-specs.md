@@ -70,7 +70,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - line 1: "All events" (the "show" dropdown, logged in only), then venue, category, time, tag (the tags of the
   upcoming events, most used first; `?tag=Pop`, 2026-12-16)
 - line 2: the search (takes the rest of the line), then the number of results ("25 results" / "25 résultats" /
-  "25 resultaten", "All results"), then (x) reset
+  "25 resultaten", "All results"), then (x) reset; logged in, the order ("For you" / "By date") is left of the number of
+  results, and on a phone two buttons in the Filters panel (feature 004)
 - the search looks in the title, subtitle, artists, venue, city and tags (not the description: a word somewhere in a
   long text gave surprising results; 2026-12-16); its placeholder says so: "Artist, venue, city, tag…". The API and
   the MCP still search the description too
@@ -134,6 +135,11 @@ of the artists you like, the events you’re interested in and the new events co
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
   liked artists / disliked artists; with an empty liked / disliked list, a message and a link to that list in
   the profile
+- **order of the list** (feature 004), logged in only:
+  - **"For you"** (default): first the events with a liked artist or marked "interested", then the others, then those with a
+    disliked artist; by date inside each group. A liked artist or "interested" wins over a disliked one
+  - **"By date"** (`?sort=date`): as for logged-out visitors, who have no choice
+  - "seen" doesn't move an event; a thumb or a heart changes the order at the next page load only
 - **"Your artists"** in the profile (feature 004): the liked and the disliked list, the same data as the thumbs; paste
   names into the open list, × takes one off, "Clear all" empties it after a question
 - **"Mark all as seen"** button left of "Next" (logged-in only), with an eye (the seen corner's icon): after a yes / cancel question it
@@ -189,6 +195,7 @@ of the artists you like, the events you’re interested in and the new events co
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
 | venue suggestion · bug report: feedback page + footer link (EN/FR/NL), messages stored in PostgreSQL, admin page (password, list, filters, status, delete) | built ✅ | feature 003 |
 | "Your artists": the liked and disliked lists in the profile (paste, remove, clear), the same data as the thumbs | built ✅ | feature 004 |
+| order "For you" (liked artists and interested first, disliked artists last) or "By date", logged in | built ✅ | feature 004 |
 | "seen" applies to every date of a show (same venue + title) | done ✅ | – |
 | preview: the first iTunes clip plays by itself | done ✅ | – |
 | light / dark theme button (top bar) | done ✅ | – |

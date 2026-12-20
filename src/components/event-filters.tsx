@@ -20,7 +20,10 @@
 // (All · New · Seen, then Interested · Liked · Disliked; phone feedback 5: icon then a short label, 44px), then venue, category, time, results per page; "Show results"
 // is as tall as the filters. The search's placeholder says what it looks in (artist, venue, city, tag).
 // 2026-12-16 (phone feedback 3): a tag filter (?tag=Pop), a dropdown in the bar and in the panel.
+// Feature 004 (M19): the order, "For you" or "By date", logged-in users only: a dropdown left of the results per page in
+// the bar, two buttons in the panel.
 import {
+  ArrowUpDownIcon,
   EyeIcon,
   HeartIcon,
   ListIcon,
@@ -42,6 +45,7 @@ import { changedFilters } from "@/lib/events/changed-filters";
 import { filtersHref, type FilterValues } from "@/lib/events/filters-href";
 import { DEFAULT_PER_PAGE } from "@/lib/events/per-page";
 import { DEFAULT_SHOW, type Show } from "@/lib/marks/filter-by-show";
+import { DEFAULT_SORT } from "@/lib/marks/sort-events";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -59,7 +63,18 @@ interface Props {
   perPageOptions: readonly string[];
   /** null for logged-out visitors: no "show" dropdown */
   showOptions: readonly string[] | null;
-  current: { category?: string; venue?: string; q?: string; when?: string; perPage: string; show: string; tag?: string };
+  /** null for logged-out visitors: no "Sort", the list is by date */
+  sortOptions: readonly string[] | null;
+  current: {
+    category?: string;
+    venue?: string;
+    q?: string;
+    when?: string;
+    perPage: string;
+    show: string;
+    sort: string;
+    tag?: string;
+  };
 }
 
 const SEARCH_DELAY_MS = 1000;
@@ -131,11 +146,12 @@ function fromProps(current: Props["current"]): FilterValues {
     when: current.when ?? "",
     perPage: current.perPage,
     show: current.show,
+    sort: current.sort,
     tag: current.tag ?? "",
   };
 }
 
-export function EventFilters({ venues, categories, tags, total, whenOptions, perPageOptions, showOptions, current }: Props) {
+export function EventFilters({ venues, categories, tags, total, whenOptions, perPageOptions, showOptions, sortOptions, current }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [values, setValues] = useState(() => fromProps(current));
@@ -191,7 +207,7 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
   const active = activeFilterCount(showOptions ? values : { ...values, show: DEFAULT_SHOW });
 
   // not apply(): one filters-reset, not one `filter` per cleared filter
-  const reset = () => applyUntracked(fromProps({ perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW }));
+  const reset = () => applyUntracked(fromProps({ perPage: DEFAULT_PER_PAGE, show: DEFAULT_SHOW, sort: DEFAULT_SORT }));
 
   // The dropdowns, in the bar (from 640 px) and in the panel (`inPanel`: one under the other, full width)
   const width = (inPanel: boolean, barClass = "") => (inPanel ? "w-full" : barClass);
@@ -234,6 +250,46 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
             >
               <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", className)} />
               <span className="truncate">{t(`filters.showShort_${o}`)}</span>
+            </Button>
+          );
+        })}
+      </div>
+    );
+  // the order (feature 004): a dropdown in the bar (its icon tells it from the filters), two buttons in the panel
+  const sortSelect = () =>
+    sortOptions && (
+      <FilterSelect
+        value={values.sort}
+        onChange={onSelect("sort")}
+        label={t("filters.sort")}
+        options={sortOptions.map((o) => ({
+          value: o,
+          label: t(`filters.sort_${o}`),
+          icon: ArrowUpDownIcon,
+          iconClassName: "text-muted-foreground",
+        }))}
+        className="flex-none max-sm:hidden"
+      />
+    );
+  const sortButtons = () =>
+    sortOptions && (
+      <div role="group" aria-label={t("filters.sort")} className="flex items-center gap-2">
+        <span aria-hidden="true" className="flex items-center gap-1.5 pr-1 text-sm text-muted-foreground">
+          <ArrowUpDownIcon className="size-[18px]" />
+          {t("filters.sort")}
+        </span>
+        {sortOptions.map((o) => {
+          const on = values.sort === o;
+          return (
+            <Button
+              key={o}
+              type="button"
+              variant={on ? "secondary" : "outline"}
+              aria-pressed={on}
+              onClick={() => onSelect("sort")(o)}
+              className={cn("h-11 min-w-0 flex-1 px-1.5 text-sm", on && "ring-2 ring-primary")}
+            >
+              <span className="truncate">{t(`filters.sort_${o}`)}</span>
             </Button>
           );
         })}
@@ -324,7 +380,7 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
         {whenSelect(false)}
         {tagSelect(false)}
       </div>
-      {/* line 2: the search takes what is left, then the number of results per page and (x) reset; on a phone the
+      {/* line 2: the search takes what is left, then the order (logged in), the number of results per page and (x) reset; on a phone the
           search, then the "Filters · N" button */}
       <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
@@ -357,6 +413,7 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
             </Button>
           )}
         </div>
+        {sortSelect()}
         {perPageSelect(false)}
         <Button
           type="button"
@@ -399,6 +456,7 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
           </SheetHeader>
           <div className="flex flex-col gap-3 overflow-y-auto p-4">
             {showButtons()}
+            {sortButtons()}
             {venueSelect(true)}
             {categorySelect(true)}
             {whenSelect(true)}

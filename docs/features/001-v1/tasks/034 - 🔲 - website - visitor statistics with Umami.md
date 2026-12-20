@@ -233,7 +233,7 @@ applyUntracked(next); // what apply() did before: setValues + router.push()
 | event | data |
 |---|---|
 | `search` | `q` |
-| `filter` | `category`, `venue`, `when`, `show`, `tag` or `perPage` (one per event) |
+| `filter` | `category`, `venue`, `when`, `show`, `sort` (`for-you` / `date`, feature 004), `tag` or `perPage` (one per event) |
 
 ## F · Tests and checks
 - ✅ `changed-filters.test.ts`: one change, several changes, a filter back to "all", per page, an emptied search (nothing)

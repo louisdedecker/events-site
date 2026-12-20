@@ -3,6 +3,7 @@ import type { EventCategory, IsoDate } from "@/types/events-entities";
 import { WHEN_OPTIONS, type When } from "./date-range";
 import { DEFAULT_PER_PAGE, PER_PAGE_OPTIONS, type PerPage } from "./per-page";
 import { DEFAULT_SHOW, SHOW_OPTIONS, type Show } from "@/lib/marks/filter-by-show";
+import { DEFAULT_SORT, SORT_OPTIONS, type Sort } from "@/lib/marks/sort-events";
 
 /** Lowercase + keep [a-z0-9-] only (the venue-code alphabet). Empty → undefined. "AB" → "ab", "../x" → "x". */
 export function sanitize(value: string | null): string | undefined {
@@ -71,4 +72,10 @@ export function parseDate(params: URLSearchParams, name: "from" | "to"): IsoDate
 export function parseShow(params: URLSearchParams): Show {
   const value = sanitize(params.get("show"));
   return (SHOW_OPTIONS as readonly string[]).includes(value ?? "") ? (value as Show) : DEFAULT_SHOW;
+}
+
+/** `sort` (logged-in users, feature 004): "date" or "for-you"; anything else → "for-you". */
+export function parseSort(params: URLSearchParams): Sort {
+  const value = sanitize(params.get("sort"));
+  return (SORT_OPTIONS as readonly string[]).includes(value ?? "") ? (value as Sort) : DEFAULT_SORT;
 }

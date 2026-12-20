@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedFilters } from "./changed-filters";
 
-const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "new", tag: "" };
+const none = { q: "", category: "", venue: "", when: "", perPage: "25", show: "new", sort: "for-you", tag: "" };
 
 describe("changedFilters", () => {
   it("is empty when nothing changed (spaces around the search don't count)", () => {
@@ -26,6 +26,11 @@ describe("changedFilters", () => {
 
   it("sends the number of results per page", () => {
     expect(changedFilters(none, { ...none, perPage: "50" })).toEqual([{ name: "filter", data: { perPage: "50" } }]);
+  });
+
+  it("sends the order", () => {
+    expect(changedFilters(none, { ...none, sort: "date" })).toEqual([{ name: "filter", data: { sort: "date" } }]);
+    expect(changedFilters({ ...none, sort: "date" }, none)).toEqual([{ name: "filter", data: { sort: "for-you" } }]);
   });
 
   it("sends nothing for an emptied search", () => {

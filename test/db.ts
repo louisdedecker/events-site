@@ -2,7 +2,11 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 
-/** Empties every table: each test starts from a known state. RESTART IDENTITY resets sessions.id to 1. */
+/**
+ * Empties every table: each test starts from a known state. RESTART IDENTITY resets sessions.id to 1.
+ * Emptying `users` empties the AI apps' tables too (cascade). Kept: oauth_resources and auth_signing_keys, which Better
+ * Auth fills once when it starts.
+ */
 export async function resetDatabase() {
   await getDb().execute(
     sql`truncate table sessions, event_translations, event_source_ids, events, scrape_files, venues, users, auth_sessions, auth_accounts, auth_verifications, user_event_marks, user_artist_reactions, artists, feedback_messages restart identity cascade`,

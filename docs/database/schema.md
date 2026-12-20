@@ -33,6 +33,14 @@ venues 1───* events 1───* event_translations   (one row per language
 | `auth_sessions` | logged-in browser (login session, not an event date) | `id` | – |
 | `auth_accounts` | login method of a user | `id` | – |
 | `auth_verifications` | login mail not used yet | `id` | – |
+| `oauth_clients` | AI app that asked to connect | `id` | – |
+| `oauth_consents` | user × AI app they allowed | `id` | – |
+| `oauth_refresh_tokens` | long-lived token of a connected AI app | `id` | – |
+| `oauth_access_tokens` | access token asked without naming `/api/mcp` (rare) | `id` | – |
+| `oauth_resources` | what a token gives access to (`/api/mcp`) | `id` | 1 |
+| `oauth_client_resources` | AI app × resource it may ask for | `id` | – |
+| `oauth_client_assertions` | signed proof of an AI app already used | `id` | – |
+| `auth_signing_keys` | key pair that signs the access tokens | `id` | 1 |
 | `user_event_marks` | user × event they marked "seen" or "interested" | `(user_id, event_id)` | – |
 | `user_artist_reactions` | user × artist they liked or disliked | `(user_id, artist_id)` | – |
 | `artists` | artist somebody liked or disliked | `id` (generated) | – |
@@ -48,8 +56,8 @@ Plus five **enums** (types that only accept a fixed list of values):
 | `feedback_type` | `venue`, `bug`, `other` |
 | `feedback_status` | `new`, `read`, `done` |
 
-The 4 login tables (task 013), the 2 marks tables (task 028) and the feedback table (feature 003) are described in
-"Login tables", "Marks tables" and "Feedback table" below.
+The 4 login tables (task 013), the 8 AI app tables (feature 005), the 2 marks tables (task 028) and the feedback table (feature 003) are described in
+"Login tables", "AI app tables", "Marks tables" and "Feedback table" below.
 
 ---
 
@@ -239,6 +247,30 @@ columns (`access_token`, `refresh_token`, `id_token`, `*_expires_at`, `scope`) a
 token itself is only in the mail), `value` = JSON `{ type, email }`, `expires_at` = 15 minutes after sending.
 The row is deleted when the link is used; expired rows are deleted by Better Auth when it next checks a token.
 
+### AI app tables (feature 005)
+
+Used by Better Auth's plugins `mcp`, `cimd` (names `oauthClient`, `oauthConsent`…) and `jwt` (`jwks`): our OAuth server,
+see `docs/api-reference.md`. The plugins decide the columns; many stay empty. ids are random strings.
+
+```
+users 1───* oauth_consents ───────* 1 oauth_clients 1───* oauth_client_resources *───1 oauth_resources
+  └───────* oauth_refresh_tokens ─* 1 ┘
+```
+
+- **user deleted** → consents and tokens deleted (cascade). AI app deleted → its consents, tokens and links deleted
+- **website login ended** (`auth_sessions` row deleted) → `session_id` of the tokens becomes `NULL`, they keep working
+
+| Table | Columns that matter |
+|---|---|
+| `oauth_clients` | `client_id` (unique: the address of the app's metadata document), `name`, `uri`, `redirect_uris` (where the user may be sent back), `token_endpoint_auth_method`; `user_id` stays `NULL`: an app belongs to nobody |
+| `oauth_consents` | `client_id` → `oauth_clients.client_id`, `user_id` → `users`, `scopes`, `created_at` |
+| `oauth_refresh_tokens` | `token` (a hash), `client_id`, `user_id`, `session_id` → `auth_sessions`, `expires_at` (30 days), `revoked`: each use revokes the row and adds a new one; `rotation_replay_response`: the last answer, encrypted, repeated during 30 seconds |
+| `oauth_access_tokens` | the same, `token` is a hash; the normal access tokens (for `/api/mcp`) are signed and **not stored** |
+| `oauth_resources` | `identifier` = `<BETTER_AUTH_URL>/api/mcp`, added when the app starts |
+| `oauth_client_resources` | `client_id` + `resource_id` (unique together) |
+| `oauth_client_assertions` | `expires_at`: only for apps with their own key (ChatGPT) |
+| `auth_signing_keys` | `public_key`, `private_key` (encrypted with `BETTER_AUTH_SECRET`: changing that secret makes the key unusable, delete the row then) |
+
 ### Marks tables (task 028)
 
 What a logged-in user marked. Two kinds of marks: "seen" / "interested" are about an **event**, "like" /
@@ -329,6 +361,8 @@ value (feature 003, task 3).
 | `auth_sessions_user_idx` | `auth_sessions (user_id)` | a user's sessions (log out everywhere) |
 | `auth_accounts_user_idx` | `auth_accounts (user_id)` | a user's login methods |
 | `auth_verifications_identifier_idx` | `auth_verifications (identifier)` | find a login token |
+| `oauth_…_client_idx`, `oauth_…_user_idx`, `oauth_…_session_idx`, `oauth_…_code_idx`, `oauth_…_refresh_idx`, `oauth_…_resource_idx` | the foreign keys (and the code) of the AI app tables | a user's or an app's connections and tokens |
+| `oauth_client_resources_client_resource_idx` | `oauth_client_resources (client_id, resource_id)` unique | one link per app and resource |
 | `feedback_messages_created_at_idx` | `feedback_messages (created_at)` | admin list, newest first |
 
 Primary keys get an index automatically (`events_pkey`, `event_translations_event_id_language_pk`…).

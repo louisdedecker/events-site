@@ -11,6 +11,8 @@ Base URL in the examples: dev = `http://localhost:3000` (`npm run dev`). In prod
 | GET    | `/api/events`       | Bearer token | the current events, as a bare array of `Event`  |
 | POST   | `/api/events/fetch` | Bearer token | import the scraped json files into PostgreSQL   |
 | *      | `/api/auth/*`       | session cookie | login (Better Auth): send login mail, verify, session, log out |
+| GET    | `/.well-known/oauth-…` | none       | how an AI app connects to a user's account: where our OAuth server is (feature 005) |
+| *      | `/api/auth/oauth2/*` | depends    | our OAuth server: authorize, allow, token (feature 005) |
 | POST   | `/api/mcp`          | none (rate limited) | the MCP server: tools `search_events`, `get_event`, `list_venues` for AI assistants |
 | GET    | `/api/artist-audio` | none (rate limited) | where to listen to an artist's top tracks: Deezer widget, iTunes clips or YouTube link |
 
@@ -26,6 +28,7 @@ The API is for the programs that can't: anything outside this Next.js app, or ru
 | `POST /api/events/fetch` | n8n, at the end of each scrape | n8n is a separate program: "new JSON files are ready, import them" |
 | `POST /api/mcp` | AI assistants (Claude, ChatGPT…) | lets someone ask an assistant about the events (the bel-events connector) |
 | `/api/auth/*` | the visitor's browser (login form, link in the mail) | the login runs in the browser |
+| `/.well-known/oauth-…`, `/api/auth/oauth2/*` | AI assistants, and the browser of the user who connects one | the standard way (OAuth 2.1) to let an app act for a user |
 | `GET /api/artist-audio` | the visitor's browser (▶ Preview button) | the audio is asked for on click, not at page load |
 | `GET /api/health` | Coolify | checks the app is up and reaches the database |
 | `GET /api/events` | nobody yet: meant for the future mobile app; today only `curl` tests (needs `EVENTS_API_TOKEN`) | a phone app can't read PostgreSQL directly |
@@ -299,6 +302,103 @@ Deletes the session row and the cookie. `200` `{ "success": true }`.
 curl -i -X POST http://localhost:3000/api/auth/sign-out \
   -H "Origin: http://localhost:3000" -H "Cookie: better-auth.session_token=<value>"
 ```
+
+---
+
+## OAuth server (feature 005)
+
+Lets an AI app (Claude, Claude Code, ChatGPT…) get a token for `/api/mcp` in the name of a user. **Better Auth** does the
+work (plugins `mcp`, `cimd` and `jwt` in `src/lib/login/auth.ts`); the names of the scopes are in `src/lib/login/oauth.ts`.
+
+1. the AI app reads the two `.well-known` addresses
+2. it opens `authorize` in the user's browser → `/login` when logged out → `/connect-ai/allow` (task 2 of the feature)
+3. Allow → back to the AI app with a one-time code, which it exchanges at `token`
+
+- **which apps**: the ones whose `client_id` is the https address of a public document that describes them; we download it
+  (never from a private address). No registration: `register` and `create-client` refuse everybody
+- **scopes**: `marks` (the user's marks and artists), `offline_access` (a refresh token). Nothing gives the e-mail address
+- **tokens**: access token signed (JWT), 1 hour, only for `<BETTER_AUTH_URL>/api/mcp`; refresh token 30 days, replaced at
+  each use, stored as a hash. Logging out of the website changes nothing for them
+- `BETTER_AUTH_URL` must be `https://…` or `http://localhost…`: with another `http://` address Better Auth doesn't start
+
+### `GET /.well-known/oauth-protected-resource/api/mcp`
+
+Also without `/api/mcp` at the end. Route files: `src/app/.well-known/oauth-protected-resource/…/route.ts`. Says which
+OAuth server gives the tokens for `/api/mcp`. No parameters, `200`:
+
+```json
+{ "resource": "http://localhost:3000/api/mcp",
+  "authorization_servers": ["http://localhost:3000/api/auth"],
+  "bearer_methods_supported": ["header"], "scopes_supported": ["marks"], … }
+```
+
+### `GET /.well-known/oauth-authorization-server/api/auth`
+
+Route file: `src/app/.well-known/oauth-authorization-server/api/auth/route.ts`. Says how the OAuth server works. No
+parameters, `200`:
+
+```json
+{ "issuer": "http://localhost:3000/api/auth",
+  "authorization_endpoint": "http://localhost:3000/api/auth/oauth2/authorize",
+  "token_endpoint": "http://localhost:3000/api/auth/oauth2/token",
+  "scopes_supported": ["marks", "offline_access"],
+  "code_challenge_methods_supported": ["S256"],
+  "client_id_metadata_document_supported": true,
+  "authorization_response_iss_parameter_supported": true, … }
+```
+
+```bash
+curl -s http://localhost:3000/.well-known/oauth-protected-resource/api/mcp
+curl -s http://localhost:3000/.well-known/oauth-authorization-server/api/auth
+```
+
+### `GET /api/auth/oauth2/authorize`
+
+Opened in the user's browser by the AI app. Auth: the website's login (session cookie).
+
+| Query parameter | Required | Notes |
+|---|---|---|
+| `client_id` | yes | address of the app's metadata document |
+| `redirect_uri` | yes | one of the addresses in that document (any port for `localhost` / `127.0.0.1`) |
+| `response_type` | yes | `code` |
+| `code_challenge`, `code_challenge_method` | yes | PKCE, `S256` only |
+| `scope` | no, default both | `marks offline_access` |
+| `state` | no | sent back as it is |
+| `resource` | no | `<site>/api/mcp`; without it the token isn't valid for the MCP |
+
+`302` to `/login?…` (logged out), `/connect-ai/allow?…` (not allowed yet) or the `redirect_uri` with `code`, `state` and
+`iss` (or `error`). The whole request travels in the address, signed (`sig`), valid 10 minutes.
+
+### `POST /api/auth/oauth2/consent`
+
+The answer of the Allow page. Auth: session cookie. JSON body: `accept` (boolean, required), `oauth_query` (string: the
+page's query string, required). `200` `{ "redirect": true, "url": "<where to send the browser>" }`; `400` when the request
+was changed or has expired.
+
+### `POST /api/auth/oauth2/token`
+
+Called by the AI app, form-encoded. Auth: none for an app that declares `none`, otherwise its signed proof. 300 requests
+a minute per IP (prod only).
+
+| Body field | For | Notes |
+|---|---|---|
+| `grant_type` | both | `authorization_code` or `refresh_token` |
+| `client_id`, `resource` | both | as in `authorize` |
+| `code`, `code_verifier`, `redirect_uri` | `authorization_code` | a code works once |
+| `refresh_token` | `refresh_token` | the same one again within 30 seconds gives the same answer, later it ends the connection |
+
+| Status | When | Body |
+|---|---|---|
+| `200` | ok | `{ "access_token", "token_type": "Bearer", "expires_in": 3600, "refresh_token", "scope" }` |
+| `400` / `401` | code or token wrong, used or expired | `{ "error": "invalid_grant", "error_description": "…" }` |
+
+```bash
+curl -i -X POST http://localhost:3000/api/auth/oauth2/token \
+  -d grant_type=refresh_token -d refresh_token=… \
+  -d client_id=https://claude.ai/oauth/mcp-oauth-client-metadata -d resource=http://localhost:3000/api/mcp
+```
+
+`GET /api/auth/jwks` gives the public keys that check an access token.
 
 ---
 

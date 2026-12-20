@@ -158,7 +158,8 @@ Decided without the user on 2026-12-20, at their request. Each is built with the
 - Importing a list of artists through the AI.
 
 # Status
-- connecting an account: login, Allow page, tokens (M1–M4, M27) · to do 🔲 · tasks 1–3
+- OAuth server: tokens, 30 days, account deleted (M1, M4, M27) · done ✅ · task 1
+- connecting an account: login, Allow page, tokens checked by the MCP (M1–M4) · to do 🔲 · tasks 2–3
 - tools: login when needed, marks, show, sort, marking, artists (M5–M14, M23) · to do 🔲 · tasks 3–4
 - shared components (M24) · to do 🔲 · task 5
 - cards and preview in the chat (M15–M22) · to do 🔲 · tasks 6–7

@@ -38,6 +38,7 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 | Database | PostgreSQL 18 | events, users, marks, feedback messages |
 | Database access | Drizzle ORM + `pg` | queries, schema, migrations |
 | Login | Better Auth | magic link by e-mail, sessions |
+| OAuth server for AI apps | Better Auth plugins: `@better-auth/mcp`, `@better-auth/cimd`, `jwt` | lets an AI app act for a user on `/api/mcp` |
 | Mail | Nodemailer | sends the login mail over SMTP |
 | MCP server | mcp-handler 2, MCP Apps (`ext-apps` 2) | lets AI clients search the events |
 | Validation | Zod 4 | MCP tool arguments, Server Action arguments |
@@ -135,7 +136,8 @@ export const venues = pgTable("venues", {
   `eventCategory.enumValues` the list of categories (`src/lib/events/categories.ts`)
 
 Tables: events (`venues`, `scrapeFiles`, `events`, `eventTranslations`, `eventSourceIds`, `sessions`), login (`users`, `authSessions`,
-`authAccounts`, `authVerifications`), marks (`userEventMarks`; liked / disliked
+`authAccounts`, `authVerifications`), AI apps (`oauthClients`, `oauthConsents`, `oauthRefreshTokens`,
+`oauthAccessTokens`, `oauthResources`, `oauthClientResources`, `oauthClientAssertions`, `authSigningKeys`), marks (`userEventMarks`; liked / disliked
 artists: `artists`, `userArtistReactions`), feedback
 (`feedbackMessages`, feature 003: the messages of the feedback form, read and written by `src/lib/feedback/`).
 
@@ -213,6 +215,14 @@ More: [`database/`](database/README.md).
 ### Better Auth and Nodemailer
 - `src/lib/login/auth.ts`: magic link valid 15 minutes, session of 30 days; the first login creates the user
 - the link opens our own page with a "Log in" button, so a mail scanner can't use the link up
+- **OAuth server** (feature 005), in the same `auth.ts`: an AI app gets a token for `/api/mcp` after the user's "Allow"
+  - `mcp` = the OAuth server itself; `cimd` = an app's id is the address of a public document we download, so there is no
+    registration; `jwt` = signs the access tokens
+  - closed on purpose: `clientPrivileges` / `resourcePrivileges` (by default every logged-in user could add apps),
+    `/api/auth/token` (it would sign the user's e-mail address), the scopes `openid`, `profile` and `email`
+  - `src/app/.well-known/…` pass their request to Better Auth (`src/lib/login/oauth-metadata.ts`); the scopes and the MCP's
+    address are in `src/lib/login/oauth.ts`
+  - endpoints: [`api-reference.md`](api-reference.md), "OAuth server"
 - `src/lib/mail.ts` sends over SMTP: Mailpit in dev, Resend in production (only the `SMTP_*` variables change)
 - marks (seen, interested) live in `src/lib/marks/`; the liked / disliked artists, for the thumbs and the profile's
   lists, in `src/lib/your-artists/` (`artist-lists.ts`; names are compared with `artistMatchKey`, `names.ts`)

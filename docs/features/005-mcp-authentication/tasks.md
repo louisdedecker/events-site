@@ -31,22 +31,22 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
 
 ## Task 1: the OAuth server
 - Spec: M1, M4, M27, §Data
-- 🔲 packages: `better-auth` to 1.7.31 or later, `@better-auth/mcp` and `@better-auth/cimd` (decided in the briefing)
-- 🔲 the tables of the `jwt`, `mcp` and `cimd` plugins in `src/db/schema.ts` and a migration; user deleted → connections
+- ✅ packages: `better-auth` to 1.7.31 or later, `@better-auth/mcp` and `@better-auth/cimd` (decided in the briefing)
+- ✅ the tables of the `jwt`, `mcp` and `cimd` plugins in `src/db/schema.ts` and a migration; user deleted → connections
   deleted
-- 🔲 the plugins in `src/lib/login/auth.ts`: `/api/mcp` as the protected resource, apps identified by their metadata
+- ✅ the plugins in `src/lib/login/auth.ts`: `/api/mcp` as the protected resource, apps identified by their metadata
   document, no open registration, tokens stored hashed, refresh token 30 days from the last use, one scope for the marks
   plus `offline_access`; no e-mail address in a token or from an endpoint an AI app can call
-- 🔲 the `.well-known` addresses (authorization server, protected resource with and without the path) as Next.js routes
-- 🔲 logging out of the website leaves the connections alone
-- 🔲 tests: the metadata has what Claude and ChatGPT need (S256, `none`, metadata documents supported, `iss`); the whole
+- ✅ the `.well-known` addresses (authorization server, protected resource with and without the path) as Next.js routes
+- ✅ logging out of the website leaves the connections alone
+- ✅ tests: the metadata has what Claude and ChatGPT need (S256, `none`, metadata documents supported, `iss`); the whole
   flow with a test app (authorize, allow, code, token, refresh, refused redirect address, wrong code verifier); user
   deleted
-- 🔲 docs: `docs/database/schema.md`, `docs/project-documentation.md`, `docs/api-reference.md`
+- ✅ docs: `docs/database/schema.md`, `docs/project-documentation.md`, `docs/api-reference.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 the migration runs on the dev database, and the website's login still works
-  - 🔲 `curl` on the `.well-known` addresses shows the metadata, with the right addresses
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: `db:migrate`, login with a Mailpit link in a browser) the migration runs on the dev database, and the website's login still works
+  - ✅ (checked: curl) `curl` on the `.well-known` addresses shows the metadata, with the right addresses
 
 ## Task 2: log in and allow
 - Spec: M2, M3, M28, M29, §Screens/Log in, §Screens/Allow an AI app
@@ -54,6 +54,9 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
 - 🔲 the login link leads back to the Allow page with the whole request, also in another tab; only our own paths
 - 🔲 the Allow page: app name and web address, the account, what it may do, Allow, Cancel, the messages of the spec. The
   app's name comes from outside: shown as text, cut when long
+- 🔲 the Allow page is at `/<locale>/connect-ai/allow` (`consentPage` in `auth.ts`) and shows the address the user is sent
+  back to, as the MCP standard asks; for an app on the user's own computer (Claude Code, `localhost`) it says so (M3,
+  from Task 1)
 - 🔲 translations EN / FR / NL
 - 🔲 analytics: `ai-app-allow`, `ai-app-cancel`; task 034's list updated
 - 🔲 tests: the request survives login and mail; a crafted or changed request is refused

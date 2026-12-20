@@ -1,15 +1,35 @@
 // Better Auth configuration (task 013), server side only. Login = magic link: the user types an e-mail, gets a
 // link, clicks it → logged in for 30 days. The first login creates the user (no separate sign-up).
+//
+// Also our OAuth server (feature 005): an AI app (Claude, ChatGPT…) asks to use /api/mcp for a user. The user logs in and
+// clicks "Allow", the app gets a code, then an access token (1 hour) and a refresh token. Its addresses: /api/auth/oauth2/…
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
+import { mcp } from "@better-auth/mcp";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { magicLink } from "better-auth/plugins";
+import { jwt, magicLink } from "better-auth/plugins";
 import { getDb } from "@/db";
-import { authAccounts, authSessions, authVerifications, users } from "@/db/schema";
+import {
+  authAccounts,
+  authSessions,
+  authSigningKeys,
+  authVerifications,
+  oauthAccessTokens,
+  oauthClientAssertions,
+  oauthClientResources,
+  oauthClients,
+  oauthConsents,
+  oauthRefreshTokens,
+  oauthResources,
+  users,
+} from "@/db/schema";
 import { routing, type Locale } from "@/i18n/routing";
 import { DEV_LAN_HOSTS, DEV_PORT } from "@/lib/dev-hosts";
 import { env } from "@/lib/env";
 import { sendLoginMail, verifyPageUrl } from "@/lib/login/mail";
+import { AI_APP_SCOPES, mcpAddress } from "@/lib/login/oauth";
 import { safeRedirect } from "@/lib/login/redirect";
 
 const LINK_VALIDITY = 15 * 60; // seconds
@@ -27,12 +47,27 @@ function createAuth() {
     database: drizzleAdapter(getDb(), {
       provider: "pg",
       // Better Auth's names → our tables (see src/db/schema.ts for why they're renamed)
-      schema: { user: users, session: authSessions, account: authAccounts, verification: authVerifications },
+      schema: {
+        user: users,
+        session: authSessions,
+        account: authAccounts,
+        verification: authVerifications,
+        jwks: authSigningKeys,
+        oauthClient: oauthClients,
+        oauthResource: oauthResources,
+        oauthClientResource: oauthClientResources,
+        oauthConsent: oauthConsents,
+        oauthRefreshToken: oauthRefreshTokens,
+        oauthAccessToken: oauthAccessTokens,
+        oauthClientAssertion: oauthClientAssertions,
+      },
     }),
     session: {
       expiresIn: SESSION_LENGTH,
       updateAge: 60 * 60 * 24, // used at least once a day → the 30 days start again (stay logged in while active)
     },
+    // The jwt plugin's own address: it would sign the whole user, e-mail address included. Nothing here needs it.
+    disabledPaths: ["/token"],
     plugins: [
       magicLink({
         expiresIn: LINK_VALIDITY,
@@ -46,6 +81,25 @@ function createAuth() {
           await sendLoginMail(email, locale, verifyPageUrl(env.betterAuthUrl, locale, token, redirect));
         },
       }),
+      // signs the access tokens. No signed copy of the user in the answer of get-session (same reason as "/token")
+      jwt({ disableSettingJwtHeader: true }),
+      mcp({
+        resource: mcpAddress(env.betterAuthUrl), // a token only works for this address
+        loginPage: "/login", // without a language: the proxy adds the visitor's (src/proxy.ts)
+        consentPage: "/connect-ai/allow",
+        scopes: [...AI_APP_SCOPES], // no "openid", "profile" or "email": an AI app never gets the e-mail address
+        grantTypes: ["authorization_code", "refresh_token"], // always for a user, never for the app itself
+        storeTokens: "hashed",
+        refreshTokenExpiresIn: SESSION_LENGTH, // each use gives a new one: 30 days from the last use
+        // Nobody adds apps or changes them by hand: without these two, every logged-in user could
+        clientPrivileges: () => false,
+        resourcePrivileges: () => false,
+        // per IP (prod only): every user of claude.ai comes from the same few addresses, 20 a minute is too few
+        rateLimit: { token: { window: 60, max: 300 } },
+      }),
+      // An AI app's id is the https address of a public document that describes it (name, where to send the user back):
+      // we read it there, so there is no open registration. The transport refuses private addresses and redirects.
+      cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
       // last: when a Server Action calls getAuth().api.… (the verify page), copies the Set-Cookie into Next's cookies
       nextCookies(),
     ],

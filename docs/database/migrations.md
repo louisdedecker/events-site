@@ -14,6 +14,7 @@ database**.
 | `drizzle/0000_initial_schema.sql` | creates the enums and the 5 tables (task 004) |
 | `drizzle/0001_venues_categories_enum.sql` | `venues.categories`: `text[]` → `event_category[]` |
 | `drizzle/0002_auth_tables.sql` | login tables `users`, `auth_sessions`, `auth_accounts`, `auth_verifications` (task 013) |
+| `drizzle/0009_oauth_server.sql` | 8 tables of the OAuth server for AI apps (feature 005) |
 | `drizzle/meta/_journal.json` | the list of migrations, in order (generated, don't edit) |
 | `drizzle/meta/000X_snapshot.json` | the schema as it was after each migration; `db:generate` diffs against the last one (generated, don't edit) |
 

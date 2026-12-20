@@ -1,6 +1,6 @@
 {
   "name": "bel-events",
-  "version": "0.1.141",
+  "version": "0.1.142",
   "private": true,
   "license": "MIT",
   "scripts": {
@@ -19,10 +19,12 @@
     "prebuild": "npm run mcp:ui"
   },
   "dependencies": {
+    "@better-auth/cimd": "^1.7.31",
+    "@better-auth/mcp": "^1.7.31",
     "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/server": "^2.4.0",
-    "better-auth": "^1.7.29",
+    "better-auth": "^1.7.31",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",

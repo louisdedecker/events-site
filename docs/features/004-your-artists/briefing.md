@@ -19,10 +19,11 @@ Revised by the user on 2026-12-20. The first version (a separate "Your artists" 
 - ✅ an event matches when one of its artists has the same **whole** name (accents, case, punctuation and a leading
   "The" ignored): "Goldman" doesn't find "Goldman Symphonique"; looser would bring wrong finds (Air, M, Nits)
 - ✅ the `artists` table stays, one row per artist: genres will be attached to it later (`docs/backlog.md`)
-
-## To validate
-- 🔲 one name per line; a text of one line is split on commas and semicolons
-- 🔲 at most 2000 artists per user
-- 🔲 the artists already in "Your artists" become liked, except those the user disliked
-- 🔲 a thumbs down on a card also marks that event as seen: does importing a disliked list do the same for the events of
-  those artists?
+- ✅ importing a disliked list marks the current events of those artists as **seen**, like a thumbs down on a card does;
+  clearing the list doesn't un-see them
+- ✅ one name per line (a comma belongs to the name: "Tyler, The Creator"); a text of one line is split on commas and
+  semicolons
+- ✅ at most 2000 artists per user, liked and disliked together, the ones tapped on a card included; above it nothing is
+  added and a message says so
+- ✅ the artists already in "Your artists" become liked, except those the user disliked. They show in lower case without
+  accents (the typed spelling wasn't stored) until the user pastes them again, which makes no duplicates

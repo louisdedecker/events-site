@@ -98,9 +98,10 @@ export function YourArtists({ initial }: { initial: string[] }) {
               {t("seeEvents")}
             </Link>
           </div>
-          <ul className="flex max-h-96 flex-wrap gap-2 overflow-y-auto">
+          {/* one artist per line, only a thin line between them; a long list scrolls */}
+          <ul className="max-h-96 divide-y overflow-y-auto">
             {artists.map((name) => (
-              <li key={name} className="inline-flex max-w-full items-center gap-1 rounded-full border py-0.5 pr-0.5 pl-3 text-sm">
+              <li key={name} className="flex items-center justify-between gap-2 py-0.5 text-sm">
                 <span className="truncate">{name}</span>
                 <Button
                   type="button"

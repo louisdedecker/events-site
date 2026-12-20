@@ -62,11 +62,12 @@ How it works, from the paste to the filter:
     pasted artists
 - ⏱️ Agent time: 6 min
 - ⚠️ **Questions**:
-  - 🔲 Importing a disliked list leaves the events you marked "interested" as they are (like "Mark all as seen" does).
-    OK, or mark them seen too?
-  - 🔲 At the 2000 limit, a thumb tapped on a card just goes back, without a message. OK, or show one?
-  - 🔲 A thumb down on a card still marks only that show seen; only names added in the profile mark all the upcoming
-    events of the artist. OK, or should a thumb down mark them all too?
+  - ✅ Does disliking an artist mark the events you marked "interested" as seen too? → no, they stay as they are, like
+    with "Mark all as seen"
+  - ✅ At the 2000 limit, should a thumb tapped on a card show a message when it goes back? → yes, the same limit
+    message as in the profile (task 5)
+  - ✅ Should a thumb down on a card mark all the upcoming events of the artist seen, like the disliked list does? → yes,
+    all of them; the interested ones stay as they are, except the show tapped (task 5)
 
 ## Task 4: the two lists in the profile, and the filter
 - Spec: M1–M3, M5, M8, M9, M11, M12, M16, M17, §Screens
@@ -93,7 +94,23 @@ How it works, from the paste to the filter:
   - 🔲 paste your own real lists and check that the events are the ones you expect
 - ⏱️ Agent time: 6 min
 - ⚠️ **Questions**:
-  - 🔲 The section opens on the liked list when the page loads; coming back to the profile without a reload, the list you
-    had open is still open. OK?
-  - 🔲 With the liked or disliked filter on and an empty list, a link goes to the profile. Keep it? From the disliked
-    filter too it opens on the liked list: should it open on the disliked one?
+  - ✅ Which list is open first? → the liked one when the page loads; coming back without a reload, the one that was open
+  - ✅ With the liked or disliked filter on and an empty list, keep the link to the profile? → yes, and it opens the
+    matching list (task 5)
+
+## Task 5: changes from the answers
+- Spec: M10, M12, M13, §Screens/Events list
+- 🔲 a thumb down on a card marks all the upcoming events of the artist seen, every date included, like the disliked
+  list; the interested ones stay as they are, except the show tapped; the cards on the page change at once, without a
+  reload; taking the thumb off un-sees nothing (M10)
+- 🔲 at the limit, a thumb tapped on a card goes back and the limit message of the profile shows, with the components
+  the project has (no new library), read by screen readers too (M13)
+- 🔲 the link for an empty disliked list opens the profile on the disliked list (M12)
+- 🔲 translations EN / FR / NL for any new text; analytics for anything new that can be tapped
+- 🔲 tests: database (thumb down = all the artist's upcoming events, interested stays, the tapped show too, limit)
+- 🔲 docs: `docs/features/001-v1/specs/website-specs.md` (what a thumb down does)
+- **STOP**:
+  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - 🔲 a thumb down on an artist with two different shows: both leave "New events"
+  - 🔲 at 2000 artists, a tapped thumb goes back and the message shows
+  - 🔲 the disliked filter with an empty list: the link opens the profile on "Disliked"

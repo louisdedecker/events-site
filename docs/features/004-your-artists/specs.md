@@ -28,10 +28,10 @@ Input: [briefing.md](briefing.md). Part: website.
 | M7 | Thumbs = lists | A thumb tapped on a card puts the artist in that list, tapped again takes it off; the thumbs of a pasted artist are lit on every card of that artist. |
 | M8 | Remove one | Each artist of the open list has a × that takes it off. |
 | M9 | Clear all | A "Clear all" button under the open list, with a confirmation. It empties the open list only. |
-| M10 | Disliked = seen | Adding names to the disliked list marks the upcoming events of those artists as seen, every date of the show included. Events marked "interested" stay as they are. Taking a name off, or "Clear all", doesn't un-see them. |
+| M10 | Disliked = seen | Disliking an artist, in the profile or with a thumb on a card, marks their upcoming events as seen, every date of the show included. Events marked "interested" stay as they are, except the show whose card was tapped. Taking a name off, or "Clear all", doesn't un-see them. |
 | M11 | Filter | The "show" filter keeps "Liked artists" and "Disliked artists"; "Your artists" leaves it. An old link with `?show=your-artists` shows all the events. |
-| M12 | Nothing listed yet | With the liked (or disliked) filter on and that list empty: a short message and a link to the profile. |
-| M13 | Limit | 2000 artists per user, liked and disliked together, the ones from the thumbs included. Above it nothing is added and a message says so; a thumb tap goes back to what it was. |
+| M12 | Nothing listed yet | With the liked (or disliked) filter on and that list empty: a short message and a link to the profile, which opens on that list. |
+| M13 | Limit | 2000 artists per user, liked and disliked together, the ones from the thumbs included. Above it nothing is added and a message says so; a thumb tap goes back to what it was, with the same message. |
 | M14 | Existing data | Every like and dislike stays. The artists of the first "Your artists" list become liked, except those the user disliked; they show in lower case until pasted again. |
 | M15 | Account deleted | The user's lists go with the account; the artist rows stay. |
 | M16 | Languages | Every text in EN / FR / NL. |
@@ -104,7 +104,7 @@ The Black Keys                            ×
 - A pasted text over 100,000 characters: the "too many" message.
 
 ## Open questions
-None that blocks the build. The choices Claude made are asked at the end, in [tasks.md](tasks.md) (⚠️ Questions).
+None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 
 ## Later
 - Genres per artist (`docs/backlog.md`).
@@ -113,3 +113,5 @@ None that blocks the build. The choices Claude made are asked at the end, in [ta
 - first version: a separate "Your artists" list · replaced
 - one liked / disliked state, data moved (M4–M7, M10, M13–M15) · done ✅ · task 3
 - the two lists in the profile, filter, texts, analytics (M1–M3, M8, M9, M11, M12, M16, M17) · built ✅ · task 4
+- changes from the answers: thumb down = all the artist's events seen, limit message on the cards, link to the matching
+  list (M10, M12, M13) · to do 🔲

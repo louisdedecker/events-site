@@ -52,6 +52,24 @@ Part: MCP, website
 - ✅ without an account: no mark buttons, one line "Connect your account" with a link
 - ✅ an AI app that doesn't show cards: the same actions by asking in words
 
+### Shared with the site
+- ✅ the site and the chat share what can be shared, so a change to the card is made once:
+  - the small parts: heart, seen corner, thumbs, tags, date and price line, buttons, icons
+  - the event cell built from them (`EventCard`), and the look of the player
+  - the texts (EN, FR, NL) and the rules (ticket price, main artist, artist names), as they are
+- ✅ not shared, because they work differently in an AI app: what a button does (the site: Server Actions, its own links
+  and login; the chat: MCP tools, links opened by the AI app, the connected account), the preview's pop-up and
+  navigation, the analytics. "Dates and tickets" and "Connect your account" exist only in the chat
+- ✅ order of the work:
+  1. a small test in Claude and ChatGPT: the site's card look in a chat card, the Deezer player, the size of the page
+     (about 650 KB today). It goes badly → come back to this decision before going on
+  2. split the site's components into look and actions, as its own task, with no visible change on the site
+  3. the chat's cards, from the shared parts
+- ✅ the chat may get a different card later: it then gets its own arrangement of the same small parts. The sign to
+  split: more than 2 or 3 options on the shared card that only the chat uses
+- the chat page then needs React and Tailwind in its build (`scripts/build-mcp-ui.mjs`, plain HTML strings today); a new
+  package for it is asked first
+
 ### Explanation page
 - ✅ the existing "Connect your AI" page (`/connect-ai`) is extended, no second page: what the MCP is in plain words,
   what works without and with an account, steps per AI app, questions to try, how to disconnect

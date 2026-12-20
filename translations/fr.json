@@ -137,7 +137,9 @@
     "invalid": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
     "newLink": "Recevoir un nouveau lien",
     "missingToken": "Ce lien est incomplet. Demandez-en un nouveau.",
-    "why": "Connectez-vous pour suivre les artistes que vous aimez, les événements qui vous intéressent et les nouveaux événements à venir."
+    "why": "Connectez-vous pour suivre les artistes que vous aimez, les événements qui vous intéressent et les nouveaux événements à venir.",
+    "connect": "<b>{app}</b> veut se connecter à votre compte bel-events. Connectez-vous d'abord.",
+    "connectSent": "Une fois connecté, vous revenez ici pour connecter <b>{app}</b>."
   },
   "profile": {
     "title": "Profil",
@@ -268,5 +270,24 @@
     "moveText": "{count, plural, one {Il est} other {Ils sont}} dans vos artistes {list, select, dislike {aimés} other {pas aimés}} :",
     "moveNo": "Non",
     "moveYes": "Oui"
+  },
+  "allowAiApp": {
+    "pageTitle": "Connecter une application d'IA",
+    "title": "Connecter {app} à bel-events ?",
+    "account": "Vous êtes connecté en tant que {email}",
+    "can": "{app} pourra",
+    "canMarks": "voir les événements que vous avez marqués comme intéressants ou vus",
+    "canArtists": "voir les artistes que vous aimez et ceux que vous n'aimez pas",
+    "canChange": "modifier ces marques quand vous le demandez",
+    "cannot": "{app} ne verra pas",
+    "cannotEmail": "votre adresse e-mail",
+    "disconnect": "Vous pouvez la déconnecter à tout moment dans votre profil.",
+    "site": "L'adresse web de l'application : <b>{address}</b>",
+    "returnTo": "Vous retournez ensuite vers : <b>{address}</b>",
+    "returnToComputer": "Vous retournez ensuite vers une application sur cet ordinateur (<b>{address}</b>). N'autorisez que si vous venez de le demander dans cette application.",
+    "allow": "Autoriser",
+    "cancel": "Annuler",
+    "expired": "Cette demande a expiré. Retournez dans votre application d'IA et reconnectez-vous.",
+    "error": "Une erreur s'est produite, réessayez plus tard."
   }
 }

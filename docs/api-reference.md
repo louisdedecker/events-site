@@ -311,7 +311,7 @@ Lets an AI app (Claude, Claude Code, ChatGPT…) get a token for `/api/mcp` in t
 work (plugins `mcp`, `cimd` and `jwt` in `src/lib/login/auth.ts`); the names of the scopes are in `src/lib/login/oauth.ts`.
 
 1. the AI app reads the two `.well-known` addresses
-2. it opens `authorize` in the user's browser → `/login` when logged out → `/connect-ai/allow` (task 2 of the feature)
+2. it opens `authorize` in the user's browser → `/login` when logged out → `/connect-ai/allow`
 3. Allow → back to the AI app with a one-time code, which it exchanges at `token`
 
 - **which apps**: the ones whose `client_id` is the https address of a public document that describes them; we download it
@@ -368,6 +368,14 @@ Opened in the user's browser by the AI app. Auth: the website's login (session c
 
 `302` to `/login?…` (logged out), `/connect-ai/allow?…` (not allowed yet) or the `redirect_uri` with `code`, `state` and
 `iss` (or `error`). The whole request travels in the address, signed (`sig`), valid 10 minutes.
+After the login mail (valid 15 minutes) the browser comes back here, not to the Allow page: the request is signed again.
+
+### `POST /api/auth/oauth2/public-client-prelogin`
+
+The public details of the app of a signed request, also when logged out. Our pages call it on the server
+(`src/lib/login/connect-request.ts`). Auth: none, but the request must be signed by us. JSON body: `client_id`,
+`oauth_query` (the page's query string). `200` `{ "client_id", "client_name", "client_uri", … }`; `400` / `401` when the
+request was changed or has expired.
 
 ### `POST /api/auth/oauth2/consent`
 

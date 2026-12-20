@@ -222,6 +222,12 @@ More: [`database/`](database/README.md).
     `/api/auth/token` (it would sign the user's e-mail address), the scopes `openid`, `profile` and `email`
   - `src/app/.well-known/…` pass their request to Better Auth (`src/lib/login/oauth-metadata.ts`); the scopes and the MCP's
     address are in `src/lib/login/oauth.ts`
+  - the pages the user sees: the login page (`login/page.tsx`, names the app) and the Allow page
+    (`connect-ai/allow/page.tsx`). Both read the app's request with `readConnectRequest`
+    (`src/lib/login/connect-request.ts`): it checks the signature first, and cleans and cuts the app's name
+  - the login mail's link leads back to the authorize address, not to a page, so the browser goes there itself
+    (`goTo` in `login/verify/actions.ts`): a `redirect()` would make Next.js fetch it and use up the app's code
+  - `next.config.ts` forbids showing the Allow page inside another site (`frame-ancestors 'none'`)
   - endpoints: [`api-reference.md`](api-reference.md), "OAuth server"
 - `src/lib/mail.ts` sends over SMTP: Mailpit in dev, Resend in production (only the `SMTP_*` variables change)
 - marks (seen, interested) live in `src/lib/marks/`; the liked / disliked artists, for the thumbs and the profile's

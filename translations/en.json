@@ -137,7 +137,9 @@
     "invalid": "This link has expired or was already used. Ask for a new one.",
     "newLink": "Send a new login mail",
     "missingToken": "This link is incomplete. Ask for a new one.",
-    "why": "Log in to keep track of the artists you like, the events you’re interested in and the new events coming up."
+    "why": "Log in to keep track of the artists you like, the events you’re interested in and the new events coming up.",
+    "connect": "<b>{app}</b> wants to connect to your bel-events account. Log in first.",
+    "connectSent": "After logging in, you come back to connect <b>{app}</b>."
   },
   "profile": {
     "title": "Profile",
@@ -268,5 +270,24 @@
     "moveText": "{count, plural, one {It is} other {They are}} in your {list, select, dislike {liked} other {disliked}} list:",
     "moveNo": "No",
     "moveYes": "Yes"
+  },
+  "allowAiApp": {
+    "pageTitle": "Connect an AI app",
+    "title": "Connect {app} to bel-events?",
+    "account": "You're logged in as {email}",
+    "can": "{app} will be able to",
+    "canMarks": "see the events you marked as interested or seen",
+    "canArtists": "see the artists you like and dislike",
+    "canChange": "change these marks when you ask",
+    "cannot": "{app} won't see",
+    "cannotEmail": "your e-mail address",
+    "disconnect": "You can disconnect it at any time on your profile.",
+    "site": "The app's web address: <b>{address}</b>",
+    "returnTo": "You then go back to: <b>{address}</b>",
+    "returnToComputer": "You then go back to an app on this computer (<b>{address}</b>). Only allow it if you have just asked for this in that app.",
+    "allow": "Allow",
+    "cancel": "Cancel",
+    "expired": "This request has expired. Go back to your AI app and connect again.",
+    "error": "Something went wrong, try again later."
   }
 }

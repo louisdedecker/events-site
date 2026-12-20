@@ -94,6 +94,8 @@ function createAuth() {
         // Nobody adds apps or changes them by hand: without these two, every logged-in user could
         clientPrivileges: () => false,
         resourcePrivileges: () => false,
+        // the login page names the app before the user is logged in; only for a request we signed (connect-request.ts)
+        allowPublicClientPrelogin: true,
         // per IP (prod only): every user of claude.ai comes from the same few addresses, 20 a minute is too few
         rateLimit: { token: { window: 60, max: 300 } },
       }),

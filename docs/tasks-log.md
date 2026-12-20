@@ -460,3 +460,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 16:12 · Feature 005: seen, order and list length in the chat decided · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 16:19 · Feature 005: specs and tasks, cross-checked · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 16:25 · Feature 005 task 1: the OAuth server · [005-mcp-authentication](features/005-mcp-authentication/)
+- 2026-12-20 16:41 · Feature 005 task 2: log in and allow · [005-mcp-authentication](features/005-mcp-authentication/)

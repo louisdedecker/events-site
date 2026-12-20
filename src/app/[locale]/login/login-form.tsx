@@ -13,11 +13,18 @@ export const input =
 export const primaryButton =
   "inline-flex h-10 items-center justify-center rounded bg-zinc-900 px-4 text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
 
-/** defaultEmail: pre-filled address, dev only (DEV_LOGIN_EMAIL, read on the server by the page). */
-export function LoginForm({ defaultEmail = "" }: { defaultEmail?: string }) {
+interface Props {
+  /** pre-filled address, dev only (DEV_LOGIN_EMAIL, read on the server by the page) */
+  defaultEmail?: string;
+  /** logging in to connect an AI app (feature 005): its name, and the address that asks to allow it */
+  connect?: { app: string; again: string };
+}
+
+export function LoginForm({ defaultEmail = "", connect }: Props) {
   const t = useTranslations("login");
   const locale = useLocale();
-  const redirect = safeRedirect(useSearchParams().get("redirect"), `/${locale}/events`);
+  const asked = useSearchParams().get("redirect");
+  const redirect = safeRedirect(connect?.again ?? asked, `/${locale}/events`);
   const [email, setEmail] = useState(defaultEmail);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -36,6 +43,9 @@ export function LoginForm({ defaultEmail = "" }: { defaultEmail?: string }) {
         <p role="status" className="rounded border border-green-300 bg-green-50 p-3 text-sm dark:border-green-800 dark:bg-green-950">
           {t("sent", { email })}
         </p>
+        {connect && (
+          <p className="wrap-anywhere">{t.rich("connectSent", { app: connect.app, b: (name) => <strong>{name}</strong> })}</p>
+        )}
         <button type="button" onClick={() => setState("idle")} data-track="login-other-email" className="text-sm underline hover:no-underline">
           {t("otherEmail")}
         </button>

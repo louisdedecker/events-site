@@ -23,6 +23,15 @@ const nextConfig: NextConfig = {
       { source: "/events/:id", destination: "/events", permanent: false },
     ];
   },
+  // The Allow page (feature 005) can't be shown inside another site, which could trick a visitor into clicking "Allow"
+  async headers() {
+    return [
+      {
+        source: "/:locale(en|fr|nl)/connect-ai/allow",
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'" }],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

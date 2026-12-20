@@ -47,24 +47,25 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: `db:migrate`, login with a Mailpit link in a browser) the migration runs on the dev database, and the website's login still works
   - ✅ (checked: curl) `curl` on the `.well-known` addresses shows the metadata, with the right addresses
+- ⏱️ Agent time: 8 min
 
 ## Task 2: log in and allow
 - Spec: M2, M3, M28, M29, §Screens/Log in, §Screens/Allow an AI app
-- 🔲 the login page names the app that wants to connect, before and after sending the mail
-- 🔲 the login link leads back to the Allow page with the whole request, also in another tab; only our own paths
-- 🔲 the Allow page: app name and web address, the account, what it may do, Allow, Cancel, the messages of the spec. The
+- ✅ the login page names the app that wants to connect, before and after sending the mail
+- ✅ the login link leads back to the Allow page with the whole request, also in another tab; only our own paths
+- ✅ the Allow page: app name and web address, the account, what it may do, Allow, Cancel, the messages of the spec. The
   app's name comes from outside: shown as text, cut when long
-- 🔲 the Allow page is at `/<locale>/connect-ai/allow` (`consentPage` in `auth.ts`) and shows the address the user is sent
+- ✅ the Allow page is at `/<locale>/connect-ai/allow` (`consentPage` in `auth.ts`) and shows the address the user is sent
   back to, as the MCP standard asks; for an app on the user's own computer (Claude Code, `localhost`) it says so (M3,
   from Task 1)
-- 🔲 translations EN / FR / NL
-- 🔲 analytics: `ai-app-allow`, `ai-app-cancel`; task 034's list updated
-- 🔲 tests: the request survives login and mail; a crafted or changed request is refused
-- 🔲 docs: `docs/features/001-v1/specs/website-specs.md`
+- ✅ translations EN / FR / NL
+- ✅ analytics: `ai-app-allow`, `ai-app-cancel`; task 034's list updated
+- ✅ tests: the request survives login and mail; a crafted or changed request is refused
+- ✅ docs: `docs/features/001-v1/specs/website-specs.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 in the browser, logged out: an authorize address → login page with the app's name → mail in Mailpit → Allow page →
-    Allow → the app's address with a code; Cancel → the app's address with an error
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Chrome, Claude's real metadata document) in the browser, logged out: an authorize address → login
+    page with the app's name → mail in Mailpit → Allow page → Allow → the app's address with a code; Cancel → the app's address with an error
   - 🔲 the login and Allow pages look right on your computer and your phone, light and dark
 
 ## Task 3: the MCP knows who asks

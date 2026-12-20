@@ -55,6 +55,7 @@ const sent: Mail[] = [];
 vi.mock("@/lib/mail", () => ({ sendMail: async (mail: Mail) => void sent.push(mail) }));
 
 const { getAuth } = await import("./auth");
+const { readConnectRequest } = await import("./connect-request");
 const authRoute = await import("@/app/api/auth/[...all]/route");
 const authorizationServer = await import("@/app/.well-known/oauth-authorization-server/api/auth/route");
 const protectedResource = await import("@/app/.well-known/oauth-protected-resource/api/mcp/route");
@@ -277,6 +278,111 @@ describe("connecting an AI app", () => {
   it("refuses the scopes that give the e-mail address", async () => {
     const { location } = await authorize(CLAUDE, await login(), { scope: "marks openid email" });
     expect(new URL(location!, SITE).searchParams.get("error")).toBe("invalid_scope");
+  });
+});
+
+describe("the login and Allow pages", () => {
+  /** What Next.js gives a page as searchParams. */
+  const searchParams = (location: string) => {
+    const params = new URL(location, SITE).searchParams;
+    return Object.fromEntries(
+      [...new Set(params.keys())].map((key) => [key, params.getAll(key).length > 1 ? params.getAll(key) : params.get(key)!]),
+    );
+  };
+
+  it("know which app asks, before and after the login", async () => {
+    const expected = {
+      app: "Claude",
+      site: "claude.ai",
+      returnTo: { address: "claude.ai", onThisComputer: false },
+    };
+    const loggedOut = await authorize(CLAUDE, undefined);
+    expect(await readConnectRequest(searchParams(loggedOut.location!))).toMatchObject(expected);
+    const loggedIn = await authorize(CLAUDE, await login());
+    expect(await readConnectRequest(searchParams(loggedIn.location!))).toMatchObject(expected);
+  });
+
+  it("the request survives the login mail, also when the mail is opened after the signature expired", async () => {
+    const { location, verifier } = await authorize(CLAUDE, undefined, { prompt: "login consent", state: "a+b&c=d" });
+    const request = await readConnectRequest(searchParams(location!));
+    if (!request || request === "expired") throw new Error("no request");
+
+    // the form → the mail → the verify page's address, in a browser without a cookie
+    const headers = new Headers();
+    const metadata = { locale: "fr", redirect: request.again };
+    await getAuth().api.signInMagicLink({ body: { email: EMAIL, metadata }, headers });
+    const link = new URL(/http\S+/.exec(sent.at(-1)!.text)![0]);
+    expect(link.pathname).toBe("/fr/login/verify");
+    const goTo = link.searchParams.get("redirect")!;
+    expect(goTo).toBe(request.again);
+
+    const cookie = await login();
+    vi.useFakeTimers({ now: Date.now() + 14 * 60_000, toFake: ["Date"] });
+    try {
+      const again = await authRoute.GET(new Request(SITE + goTo, { headers: { accept: "text/html", cookie } }));
+      const allowPage = again.headers.get("location")!;
+      expect(new URL(allowPage, SITE).pathname).toBe("/connect-ai/allow");
+      const fresh = await readConnectRequest(searchParams(allowPage));
+      if (!fresh || fresh === "expired") throw new Error("no request");
+      // "Allow" sends back what the page received
+      const back = await answerRequest(`/?${fresh.query}`, cookie, true);
+      expect(back.searchParams.get("state")).toBe("a+b&c=d");
+      const tokens = await postToken(codeRequest(CLAUDE, back.searchParams.get("code")!, verifier));
+      expect(tokens.status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("refuse a changed, unsigned, incomplete or old request", async () => {
+    const cookie = await login();
+    const { location } = await authorize(CLAUDE, cookie);
+    const good = searchParams(location!);
+    expect(await readConnectRequest(good)).toMatchObject({ app: "Claude" });
+
+    for (const bad of [
+      { ...good, redirect_uri: "https://evil.example/callback" },
+      { ...good, client_id: CHATGPT.client_id },
+      { ...good, scope: "marks" },
+      { ...good, extra: "1" },
+      { ...good, exp: String(Number(good.exp) + 3600) },
+      { ...good, sig: "x" },
+      { ...good, sig: [good.sig as string, "x"] },
+      { ...good, state: undefined },
+      { sig: good.sig },
+    ]) {
+      expect(await readConnectRequest(bad)).toBe("expired");
+    }
+    expect(await readConnectRequest({ ...good, sig: undefined })).toBeNull();
+    expect(await readConnectRequest({})).toBeNull();
+
+    vi.useFakeTimers({ now: Date.now() + 11 * 60_000, toFake: ["Date"] });
+    try {
+      expect(await readConnectRequest(good)).toBe("expired");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a changed request is refused at the click too: nothing allowed", async () => {
+    const cookie = await login();
+    const { location } = await authorize(CLAUDE, cookie);
+    const changed = new URL(location!, SITE).searchParams;
+    changed.set("redirect_uri", "https://evil.example/callback");
+    for (const [query, cookies, status] of [
+      [changed.toString(), cookie, 400],
+      [new URL(location!, SITE).search.slice(1), "", 401], // logged out since
+    ] as const) {
+      const response = await authRoute.POST(
+        new Request(`${ISSUER}/oauth2/consent`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: SITE, cookie: cookies },
+          body: JSON.stringify({ accept: true, oauth_query: query }),
+        }),
+      );
+      expect(response.status).toBe(status);
+    }
+    expect(await getDb().select().from(oauthConsents)).toHaveLength(0);
   });
 });
 

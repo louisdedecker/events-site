@@ -20,7 +20,10 @@ export const headerButton = cn(buttonVariants({ variant: "outline" }));
  */
 export function loginHref(): string {
   const here = window.location.pathname + window.location.search;
-  // already on the login page: don't send it to itself
+  // already on the login page: don't send it to itself. Connecting an AI app (feature 005): the request stays
+  if (withoutLocale(window.location.pathname, "") === "/login" && window.location.search.includes("sig=")) {
+    return `/login${window.location.search}`;
+  }
   if (withoutLocale(window.location.pathname, "").startsWith("/login")) return "/login";
   return `/login?redirect=${encodeURIComponent(here)}`;
 }

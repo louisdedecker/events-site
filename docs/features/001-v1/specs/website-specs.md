@@ -98,6 +98,16 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   - (task 013) after logging in, the user lands back where they were (filters and page included)
 - login process: passwordless e-mail login with a **magic link** (Better Auth), sessions of 30 days, see task 013;
   a 6-digit code can be added later, needed before the mobile app
+- **connecting an AI app** (feature 005): the AI app opens our authorize address, which leads to these two pages
+  - login page: "**Claude** wants to connect to your bel-events account. Log in first."; after sending the mail: "After
+    logging in, you come back to connect **Claude**." The mail's link leads to the Allow page, also in another tab.
+    Already logged in: skipped
+  - Allow page `/[locale]/connect-ai/allow`: the app's name, the account, what the app may do and won't see, the app's web
+    address, where the user goes back to (said in words when it is an app on the user's own computer, like Claude Code);
+    **Allow** and **Cancel** both go back to the AI app
+  - a request that is incomplete, changed or older than 10 minutes: "This request has expired. Go back to your AI app and
+    connect again."
+  - an app that was already allowed isn't asked again, unless the app asks for it (Claude Code does)
 
 ## Authenticated users
 Same list as unauthenticated users, with extra options per event (task 028). These actions are stored in the DB.
@@ -192,6 +202,7 @@ of the artists you like, the events you’re interested in and the new events co
 | multilingual EN/FR/NL (language button in the top bar) | done ✅ | 00019 |
 | authentication: Log in / Profile button, login, verify and profile pages, prod mail (Resend) | done ✅ | 00013 |
 | seen, like / dislike artist, interested (heart), new filter, "mark all as seen / not seen" button | done ✅ | 028 |
+| connecting an AI app: its name on the login page, the Allow page (EN/FR/NL) | built ✅ | feature 005 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |

@@ -137,7 +137,9 @@
     "invalid": "Deze link is verlopen of werd al gebruikt. Vraag een nieuwe aan.",
     "newLink": "Stuur een nieuwe inloglink",
     "missingToken": "Deze link is onvolledig. Vraag een nieuwe aan.",
-    "why": "Log in om de artiesten die je leuk vindt, de evenementen waarin je interesse hebt en de nieuwe evenementen bij te houden."
+    "why": "Log in om de artiesten die je leuk vindt, de evenementen waarin je interesse hebt en de nieuwe evenementen bij te houden.",
+    "connect": "<b>{app}</b> wil verbinden met je bel-events-account. Log eerst in.",
+    "connectSent": "Na het inloggen kom je terug om <b>{app}</b> te verbinden."
   },
   "profile": {
     "title": "Profiel",
@@ -268,5 +270,24 @@
     "moveText": "{count, plural, one {Staat} other {Staan}} nu bij je {list, select, dislike {leuke} other {niet leuke}} artiesten:",
     "moveNo": "Nee",
     "moveYes": "Ja"
+  },
+  "allowAiApp": {
+    "pageTitle": "Een AI-app verbinden",
+    "title": "{app} verbinden met bel-events?",
+    "account": "Je bent ingelogd als {email}",
+    "can": "{app} kan dan",
+    "canMarks": "de evenementen zien die je als interessant of gezien markeerde",
+    "canArtists": "de artiesten zien die je leuk en niet leuk vindt",
+    "canChange": "deze markeringen wijzigen wanneer je dat vraagt",
+    "cannot": "{app} ziet niet",
+    "cannotEmail": "je e-mailadres",
+    "disconnect": "Je kunt de verbinding op elk moment verbreken in je profiel.",
+    "site": "Het webadres van de app: <b>{address}</b>",
+    "returnTo": "Daarna ga je terug naar: <b>{address}</b>",
+    "returnToComputer": "Daarna ga je terug naar een app op deze computer (<b>{address}</b>). Sta dit alleen toe als je het net zelf in die app hebt gevraagd.",
+    "allow": "Toestaan",
+    "cancel": "Annuleren",
+    "expired": "Deze aanvraag is verlopen. Ga terug naar je AI-app en verbind opnieuw.",
+    "error": "Er ging iets mis, probeer het later opnieuw."
   }
 }

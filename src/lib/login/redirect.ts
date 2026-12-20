@@ -3,6 +3,11 @@
 // /login?redirect=https://evil.example would send the user to another site right after a real login
 // ("open redirect").
 
+/** Our OAuth server's first address (feature 005): a login for an AI app goes back there, not to a page. */
+export const AUTHORIZE_PATH = "/api/auth/oauth2/authorize";
+
+export const isConnectPath = (path: string) => path.startsWith(`${AUTHORIZE_PATH}?`);
+
 /** The redirect if it's a path on this site ("/en/events?q=x"), otherwise the fallback. */
 export function safeRedirect(value: string | null | undefined, fallback: string): string {
   if (!value) return fallback;

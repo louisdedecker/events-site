@@ -3,11 +3,15 @@
 // below are copies of the real ones (2026-12-20).
 import { createHash, randomBytes } from "node:crypto";
 import { eq, isNotNull } from "drizzle-orm";
+import { connection } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/db";
 import { authSessions, oauthAccessTokens, oauthClients, oauthConsents, oauthRefreshTokens, users } from "@/db/schema";
 import type { Mail } from "@/lib/mail";
 import { resetDatabase } from "../../../test/db";
+
+// "wait for a real request": only works inside Next.js (the .well-known routes, oauth-metadata.ts)
+vi.mock("next/server", async (original) => ({ ...(await original<object>()), connection: vi.fn(async () => {}) }));
 
 const CLAUDE = {
   client_id: "https://claude.ai/oauth/mcp-oauth-client-metadata",
@@ -178,6 +182,12 @@ beforeEach(async () => {
 });
 
 describe("the .well-known addresses", () => {
+  it("wait for a real request: `next build`, without secrets or database, must not run our login code", async () => {
+    vi.mocked(connection).mockRejectedValueOnce(new Error("building"));
+    const { GET } = await import("@/lib/login/oauth-metadata");
+    await expect(GET(new Request("http://localhost:3000/.well-known/oauth-protected-resource"))).rejects.toThrow("building");
+  });
+
   it("describe our OAuth server, with what Claude and ChatGPT need", async () => {
     const response = await authorizationServer.GET(
       new Request(`${SITE}/.well-known/oauth-authorization-server/api/auth`),

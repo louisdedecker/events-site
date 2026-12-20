@@ -48,6 +48,9 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - ✅ (checked: `db:migrate`, login with a Mailpit link in a browser) the migration runs on the dev database, and the website's login still works
   - ✅ (checked: curl) `curl` on the `.well-known` addresses shows the metadata, with the right addresses
 - ⏱️ Agent time: 8 min
+- ✅ fix after the last task: `next build` ran the `.well-known` routes and failed without secrets, as on Coolify; they now
+  wait for a real request (checked: build in a clean copy without `.env.local`)
+- 🔲 build the Docker image once (Docker Desktop couldn't reach Docker Hub on 2026-12-20), or let Coolify do it
 
 ## Task 2: log in and allow
 - Spec: M2, M3, M28, M29, §Screens/Log in, §Screens/Allow an AI app
@@ -205,6 +208,7 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - 🔲 The page says "I like Stromae, remember that." as an example (the wireframe had a made-up artist). OK, or another one?
   - 🔲 ChatGPT with "OAuth" may ask to log in as soon as the connector is added, also for someone who only wants to search. If
     your test shows it: say so on the page?
+- ⏱️ Agent time: 4 min
 
 ## After the line
 None: the spec has no Shoulds.

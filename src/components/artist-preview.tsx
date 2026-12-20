@@ -9,7 +9,7 @@
 // The pop-up, top to bottom: ×, the event's card (same component as in the list: marks included),
 // then what our route GET /api/artist-audio found for the artist:
 // - deezer: Deezer's widget, loaded and playing its first song as soon as the event is shown (it sets Deezer's cookies, no consent step)
-// - itunes: up to 10 songs with a 30 s clip each, one plays at a time, + Apple's credits and links
+// - itunes: up to 10 songs with a 30 s clip each, the first plays by itself, one at a time, + Apple's credits and links
 // - youtube: nothing to play here, a link to a YouTube search
 // Nothing is fetched for the events nobody opens; each artist's answer is kept, so going back to an event doesn't ask
 // the server again. Showing an event marks it as seen (logged in only, useMarkSeen).
@@ -474,25 +474,28 @@ function ItunesSongs({ songs }: { songs: Extract<ArtistAudio, { source: "itunes"
   const t = useTranslations("preview");
   // the clip playing now: starting another one pauses it (one clip at a time)
   const playing = useRef<HTMLAudioElement | null>(null);
+  const autoPlayed = useRef(false); // the first clip started by itself: not something the user did, not counted
 
   function onPlay(e: React.SyntheticEvent<HTMLAudioElement>) {
     if (playing.current && playing.current !== e.currentTarget) playing.current.pause();
     playing.current = e.currentTarget;
-    track("preview-clip");
+    if (e.currentTarget.autoplay && !autoPlayed.current) autoPlayed.current = true;
+    else track("preview-clip");
   }
 
   return (
     <>
       <ul className="flex flex-col gap-3">
-        {songs.map((s) => (
+        {songs.map((s, i) => (
           <li key={s.previewUrl} className="flex items-center gap-3">
             {/* Apple's 100×100 artwork: next/image would need Apple's image domain in next.config.ts */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.artwork} alt="" width={50} height={50} loading="lazy" className="h-12 w-12 shrink-0 rounded" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{s.title}</p>
-              {/* no autoplay, nothing downloaded before the tap: the browser streams Apple's file directly */}
-              <audio src={s.previewUrl} controls preload="none" onPlay={onPlay} className="mt-1 h-8 w-full" />
+              {/* the first clip plays by itself, like Deezer's first song (2026-12-20); the others: nothing is
+                  downloaded before the tap. The browser streams Apple's file directly */}
+              <audio src={s.previewUrl} controls autoPlay={i === 0} preload="none" onPlay={onPlay} className="mt-1 h-8 w-full" />
               <a
                 href={s.appleMusicUrl}
                 target="_blank"

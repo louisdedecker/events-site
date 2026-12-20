@@ -248,6 +248,8 @@ What a logged-in user marked. Two kinds of marks: "seen" / "interested" are abou
 artist is a rule of the database, so a write is an upsert (`INSERT … ON CONFLICT DO UPDATE`).
 
 `user_event_marks`: one row per event the user marked. No row = neither seen nor interested.
+- "seen" applies to every date of a show (`src/lib/marks/same-show.ts`): a tap writes one row per upcoming event with
+  the same venue and exact same title; the import adds the row for a date that appears later
 
 | Column | Type | Notes |
 |---|---|---|

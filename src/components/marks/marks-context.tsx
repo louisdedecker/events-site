@@ -60,18 +60,11 @@ export function createMarksStore() {
     setArtist(key: string, reaction: Reaction | null) {
       update({ ...overrides, artists: { ...overrides.artists, [key]: reaction } });
     },
-    /** "Mark all events as seen": these events become seen, except the ones the user is interested in (decision 6). */
-    setPageSeen(initial: Record<string, EventMark>) {
+    /** Several events at once, as answered by the server: a whole page, or the other dates of a show. */
+    setSeen(ids: string[], seen: boolean) {
+      if (ids.length === 0) return; // nothing changed: don't wake up the buttons
       const events = { ...overrides.events };
-      for (const [id, mark] of Object.entries(initial)) {
-        if (!{ ...mark, ...overrides.events[id] }.interested) events[id] = { ...overrides.events[id], seen: true };
-      }
-      update({ ...overrides, events });
-    },
-    /** "Mark all events as not seen": these events become not seen, interested ones included. */
-    setPageNotSeen(ids: string[]) {
-      const events = { ...overrides.events };
-      for (const id of ids) events[id] = { ...overrides.events[id], seen: false };
+      for (const id of ids) events[id] = { ...overrides.events[id], seen };
       update({ ...overrides, events });
     },
   };
@@ -122,7 +115,7 @@ export function useArtistReaction(
 }
 
 /** For "Mark all events as seen / not seen" (mark-page-seen-button.tsx): whether every event of the page is seen
- *  (a boolean snapshot: the button re-renders only when it flips), and the two setters. */
+ *  (a boolean snapshot: the button re-renders only when it flips), and the setter. */
 export function usePageSeen(initial: Record<string, EventMark>) {
   const store = useMarksStore();
   const allSeen = useSyncExternalStore(
@@ -130,7 +123,7 @@ export function usePageSeen(initial: Record<string, EventMark>) {
     () => pageAllSeen(Object.entries(initial).map(([id, mark]) => ({ ...mark, ...store.eventOverride(id) }))),
     () => pageAllSeen(Object.values(initial)),
   );
-  return { allSeen, setPageSeen: store.setPageSeen, setPageNotSeen: store.setPageNotSeen };
+  return { allSeen, setSeen: store.setSeen };
 }
 
 /** Read / change the mark of any event, chosen at the time of the call, not at render (the preview pop-up, task 035,
@@ -140,5 +133,8 @@ export function useEventMarks() {
   return {
     read: (id: string, initial: EventMark): EventMark => ({ ...initial, ...store.eventOverride(id) }),
     set: store.setEvent,
+    /** After a "seen" tap is saved: the other dates of the show, from the server's answer. Not the tapped event: it
+     *  already shows the last tap, which can be newer than this answer. */
+    setOtherDates: (tapped: string, ids: string[], seen: boolean) => store.setSeen(ids.filter((id) => id !== tapped), seen),
   };
 }

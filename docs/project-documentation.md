@@ -180,7 +180,8 @@ change. The table `event_source_ids` remembers every scraper id and its event, s
 - unknown → another name of an event we have? Same venue and first day, and: the same page address, else the same
   title, else (a translation only) the same image and session starts. No match → a new event
 - two pages in the same file are never the same event
-- a show moved to another day under a new id is a new event
+- a show moved to another day under a new id is a new event; `markNewDatesSeen` (`src/lib/marks/same-show.ts`), at the
+  end of the import, marks it seen for the users who have seen the show (same venue + title)
 
 **Raw SQL**: `` sql`…` `` for what the query builder doesn't have (`array_position`, `mode()`, `excluded.title`, the
 import's lock). A plain value in `${…}` is sent as a parameter (`$1`), so it can't cause an SQL injection; a table or

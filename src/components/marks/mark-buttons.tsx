@@ -68,11 +68,12 @@ interface EventButtonProps {
  * of an eye button: seen → a teal triangle with a white eye; not seen (new, 2026-12-17) → a triangle in the page's
  * background colour (white / dark) with sparkles in the text colour (dark / white). A tap on the corner
  * (a 56px square, more than a finger) toggles it; hovering shows what a tap does (the `title` tooltip). Inside the
- * image's box (event-card.tsx), which is `relative`. Logged out: nothing (there is no "seen" without an account).
+ * image's box (event-card.tsx), which is `relative`. It applies to every date of the show (lib/marks/same-show.ts). Logged out: nothing (there is no "seen" without an account).
  */
 export function SeenCorner({ eventId, title, initial, loggedIn }: Omit<EventButtonProps, "className" | "small">) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
+  const { setOtherDates } = useEventMarks();
   const save = useSave(loggedIn);
   if (!loggedIn) return null;
   const seen = mark.seen;
@@ -89,7 +90,7 @@ export function SeenCorner({ eventId, title, initial, loggedIn }: Omit<EventButt
         save(
           () => setMark({ seen: !seen }),
           () => setMark({ seen }),
-          () => setSeenAction(eventId, !seen),
+          async () => setOtherDates(eventId, await setSeenAction(eventId, !seen), !seen),
         );
       }}
       className="group/seen absolute bottom-0 left-0 z-10 size-14 cursor-pointer"
@@ -157,6 +158,7 @@ export function ArtistThumbs({
   const t = useTranslations("marks");
   const [reaction, setReaction] = useArtistReaction(artistKey(name), initial);
   const [mark, setMark] = useEventMark(event.id, event.initial);
+  const { setOtherDates } = useEventMarks();
   const save = useSave(loggedIn);
 
   function tap(target: Reaction) {
@@ -174,7 +176,7 @@ export function ArtistThumbs({
       },
       async () => {
         await setArtistReactionAction(name, next);
-        if (seeEvent) await setSeenAction(event.id, true);
+        if (seeEvent) setOtherDates(event.id, await setSeenAction(event.id, true), true);
       },
     );
   }
@@ -220,7 +222,7 @@ export function useMarkSeen(loggedIn: boolean): (eventId: string, initial: Event
     marks.set(eventId, { seen: true });
     startTransition(async () => {
       try {
-        await setSeenAction(eventId, true);
+        marks.setOtherDates(eventId, await setSeenAction(eventId, true), true);
       } catch (err) {
         console.error("[marks] not saved", err);
         marks.set(eventId, { seen: false });

@@ -67,6 +67,76 @@ describe("marks (database)", () => {
     });
   });
 
+  describe("every date of a show (same venue + exact same title)", () => {
+    const FUTURE = "2099-01-20";
+    const addEvent = async (id: string, venue: string, title: string, opts: { language?: string; lastDate?: string } = {}) => {
+      await getDb().execute(sql`
+        insert into events (id, venue_code, category, location_venue, city, last_date)
+        values (${id}, ${venue}, 'concert', ${venue}, 'Brussels', ${opts.lastDate ?? FUTURE})`);
+      await getDb().execute(sql`
+        insert into event_translations (event_id, language, title, url)
+        values (${id}, ${opts.language ?? "en"}, ${title}, 'https://example.com')`);
+    };
+    const seenIds = async (userId = ALICE) =>
+      Object.entries((await getMarks(userId)).events)
+        .filter(([, m]) => m.seen)
+        .map(([id]) => id)
+        .sort();
+    const reimport = () => importEvents({ dir: "test/fixtures/scraped" });
+
+    beforeEach(async () => {
+      await addEvent("ab:bart-20", "ab", "Bart Peeters");
+      await addEvent("ab:bart-22", "ab", "Bart Peeters");
+    });
+
+    it("seen applies to the other dates, and is answered to the browser", async () => {
+      expect((await setSeen(ALICE, "ab:bart-20", true)).sort()).toEqual(["ab:bart-20", "ab:bart-22"]);
+      expect(await seenIds()).toEqual(["ab:bart-20", "ab:bart-22"]);
+      expect(await seenIds(BOB)).toEqual([]);
+    });
+
+    it("not seen applies to the other dates too, whichever date is tapped", async () => {
+      await setSeen(ALICE, "ab:bart-20", true);
+      await setSeen(ALICE, "ab:bart-22", false);
+      expect(await seenIds()).toEqual([]);
+    });
+
+    it("another venue, another title or another language's title is another show", async () => {
+      await addEvent("botanique:bart", "botanique", "Bart Peeters");
+      await addEvent("ab:bart-extra", "ab", "Bart Peeters & friends");
+      await addEvent("ab:bart-fr", "ab", "Bart Peeters", { language: "fr" });
+      await setSeen(ALICE, "ab:bart-20", true);
+      expect(await seenIds()).toEqual(["ab:bart-20", "ab:bart-22"]);
+    });
+
+    it("page seen / not seen applies to the dates on other pages; an interested date stays new", async () => {
+      await addEvent("ab:bart-23", "ab", "Bart Peeters");
+      await setInterested(ALICE, "ab:bart-23", true);
+      expect((await markPageSeen(ALICE, ["ab:bart-20"])).sort()).toEqual(["ab:bart-20", "ab:bart-22"]);
+      expect(await seenIds()).toEqual(["ab:bart-20", "ab:bart-22"]);
+      await markPageNotSeen(ALICE, ["ab:bart-20"]);
+      expect(await seenIds()).toEqual([]);
+    });
+
+    it("the import marks a date added later (or the show moved) as seen, keeps what the user chose", async () => {
+      await setSeen(ALICE, "ab:bart-20", true);
+      await addEvent("ab:bart-moved", "ab", "Bart Peeters");
+      await addEvent("ab:bart-liked", "ab", "Bart Peeters");
+      await setInterested(ALICE, "ab:bart-liked", true);
+      await reimport();
+      expect(await seenIds()).toEqual(["ab:bart-20", "ab:bart-22", "ab:bart-moved"]);
+      expect(await seenIds(BOB)).toEqual([]);
+    });
+
+    it("the artist back after the seen show is over: new again", async () => {
+      await setSeen(ALICE, "ab:bart-20", true);
+      await getDb().execute(sql`update events set last_date = '2020-01-20' where id in ('ab:bart-20', 'ab:bart-22')`);
+      await addEvent("ab:bart-next-tour", "ab", "Bart Peeters");
+      await reimport();
+      expect(await seenIds()).toEqual(["ab:bart-20", "ab:bart-22"]);
+    });
+  });
+
   it("markPageSeen with no events does nothing", async () => {
     await markPageSeen(ALICE, []);
     expect((await getMarks(ALICE)).events).toEqual({});

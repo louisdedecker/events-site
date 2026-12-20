@@ -6,26 +6,36 @@ import { getDb } from "@/db";
 import { userArtistReactions, userEventMarks } from "@/db/schema";
 import { getYourArtists } from "@/lib/your-artists/your-artists";
 import { artistKey } from "./artists";
+import { withOtherDates } from "./same-show";
 import type { Reaction, UserMarks } from "./types";
 
-/** Sets one column of the user's mark on an event, creating the row if needed (an "upsert"). */
-async function setEventFlag(userId: string, eventId: string, column: "seen" | "interested", value: boolean) {
+/**
+ * "seen" on / off, for every date of the show (same-show.ts). Returns the ids of the events changed, so the browser
+ * can update their cards too. A row with seen and interested both false stays: harmless, the next tap reuses it.
+ */
+export async function setSeen(userId: string, eventId: string, seen: boolean): Promise<string[]> {
+  const ids = await withOtherDates(getDb(), [eventId]);
   await getDb()
     .insert(userEventMarks)
-    .values({ userId, eventId, [column]: value })
-    // the row already exists (primary key user_id + event_id): only change this column, keep the other one
+    .values(ids.map((id) => ({ userId, eventId: id, seen })))
     .onConflictDoUpdate({
       target: [userEventMarks.userId, userEventMarks.eventId],
-      set: { [column]: value, updatedAt: new Date() },
+      set: { seen, updatedAt: new Date() },
     });
+  return ids;
 }
 
-/** "seen" on / off. A row with seen and interested both false stays: harmless, and the next tap reuses it. */
-export const setSeen = (userId: string, eventId: string, seen: boolean) => setEventFlag(userId, eventId, "seen", seen);
-
-/** "interested" on / off, independent of "seen" (decision 4). */
-export const setInterested = (userId: string, eventId: string, interested: boolean) =>
-  setEventFlag(userId, eventId, "interested", interested);
+/** "interested" on / off, independent of "seen" (decision 4), for this date only. */
+export async function setInterested(userId: string, eventId: string, interested: boolean) {
+  await getDb()
+    .insert(userEventMarks)
+    .values({ userId, eventId, interested })
+    // an "upsert": the row already exists (primary key user_id + event_id) → only change this column, keep the other
+    .onConflictDoUpdate({
+      target: [userEventMarks.userId, userEventMarks.eventId],
+      set: { interested, updatedAt: new Date() },
+    });
+}
 
 /** Like / dislike an artist by name; null clears the reaction (deletes the row). */
 export async function setArtistReaction(userId: string, name: string, reaction: Reaction | null) {
@@ -48,12 +58,14 @@ export async function setArtistReaction(userId: string, name: string, reaction: 
 
 /**
  * "Mark all events as seen" (decision 6): every event of the page marked seen, in ONE query, except the events the
- * user is interested in: they stay in the "new events" list.
+ * user is interested in: they stay in the "new events" list. The other dates of the page's shows too, on whatever page
+ * they are. Returns the ids of the events marked.
  */
-export async function markPageSeen(userId: string, eventIds: string[]) {
-  const ids = [...new Set(eventIds)]; // the same id twice in one INSERT … ON CONFLICT would be an error
-  if (ids.length === 0) return;
-  await getDb()
+export async function markPageSeen(userId: string, eventIds: string[]): Promise<string[]> {
+  // each id once: the same id twice in one INSERT … ON CONFLICT would be an error
+  const ids = await withOtherDates(getDb(), eventIds);
+  if (ids.length === 0) return [];
+  const marked = await getDb()
     .insert(userEventMarks)
     .values(ids.map((eventId) => ({ userId, eventId, seen: true }))) // new rows: interested is false (default)
     .onConflictDoUpdate({
@@ -61,19 +73,23 @@ export async function markPageSeen(userId: string, eventIds: string[]) {
       set: { seen: true, updatedAt: new Date() },
       // existing rows: only those not marked "interested" (the WHERE of ON CONFLICT DO UPDATE)
       setWhere: eq(userEventMarks.interested, false),
-    });
+    })
+    .returning({ id: userEventMarks.eventId }); // the rows skipped by setWhere are not in it
+  return marked.map((m) => m.id);
 }
 
 /**
  * "Mark all events as not seen" (decision 6): every event of the page back to not seen, interested ones included,
- * in one query. Events without a row are already "not seen": nothing to create.
+ * and the other dates of their shows. Events without a row are already "not seen": nothing to create. Returns the ids.
  */
-export async function markPageNotSeen(userId: string, eventIds: string[]) {
-  if (eventIds.length === 0) return; // `IN ()` is not valid SQL
+export async function markPageNotSeen(userId: string, eventIds: string[]): Promise<string[]> {
+  const ids = await withOtherDates(getDb(), eventIds);
+  if (ids.length === 0) return []; // `IN ()` is not valid SQL
   await getDb()
     .update(userEventMarks)
     .set({ seen: false, updatedAt: new Date() })
-    .where(and(eq(userEventMarks.userId, userId), inArray(userEventMarks.eventId, eventIds)));
+    .where(and(eq(userEventMarks.userId, userId), inArray(userEventMarks.eventId, ids)));
+  return ids;
 }
 
 /**

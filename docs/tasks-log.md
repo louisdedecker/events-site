@@ -417,3 +417,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 14:01 · Feature 004: decisions after the build (one liked / disliked list) · [004-your-artists](features/004-your-artists/)
   Also decided: "seen" covers every date of a show, iTunes clips autoplay; backlog: genres per artist. No code yet.
 - 2026-12-20 14:06 · Feature 004: briefing validated · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 14:09 · Seen covers every date of a show, iTunes clips autoplay
+  Same venue + exact same title = one show (also dates added later, at the import); the first iTunes clip plays alone.

@@ -53,7 +53,8 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
   (headliner / first participant, else the event title), without leaving the site:
   - Deezer's player, loaded as soon as the pop-up opens (80% of the screen height); the first song plays by itself
     (2026-12-19)
-  - else up to 10 iTunes 30 s clips (the first one plays by itself too: to build 🔲; one plays at a time, "Listen on Apple Music" links, iTunes credit)
+  - else up to 10 iTunes 30 s clips (the first one plays by itself too; one at a time, "Listen on
+    Apple Music" links, iTunes credit)
   - else only a link to a YouTube search (no "no preview found" text); every preview also has a "More on YouTube"
     link with YouTube's icon
   - on top: "Event 3 / 78" (its place in the whole filtered list) and ×, then the event's card (the same component,
@@ -107,8 +108,11 @@ of the artists you like, the events you’re interested in and the new events co
     triangle with a white eye when seen, white sparkles when new; a tap toggles it
   - hovering shows what a tap does: "Mark event as seen" (or "Mark event as not seen" when it is seen)
   - a toggle: a seen event is hidden from the list (when the right filter is selected)
-  - it applies to every date of a show (2026-12-20, to build 🔲): the events with the same venue and exact same title,
-    also a date added later or the show moved to another day. A second date of a seen show isn't a discovery
+  - it applies to every date of a show (2026-12-20): the events with the same venue and exact same title, also a
+    date added later or the show moved to another day. A second date of a seen show isn't a discovery
+    - only while the seen date is still to come: an artist back with the same title after that is new again
+    - "not seen" applies to every date too; "interested" stays per date
+    - "Mark all as seen" leaves the interested dates as they are, as before
   - on tap the card grays out and stays on the page until the next page load
 - **"like artist"** / **"dislike artist"** buttons (per artist, not per event)
   - an artist is a **participant** of the event (scraped `participants`), matched on the name ignoring case
@@ -180,7 +184,7 @@ of the artists you like, the events you’re interested in and the new events co
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
 | venue suggestion · bug report: feedback page + footer link (EN/FR/NL), messages stored in PostgreSQL, admin page (password, list, filters, status, delete) | built ✅ | feature 003 |
 | "Your artists": paste a list in the profile, filter on their events | built ✅ · to merge into the liked / disliked artists 🔲 | feature 004 |
-| "seen" applies to every date of a show (same venue + title) | decided, not built 🔲 | – |
-| preview: the first iTunes clip plays by itself | decided, not built 🔲 | – |
+| "seen" applies to every date of a show (same venue + title) | done ✅ | – |
+| preview: the first iTunes clip plays by itself | done ✅ | – |
 | light / dark theme button (top bar) | done ✅ | – |
 | production deploy at https://bel-events.supertoaster.be (Coolify, Dockerfile) | image ready ✅ · live in Coolify ✅ | 008 |

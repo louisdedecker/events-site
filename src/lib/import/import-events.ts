@@ -6,6 +6,7 @@ import { events, eventTranslations, scrapeFiles, sessions, venues } from "@/db/s
 import { env } from "@/lib/env";
 import { EVENTS_CACHE_TAG } from "@/lib/events/cache";
 import { FALLBACK_LANGUAGES } from "@/lib/languages";
+import { markNewDatesSeen } from "@/lib/marks/same-show";
 import type { Event } from "@/types/events-entities";
 import { loadEventIds, saveEventIds } from "./event-ids-store";
 import { invalidReason, knownCategories, mapEvent } from "./map-event";
@@ -153,6 +154,8 @@ export async function importEvents(opts: { dir?: string } = {}): Promise<ImportR
     }
 
     await saveEventIds(tx, eventIds);
+    // a new date of a show the user has seen is seen too (after saveEventIds: it moves marks to the right event)
+    await markNewDatesSeen(tx);
   });
 
   // Only here, after the COMMIT: a failed import (rollback) or a taken lock throws before, nothing changed then.

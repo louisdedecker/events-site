@@ -172,7 +172,7 @@ card: <EventCard event={event} language={language} loggedIn={loggedIn} marks={ma
 | `preview-source` | the route answered | source (`deezer` / `itunes` / `youtube`) |
 | `seen` (data `via: preview`) | an event shown in the pop-up was marked as seen (decision 9) | event, on, loggedIn, via |
 | `like-artist` / `dislike-artist`, `interested`, `seen` | the card's buttons in the pop-up (task 028) | as on the card |
-| `preview-clip` | an iTunes clip starts playing | – |
+| `preview-clip` | the user starts an iTunes clip (not the first one playing by itself) | – |
 | `apple-music-link` | "Listen on Apple Music" | – |
 | `youtube-link` | the YouTube link in the pop-up | source (`deezer` / `itunes` / `youtube` / `error`) |
 | `preview-prev` / `preview-next` | the big ‹ › arrows (and ← → keys); on a phone the ‹ › of the bottom bar (feature 002) | event (the one shown next), or page (`previous` / `next`) when crossing a page |

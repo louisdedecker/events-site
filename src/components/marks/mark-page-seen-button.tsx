@@ -37,7 +37,7 @@ interface Props {
 export function MarkPageSeenButton({ page, refresh }: Props) {
   const t = useTranslations("markPageSeen");
   const router = useRouter();
-  const { allSeen, setPageSeen, setPageNotSeen } = usePageSeen(page);
+  const { allSeen, setSeen } = usePageSeen(page);
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -61,15 +61,15 @@ export function MarkPageSeenButton({ page, refresh }: Props) {
     track("mark-page-seen", { to: asking, answer: "yes" });
     setFailed(false);
     startTransition(async () => {
+      let changed: string[];
       try {
-        await markPageSeenAction(Object.keys(page), seen);
+        changed = await markPageSeenAction(Object.keys(page), seen);
       } catch (err) {
         console.error("[marks] page not marked", err);
         setFailed(true);
         return;
       }
-      if (seen) setPageSeen(page);
-      else setPageNotSeen(Object.keys(page));
+      setSeen(changed, seen); // the server's answer: without the interested ones, with the shows' other dates
       setOpen(false);
       if (refresh) {
         router.refresh(); // same URL, rendered again: the seen events are gone (or back), the list moves

@@ -18,8 +18,9 @@ async function userId(): Promise<string> {
   return session.user.id;
 }
 
-export async function setSeenAction(id: string, seen: boolean) {
-  await setSeen(await userId(), eventId.parse(id), z.boolean().parse(seen));
+/** Seen on / off, for every date of the show. Answers the ids of the events changed: their cards change too. */
+export async function setSeenAction(id: string, seen: boolean): Promise<string[]> {
+  return setSeen(await userId(), eventId.parse(id), z.boolean().parse(seen));
 }
 
 export async function setInterestedAction(id: string, interested: boolean) {
@@ -30,9 +31,9 @@ export async function setArtistReactionAction(name: string, reaction: "like" | "
   await setArtistReaction(await userId(), artistName.parse(name), z.enum(["like", "dislike"]).nullable().parse(reaction));
 }
 
-/** "Mark all events as seen" (seen = true) or "… as not seen" (false), for the events of one page. */
-export async function markPageSeenAction(ids: string[], seen: boolean) {
+/** "Mark all events as seen" (seen = true) or "… as not seen" (false), for the events of one page and their other
+ *  dates. Answers the ids of the events changed. */
+export async function markPageSeenAction(ids: string[], seen: boolean): Promise<string[]> {
   const page = z.array(eventId).max(1000).parse(ids); // a page has at most 200 events, ~900 with "all"
-  if (z.boolean().parse(seen)) await markPageSeen(await userId(), page);
-  else await markPageNotSeen(await userId(), page);
+  return z.boolean().parse(seen) ? markPageSeen(await userId(), page) : markPageNotSeen(await userId(), page);
 }

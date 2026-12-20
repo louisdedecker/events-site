@@ -157,30 +157,62 @@ Prod URL: `https://bel-events.supertoaster.be/api/mcp` · dev URL: `http://local
 |---|---|
 | **Claude Code** | `claude mcp add --transport http bel-events https://bel-events.supertoaster.be/api/mcp` (dev: name it `bel-events-local`, with the dev URL); in Claude Code, `/mcp` shows its status and tools |
 | **claude.ai / Claude Desktop** | Settings → Connectors → Add custom connector → the prod URL (claude.ai can't reach `localhost`, see "Connect to localhost") |
-| **ChatGPT** (paid plans) | Settings → Apps & Connectors → developer mode → create a connector → the prod URL, "No authentication" |
+| **ChatGPT** (paid plans) | Settings → Apps & Connectors → developer mode → create a connector → the prod URL, "OAuth" |
 | **stdio-only clients** | `npx -y mcp-remote https://bel-events.supertoaster.be/api/mcp` |
 | **one-off, without changing your Claude config** | `claude -p "concerts this week?" --strict-mcp-config --mcp-config '{"mcpServers":{"bel-events-local":{"type":"http","url":"http://localhost:3000/api/mcp"}}}' --allowedTools "mcp__bel-events-local__search_events,mcp__bel-events-local__get_event,mcp__bel-events-local__list_venues"` |
 
 Users get the same steps, without the jargon, on the website's **"Connect your AI"** page (`/en/connect-ai`).
+
+### Connect an account
+Nothing to configure: the AI app finds our OAuth server through the `401` (see "Accounts").
+
+| Host | How |
+|---|---|
+| **claude.ai / Claude Desktop, ChatGPT** | ask something personal ("Show my interested events") → **Connect** → log in with the mail's link → **Allow** |
+| **Claude Code** | `/mcp` → bel-events → **Authenticate**: opens the same pages in the browser |
+| **MCP Inspector, `mcp-remote`** | no account: they register themselves, which our server refuses (only apps with a public metadata document). The open tools work |
+
+- which apps are connected, and **Disconnect**: the website's profile, "Connected AI apps". Disconnected → the next call gets a
+  `401` and the AI app asks to connect again
+- the whole flow without an AI app (authorize, Allow, code, tokens): `src/lib/login/oauth.test.ts`
+- tried in the real Claude, ChatGPT and Claude Code: 🔲 (feature 005, task 9)
 
 ### Connect to localhost
 Needs `npm run db:up` and `npm run dev`. Claude Code connects from the Mac, so it reaches `localhost` directly:
 ```bash
 claude mcp add --transport http bel-events-local http://localhost:3000/api/mcp
 ```
-claude.ai connects from Anthropic's servers: *"Claude connects from Anthropic's servers, so it can't reach a local
-address like this one. Enter a public https:// URL."* Two ways around it (neither tried with this project yet 🔲):
+The login works there too (`/mcp` → Authenticate): `BETTER_AUTH_URL` in `.env.local` must be the address you use, port
+included.
 
-**A temporary public URL (tunnel), for claude.ai.** In a second terminal, next to `npm run dev`:
-```bash
-brew install cloudflared
-cloudflared tunnel --url http://localhost:3000   # prints https://some-random-words.trycloudflare.com
-```
-Add a custom connector in claude.ai with that address **+ `/api/mcp`**:
-`https://some-random-words.trycloudflare.com/api/mcp`.
-- the address changes at each restart of the tunnel: update the connector
-- while it runs, the **whole dev site is public** (login page and `/api/events/fetch` included): stop it with Ctrl+C
+claude.ai connects from Anthropic's servers: *"Claude connects from Anthropic's servers, so it can't reach a local
+address like this one. Enter a public https:// URL."* ChatGPT can't either. Two ways around it (neither tried with this
+project yet 🔲):
+
+**A temporary public URL (tunnel), for claude.ai and ChatGPT, login included.** The login needs the site to know its public
+address (`BETTER_AUTH_URL`: it is in the tokens, the `.well-known` addresses and the login mail), so the tunnel starts first:
+1. the tunnel, in its own terminal:
+   ```bash
+   brew install cloudflared
+   cloudflared tunnel --url http://localhost:3000   # prints https://some-random-words.trycloudflare.com
+   ```
+2. the site with that address, without `/` at the end. A production build: `npm run dev` refuses its scripts to an address that
+   isn't in `allowedDevOrigins`, and the login and Allow pages need them
+   ```bash
+   npm run build
+   BETTER_AUTH_URL=https://some-random-words.trycloudflare.com npm start
+   ```
+3. check it: the `resource` in this answer must be the tunnel's address
+   ```bash
+   curl https://some-random-words.trycloudflare.com/.well-known/oauth-protected-resource/api/mcp
+   ```
+4. add a custom connector in the AI app with the tunnel's address **+ `/api/mcp`**, then ask "Show my interested events" →
+   Connect → log in (the mail is in Mailpit, http://localhost:8025) → Allow
+- the address changes at each restart of the tunnel: start again from step 2, and make a new connector (a token only works for
+  the address it was made for)
+- while it runs, the **whole local site is public** (login page and `/api/events/fetch` included): stop both with Ctrl+C
   when done
+- the database is the dev one: your marks of prod aren't there
 
 **Claude Desktop, without a public URL.** `mcp-remote` runs on the Mac, so it reaches `localhost`. Settings →
 Developer → Edit Config, add this to the existing config, then restart Claude Desktop:

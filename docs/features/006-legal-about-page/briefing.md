@@ -48,4 +48,12 @@ Part: website
 - Not checked by a lawyer: Belgian and GDPR obligations (how long data is kept, consent for Deezer's cookies, the
   publisher's details).
 - Legal: this feature creates the legal / about page (EN, FR, NL); later features update it.
+- From feature 005 (MCP authentication), what the page must say:
+  - connected AI apps: stored per account, with the app's name and web address, the day it was allowed and its tokens (as a
+    hash). Removed with "Disconnect" on the profile or with the account
+  - once the user clicks "Allow", the AI app receives their marks: the events they're interested in or have seen, the artists
+    they like and dislike. It can change them. Never the e-mail address. What the AI app then does with them is up to its
+    maker (Anthropic, OpenAI…)
+  - the event cards in the chat can load Deezer's player and Apple's song clips: those companies then see the visitor's IP
+    address, as with the preview on the site
 - Analytics: add Umami events for every clickable item and every action that matters in this feature

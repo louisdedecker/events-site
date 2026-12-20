@@ -109,6 +109,14 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
     connect again."
   - an app that was already allowed isn't asked again, unless the app asks for it (Claude Code does)
 
+## "Connect your AI" page
+`/[locale]/connect-ai`, linked in the footer, for everyone (task 027, feature 005):
+- what the AI app can do **without an account** and **with your account**, side by side
+- the address of the MCP server, with **Copy**
+- 3 steps per AI app: claude.ai / Claude Desktop, ChatGPT ("OAuth"), Claude Code
+- connecting the account (ask something personal → Connect → log in → Allow), questions to try, and disconnecting (a link to
+  the profile; an app not used for 30 days is disconnected by itself)
+
 ## Authenticated users
 Same list as unauthenticated users, with extra options per event (task 028). These actions are stored in the DB.
 Logged-out visitors see the buttons too: tapping one goes to the login page, which explains (EN/FR/NL) "keep track
@@ -210,6 +218,7 @@ of the artists you like, the events you’re interested in and the new events co
 | connecting an AI app: its name on the login page, the Allow page (EN/FR/NL) | built ✅ | feature 005 |
 | "Connected AI apps" in the profile: the list, Disconnect with a confirmation (EN/FR/NL) | built ✅ | feature 005 |
 | "Connect your AI" page (how to use the MCP server, EN/FR/NL, footer link) | built ✅ · live in prod 🔲 | 027 |
+| "Connect your AI": without / with an account, connecting and disconnecting it (EN/FR/NL) | built ✅ | feature 005 |
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
 | venue suggestion · bug report: feedback page + footer link (EN/FR/NL), messages stored in PostgreSQL, admin page (password, list, filters, status, delete) | built ✅ | feature 003 |

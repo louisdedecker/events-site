@@ -166,5 +166,5 @@ Decided without the user on 2026-12-20, at their request. Each is built with the
 - event cells in the chat (M15–M17, M21) · done ✅ · task 6
 - preview in the chat (M18–M20, M22) · done ✅ · task 7
 - connected AI apps on the profile (M25, M27) · done ✅ · task 8
-- "Connect your AI" and the legal text (M26, M30) · to do 🔲 · task 9
-- languages and analytics (M28, M29) · to do 🔲 · in each task
+- "Connect your AI" and the legal text (M26, M30) · built ✅, test in the real AI apps 🔲 · task 9
+- languages and analytics (M28, M29) · done ✅ · in each task

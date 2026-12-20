@@ -182,24 +182,29 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
     logged in skips the Allow page. OK, or ask again?
   - 🔲 The list shows the name the app gives itself, as in the spec. Another app could also call itself "Claude": add the
     app's web address under the name, as on the Allow page?
+- ⏱️ Agent time: 4 min
 
 ## Task 9: "Connect your AI" and the documentation
 - Spec: M26, M28–M30, §Screens/Connect your AI
-- 🔲 the page as in the wireframe, the link to the profile
-- 🔲 translations EN / FR / NL ("Free, no account needed" no longer fits)
-- 🔲 analytics: `connect-ai-copy` on the copy button, `connect-ai-profile` on the link to the profile; task 034's list updated
-- 🔲 feature 006's briefing, notes: what the legal page must say (connected AI apps stored per account, the marks an AI app
+- ✅ the page as in the wireframe, the link to the profile
+- ✅ translations EN / FR / NL ("Free, no account needed" no longer fits)
+- ✅ analytics: `connect-ai-copy` on the copy button, `connect-ai-profile` on the link to the profile; task 034's list updated
+- ✅ feature 006's briefing, notes: what the legal page must say (connected AI apps stored per account, the marks an AI app
   receives once allowed, Deezer's and Apple's player in the chat)
-- 🔲 docs: `docs/mcp-documentation.md` (connecting an account, testing the login with a tunnel),
+- ✅ docs: `docs/mcp-documentation.md` (connecting an account, testing the login with a tunnel),
   `docs/features/001-v1/specs/website-specs.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - 🔲 the page reads well in the 3 languages, on your computer and your phone
   - 🔲 after the deploy, **Claude**: refresh the tool list, new conversation, "Show my interested events" → Connect → log in
     → Allow → your events with their marks; tap a heart, open a preview, play a song
   - 🔲 the same in **ChatGPT**, with "OAuth"
   - 🔲 the same in **Claude Code** (`/mcp`), in words
   - 🔲 disconnect on the profile → the AI app asks to connect again
+- ⚠️ **Questions**:
+  - 🔲 The page says "I like Stromae, remember that." as an example (the wireframe had a made-up artist). OK, or another one?
+  - 🔲 ChatGPT with "OAuth" may ask to log in as soon as the connector is added, also for someone who only wants to search. If
+    your test shows it: say so on the page?
 
 ## After the line
 None: the spec has no Shoulds.

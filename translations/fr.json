@@ -156,7 +156,18 @@
   },
   "connectAi": {
     "title": "Connectez votre IA",
-    "intro": "Demandez à votre assistant IA (Claude, ChatGPT…) quels concerts, films, pièces de théâtre et expositions ont lieu en Belgique : il répond avec les événements de bel-events, avec les dates, les lieux et les liens.",
+    "intro": "Demandez à votre assistant IA (Claude, ChatGPT…) quels concerts, films, pièces de théâtre et expositions ont lieu en Belgique : il répond avec les événements de bel-events, avec les dates, les lieux et les liens. Connectez votre compte, et il sait aussi ce que vous aimez.",
+    "withoutAccount": {
+      "title": "Sans compte",
+      "search": "Chercher des événements par artiste, ville, salle ou date",
+      "details": "Voir les détails, les prix et les liens vers les billets"
+    },
+    "withAccount": {
+      "title": "Avec votre compte",
+      "marks": "Vos marques sur chaque événement",
+      "find": "Retrouver les événements qui vous intéressent, les nouveaux ou ceux déjà vus",
+      "change": "Marquer des événements, aimer ou ne pas aimer des artistes"
+    },
     "urlTitle": "L’adresse à ajouter",
     "copy": "Copier",
     "copied": "Copié",
@@ -170,23 +181,35 @@
       "chatgpt": {
         "title": "ChatGPT (abonnements payants)",
         "step1": "Ouvrez <code>Paramètres → Apps et connecteurs</code> et activez le mode développeur dans les paramètres avancés.",
-        "step2": "Créez un connecteur, collez l’adresse ci-dessus et choisissez <code>Aucune authentification</code>.",
+        "step2": "Créez un connecteur, collez l’adresse ci-dessus et choisissez <code>OAuth</code>.",
         "step3": "Dans une nouvelle conversation, ajoutez bel-events depuis le menu des outils, puis posez votre question."
       },
       "claudeCode": {
         "title": "Claude Code",
         "step1": "Dans un terminal, lancez <code>claude mcp add --transport http bel-events {url}</code>",
         "step2": "Démarrez Claude Code (<code>claude</code>) ; <code>/mcp</code> affiche bel-events comme connecté.",
-        "step3": "Posez votre question."
+        "step3": "Posez votre question. Pour connecter votre compte, tapez <code>/mcp</code>, choisissez bel-events, puis <code>Authenticate</code>."
       }
+    },
+    "account": {
+      "title": "Connectez votre compte",
+      "step1": "Demandez quelque chose de personnel, par exemple « Montre-moi les événements qui m’intéressent ».",
+      "step2": "Votre application d’IA vous demande de connecter bel-events : cliquez sur <code>Connecter</code>.",
+      "step3": "Connectez-vous avec votre adresse e-mail, puis cliquez sur <code>Autoriser</code>."
     },
     "examplesTitle": "Questions à essayer",
     "examples": {
-      "jazz": "Y a-t-il des concerts de jazz à Bruxelles le week-end prochain ?",
-      "weekend": "Quelles expositions ont lieu ce mois-ci ?",
-      "venue": "Qu’est-ce qui se passe au Botanique samedi ? Dis-m’en plus sur le premier."
+      "jazz": "Y a-t-il des concerts de jazz à Bruxelles le week-end prochain ?",
+      "venue": "Qu’est-ce qui se passe au Botanique samedi ?",
+      "interested": "Quels événements m’intéressent ce mois-ci ?",
+      "like": "J’aime Stromae, retiens-le."
     },
-    "note": "Gratuit, sans compte. Uniquement les événements à venir. C’est votre assistant IA qui réfléchit : bel-events lui envoie seulement les événements."
+    "withYourAccount": "(avec votre compte)",
+    "disconnect": {
+      "title": "Déconnecter",
+      "text": "Dans votre <profile>profil</profile>, sous « {section} ». Une application que vous n’utilisez pas pendant 30 jours est déconnectée automatiquement."
+    },
+    "note": "Gratuit. Uniquement les événements à venir. C’est votre assistant IA qui réfléchit : bel-events lui envoie seulement les événements et, avec votre compte, vos marques."
   },
   "markPageSeen": {
     "seen": "Tout marquer comme vu",

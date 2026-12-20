@@ -156,7 +156,18 @@
   },
   "connectAi": {
     "title": "Connect your AI",
-    "intro": "Ask your AI assistant (Claude, ChatGPT…) about concerts, films, theatre and exhibitions in Belgium: it answers with the events on bel-events, with dates, venues and links.",
+    "intro": "Ask your AI assistant (Claude, ChatGPT…) about concerts, films, theatre and exhibitions in Belgium: it answers with the events on bel-events, with dates, venues and links. Connect your account, and it also knows what you like.",
+    "withoutAccount": {
+      "title": "Without an account",
+      "search": "Search events by artist, city, venue or date",
+      "details": "See the details, prices and ticket links"
+    },
+    "withAccount": {
+      "title": "With your account",
+      "marks": "Your marks on every event",
+      "find": "Find your interested, new or seen events",
+      "change": "Mark events, like or dislike artists"
+    },
     "urlTitle": "The address to add",
     "copy": "Copy",
     "copied": "Copied",
@@ -170,23 +181,35 @@
       "chatgpt": {
         "title": "ChatGPT (paid plans)",
         "step1": "Open <code>Settings → Apps & Connectors</code> and turn on developer mode in the advanced settings.",
-        "step2": "Create a connector, paste the address above, and choose <code>No authentication</code>.",
+        "step2": "Create a connector, paste the address above, and choose <code>OAuth</code>.",
         "step3": "In a new chat, add bel-events from the tools menu, then ask your question."
       },
       "claudeCode": {
         "title": "Claude Code",
         "step1": "In a terminal, run <code>claude mcp add --transport http bel-events {url}</code>",
         "step2": "Start Claude Code (<code>claude</code>); <code>/mcp</code> shows bel-events as connected.",
-        "step3": "Ask your question."
+        "step3": "Ask your question. To connect your account, type <code>/mcp</code>, choose bel-events, then <code>Authenticate</code>."
       }
+    },
+    "account": {
+      "title": "Connect your account",
+      "step1": "Ask something personal, for example “Show my interested events”.",
+      "step2": "Your AI app asks you to connect bel-events: click <code>Connect</code>.",
+      "step3": "Log in with your e-mail address, then click <code>Allow</code>."
     },
     "examplesTitle": "Questions to try",
     "examples": {
       "jazz": "Any jazz concerts in Brussels next weekend?",
-      "weekend": "What exhibitions are on this month?",
-      "venue": "What's on at the Botanique on Saturday? Tell me more about the first one."
+      "venue": "What's on at the Botanique on Saturday?",
+      "interested": "Which events am I interested in this month?",
+      "like": "I like Stromae, remember that."
     },
-    "note": "Free, no account needed. Only upcoming events. Your AI assistant does the thinking: bel-events only sends it the events."
+    "withYourAccount": "(with your account)",
+    "disconnect": {
+      "title": "Disconnect",
+      "text": "On your <profile>profile</profile>, under “{section}”. An app you don't use for 30 days is disconnected by itself."
+    },
+    "note": "Free. Only upcoming events. Your AI assistant does the thinking: bel-events only sends it the events and, with your account, your marks."
   },
   "markPageSeen": {
     "seen": "Mark all as seen",

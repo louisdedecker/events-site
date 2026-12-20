@@ -192,7 +192,8 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `connect-ai`, `footer-linkedin`, `footer-supertoaster` | `site-footer.tsx` | – | attribute |
 | `feedback-link` | `site-footer.tsx`: "Suggest a venue · Report a bug" (feature 003) | – | attribute |
 | `feedback-type`, `feedback-submit`, `feedback-sent`, `feedback-again` | `feedback/feedback-form.tsx`: type chosen, Send, message stored, "Send another message" (feature 003) | type (`venue`, `bug`, `other`; not `feedback-again`); never the e-mail, venue or message | call, attribute (`feedback-again`) |
-| `copy` | `copy-button.tsx` | – | attribute |
+| `connect-ai-copy` | `copy-button.tsx`: "Copy" next to the address on "Connect your AI" (was `copy` before feature 005) | – | attribute |
+| `connect-ai-profile` | `connect-ai/page.tsx`: the link to the profile, under "Disconnect" (feature 005) | – | attribute |
 | `ai-app-allow`, `ai-app-cancel` | `connect-ai/allow/allow-buttons.tsx`: the answer to "Connect Claude to bel-events?" (feature 005) | – (never the app's name) | call |
 | `ai-app-disconnect` | `profile/connected-apps.tsx`: "Disconnect" on a connected AI app (feature 005) | – (never the app's name) | attribute |
 | `ai-app-disconnect-confirm` | `profile/connected-apps.tsx`: the answer to "Disconnect Claude?" (feature 005) | answer: yes / cancel | call |

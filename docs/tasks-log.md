@@ -467,3 +467,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 17:12 · Feature 005 task 6: the event cells in the chat · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 17:25 · Feature 005 task 7: the preview in the chat · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 17:29 · Feature 005 task 8: connected AI apps on the profile · [005-mcp-authentication](features/005-mcp-authentication/)
+- 2026-12-20 17:33 · Feature 005 task 9: "Connect your AI" and the documentation · [005-mcp-authentication](features/005-mcp-authentication/)

@@ -156,7 +156,18 @@
   },
   "connectAi": {
     "title": "Verbind je AI",
-    "intro": "Vraag je AI-assistent (Claude, ChatGPT…) naar concerten, films, theater en tentoonstellingen in België: hij antwoordt met de evenementen van bel-events, met data, zalen en links.",
+    "intro": "Vraag je AI-assistent (Claude, ChatGPT…) naar concerten, films, theater en tentoonstellingen in België: hij antwoordt met de evenementen van bel-events, met data, zalen en links. Verbind je account, en hij weet ook wat je leuk vindt.",
+    "withoutAccount": {
+      "title": "Zonder account",
+      "search": "Evenementen zoeken op artiest, stad, zaal of datum",
+      "details": "De details, prijzen en ticketlinks bekijken"
+    },
+    "withAccount": {
+      "title": "Met je account",
+      "marks": "Je markeringen bij elk evenement",
+      "find": "De evenementen terugvinden die je interesseren, die nieuw zijn of die je al zag",
+      "change": "Evenementen markeren, artiesten leuk of niet leuk vinden"
+    },
     "urlTitle": "Het adres om toe te voegen",
     "copy": "Kopiëren",
     "copied": "Gekopieerd",
@@ -170,23 +181,35 @@
       "chatgpt": {
         "title": "ChatGPT (betaalde abonnementen)",
         "step1": "Open <code>Instellingen → Apps en connectors</code> en zet de ontwikkelaarsmodus aan in de geavanceerde instellingen.",
-        "step2": "Maak een connector aan, plak het adres hierboven en kies <code>Geen authenticatie</code>.",
+        "step2": "Maak een connector aan, plak het adres hierboven en kies <code>OAuth</code>.",
         "step3": "Voeg in een nieuw gesprek bel-events toe via het menu met tools en stel dan je vraag."
       },
       "claudeCode": {
         "title": "Claude Code",
         "step1": "Voer in een terminal <code>claude mcp add --transport http bel-events {url}</code> uit",
         "step2": "Start Claude Code (<code>claude</code>); <code>/mcp</code> toont bel-events als verbonden.",
-        "step3": "Stel je vraag."
+        "step3": "Stel je vraag. Om je account te verbinden: typ <code>/mcp</code>, kies bel-events en dan <code>Authenticate</code>."
       }
+    },
+    "account": {
+      "title": "Verbind je account",
+      "step1": "Vraag iets persoonlijks, bijvoorbeeld “Toon de evenementen die me interesseren”.",
+      "step2": "Je AI-app vraagt je om bel-events te verbinden: klik op <code>Verbinden</code>.",
+      "step3": "Log in met je e-mailadres en klik dan op <code>Toestaan</code>."
     },
     "examplesTitle": "Vragen om te proberen",
     "examples": {
       "jazz": "Zijn er jazzconcerten in Brussel volgend weekend?",
-      "weekend": "Welke tentoonstellingen lopen er deze maand?",
-      "venue": "Wat is er zaterdag in de Botanique? Vertel me meer over het eerste."
+      "venue": "Wat is er zaterdag in de Botanique?",
+      "interested": "Welke evenementen interesseren me deze maand?",
+      "like": "Ik vind Stromae leuk, onthoud dat."
     },
-    "note": "Gratis, geen account nodig. Alleen komende evenementen. Je AI-assistent doet het denkwerk: bel-events stuurt hem alleen de evenementen."
+    "withYourAccount": "(met je account)",
+    "disconnect": {
+      "title": "Loskoppelen",
+      "text": "In je <profile>profiel</profile>, onder “{section}”. Een app die je 30 dagen niet gebruikt, wordt vanzelf losgekoppeld."
+    },
+    "note": "Gratis. Alleen komende evenementen. Je AI-assistent doet het denkwerk: bel-events stuurt hem alleen de evenementen en, met je account, je markeringen."
   },
   "markPageSeen": {
     "seen": "Alles als gezien markeren",

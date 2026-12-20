@@ -296,7 +296,7 @@ More: [`database/`](database/README.md).
 - Coolify's proxy handles the domain and HTTPS; the database is its own Coolify resource (`bel-events-db`), database and
   user `postgres` (Coolify's default; the dev database on the Mac is `bel_events`)
 - **backups** (feature 007): Coolify backs up `bel-events-db` every night at 03:00, kept 7 days on the VPS and 30 days on
-  Cloudflare R2 (EU); not switched on yet 🔲. How it works, "Back up now": [backups.md](database/backups.md)
+  Cloudflare R2 (EU). How it works, "Back up now": [backups.md](database/backups.md)
 - steps: [task 008](features/001-v1/tasks/008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
 - **admin password** (feature 003), a step for the owner: in Coolify, `bel-events-app` → Environment Variables,
   add `ADMIN_PASSWORD` (generate one with `openssl rand -base64 24`, keep it in a password manager), then redeploy.

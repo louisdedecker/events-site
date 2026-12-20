@@ -486,3 +486,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 00:38 · Feature 007 task 1: R2 storage and nightly schedule set up in Coolify · [007-backup-db](features/007-backup-db/)
 - 2026-12-21 00:43 · Feature 007 task 1: first backups checked on the VPS and R2 · [007-backup-db](features/007-backup-db/)
 - 2026-12-21 00:54 · Feature 007 task 3: db:pull finished (prod database postgres, import from a file) · [007-backup-db](features/007-backup-db/)
+- 2026-12-21 00:58 · Feature 007 task 1: backups switched on, "to do" markers removed · [007-backup-db](features/007-backup-db/)

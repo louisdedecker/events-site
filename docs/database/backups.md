@@ -4,8 +4,8 @@ How the **prod database** `bel-events-db` is backed up: what, where, how often, 
 backup, and how to restore one.
 Feature: [007 backup DB](../features/007-backup-db/). The dev database on the Mac isn't backed up: it can be rebuilt.
 
-**Set up in Coolify and Cloudflare**: to do 🔲 (the owner's steps of
-[tasks 1 and 2](../features/007-backup-db/tasks.md)). Until then nothing below runs yet.
+**Set up in Coolify and Cloudflare**: done ✅ (the owner's steps of
+[tasks 1 and 2](../features/007-backup-db/tasks.md)).
 
 ## In short
 

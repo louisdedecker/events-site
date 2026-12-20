@@ -122,7 +122,7 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
 * ✅ `docs/project-documentation.md`: the backups under Hosting
 
-* 🔲 once the owner's steps are done: remove "to do 🔲" in `docs/database/backups.md` and "not switched on yet 🔲" in `docs/project-documentation.md`
+* ✅ once the owner's steps are done: remove "to do 🔲" in `docs/database/backups.md` and "not switched on yet 🔲" in `docs/project-documentation.md`
 
 * **STOP**:
 
@@ -186,7 +186,7 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
   * ✅ (checked: commands run as documented, after a local import) go back to `bel_events_before_pull` with the documented commands
 
-* ⏱️ Agent time: 4 min
+* ⏱️ Agent time: 4 min (+ 5 min fix)
 
 ## Task 4: restore for real, and the rest of the VPS
 

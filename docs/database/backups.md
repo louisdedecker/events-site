@@ -1,6 +1,7 @@
 # Database backups
 
-How the **prod database** `bel-events-db` is backed up: what, where, how often, and how to make an extra backup.
+How the **prod database** `bel-events-db` is backed up: what, where, how often, how to make an extra
+backup, and how to restore one.
 Feature: [007 backup DB](../features/007-backup-db/). The dev database on the Mac isn't backed up: it can be rebuilt.
 
 **Set up in Coolify and Cloudflare**: to do 🔲 (the owner's steps of
@@ -80,6 +81,196 @@ What to do:
 No mail is not a proof: when the VPS or Coolify is down, or Resend refuses the mail, nothing arrives. Look at the list
 of runs now and then.
 
+## Restore
+
+Never automatic: somebody decides, then follows one of these. Read the whole case before starting.
+
+| What happened | Case | The site |
+|---|---|---|
+| some rows deleted or changed by mistake, the rest is fine | 1: copy the rows back | stays online |
+| the database is broken, or most of its data is wrong | 2: restore the whole database | stopped meanwhile |
+| the VPS is gone | 3: new VPS | down until the end |
+
+The SQL of cases 1 and 2 was tried on 2026-12-20 in a temporary local database with test rows ✅. A restore of a real backup
+from R2 in Coolify: to do 🔲 ([task 4](../features/007-backup-db/tasks.md)).
+
+Where the commands run:
+- **VPS**: over SSH. `<db>` = the container name of `bel-events-db`, the host in its "Postgres URL (internal)"
+- **database terminal**: Coolify → `bel-events-db` → **Terminal**
+
+### Case 1: some data deleted by mistake
+
+Everything written since the backup stays: the backup is opened **next to** the live database, and only the missing rows
+are copied.
+
+1. **Back up now** (see above), in case the repair goes wrong. Choose a backup from **before** the mistake: it can be an
+   older one than last night's.
+2. VPS: open it as `bel_events_check`. `<backup path>`: the **Backup path** of the run in Coolify.
+   ```bash
+   sudo docker exec <db> createdb -U bel_events -T template0 bel_events_check
+   sudo cat '<backup path>' | sudo docker exec -i <db> pg_restore -U bel_events -d bel_events_check \
+     --no-owner --no-acl --single-transaction --exit-on-error
+   ```
+   Older than 7 days: only on R2. Download it, then `scp` it to the VPS, and delete both copies afterwards.
+3. Database terminal: look at the rows to bring back, e.g. the marks of one user.
+   ```bash
+   psql -U bel_events -d bel_events_check -c "SELECT * FROM user_event_marks WHERE user_id = '<id>'"
+   ```
+4. Same terminal: copy them. `ON CONFLICT DO NOTHING` keeps the rows that still exist as they are now.
+   ```bash
+   psql -U bel_events -d bel_events_check \
+     -c "\copy (SELECT * FROM user_event_marks WHERE user_id = '<id>') TO '/tmp/rows.csv' CSV"
+   psql -U bel_events -v ON_ERROR_STOP=1 <<'SQL'
+   BEGIN;
+   CREATE TEMP TABLE back (LIKE user_event_marks);
+   \copy back FROM '/tmp/rows.csv' CSV
+   INSERT INTO user_event_marks SELECT * FROM back ON CONFLICT DO NOTHING;
+   COMMIT;
+   SQL
+   ```
+   - a deleted user: first the row of `users`, then `user_event_marks` and `user_artist_reactions`
+   - `artists` and `feedback_messages` have a generated `id`: write `INSERT INTO … OVERRIDING SYSTEM VALUE SELECT …`
+   - rows that were **changed**, not deleted: an `UPDATE … FROM back` instead of the `INSERT`
+   - an error about the number of columns: a migration changed the table since the backup, name the columns
+5. Check on the site, then clean up: `rm /tmp/rows.csv` and `dropdb -U bel_events --force bel_events_check`.
+
+### Case 2: the database is broken
+
+The whole database goes back to the moment of the backup. The broken one is kept next to it, under another name, until
+all is well.
+
+1. **Stop the app**: Coolify → `bel-events-app` → **Stop**. Don't push to GitHub until step 6: a deploy starts it again.
+2. **Back up the current state**: "Back up now". It fails because the database is too damaged? Go on.
+3. **Restore**:
+   - database terminal: put the broken database aside and create an empty one
+     ```bash
+     psql -U bel_events -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+     BEGIN;
+     SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'bel_events';
+     ALTER DATABASE bel_events RENAME TO bel_events_broken;
+     COMMIT;
+     CREATE DATABASE bel_events TEMPLATE template0;
+     SQL
+     ```
+   - Coolify → `bel-events-db` → **Backups** → **Import backup** → **File**: the **Backup path** of the last good run →
+     **Check file**. Or **Storage**: the R2 storage, with the file's path in the bucket
+   - leave "Replace objects that already exist" and "Keep owners and privileges" **off**: the database is empty. Start
+     the restore, and wait until it finishes without an error
+   - PostgreSQL itself doesn't start any more: create a new PostgreSQL 18 resource (same database and user), import the
+     backup there, put its internal URL in the app's `DATABASE_URL`, and add its backup schedule again ("Settings")
+4. **Delete again the accounts deleted since the backup**: the restore brought them back. While the app is still stopped,
+   in the database terminal, list the accounts that the broken database no longer had:
+   ```bash
+   psql -U bel_events -d bel_events_broken -c "\copy (SELECT id FROM users) TO '/tmp/users-now.csv' CSV"
+   psql -U bel_events -v ON_ERROR_STOP=1 <<'SQL'
+   CREATE TEMP TABLE now_users (id text);
+   \copy now_users FROM '/tmp/users-now.csv' CSV
+   SELECT id, email, created_at FROM users WHERE id NOT IN (SELECT id FROM now_users);
+   SQL
+   ```
+   ⚠️ Read the list first: accounts lost **in the accident** are in it too, and those must stay. Then delete the ones whose
+   owner asked for it (their marks and reactions go with them):
+   ```bash
+   psql -U bel_events -c "DELETE FROM users WHERE id IN ('<id>', '<id>')"
+   rm /tmp/users-now.csv
+   ```
+   The broken database can't be read: use the deletion requests received since the backup.
+5. Give the read-only user its rights back (they belong to the old database):
+   ```bash
+   psql -U bel_events <<'SQL'
+   GRANT USAGE ON SCHEMA public TO bel_events_dev_ro;
+   GRANT SELECT ON ALL TABLES IN SCHEMA public TO bel_events_dev_ro;
+   ALTER DEFAULT PRIVILEGES FOR ROLE bel_events IN SCHEMA public GRANT SELECT ON TABLES TO bel_events_dev_ro;
+   SQL
+   ```
+6. **Start the app**: `bel-events-app` → **Deploy**. It applies the migrations newer than the backup. A migration caused
+   the problem? Fix it in the code first, otherwise it does the same damage again.
+7. **Import the events** that came since the backup:
+   ```bash
+   curl -s -X POST https://bel-events.supertoaster.be/api/events/fetch -H "Authorization: Bearer <EVENTS_FETCH_TOKEN>"
+   ```
+8. Check: `/api/health` says `ok`, the site shows events, you can log in, and the counts look right ("Compare the
+   counts"). Then "Back up now".
+9. After a few days: `dropdb -U bel_events --force bel_events_broken`. It holds personal data, don't forget it.
+
+Not good? Go back to the broken database, with the app stopped:
+```bash
+psql -U bel_events -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN;
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('bel_events', 'bel_events_broken');
+ALTER DATABASE bel_events RENAME TO bel_events_restored;
+ALTER DATABASE bel_events_broken RENAME TO bel_events;
+COMMIT;
+SQL
+```
+
+What else goes back in time: marks, reactions and accounts made since the backup are lost; deleted feedback messages, and
+the sessions and AI apps that were disconnected since, are back.
+
+### Case 3: the VPS is gone
+
+What you need, all of it outside the VPS:
+
+| What | Where |
+|---|---|
+| the latest backups of `bel-events-db`, Umami and Coolify | R2 bucket `bel-events-backups` (log in to Cloudflare, download the files) |
+| Coolify's `APP_KEY` | password manager. Without it, the passwords and keys in Coolify's backup can't be read |
+| Coolify's version | [project-documentation.md](../project-documentation.md), "Hosting" |
+| the code | GitHub |
+
+Coolify's backup brings back the projects, the resources, their environment variables and the backup schedules, **not** the
+data of the databases: each one is restored from its own file.
+
+1. **New VPS**, with your SSH key. At OVH, change the DNS `A` records to its IP address (`bel-events`,
+   `umami-analytics`, Coolify's own address, and the other sites of the VPS).
+2. **Install Coolify**, the same version as before, and check that its page opens:
+   ```bash
+   curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash -s <version>
+   ```
+3. **Restore Coolify** ([its guide](https://coolify.io/docs/core/backup-and-recovery/instance-restore)). Copy its backup file
+   to the VPS, then:
+   ```bash
+   sudo docker stop coolify coolify-redis       # older versions: coolify-realtime too. coolify-db keeps running
+   sudo nano /data/coolify/source/.env          # replace only the APP_KEY line, with the saved one
+   sudo cat '<file>' | sudo docker exec -i coolify-db pg_restore --clean --if-exists --exit-on-error \
+     --no-acl --no-owner --username=coolify --dbname=coolify
+   sudo sh -c 'rm -f /data/coolify/ssh/keys/*'  # the new installation's keys
+   curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash -s <version>
+   ```
+4. **Let Coolify log in to the new VPS**: its old private key is in the restored database, the new VPS doesn't know it yet.
+   Coolify → **Servers** → `localhost` → **Private Key** → **Copy public key**, add it to `~/.ssh/authorized_keys` of the
+   user Coolify logs in with (shown on the server's page), then **Validate** the server. Start its proxy.
+5. **bel-events-db**: start it, not the app. It is empty. Import its backup from R2 as in case 2, step 3 (only the
+   "Import backup" part).
+6. Create the read-only user again if you use it (task 003, part A4: users aren't in a backup).
+7. Accounts deleted since the backup: as in case 2, but from the deletion requests received, there is no old database to
+   compare with.
+8. **Deploy `bel-events-app`**. The folder `/opt/data/shared` is empty: the site shows the events of the backup. Run the
+   import (case 2, step 7) once n8n has written new files. n8n and its scrapers have no backup here (separate project).
+9. **Umami**: stop Umami itself, keep its database running, import its backup with "Replace objects that already exist"
+   **on** (Umami creates its tables at its first start), then start Umami.
+10. Check the site as in case 2, step 8. "Back up now" on the three schedules. On the Mac: the new address in `PROD_SSH`.
+11. Delete the downloaded backup files from the Mac and the VPS.
+
+### Compare the counts
+
+The same query on both databases, to see whether a restore is complete. Small differences are normal: what was written
+since the backup.
+
+```bash
+psql -U bel_events -d bel_events -c "SELECT (SELECT count(*) FROM events) AS events, (SELECT count(*) FROM users) AS users,
+  (SELECT count(*) FROM user_event_marks) AS marks, (SELECT count(*) FROM user_artist_reactions) AS reactions"
+```
+
+### Try a restore, without touching prod
+
+1. Cloudflare → R2 → `bel-events-backups`: download the latest `pg-dump-bel_events-….dmp`.
+2. Coolify → project `bel-events` → **+ New → PostgreSQL**: image `postgres:18-alpine`, database and user `bel_events`, not
+   public, name `restore-test`. Start it.
+3. `restore-test` → **Backups** → **Import backup** → **File**: upload the file, both options off, start the restore.
+4. Run the query above in the Terminal of `restore-test` and of `bel-events-db`, and compare.
+5. Delete `restore-test` **with its volume**, and the downloaded file (also from the Mac's trash).
+
 ## Settings
 
 Where each setting lives, to check or redo it. The secrets are in the password manager, never in the repo.
@@ -126,7 +317,8 @@ Never copy the database's volume folder while PostgreSQL runs: the files are bei
 
 ### A backup counts only once it has been restored
 
-The file could be cut short or miss a table: a green run only proves that a file was made. The proof is a restore.
+The file could be cut short or miss a table: a green run only proves that a file was made. The proof is a restore:
+"Try a restore, without touching prod".
 
 ### What Coolify runs
 

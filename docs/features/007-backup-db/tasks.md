@@ -73,10 +73,11 @@ task.
   - 🔲 log in through Mailpit with your prod address: your likes of prod are there
   - ✅ (checked: `db:pull` on a local backup file) a damaged backup file (cut in half): error message, the dev database is unchanged, no `bel_events_pull` left
   - ✅ (checked: commands run as documented, after a local import) go back to `bel_events_before_pull` with the documented commands
+- ⏱️ Agent time: 4 min
 
 ## Task 4: restore for real, and the rest of the VPS
 - Spec: M12, M13, M14
-- 🔲 restore procedure in `docs/database/backups.md`: stop the app → back up the current state → restore → start the app →
+- ✅ restore procedure in `docs/database/backups.md`: stop the app → back up the current state → restore → start the app →
   delete again the accounts deleted since → `POST /api/events/fetch`; plus the "VPS gone" case (new VPS, Coolify
   with the saved `APP_KEY`, databases from R2)
 - 🔲 (owner) Umami's database: daily backup, R2, 7 / 30 days

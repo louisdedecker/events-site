@@ -69,9 +69,9 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 ### filter bar layout (2026-12-11)
 - line 1: "All events" (the "show" dropdown, logged in only), then venue, category, time, tag (the tags of the
   upcoming events, most used first; `?tag=Pop`, 2026-12-16)
-- line 2: the search (takes the rest of the line), then the number of results ("25 results" / "25 résultats" /
-  "25 resultaten", "All results"), then (x) reset; logged in, the order ("For you" / "By date") is left of the number of
-  results, and on a phone two buttons in the Filters panel (feature 004)
+- line 2: logged in, the order ("For you" / "By date", feature 004; on a phone two buttons in the Filters panel), the
+  search (takes the rest of the line), then the number of results ("25 results" / "25 résultats" /
+  "25 resultaten", "All results"), then (x) reset
 - the search looks in the title, subtitle, artists, venue, city and tags (not the description: a word somewhere in a
   long text gave surprising results; 2026-12-16); its placeholder says so: "Artist, venue, city, tag…". The API and
   the MCP still search the description too

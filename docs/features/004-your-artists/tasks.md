@@ -160,7 +160,7 @@ looking at an event, a dislike is about an artist).
 - ⚠️ **Questions**:
   - ✅ Which order is the default when logged in? → "For you", "By date" one tap away
   - ✅ Are events marked "interested" at the top with the liked artists' ones? → yes
-  - ✅ Where is the sort control on a computer? → on the second line, left of "25 results"
+  - ✅ Where is the sort control on a computer? → left of the search
   - ✅ Does a tap on a card's tag, which clears the other filters, reset the order too? → no, the chosen order stays
     (built)
 
@@ -177,6 +177,7 @@ looking at an event, a dislike is about an artist).
   - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: Chrome, throwaway user) an artist in "Disliked", pasted in "Liked" with a new one: the question names the artist; No → only the new one is
     added; again with Yes → it leaves "Disliked" and is in "Liked"; Escape → nothing changes, the text stays
+- ⏱️ Agent time: 4 min
 - ⚠️ **Questions**:
   - 🔲 "No" when every pasted name is in the other list: nothing is added, so "Already in your list." would be wrong.
     Built: the field empties and no message shows. Is that ok, or do you want a message ("Nothing added.")?

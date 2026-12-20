@@ -380,9 +380,10 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
         {whenSelect(false)}
         {tagSelect(false)}
       </div>
-      {/* line 2: the search takes what is left, then the order (logged in), the number of results per page and (x) reset; on a phone the
-          search, then the "Filters · N" button */}
+      {/* line 2: the order (logged in), the search takes what is left, then the number of results per page and (x) reset; on a
+          phone the search, then the "Filters · N" button */}
       <div className="flex items-center gap-2">
+        {sortSelect()}
         <div className="relative min-w-0 flex-1">
           {/* type="text", not "search": Chrome and Safari draw their own (x) in a search input, we draw ours */}
           <Input
@@ -413,7 +414,6 @@ export function EventFilters({ venues, categories, tags, total, whenOptions, per
             </Button>
           )}
         </div>
-        {sortSelect()}
         {perPageSelect(false)}
         <Button
           type="button"

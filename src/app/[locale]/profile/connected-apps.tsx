@@ -21,6 +21,8 @@ import { disconnectAppAction } from "./actions";
 interface App {
   id: string;
   name: string;
+  /** "claude.ai" */
+  site: string;
   /** "14 December 2026", in the page's language */
   connectedOn: string;
 }
@@ -90,6 +92,7 @@ export function ConnectedApps({ apps }: { apps: App[] }) {
                 {/* wrap-anywhere: an app's name can be one long word */}
                 <div className="min-w-0 wrap-anywhere">
                   <p className="font-medium">{app.name}</p>
+                  <p className="text-sm text-muted-foreground">{app.site}</p>
                   <p className="text-sm text-muted-foreground">{t("since", { date: app.connectedOn })}</p>
                 </div>
                 <Button

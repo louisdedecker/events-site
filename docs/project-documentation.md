@@ -241,6 +241,8 @@ More: [`database/`](database/README.md).
     (`goTo` in `login/verify/actions.ts`): a `redirect()` would make Next.js fetch it and use up the app's code
   - the connected apps on the profile: `src/lib/login/connected-apps.ts` (list, disconnect = the permission and every token,
     in one transaction)
+  - an app unused for 30 days has to be allowed again: `src/lib/login/app-permission.ts`, the one rule for the profile's
+    list, the MCP and the authorize address (a `before` hook in `auth.ts`, as Better Auth keeps an "Allow" for ever)
   - `next.config.ts` forbids showing the Allow page inside another site (`frame-ancestors 'none'`)
   - endpoints: [`api-reference.md`](api-reference.md), "OAuth server"
 - `src/lib/mail.ts` sends over SMTP: Mailpit in dev, Resend in production (only the `SMTP_*` variables change)

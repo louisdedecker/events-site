@@ -162,10 +162,10 @@ of the artists you like, the events you’re interested in and the new events co
   names into the open list, × takes one off, "Clear all" empties it after a question
   - a pasted artist that is in the other list: a question names it first (Yes moves it, No leaves it there, the rest is
     added either way; Escape adds nothing). A thumb on a card switches without a question
-- **"Connected AI apps"** in the profile (feature 005): the apps the user allowed, with their name and the day, the oldest
-  first; an app allowed twice is one line. **Disconnect** asks first ("Your marks stay on bel-events."), then the app's
+- **"Connected AI apps"** in the profile (feature 005): the apps the user allowed, with their name, their web address and
+  the day, the oldest first; an app allowed twice is one line. **Disconnect** asks first ("Your marks stay on bel-events."), then the app's
   access stops at once. Logging out of the website disconnects nothing
-  - an app not used for 30 days is no longer listed: it has to connect again
+  - an app not used for 30 days is no longer listed: connecting it again shows the Allow page again
   - none: "No AI app connected yet." and a link to the "Connect your AI" page
 - **"Mark all as seen"** button left of "Next" (logged-in only), with an eye (the seen corner's icon): after a yes / cancel question it
   marks the events of the page as seen (except the "interested" ones); with "new events" the next events move up.

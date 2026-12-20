@@ -175,8 +175,8 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   034's list updated
 - ✅ tests: database (two apps, two users, the same app twice, the token refused afterwards)
 - ✅ docs: `docs/features/001-v1/specs/website-specs.md`
-- 🔲 an app unused for 30 days has to be allowed again: its old "Allow" no longer counts (M4)
-- 🔲 the app's web address under its name in the list, as on the Allow page (M25)
+- ✅ an app unused for 30 days has to be allowed again: its old "Allow" no longer counts (M4)
+- ✅ the app's web address under its name in the list, as on the Allow page (M25)
 - **STOP**:
   - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: Chrome, production build, tokens from the whole flow) in the browser: a connected app is listed; Cancel changes nothing; Disconnect removes it and its token gets `401`

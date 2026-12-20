@@ -366,8 +366,8 @@ Opened in the user's browser by the AI app. Auth: the website's login (session c
 | `state` | no | sent back as it is |
 | `resource` | no | `<site>/api/mcp`; without it the token isn't valid for the MCP |
 
-`302` to `/login?…` (logged out), `/connect-ai/allow?…` (not allowed yet) or the `redirect_uri` with `code`, `state` and
-`iss` (or `error`). The whole request travels in the address, signed (`sig`), valid 10 minutes.
+`302` to `/login?…` (logged out), `/connect-ai/allow?…` (not allowed yet, or the app wasn't used for 30 days) or the
+`redirect_uri` with `code`, `state` and `iss` (or `error`). The whole request travels in the address, signed (`sig`), valid 10 minutes.
 After the login mail (valid 15 minutes) the browser comes back here, not to the Allow page: the request is signed again.
 
 ### `POST /api/auth/oauth2/public-client-prelogin`

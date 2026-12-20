@@ -2,7 +2,7 @@
 // the same route handlers as in the app. Only the download of an AI app's metadata document is replaced: the documents
 // below are copies of the real ones (2026-12-20).
 import { createHash, randomBytes } from "node:crypto";
-import { eq, isNotNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { connection } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/db";
@@ -157,6 +157,36 @@ async function connect(app: App, cookie: string, change?: Record<string, string>
   const { status, body } = await postToken(codeRequest(app, code, verifier));
   expect(status, JSON.stringify(body)).toBe(200);
   return body;
+}
+
+/**
+ * As if the user's apps (or one of them) did nothing for this many days: the "Allow" and the tokens are that much older.
+ * The access tokens are signed, so they can't be made older.
+ */
+async function daysPass(days: number, email = EMAIL, app?: App) {
+  const [{ id }] = await getDb().select({ id: users.id }).from(users).where(eq(users.email, email));
+  const earlier = (date: Date | null) => date && new Date(date.getTime() - days * 86_400_000);
+  for (const table of [oauthConsents, oauthRefreshTokens]) {
+    const ofApp = and(eq(table.userId, id), app && eq(table.clientId, app.client_id));
+    for (const row of await getDb().select().from(table).where(ofApp)) {
+      await getDb()
+        .update(table)
+        .set({
+          createdAt: earlier(row.createdAt),
+          ...("updatedAt" in row && { updatedAt: earlier(row.updatedAt) }),
+          ...("expiresAt" in row && { expiresAt: earlier(row.expiresAt) }),
+        })
+        .where(eq(table.id, row.id));
+    }
+  }
+}
+
+/** Where the app's request sends the user: "asked" = the Allow page, "code" = straight back to the app. */
+async function whenAsked(app: App, cookie: string, change?: Record<string, string>) {
+  const { location } = await authorize(app, cookie, change);
+  const url = new URL(location!, SITE);
+  if (url.pathname === "/connect-ai/allow") return "asked";
+  return url.searchParams.has("code") ? "code" : `${url}`;
 }
 
 /** Calls a tool that needs the account, as the AI app does with its token. */
@@ -443,6 +473,87 @@ describe("staying connected", () => {
     expect((await postToken(refreshRequest(CLAUDE, tokens.refresh_token))).body.error).toBe("invalid_grant");
   });
 
+  it("not used for 30 days → the Allow page again, once; its new Allow has today's date", async () => {
+    const cookie = await login();
+    const old = await connect(CLAUDE, cookie);
+    await daysPass(31);
+    expect(await listMyArtists(old.access_token)).toBe(401);
+    expect(await whenAsked(CLAUDE, cookie, { prompt: "none" })).toContain("error=consent_required");
+    expect(await whenAsked(CLAUDE, cookie)).toBe("asked");
+    expect(await whenAsked(CLAUDE, cookie)).toBe("asked"); // closed the page without an answer: asked again
+
+    const { code, verifier } = await getCode(CLAUDE, cookie); // Allow gives a code at once
+    expect(code).toBeTruthy();
+    expect(await whenAsked(CLAUDE, cookie)).toBe("code"); // allowed, no token yet
+    const { body } = await postToken(codeRequest(CLAUDE, code, verifier));
+    expect(await listMyArtists(body.access_token)).toBe(200);
+    expect(await whenAsked(CLAUDE, cookie)).toBe("code");
+    const [consent] = await getDb().select().from(oauthConsents);
+    expect(Date.now() - consent.createdAt!.getTime()).toBeLessThan(60_000);
+  });
+
+  it("Cancel after 30 days: nothing allowed, not listed", async () => {
+    const cookie = await login();
+    await connect(CLAUDE, cookie);
+    await daysPass(31);
+    const { location } = await authorize(CLAUDE, cookie);
+    const back = await answerRequest(location!, cookie, false);
+    expect(back.searchParams.get("error")).toBe("access_denied");
+    expect(await getDb().select().from(oauthConsents)).toHaveLength(0);
+  });
+
+  it("an app in use keeps its Allow, however old that is", async () => {
+    const cookie = await login();
+    let tokens = await connect(CLAUDE, cookie);
+    for (let i = 0; i < 3; i++) {
+      await daysPass(20);
+      const refreshed = await postToken(refreshRequest(CLAUDE, tokens.refresh_token));
+      expect(refreshed.status).toBe(200);
+      tokens = refreshed.body;
+    }
+    await daysPass(29);
+    expect(await whenAsked(CLAUDE, cookie)).toBe("code");
+    expect(await listMyArtists(tokens.access_token)).toBe(200);
+  });
+
+  it("an app without a refresh token: connecting is its use, the same 30 days", async () => {
+    const cookie = await login();
+    const marksOnly = { scope: "marks" };
+    expect(await connect(CLAUDE, cookie, marksOnly)).not.toHaveProperty("refresh_token");
+    for (let i = 0; i < 3; i++) {
+      await daysPass(20);
+      expect(await whenAsked(CLAUDE, cookie, marksOnly)).toBe("code");
+    }
+    await daysPass(31);
+    expect(await whenAsked(CLAUDE, cookie, marksOnly)).toBe("asked");
+  });
+
+  it("connected again without a refresh token: the old, expired ones don't make it ask in a loop", async () => {
+    const cookie = await login();
+    await connect(CLAUDE, cookie);
+    await daysPass(31);
+    const tokens = await connect(CLAUDE, cookie, { scope: "marks" });
+    expect(await listMyArtists(tokens.access_token)).toBe(200);
+    expect(await whenAsked(CLAUDE, cookie, { scope: "marks" })).toBe("code");
+  });
+
+  it("one app unused for 30 days: the user's other app and the other user keep their Allow", async () => {
+    const [cookie, otherCookie] = [await login(), await login("other@example.be")];
+    const claude = await connect(CLAUDE, cookie);
+    const claudeCode = await connect(CLAUDE_CODE, cookie);
+    const other = await connect(CLAUDE, otherCookie);
+    await daysPass(31, EMAIL, CLAUDE);
+    expect(await listMyArtists(claude.access_token)).toBe(401);
+    expect((await getConnectedApps(decodeJwt(claude.access_token).sub)).map((app) => app.name)).toEqual(["Claude Code"]);
+    expect(await whenAsked(CLAUDE, cookie)).toBe("asked");
+
+    expect(await whenAsked(CLAUDE_CODE, cookie)).toBe("code");
+    expect(await whenAsked(CLAUDE, otherCookie)).toBe("code");
+    expect(await listMyArtists(claudeCode.access_token)).toBe(200);
+    expect(await listMyArtists(other.access_token)).toBe(200);
+    expect((await postToken(refreshRequest(CLAUDE, other.refresh_token))).status).toBe(200);
+  });
+
   it("logging out of the website leaves the connection alone", async () => {
     const cookie = await login();
     const tokens = await connect(CLAUDE, cookie);
@@ -494,7 +605,7 @@ describe("the connected AI apps on the profile", () => {
     await getDb().update(oauthConsents).set({ createdAt: allowed });
     await connect(CLAUDE_CODE, cookie);
     const apps = await getConnectedApps(user);
-    expect(apps[0]).toEqual({ id: CLAUDE.client_id, name: "Claude", connectedAt: allowed });
+    expect(apps[0]).toEqual({ id: CLAUDE.client_id, name: "Claude", site: "claude.ai", connectedAt: allowed });
     expect(apps[1]).toMatchObject({ id: CLAUDE_CODE.client_id, name: "Claude Code" });
     expect(apps).toHaveLength(2);
   });
@@ -551,12 +662,16 @@ describe("the connected AI apps on the profile", () => {
   });
 
   it("an app not used for 30 days is no longer listed", async () => {
-    const tokens = await connect(CLAUDE, await login());
-    await postToken(refreshRequest(CLAUDE, tokens.refresh_token)); // used: the first token is over, the second isn't
-    await getDb().update(oauthRefreshTokens).set({ expiresAt: new Date(Date.now() - 1000) }).where(isNotNull(oauthRefreshTokens.revoked));
+    const cookie = await login();
+    const tokens = await connect(CLAUDE, cookie);
+    await daysPass(20);
+    await postToken(refreshRequest(CLAUDE, tokens.refresh_token)); // used: the first token ends, the second doesn't
+    await daysPass(20);
     expect(await names(await userId())).toEqual(["Claude"]);
-    await getDb().update(oauthRefreshTokens).set({ expiresAt: new Date(Date.now() - 1000) });
+    await daysPass(11);
     expect(await names(await userId())).toEqual([]);
+    await connect(CLAUDE, cookie);
+    expect(await names(await userId())).toEqual(["Claude"]);
   });
 });
 

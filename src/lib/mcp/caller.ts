@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { oauthConsents } from "@/db/schema";
 import { env } from "@/lib/env";
+import { stillCounts } from "@/lib/login/app-permission";
 import { getAuth } from "@/lib/login/auth";
 import { MARKS_SCOPE, mcpAddress } from "@/lib/login/oauth";
 
@@ -37,13 +38,13 @@ export async function identifyCaller(request: Request): Promise<Caller> {
 /**
  * A signed token is valid for an hour whatever happens, so the user's "Allow" is looked up on every request: after a
  * disconnect (or when the account is deleted) the token stops working at once. A token from before a disconnect stays
- * refused when the user connects the same app again.
+ * refused when the user connects the same app again. Same rule as the Allow page for an app unused for 30 days.
  */
 async function stillAllowed(userId: string, appId: string, issuedAt: number): Promise<boolean> {
   const [consent] = await getDb()
     .select({ allowedAt: oauthConsents.createdAt })
     .from(oauthConsents)
-    .where(and(eq(oauthConsents.userId, userId), eq(oauthConsents.clientId, appId)))
+    .where(and(eq(oauthConsents.userId, userId), eq(oauthConsents.clientId, appId), stillCounts))
     .limit(1);
   // issuedAt is in whole seconds
   return consent !== undefined && Math.floor((consent.allowedAt?.getTime() ?? 0) / 1000) <= issuedAt;

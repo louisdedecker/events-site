@@ -43,7 +43,7 @@ export async function readConnectRequest(searchParams: SearchParams): Promise<Co
   }
   return {
     app: appName(name, clientId),
-    site: new URL(clientId).host,
+    site: appSite(clientId),
     returnTo: returnAddress(params.get("redirect_uri")!),
     query,
     again: authorizeAgainPath(params),
@@ -57,7 +57,12 @@ export function appName(name: unknown, clientId: string): string {
   const clean = (typeof name === "string" ? name : "").replace(/\s+/g, " ").replace(/\p{C}/gu, "").trim();
   const letters = [...clean]; // not clean.slice(): it could cut an emoji in two
   if (letters.length > MAX_NAME) return `${letters.slice(0, MAX_NAME).join("")}…`;
-  return clean || new URL(clientId).host;
+  return clean || appSite(clientId);
+}
+
+/** The site of the app's metadata document, whose address is the app's id. */
+export function appSite(clientId: string): string {
+  return new URL(clientId).host;
 }
 
 /** The part of the return address that says who gets the answer. Claude Code listens on the user's own computer. */

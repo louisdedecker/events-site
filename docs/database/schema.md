@@ -259,6 +259,8 @@ users 1───* oauth_consents ───────* 1 oauth_clients 1──�
 
 - **user deleted** → consents and tokens deleted (cascade). AI app deleted → its consents, tokens and links deleted
 - **"Disconnect" on the profile** → the consents and tokens of that user and app deleted (`src/lib/login/connected-apps.ts`)
+- **AI app unused for 30 days** → its row in `oauth_consents` no longer counts, and is deleted when the app asks to connect
+  again (`src/lib/login/app-permission.ts`). `updated_at`: the last time the app asked to connect
 - **website login ended** (`auth_sessions` row deleted) → `session_id` of the tokens becomes `NULL`, they keep working
 
 | Table | Columns that matter |

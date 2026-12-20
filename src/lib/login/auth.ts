@@ -8,6 +8,7 @@ import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { jwt, magicLink } from "better-auth/plugins";
 import { getDb } from "@/db";
@@ -28,8 +29,9 @@ import {
 import { routing, type Locale } from "@/i18n/routing";
 import { DEV_LAN_HOSTS, DEV_PORT } from "@/lib/dev-hosts";
 import { env } from "@/lib/env";
+import { refreshPermission } from "@/lib/login/app-permission";
 import { sendLoginMail, verifyPageUrl } from "@/lib/login/mail";
-import { AI_APP_SCOPES, mcpAddress } from "@/lib/login/oauth";
+import { AI_APP_SCOPES, mcpAddress, UNUSED_APP_DAYS } from "@/lib/login/oauth";
 import { safeRedirect } from "@/lib/login/redirect";
 
 const LINK_VALIDITY = 15 * 60; // seconds
@@ -68,6 +70,16 @@ function createAuth() {
     },
     // The jwt plugin's own address: it would sign the whole user, e-mail address included. Nothing here needs it.
     disabledPaths: ["/token"],
+    hooks: {
+      // An AI app sends the user here to connect. Better Auth skips the Allow page when the user allowed the app before,
+      // however long ago: an "Allow" of an app unused for 30 days is taken away first (M4).
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/oauth2/authorize") return;
+        const appId: unknown = ctx.query?.client_id ?? ctx.body?.client_id; // the request can also be a POST
+        const session = await getSessionFromCtx(ctx);
+        if (session && typeof appId === "string") await refreshPermission(session.user.id, appId);
+      }),
+    },
     plugins: [
       magicLink({
         expiresIn: LINK_VALIDITY,
@@ -90,7 +102,7 @@ function createAuth() {
         scopes: [...AI_APP_SCOPES], // no "openid", "profile" or "email": an AI app never gets the e-mail address
         grantTypes: ["authorization_code", "refresh_token"], // always for a user, never for the app itself
         storeTokens: "hashed",
-        refreshTokenExpiresIn: SESSION_LENGTH, // each use gives a new one: 30 days from the last use
+        refreshTokenExpiresIn: UNUSED_APP_DAYS * 24 * 60 * 60, // seconds. Each use gives a new one: 30 days from the last use
         // Nobody adds apps or changes them by hand: without these two, every logged-in user could
         clientPrivileges: () => false,
         resourcePrivileges: () => false,

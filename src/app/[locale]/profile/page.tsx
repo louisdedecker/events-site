@@ -49,7 +49,9 @@ async function Profile({ params }: Pick<PageProps<"/[locale]/profile">, "params"
         <span className="font-medium">{session!.user.email}</span>
       </p>
       <YourArtists lists={{ like, dislike }} />
-      <ConnectedApps apps={apps.map(({ id, name, connectedAt }) => ({ id, name, connectedOn: day.format(connectedAt) }))} />
+      <ConnectedApps
+        apps={apps.map(({ id, name, site, connectedAt }) => ({ id, name, site, connectedOn: day.format(connectedAt) }))}
+      />
       <LogoutButton />
     </div>
   );

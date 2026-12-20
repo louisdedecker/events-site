@@ -46,11 +46,12 @@ OAuth server (`Authorization: Bearer …`, see [`api-reference.md`](api-referenc
 |---|---|---|
 | nobody | no `Authorization` header (the website's login cookie doesn't count) | open tools work; a personal call → `401` |
 | a user | the token is good | every tool works; the tools get the user id from the token, never from an argument |
-| refused | signature, issuer, audience, scope (`marks`) or expiry is wrong, or the user disconnected the app | `401` for **every** call, also the open ones: the AI app asks to connect again |
+| refused | signature, issuer, audience, scope (`marks`) or expiry is wrong, the user disconnected the app, or the app wasn't used for 30 days | `401` for **every** call, also the open ones: the AI app asks to connect again |
 
 - "still connected?" is read from the database (`oauth_consents`) at each request: an access token is valid for an hour by
   itself, this check stops it at once after a disconnect or when the account is deleted. A token from before a disconnect
-  stays refused after connecting again
+  stays refused after connecting again. The profile's list and the Allow page use the same rule (`stillCounts`,
+  `src/lib/login/app-permission.ts`)
 - the check itself fails (database down): `503`, not `401`, which would ask the user to connect again for nothing
 - personal or not is decided on the JSON-RPC message (`needsAccount()`). In a batch, one personal call without a token
   is enough for a `401` on all of it

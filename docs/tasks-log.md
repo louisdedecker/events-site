@@ -471,3 +471,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 17:47 · Feature 005 task 1: fix the build without secrets · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 20:28 · Feature 005: answers on the apps, the Allow page and the legal page · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 20:29 · Feature 007: new feature, backup DB: briefing, specs, tasks · [007-backup-db](features/007-backup-db/)
+- 2026-12-20 20:31 · Feature 005 task 8: allow again after 30 days, app address in the list · [005-mcp-authentication](features/005-mcp-authentication/)

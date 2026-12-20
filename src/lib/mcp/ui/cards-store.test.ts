@@ -33,7 +33,7 @@ function fakeServer(ids: string[], { account = true, artistOf = (id: string) => 
         })),
         ui: {
           language: args.language ?? "en", account, connectUrl: "https://bel-events.test/en/connect-ai", search: args as never,
-          cards: page.map((id) => ({ id, date: "2027-01-01", moreDates: 0, soldOut: false, tags: [], artist: artistOf(id) })),
+          cards: page.map((id) => ({ id, date: "2027-01-01", moreDates: 0, soldOut: false, tags: [], artist: artistOf(id), dates: [] })),
         },
       };
     },
@@ -47,6 +47,7 @@ function fakeServer(ids: string[], { account = true, artistOf = (id: string) => 
         if (args.mark === "seen") for (const id of changed) if (args.on) seen.add(id); else seen.delete(id);
         return { content: [], structuredContent: { changed } };
       }
+      if (name === "get_event_songs") return { content: [], structuredContent: { audio: { source: "youtube", artist: String(args.id) } } };
       return { content: [], structuredContent: {} };
     },
     open: (args = {}) => createCardsStore(server.answer({ language: "en", ...args }), server.callTool),
@@ -136,6 +137,164 @@ describe("the list", () => {
     const { events, ui } = fakeServer(["e1"]).answer({});
     const store = createCardsStore({ ...events[0], ui: { ...ui, search: undefined } }, vi.fn());
     expect(store.getState()).toMatchObject({ kind: "one", shown: 1, hasMore: false, events: [{ id: "e1", tags: [] }] });
+  });
+});
+
+describe("the preview", () => {
+  const opened = (store: CardsStore) => {
+    const { open, events } = store.getState();
+    return open === null ? null : events[open].id;
+  };
+  const seenCalls = (server: FakeServer) =>
+    server.calls.filter((c) => c.name === "mark_event").map((c) => [c.args.id, c.args.mark, c.args.on]);
+  const songCalls = (server: FakeServer) => server.calls.filter((c) => c.name === "get_event_songs").map((c) => c.args);
+  /** lets the calls that nobody waits for (seen, songs) come back */
+  const settled = () => new Promise((resolve) => setTimeout(resolve));
+
+  it("opens at the event, walks with ‹ ›, closes on the list as it was", async () => {
+    const store = fakeServer(numbers(8)).open();
+    expect(opened(store)).toBeNull();
+    store.openPreview("e2");
+    expect(opened(store)).toBe("e2");
+    await store.step(1);
+    expect(opened(store)).toBe("e3");
+    await store.step(-1);
+    await store.step(-1);
+    await store.step(-1); // nothing before the first
+    expect(opened(store)).toBe("e1");
+    store.closePreview();
+    expect(opened(store)).toBeNull();
+    expect(shown(store)).toEqual(numbers(5));
+    await store.step(1); // closed: nothing to walk through
+    expect(opened(store)).toBeNull();
+  });
+
+  it("past the events of the list: the list has them too afterwards", async () => {
+    const store = fakeServer(numbers(8)).open();
+    store.openPreview("e5");
+    await store.step(1);
+    store.closePreview();
+    expect(shown(store)).toEqual(numbers(8));
+  });
+
+  it("past the events loaded: loads the next ones, and stops at the last", async () => {
+    const server = fakeServer(numbers(7), { account: false });
+    const store = server.open({ limit: 5 });
+    store.openPreview("e5");
+    const going = store.step(1);
+    expect(store.getState()).toMatchObject({ loading: true, open: 4 });
+    await store.step(1); // a second tap while loading
+    await going;
+    expect(opened(store)).toBe("e6");
+    await store.step(1);
+    expect(store.getState().hasMore).toBe(false);
+    await store.step(1);
+    expect(opened(store)).toBe("e7");
+    expect(server.calls.filter((c) => c.name === "search_events")).toHaveLength(1);
+  });
+
+  it("loading the next ones fails: stays, with a message, and › tries again", async () => {
+    const server = fakeServer(numbers(7), { account: false });
+    const store = server.open({ limit: 5 });
+    store.openPreview("e5");
+    await settled();
+    server.next.push(failure);
+    await store.step(1);
+    expect(store.getState()).toMatchObject({ open: 4, loadFailed: true, hasMore: true });
+    await store.step(1);
+    expect(store.getState()).toMatchObject({ open: 5, loadFailed: false });
+  });
+
+  it("closed while the next ones load: stays closed", async () => {
+    const store = fakeServer(numbers(7), { account: false }).open({ limit: 5 });
+    store.openPreview("e5");
+    const going = store.step(1);
+    store.closePreview();
+    await going;
+    expect(opened(store)).toBeNull();
+  });
+
+  it("seen: each event once, its show's other dates follow; not again for one that is seen", async () => {
+    const server = fakeServer(["e1", "a1", "a2", "e2"]);
+    const store = server.open({ show: "new" });
+    store.openPreview("e1");
+    expect(store.getState().marks.events.e1.seen).toBe(true);
+    await settled();
+    for (const delta of [1, 1, 1, -1, -1, -1] as const) {
+      await store.step(delta);
+      await settled();
+    }
+    expect(seenCalls(server)).toEqual([["e1", "seen", true], ["a1", "seen", true], ["e2", "seen", true]]);
+  });
+
+  it("walking marks events as seen, so `show: new` gets shorter: › skips none", async () => {
+    const server = fakeServer(numbers(9));
+    const store = server.open({ limit: 3, show: "new" });
+    store.openPreview("e1");
+    const walked = ["e1"];
+    for (let i = 0; i < 8; i++) {
+      await settled();
+      server.ids = numbers(9).filter((id) => !walked.includes(id));
+      await store.step(1);
+      walked.push(opened(store)!);
+    }
+    expect(walked).toEqual(numbers(9));
+  });
+
+  it("seen isn't saved: goes back without a message, the user didn't tap anything", async () => {
+    const server = fakeServer(["e1"]);
+    server.next.push(() => ({ content: [], structuredContent: { audio: {} } }), failure); // songs, then seen
+    const store = server.open();
+    store.openPreview("e1");
+    await settled();
+    expect(store.getState()).toMatchObject({ failed: null, marks: { events: { e1: { seen: false } } } });
+  });
+
+  it("without an account nothing is marked", async () => {
+    const server = fakeServer(numbers(3), { account: false });
+    const store = server.open();
+    store.openPreview("e1");
+    await store.step(1);
+    await settled();
+    expect(seenCalls(server)).toEqual([]);
+  });
+
+  it("the songs: once per artist, in the language of the search", async () => {
+    const server = fakeServer(["e1", "e2", "e3"], { artistOf: (id) => (id === "e3" ? "Korn" : "Zaz") });
+    const store = server.open({ language: "fr" });
+    store.openPreview("e1");
+    expect(store.getState().songs.Zaz).toEqual({ status: "loading" });
+    await store.step(1);
+    await store.step(1);
+    await settled();
+    expect(songCalls(server)).toEqual([{ id: "e1", language: "fr" }, { id: "e3", language: "fr" }]);
+    expect(store.getState().songs).toMatchObject({ Zaz: { status: "ready", audio: { artist: "e1" } }, Korn: { status: "ready" } });
+  });
+
+  it("the songs fail: an error for that artist, asked again the next time", async () => {
+    const server = fakeServer(["e1"], { account: false });
+    const store = server.open();
+    server.next.push(failure);
+    store.openPreview("e1");
+    await settled();
+    expect(store.getState().songs["Artist e1"]).toEqual({ status: "error" });
+    store.openPreview("e1");
+    await settled();
+    expect(store.getState().songs["Artist e1"]).toMatchObject({ status: "ready" });
+  });
+
+  it("the answer about one event is its preview: seen, songs, nothing to walk to or close", async () => {
+    const server = fakeServer(["e1"]);
+    const { events, ui } = server.answer({});
+    const store = createCardsStore({ ...events[0], ui: { ...ui, search: undefined } }, server.callTool);
+    expect(opened(store)).toBe("e1");
+    await settled();
+    expect(seenCalls(server)).toEqual([["e1", "seen", true]]);
+    expect(songCalls(server)).toHaveLength(1);
+    await store.step(1);
+    store.closePreview();
+    expect(opened(store)).toBe("e1");
+    expect(server.calls.map((c) => c.name)).not.toContain("search_events");
   });
 });
 

@@ -3,7 +3,14 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { importEvents } from "@/lib/import/import-events";
 import { resetDatabase } from "../../../../test/db";
-import { POST } from "./route";
+
+// no request to Deezer leaves the machine
+vi.mock("@/lib/previews/cached-json", () => ({
+  cachedJson: vi.fn(async (url: string) => ({
+    data: [{ id: 7, name: new URL(url).searchParams.get("q"), nb_fan: 1, nb_album: 1 }],
+  })),
+}));
+const { POST } = await import("./route");
 
 let nextId = 1;
 
@@ -50,11 +57,11 @@ describe("POST /api/mcp", () => {
     expect(result.instructions).toContain("Venues: Brussels: Ancienne Belgique, Botanique; Antwerp: Trix.");
   });
 
-  it("tools/list: the 6 tools, two of them writing, with a JSON Schema made from zod", async () => {
+  it("tools/list: the 7 tools, two of them writing, with a JSON Schema made from zod", async () => {
     const { result } = await rpc("tools/list");
     const tools = result.tools as { name: string; inputSchema: { properties?: object }; annotations: object }[];
     expect(tools.map((t) => t.name)).toEqual([
-      "search_events", "get_event", "list_venues", "list_my_artists", "mark_event", "react_to_artist",
+      "search_events", "get_event", "list_venues", "list_my_artists", "mark_event", "react_to_artist", "get_event_songs",
     ]);
     expect((tools[0] as unknown as { description: string }).description).toContain("(Brussels, Antwerp)");
     const writing = ["mark_event", "react_to_artist"];
@@ -83,7 +90,15 @@ describe("POST /api/mcp", () => {
     const page = (await rpc("resources/read", { uri: "ui://bel-events/event-cards.html" })).result.contents[0];
     expect(page.mimeType).toBe("text/html;profile=mcp-app");
     expect(page.text).toContain('<div id="root">');
-    expect(page._meta.ui.csp.resourceDomains).toEqual(["https://www.abconcerts.be"]); // the fixtures' images
+    expect(page._meta.ui.csp).toEqual({
+      // the fixtures' images, Apple's clips and their artwork
+      resourceDomains: [
+        "https://www.abconcerts.be",
+        "https://audio-ssl.itunes.apple.com",
+        ...[1, 2, 3, 4, 5].map((n) => `https://is${n}-ssl.mzstatic.com`),
+      ],
+      frameDomains: ["https://widget.deezer.com"],
+    });
 
     // the data twice: short JSON text for the model, structuredContent for the page, with what the cells need in `ui`
     const { result: found } = await rpc("tools/call", { name: "search_events", arguments: { q: "lorde" } });
@@ -102,6 +117,39 @@ describe("POST /api/mcp", () => {
     expect(found.structuredContent.events[0].thumbnail).toContain("lorde-small.jpg");
     const { result: venues } = await rpc("tools/call", { name: "list_venues", arguments: {} });
     expect(venues.structuredContent).toBeUndefined(); // no cards for list_venues
+  });
+
+  it("get_event_songs: for the page only, without an account, the songs of an event's artist", async () => {
+    const { result: list } = await rpc("tools/list");
+    const tool = list.tools.find((t: { name: string }) => t.name === "get_event_songs");
+    expect(tool._meta.ui).toEqual({ visibility: ["app"] });
+
+    const songs = async (args: object) => (await rpc("tools/call", { name: "get_event_songs", arguments: args })).result;
+    expect((await songs({ id: "ab:lorde" })).structuredContent).toMatchObject({
+      audio: { source: "deezer", artist: "Lorde", widgetUrl: expect.stringMatching(/^https:\/\/widget\.deezer\.com\//) },
+    });
+    // a concert without artists: its title
+    expect((await songs({ id: "ab:jazz-night" })).structuredContent.audio.artist).toBe("Jazz Night");
+    expect((await songs({ id: "Korn" })).isError).toBe(true); // only our own events
+  });
+
+  it("get_event_songs: at most 30 a minute, also within one batch", async () => {
+    const batch = Array.from({ length: 31 }, (_, i) => ({
+      jsonrpc: "2.0", id: i + 1, method: "tools/call", params: { name: "get_event_songs", arguments: { id: "ab:lorde" } },
+    }));
+    const res = await POST(
+      new Request("http://localhost/api/mcp", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json", accept: "application/json, text/event-stream",
+          "mcp-protocol-version": "2025-03-26", "x-real-ip": "203.0.113.8",
+        },
+        body: JSON.stringify(batch),
+      }),
+    );
+    const text = await res.text();
+    expect(text.match(/"isError":true/g)).toHaveLength(1);
+    expect(text).toContain("try again in a minute");
   });
 
   it("an unknown venue or id: a result with isError and a hint, not a crash", async () => {

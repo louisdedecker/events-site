@@ -29,6 +29,7 @@ way is in task 024 (tasks 025–027 for the build).
 | `src/lib/mcp/instructions.ts` · `handler-cache.ts` | the server `instructions` with the venues from the database, and the handler that carries them, see "Instructions" |
 | `src/lib/mcp/cities.ts` | city names in other languages ("Anvers" → Antwerp) for the `city` argument |
 | `src/lib/mcp/common.ts` | `language` argument, `resolveVenue()` (venue name → code), "never past events" helper, `ToolInputError` (an error the model can fix → `isError: true`), `errorForLog()` (an error without the values of a failed query) |
+| `src/lib/mcp/event-songs.ts` | `get_event_songs`: the songs of the preview in the cards, and the origins that may play them (`PLAYER_ORIGINS`) |
 | `src/lib/mcp/image-origins.ts` | the image origins of every event, for the cards page's CSP |
 | `src/lib/mcp/card-data.ts` | `structuredContent.ui`: what the event cards page needs besides the text for the model |
 | `src/lib/mcp/ui/` | the event cards page (browser code, runs in the host's iframe), see "Event cards" |
@@ -83,13 +84,16 @@ How it works:
 1. `search_events` and `get_event` carry `_meta.ui.resourceUri = "ui://bel-events/event-cards.html"`
    (`registerAppTool` from `@modelcontextprotocol/ext-apps/server`)
 2. the host reads that resource once (`resources/read`): one self-contained HTML page (`text/html;profile=mcp-app`)
-   with `_meta.ui.csp.resourceDomains` = the venues' image origins, read from the database (`imageOrigins()`)
+   with its security rules in `_meta.ui.csp`:
+   - `resourceDomains`: the venues' image origins, read from the database (`imageOrigins()`), and Apple's clips and artwork
+     (`audio-ssl.itunes.apple.com`, `is1-ssl.mzstatic.com` to `is5-…`)
+   - `frameDomains`: Deezer's player (`widget.deezer.com`)
 3. on each call, the result holds the data twice: `content[0].text` (short JSON, for the model) and `structuredContent`
    (for the page): the same data plus `ui`, see below. The host loads the page in a sandboxed iframe and sends it the
    result by `postMessage`
 4. the page draws the cells with React, in the host's light or dark theme and its font, texts in the `language` of the
    search; links open through the host (`app.openLink`)
-5. **Show more** and the mark buttons call our tools **through the host** (`app.callServerTool`), which adds the user's
+5. **Show more**, the mark buttons and the songs call our tools **through the host** (`app.callServerTool`), which adds the user's
    token: the page never sees it, and the AI gets no message
 6. the server `instructions` tell the model not to repeat every event when the cards are shown, and give a one-line
    format (`**title** · date and time · venue (city) · url`) for hosts without cards
@@ -98,7 +102,7 @@ How it works:
 
 | Key | What |
 |---|---|
-| `cards` | per event, in the same order: `id`, `image`, `date`, `time`, `moreDates` (after the first), `soldOut`, `price`, `tags`, `artist` |
+| `cards` | per event, in the same order: `id`, `image`, `date`, `time`, `moreDates` (after the first), `soldOut`, `price`, `tags`, `artist`, and `dates`: every date still to come (`date`, `time`, `end`, `status`, `prices`, `ticketUrl`; the last two not when sold out or cancelled) |
 | `language` | of the texts |
 | `account` | `true` with an account: the cards have the seen corner, the heart and the thumbs |
 | `connectUrl` | the "Connect your AI" page, for the line "Connect your account…" |
@@ -110,7 +114,8 @@ The files:
 |---|---|
 | `event-cards.page.tsx` | the link with the host: result, theme, font, tool calls, links |
 | `cards-store.ts` | the state, without browser or React (tested in `cards-store.test.ts`) |
-| `event-cards.tsx` | what you see, made of the shared parts of `src/components/event-cell/` |
+| `event-cards.tsx` | the list, made of the shared parts of `src/components/event-cell/` |
+| `event-preview.tsx` | one event: cell, songs, "Dates and tickets"; from a list also the number, ✕ and ‹ › |
 | `event-cards.css` | the site's `globals.css` plus what differs in a chat |
 
 How it behaves (`cards-store.ts`):
@@ -121,19 +126,28 @@ How it behaves (`cards-store.ts`):
   The other cards of the show (`changed` in the answer) or of the artist (`artistMatchKey`) follow
 - failed: the button goes back, with a message under that card; login gone (`401`): the cards become those without an
   account, with the "Connect your account" line
-- ▶ Preview and a tap on a card open the event's page for now; the preview is feature 005, task 7. Until then `get_event`
-  shows its cell only, without the list of dates
+- ▶ Preview or a tap on a card shows the **preview** in place of the list: the cell, the songs, every date with its tickets.
+  "Event 2 / 8", ‹ › and a swipe on a phone go through the list; past the events loaded, › loads the next ones. ✕ goes back
+  to the list, at the event looked at last (the list gets longer when ‹ › went past its end). A `get_event` answer is the
+  same preview, without number, ✕ and ‹ ›
+- **seen**: with an account, the page marks the event shown as seen (`mark_event`), once. `get_event` itself doesn't, so an AI
+  app without cards changes nothing. Not saved: no message, the user didn't tap anything
+- **songs**: asked when an event is shown (`get_event_songs`), once per artist. Nothing plays before a tap. Not found, failed,
+  or refused by the AI app's security rules (the browser's `securitypolicyviolation` event): a YouTube link instead, next
+  to the YouTube and Spotify icons of the cell
+- one preview = 2 calls (seen, songs) of the 60 a minute
 
 Change the page: edit the files above or the shared parts, run `npm run mcp:ui`, commit the regenerated
 `event-cards.generated.ts`. Not doing it after a change to `src/components/event-cell/`, a `card` / `marks` text or
 `globals.css` leaves the old look in the chat until the next build (`prebuild` runs it too).
 
-Size: **749 KB** (JavaScript 715, CSS 34); before feature 005, without React and Tailwind: 656 KB. The largest parts are
+Size: **762 KB** (JavaScript 726, CSS 36); before feature 005, without React and Tailwind: 656 KB. The largest parts are
 React and the `App` class with the MCP client and zod; zod's error messages in other languages (260 KB) are left out. The
 host reads it once, not per call.
 
 Test it without claude.ai: the resource with curl (below), or a small page that plays the host with `AppBridge`
-(`@modelcontextprotocol/ext-apps/app-bridge`) around an iframe. claude.ai needs a public URL: prod, or a tunnel to dev
+(`@modelcontextprotocol/ext-apps/app-bridge`) around an iframe. Give that iframe another origin and
+`sandbox="allow-scripts allow-same-origin"`, as the MCP Apps standard says: without `allow-same-origin` Deezer's player crashes. claude.ai needs a public URL: prod, or a tunnel to dev
 (see "Connect to localhost").
 
 ## Connect a client (developers)
@@ -224,7 +238,7 @@ Bottom up (task 024, Part 4):
 | Method | What |
 |---|---|
 | `initialize` | handshake of 2025-era clients: protocol version, `serverInfo` (`bel-events`, app version), `instructions` for the model |
-| `tools/list` | the 6 tools, with their description and input JSON Schema (made from the zod schemas) |
+| `tools/list` | the 7 tools, with their description and input JSON Schema (made from the zod schemas) |
 | `tools/call` | runs one tool: `params: { name, arguments }` |
 | `resources/list` | the event cards page `ui://bel-events/event-cards.html` (MCP Apps) |
 | `resources/read` | that page: `params: { uri }` → `{ contents: [{ uri, mimeType: "text/html;profile=mcp-app", text, _meta.ui.csp }] }` |
@@ -311,6 +325,18 @@ Result: the event's marks after the change, and the ids of every event changed (
 
 Result: `{ "artist": "Lorde", "reaction": "like" }`, `reaction: null` after `clear`. More than 2000 artists (both lists
 together) → `isError`, nothing changed, with `_meta["bel-events/reason"] = "tooManyArtists"` for the cards.
+
+**`get_event_songs`** (no account needed): for the event cards page. `_meta.ui.visibility: ["app"]` hides it from the model in
+AI apps that support MCP Apps; others list it.
+
+| Argument | Type | Required | Default | Allowed values |
+|---|---|---|---|---|
+| `id` | string (≤ 200) | yes | – | an id from `search_events`. Unknown or past → `isError` |
+| `language` | string | no | `en` | the language the event was shown in: without artists, the title is looked up |
+
+Result, also in `structuredContent`: `{ "audio": … }`, the same object as [`GET /api/artist-audio`](api-reference.md)
+(`source`: `deezer`, `itunes` or `youtube`). It takes an event and not a name, so our server only asks Deezer and iTunes about
+our own upcoming events (answers kept a week); at most **30 calls a minute** per user or IP, also within a batch, then `isError`.
 
 ### Errors
 

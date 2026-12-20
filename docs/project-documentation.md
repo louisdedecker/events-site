@@ -57,7 +57,8 @@ The import is the only code that reads the JSON files. Everything else reads Pos
   `"use client"`
 - **the event card, look and actions** (feature 005): the look is in `src/components/event-cell/`, the actions around it
   - look, shared by the site and the chat's event cards: the cell and its boxes (`event-cell.tsx`), the seen corner,
-    heart and thumbs (`mark-looks.tsx`), ▶ Preview, a tag, the songs (`songs.tsx`), the bar with ‹ › (`step-bar.tsx`).
+    heart and thumbs (`mark-looks.tsx`), ▶ Preview, a tag, the songs (`songs.tsx`), the bar with ‹ › (`step-bar.tsx`),
+    the swipe (`use-swipe.ts`).
     They get their state, what a tap does and any `data-track` attributes from the caller
   - they take a small `CellEvent` (first date, price, sold out, main artist…), made from an event by `toCellEvent`
     (`src/lib/events/cell-event.ts`), and their texts from `translations/*.json` with `useTranslations`: outside
@@ -268,6 +269,7 @@ More: [`database/`](database/README.md).
 - the event cards shown in the chat are one HTML page (`src/lib/mcp/ui/`): React and the shared parts of `event-cell/`,
   bundled by esbuild (`npm run mcp:ui`, also before each build). Its CSS comes from `globals.css`, compiled with only the
   classes the page uses by `@tailwindcss/node` and `@tailwindcss/oxide` (installed with `@tailwindcss/turbopack`)
+- `get_event_songs` is only for that page: the songs of its preview
 - details: [`mcp-documentation.md`](mcp-documentation.md)
 
 ### Umami (visitor statistics)

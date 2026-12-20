@@ -12,11 +12,10 @@ body {
 
 /* The page is as tall as its content, and the AI app follows that height: the site's "don't draw what is off screen" would
    give a guessed height first. */
-#root > ul > li {
+#root ul > li {
   content-visibility: visible;
 }
 /* the background the "new" corner is cut out of */
-#root > ul > li.border,
-#root > div.border {
+#root ul > li.border {
   background: var(--background);
 }

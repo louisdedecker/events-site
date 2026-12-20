@@ -163,6 +163,7 @@ describe("without a token", () => {
     expect(schemes).toEqual({
       search_events: ["noauth", "oauth2"],
       get_event: ["noauth", "oauth2"],
+      get_event_songs: ["noauth", "oauth2"],
       list_venues: ["noauth"],
       list_my_artists: ["oauth2"],
       mark_event: ["oauth2"],

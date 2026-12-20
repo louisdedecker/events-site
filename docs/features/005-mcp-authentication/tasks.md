@@ -139,22 +139,28 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
 - ⚠️ **Questions**:
   - 🔲 The cells have the site's own white or black background, also when the AI app's is cream or dark grey (Claude). Keep
     it, or take over the AI app's background colour?
+- ⏱️ Agent time: 13 min
 
 ## Task 7: the preview in the chat
 - Spec: M18–M20, M22, M28, §Screens/One event, connected
-- 🔲 the preview in place of the list (▶ or a tap on the card), ✕ back to the same place, "Event 2 / 8", ‹ ›, swipe on a
+- ✅ the preview in place of the list (▶ or a tap on the card), ✕ back to the same place, "Event 2 / 8", ‹ ›, swipe on a
   phone, the next events loaded when needed
-- 🔲 a `get_event` answer shows the same preview without number, ✕ and ‹ ›
-- 🔲 the songs: the same source as `/api/artist-audio`, reached through the MCP; Deezer's player and Apple's clips allowed
+- ✅ a `get_event` answer shows the same preview without number, ✕ and ‹ ›
+- ✅ the songs: the same source as `/api/artist-audio`, reached through the MCP; Deezer's player and Apple's clips allowed
   in the page's security rules; nothing plays by itself; blocked or failed → the links stay
-- 🔲 "Dates and tickets": every date with its status, prices and Tickets
-- 🔲 showing a preview marks the event as seen with an account, from the page, not from `get_event`
-- 🔲 texts EN / FR / NL
-- 🔲 tests: walking through the list, seen once per event, not without an account
-- 🔲 docs: `docs/mcp-documentation.md`
+- ✅ "Dates and tickets": every date with its status, prices and Tickets
+- ✅ showing a preview marks the event as seen with an account, from the page, not from `get_event`
+- ✅ texts EN / FR / NL
+- ✅ tests: walking through the list, seen once per event, not without an account
+- ✅ docs: `docs/mcp-documentation.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 in the local test host: list → preview → › → ✕; the event is seen in the database; the Deezer player loads
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Chrome, production build, a token from the whole flow) in the local test host: list → preview → › → ✕; the event is seen in the database; the Deezer player loads
+- ⚠️ **Questions**:
+  - 🔲 ✕ goes back to the event you looked at last, not to the one you tapped first, and the list gets longer when ‹ › went
+    past its end. OK?
+  - 🔲 Showing a preview marks the event as seen with `mark_event`, a writing tool: an AI app could ask to confirm at each
+    preview. Only a test in Claude and ChatGPT tells (task 9). If it does: no automatic "seen" there, or leave it?
 
 ## Task 8: connected AI apps on the profile
 - Spec: M25, M27–M29, §Screens/Profile, §Screens/Disconnect

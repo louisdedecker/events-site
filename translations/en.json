@@ -296,6 +296,17 @@
     "count": "{shown} of {total, plural, one {# event} other {# events}}",
     "showMore": "Show more",
     "connect": "<link>Connect your account</link> to mark events and like artists from here.",
-    "error": "Something went wrong, try again later."
+    "error": "Something went wrong, try again later.",
+    "dates": "Dates and tickets",
+    "tickets": "Tickets",
+    "ticketsLabel": "Tickets: {date}",
+    "status": {
+      "available": "available",
+      "last_tickets": "last tickets",
+      "sold_out": "sold out",
+      "cancelled": "cancelled",
+      "postponed": "postponed",
+      "free": "free"
+    }
   }
 }

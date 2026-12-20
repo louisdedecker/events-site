@@ -13,7 +13,7 @@ Base URL in the examples: dev = `http://localhost:3000` (`npm run dev`). In prod
 | *      | `/api/auth/*`       | session cookie | login (Better Auth): send login mail, verify, session, log out |
 | GET    | `/.well-known/oauth-…` | none       | how an AI app connects to a user's account: where our OAuth server is (feature 005) |
 | *      | `/api/auth/oauth2/*` | depends    | our OAuth server: authorize, allow, token (feature 005) |
-| POST   | `/api/mcp`          | none, or an OAuth access token for what belongs to a user (rate limited) | the MCP server: tools `search_events`, `get_event`, `list_venues`, `list_my_artists`, `mark_event`, `react_to_artist` for AI assistants |
+| POST   | `/api/mcp`          | none, or an OAuth access token for what belongs to a user (rate limited) | the MCP server: tools `search_events`, `get_event`, `list_venues`, `list_my_artists`, `mark_event`, `react_to_artist` for AI assistants, `get_event_songs` for the event cards |
 | GET    | `/api/artist-audio` | none (rate limited) | where to listen to an artist's top tracks: Deezer widget, iTunes clips or YouTube link |
 
 Errors are JSON `{ "error": "<short message>" }`. The details go to the server log only, never to the caller.

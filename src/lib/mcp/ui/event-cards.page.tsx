@@ -8,7 +8,6 @@ import { App, applyDocumentTheme, applyHostFonts, applyHostStyleVariables, type 
 import { NextIntlClientProvider, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import type { CellEvent } from "@/lib/events/cell-event";
 // by name: esbuild then leaves the rest of the site's texts out of the page
 import * as en from "../../../../translations/en.json";
 import * as fr from "../../../../translations/fr.json";
@@ -17,9 +16,9 @@ import { createCardsStore, type CardsAnswer } from "./cards-store";
 import { EventCards } from "./event-cards";
 
 const MESSAGES = {
-  en: { card: en.card, marks: en.marks, categories: en.categories, yourArtists: en.yourArtists, chatCards: en.chatCards },
-  fr: { card: fr.card, marks: fr.marks, categories: fr.categories, yourArtists: fr.yourArtists, chatCards: fr.chatCards },
-  nl: { card: nl.card, marks: nl.marks, categories: nl.categories, yourArtists: nl.yourArtists, chatCards: nl.chatCards },
+  en: { card: en.card, marks: en.marks, categories: en.categories, yourArtists: en.yourArtists, chatCards: en.chatCards, preview: en.preview },
+  fr: { card: fr.card, marks: fr.marks, categories: fr.categories, yourArtists: fr.yourArtists, chatCards: fr.chatCards, preview: fr.preview },
+  nl: { card: nl.card, marks: nl.marks, categories: nl.categories, yourArtists: nl.yourArtists, chatCards: nl.chatCards, preview: nl.preview },
 };
 type Language = keyof typeof MESSAGES;
 
@@ -46,9 +45,15 @@ app.ontoolresult = (result) => {
   // an error: the model explains it in its answer. No `ui`: an answer from before this page (an old conversation)
   if (result.isError || !answer?.ui) return root.render(null);
   const store = createCardsStore(answer, (name, args) => app.callServerTool({ name, arguments: args }));
+  blockSongs = store.blockSongs;
   // the key: a new result starts from nothing
-  draw(store.language, <EventCards key={crypto.randomUUID()} store={store} onPreview={openPreview} />);
+  draw(store.language, <EventCards key={crypto.randomUUID()} store={store} />);
 };
+// M22: the AI app's security rules can refuse Deezer's player or Apple's clips, whatever our resource asks for
+let blockSongs = () => {};
+document.addEventListener("securitypolicyviolation", ({ effectiveDirective }) => {
+  if (effectiveDirective === "frame-src" || effectiveDirective === "media-src") blockSongs();
+});
 app.ontoolcancelled = () => root.render(null);
 
 function applyContext(context: McpUiHostContext | undefined) {
@@ -70,11 +75,6 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   openLink(link.getAttribute("href")!);
 });
-
-/** ▶ Preview, or a tap on the card. The preview itself is task 7; until then the event's own page. */
-function openPreview(event: CellEvent) {
-  openLink(event.url);
-}
 
 function Loading() {
   return <p className="text-sm text-muted-foreground">{useTranslations("chatCards")("loading")}</p>;

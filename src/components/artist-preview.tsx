@@ -30,15 +30,14 @@ import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTra
 import { PreviewButtonLook } from "@/components/event-cell/preview-button-look";
 import { Songs, type SongsState } from "@/components/event-cell/songs";
 import { StepBar } from "@/components/event-cell/step-bar";
+import { useSwipe } from "@/components/event-cell/use-swipe";
 import { useMarkSeen } from "@/components/marks/mark-buttons";
 import { useCloseOnBack } from "@/components/use-close-on-back";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
-import { PHONE_QUERY } from "@/lib/phone";
 import type { EventMark } from "@/lib/marks/types";
 import type { ArtistAudio } from "@/lib/previews/artist-audio";
-import { swipeDirection } from "@/lib/previews/swipe";
 
 /** One event of the page, as the pop-up shows it (built by eventPreviewItem, event-card.tsx). */
 export interface PreviewItem {
@@ -201,25 +200,7 @@ export function PreviewProvider({
   });
   useEffect(() => onEmptyPage(), [items]);
 
-  // The swipe (phone only): where the finger touched the screen; touchend compares it with where it was lifted.
-  // A ref, not state: nothing to re-render. null = no swipe going on (not a phone, two fingers, an audio player)
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  function onTouchStart(e: React.TouchEvent) {
-    touchStart.current = null;
-    // on a phone only (the same query as phone:), checked at touch time: the phone can be turned
-    if (e.touches.length !== 1 || !window.matchMedia(PHONE_QUERY).matches) return;
-    // dragging an audio player's slider is not a swipe
-    if ((e.target as Element).closest("audio, input")) return;
-    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }
-  function onTouchEnd(e: React.TouchEvent) {
-    const start = touchStart.current;
-    touchStart.current = null;
-    if (!start) return;
-    const end = e.changedTouches[0];
-    const direction = swipeDirection(end.clientX - start.x, end.clientY - start.y);
-    if (direction) step(direction === "next" ? 1 : -1, "swipe");
-  }
+  const swipe = useSwipe((direction) => step(direction === "next" ? 1 : -1, "swipe"));
 
   const item = shown;
   // the big ‹ › buttons, outside the pop-up, close to its left / right border, vertically centred. Not on a phone or
@@ -285,9 +266,7 @@ export function PreviewProvider({
             {/* 80% of the screen height (the whole screen on a phone): × on top, the card, the player fills the rest,
                 on a phone or in a narrow window the bottom bar under it */}
             <div
-              onTouchStart={onTouchStart}
-              onTouchEnd={onTouchEnd}
-              onTouchCancel={() => (touchStart.current = null)}
+              {...swipe}
               className="flex h-full flex-col overflow-hidden rounded-lg bg-background shadow-xl phone:rounded-none phone:shadow-none"
             >
               {/* "Event 3 / 78" on the left, × on the right */}

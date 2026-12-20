@@ -296,6 +296,17 @@
     "count": "{shown} van {total, plural, one {# evenement} other {# evenementen}}",
     "showMore": "Meer tonen",
     "connect": "<link>Verbind je account</link> om hier evenementen te markeren en artiesten leuk te vinden.",
-    "error": "Er ging iets mis, probeer het later opnieuw."
+    "error": "Er ging iets mis, probeer het later opnieuw.",
+    "dates": "Data en tickets",
+    "tickets": "Tickets",
+    "ticketsLabel": "Tickets: {date}",
+    "status": {
+      "available": "beschikbaar",
+      "last_tickets": "laatste tickets",
+      "sold_out": "uitverkocht",
+      "cancelled": "geannuleerd",
+      "postponed": "uitgesteld",
+      "free": "gratis"
+    }
   }
 }

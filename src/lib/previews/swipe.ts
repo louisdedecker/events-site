@@ -1,5 +1,5 @@
 // The swipe of the artist preview on a phone (feature 002, task 5): which way a finger moved, as a pure function so it
-// can be unit tested (swipe.test.ts). artist-preview.tsx reads the touch points and calls the same step() as ‹ ›.
+// can be unit tested (swipe.test.ts). event-cell/use-swipe.ts reads the touch points.
 
 /** the shortest horizontal move that counts as a swipe (px) */
 export const MIN_SWIPE = 50;

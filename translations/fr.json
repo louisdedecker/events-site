@@ -296,6 +296,17 @@
     "count": "{shown} sur {total, plural, one {# événement} other {# événements}}",
     "showMore": "Afficher plus",
     "connect": "<link>Connectez votre compte</link> pour marquer des événements et aimer des artistes d'ici.",
-    "error": "Une erreur s'est produite, réessayez plus tard."
+    "error": "Une erreur s'est produite, réessayez plus tard.",
+    "dates": "Dates et billets",
+    "tickets": "Billets",
+    "ticketsLabel": "Billets : {date}",
+    "status": {
+      "available": "disponible",
+      "last_tickets": "derniers billets",
+      "sold_out": "complet",
+      "cancelled": "annulé",
+      "postponed": "reporté",
+      "free": "gratuit"
+    }
   }
 }

@@ -1,15 +1,19 @@
-// The state behind the event cards in the chat (feature 005, task 6): which events are loaded and shown, the user's marks,
-// what is being saved. No browser and no React in it: it gets the tool's answer and a way to call our tools (through the
+// The state behind the event cards in the chat (feature 005): which events are loaded and shown, the event in the preview
+// and its songs, the user's marks, what is being saved. No browser and no React in it: it gets the tool's answer and a way to call our tools (through the
 // AI app), the page draws `getState()` (event-cards.tsx).
-import type { CellEvent } from "@/lib/events/cell-event";
+import type { SongsState } from "@/components/event-cell/songs";
+import { previewArtist, type CellEvent } from "@/lib/events/cell-event";
 import type { EventMark, Reaction } from "@/lib/marks/types";
+import type { ArtistAudio } from "@/lib/previews/artist-audio";
 import { artistMatchKey } from "@/lib/your-artists/names";
-import type { CardsUi } from "../card-data";
+import type { CardsUi, EventCardData } from "../card-data";
 import type { EventMarks } from "../event-marks";
 
 type AnswerEvent = Pick<CellEvent, "id" | "title" | "subtitle" | "category" | "venue" | "city" | "url"> & { marks?: EventMarks };
 /** `structuredContent` of search_events (`events`) or get_event (the event itself). */
 export type CardsAnswer = { ui: CardsUi } & ({ events: AnswerEvent[]; total: number } | (AnswerEvent & { events?: undefined; total?: undefined }));
+
+export type CardEvent = CellEvent & Pick<EventCardData, "dates">;
 
 /** Calls one of our tools, through the AI app. */
 export type CallTool = (
@@ -21,8 +25,14 @@ export interface CardsState {
   /** a search, or one event */
   kind: "list" | "one";
   /** everything loaded, each event once; the list shows the first `shown` */
-  events: CellEvent[];
+  events: CardEvent[];
   shown: number;
+  /** the event in the preview, its place in `events`; null: the list. One event: always 0 */
+  open: number | null;
+  /** by artist (previewArtist) */
+  songs: Record<string, SongsState>;
+  /** the AI app doesn't let the page load Deezer's player or Apple's clips */
+  songsBlocked: boolean;
   /** all the events of the search */
   total: number;
   hasMore: boolean;
@@ -61,7 +71,7 @@ export function createCardsStore(answer: CardsAnswer, callTool: CallTool) {
 
   let state: CardsState = {
     kind: answer.events ? "list" : "one",
-    events: [], shown: 0, total: 0, hasMore: false, loading: false, loadFailed: false,
+    events: [], shown: 0, open: null, songs: {}, songsBlocked: false, total: 0, hasMore: false, loading: false, loadFailed: false,
     account: answer.ui.account,
     marks: { events: {}, artists: {} },
     failed: null,
@@ -99,12 +109,11 @@ export function createCardsStore(answer: CardsAnswer, callTool: CallTool) {
     position += list.length;
     const total = page.total ?? 1;
     ended = !startAgain && (list.length === 0 || position >= total);
-    set({ events, marks, total: Math.max(total, events.length) });
+    set({ events, marks, total: Math.max(total, events.length && start + events.length) });
   }
 
-  async function showMore() {
-    if (state.loading) return;
-    const wanted = state.shown + STEP;
+  /** Until there are `wanted` events, or no more. */
+  async function load(wanted: number) {
     set({ loading: true, loadFailed: false });
     let loadFailed = false;
     try {
@@ -117,7 +126,52 @@ export function createCardsStore(answer: CardsAnswer, callTool: CallTool) {
     } catch {
       loadFailed = true;
     }
-    set({ loading: false, loadFailed, shown: Math.min(wanted, state.events.length) });
+    set({ loading: false, loadFailed });
+  }
+
+  async function showMore() {
+    if (state.loading) return;
+    const wanted = state.shown + STEP;
+    await load(wanted);
+    set({ shown: Math.max(state.shown, Math.min(wanted, state.events.length)) });
+  }
+
+  // ---- the preview ----
+  function openPreview(index: number) {
+    const event = state.events[index];
+    if (!event) return;
+    // the list then has this event too, when the preview closes
+    const shown = Math.min(Math.ceil((index + 1) / STEP) * STEP, state.events.length);
+    set({ open: index, shown: Math.max(state.shown, shown), failed: null, loadFailed: false });
+    void loadSongs(event);
+    // showing an event = seen, as on the site (M20)
+    if (state.account && !state.marks.events[event.id]?.seen) void toggle(event.id, "seen", { quiet: true });
+  }
+
+  function closePreview() {
+    if (state.kind === "list") set({ open: null, failed: null, loadFailed: false });
+  }
+
+  /** ‹ › and the swipe. Past the events loaded, the next ones are loaded first. */
+  async function step(delta: -1 | 1) {
+    const from = state.open;
+    if (from === null || state.loading) return;
+    if (from + delta >= state.events.length) await load(from + delta + 1);
+    if (state.open === from) openPreview(from + delta); // not closed in the meantime
+  }
+
+  async function loadSongs(event: CardEvent) {
+    const artist = previewArtist(event);
+    const known = state.songs[artist];
+    if (known && known.status !== "error") return;
+    const setSongs = (songs: SongsState) => set({ songs: { ...state.songs, [artist]: songs } });
+    setSongs({ status: "loading" });
+    try {
+      const { audio } = (await call("get_event_songs", { id: event.id, language })) as { audio: ArtistAudio };
+      setSongs({ status: "ready", audio });
+    } catch {
+      setSongs({ status: "error" });
+    }
   }
 
   // ---- calling our tools ----
@@ -146,7 +200,14 @@ export function createCardsStore(answer: CardsAnswer, callTool: CallTool) {
   async function change<T>(
     button: string,
     eventId: string,
-    { from, to, show, save }: { from: T; to: T; show: (value: T) => void; save: (value: T) => Promise<void> },
+    { from, to, show, save, quiet = false }: {
+      from: T;
+      to: T;
+      show: (value: T) => void;
+      save: (value: T) => Promise<void>;
+      /** no message when it fails: the user didn't tap anything */
+      quiet?: boolean;
+    },
   ) {
     show(to);
     set({ failed: null });
@@ -166,17 +227,18 @@ export function createCardsStore(answer: CardsAnswer, callTool: CallTool) {
       }
     } catch (err) {
       show(current.saved);
-      set({ failed: { eventId, reason: err instanceof CallFailed ? err.reason : "error" } });
+      if (!quiet) set({ failed: { eventId, reason: err instanceof CallFailed ? err.reason : "error" } });
     } finally {
       saves.delete(button);
     }
   }
 
-  function toggle(id: string, mark: keyof EventMark): Promise<void> {
+  function toggle(id: string, mark: keyof EventMark, { quiet = false } = {}): Promise<void> {
     const from = state.marks.events[id]?.[mark] ?? false;
     return change(`${mark} ${id}`, id, {
       from,
       to: !from,
+      quiet,
       show: (on) => setMark(id, { [mark]: on }),
       save: async (on) => {
         const { changed = [] } = (await call("mark_event", { id, mark, on, language })) as { changed?: string[] };
@@ -204,17 +266,24 @@ export function createCardsStore(answer: CardsAnswer, callTool: CallTool) {
 
   add(answer);
   set({ shown: Math.min(STEP, state.events.length) });
+  if (state.kind === "one") openPreview(0);
 
   return {
     language,
     connectUrl,
+    /** how many events of the search come before the first one here */
+    start,
     getState: () => state,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
     showMore,
-    toggle,
+    openPreview: (id: string) => openPreview(state.events.findIndex((e) => e.id === id)),
+    closePreview,
+    step,
+    blockSongs: () => set({ songsBlocked: true }),
+    toggle: (id: string, mark: keyof EventMark) => toggle(id, mark),
     reactionTo,
     react,
   };

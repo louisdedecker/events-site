@@ -7,6 +7,7 @@ import { createMcpHandler } from "mcp-handler";
 import { type Caller, identifyCaller } from "@/lib/mcp/caller";
 import type { CardsUi, EventCardData } from "@/lib/mcp/card-data";
 import { errorForLog, ToolInputError } from "@/lib/mcp/common";
+import { getEventSongs, getEventSongsInput, PLAYER_ORIGINS } from "@/lib/mcp/event-songs";
 import { getEventDetails, getEventInput } from "@/lib/mcp/get-event";
 import { createHandlerCache } from "@/lib/mcp/handler-cache";
 import { imageOrigins } from "@/lib/mcp/image-origins";
@@ -75,7 +76,7 @@ async function run(
   }
 }
 
-type ToolContext = { http?: { authInfo?: { extra?: Record<string, unknown> } } };
+type ToolContext = { http?: { req?: Request; authInfo?: { extra?: Record<string, unknown> } } };
 
 /** The user who asks, if there is one: put there by `answer` below, from the checked token. */
 function userOf(ctx: ToolContext): string | undefined {
@@ -94,6 +95,15 @@ const WRITES = { readOnlyHint: false, destructiveHint: false, idempotentHint: tr
 
 /** MCP Apps: the model calls these tools, and so do the buttons on the event cards (M16). */
 const FOR_CARDS_TOO = { visibility: ["model", "app"] };
+
+/** MCP Apps: for the page only, the AI app doesn't show the tool to the model. */
+const FOR_CARDS_ONLY = { visibility: ["app"] };
+
+/**
+ * get_event_songs asks Deezer and iTunes: 30 a minute per user or IP, as GET /api/artist-audio. Counted per call, because a
+ * batch is one request for the limiter below.
+ */
+const songsLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
 
 type Venues = Awaited<ReturnType<typeof getVenues>>;
 
@@ -210,8 +220,33 @@ function makeHandler(venues: Venues) {
           run("react_to_artist", reactionForLog(args), () => reactToArtist(args, userIdOf(ctx)), { structured: true }),
       );
 
+      server.registerTool(
+        "get_event_songs",
+        {
+          title: "Songs of an event's artist",
+          description:
+            "For the event cards page: where the songs of one upcoming event's main artist can be played (Deezer's player, " +
+            "iTunes clips, or a YouTube search). Not needed to answer a question.",
+          inputSchema: getEventSongsInput,
+          annotations: { readOnlyHint: true, openWorldHint: true },
+          _meta: { ui: FOR_CARDS_ONLY, securitySchemes: SECURITY_SCHEMES.withOrWithoutAccount },
+        },
+        async (args, ctx) =>
+          run(
+            "get_event_songs",
+            args,
+            () => {
+              const userId = userOf(ctx);
+              const key = userId ? `user ${userId}` : `ip ${clientIp(ctx.http?.req?.headers ?? new Headers())}`;
+              if (!songsLimiter.take(key).ok) throw new ToolInputError("Too many requests, try again in a minute.");
+              return getEventSongs(args);
+            },
+            { structured: true },
+          ),
+      );
+
       // The page itself (task 031). The CSP lists the image origins, read from the database: without them the
-      // sandboxed iframe shows no venue image. Read by the host once per page load, not per tool call.
+      // sandboxed iframe shows no venue image; and Deezer's player and Apple's clips (feature 005, M18). Read by the host once per page load, not per tool call.
       registerAppResource(
         server,
         "event-cards",
@@ -223,7 +258,15 @@ function makeHandler(venues: Venues) {
               uri: CARDS_URI,
               mimeType: RESOURCE_MIME_TYPE, // "text/html;profile=mcp-app"
               text: EVENT_CARDS_HTML,
-              _meta: { ui: { csp: { resourceDomains: await imageOrigins() }, prefersBorder: false } },
+              _meta: {
+                ui: {
+                  csp: {
+                    resourceDomains: [...(await imageOrigins()), ...PLAYER_ORIGINS.clips],
+                    frameDomains: PLAYER_ORIGINS.players,
+                  },
+                  prefersBorder: false,
+                },
+              },
             },
           ],
         }),

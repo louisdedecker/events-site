@@ -19,8 +19,8 @@ Revised by the user on 2026-12-20. The first version (a separate "Your artists" 
 - ✅ an event matches when one of its artists has the same **whole** name (accents, case, punctuation and a leading
   "The" ignored): "Goldman" doesn't find "Goldman Symphonique"; looser would bring wrong finds (Air, M, Nits)
 - ✅ the `artists` table stays, one row per artist: genres will be attached to it later (`docs/backlog.md`)
-- ✅ importing a disliked list marks the current events of those artists as **seen**, like a thumbs down on a card does;
-  clearing the list doesn't un-see them
+- ✅ a dislike and "seen" are **not linked**: disliking an artist, on a card or in the profile, never marks an event as
+  seen. "Seen" / "new" only says whether the user looked at the event
 - ✅ one name per line (a comma belongs to the name: "Tyler, The Creator"); a text of one line is split on commas and
   semicolons
 - ✅ at most 2000 artists per user, liked and disliked together, the ones tapped on a card included; above it nothing is

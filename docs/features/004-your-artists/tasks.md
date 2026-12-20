@@ -62,12 +62,8 @@ How it works, from the paste to the filter:
     pasted artists
 - ⏱️ Agent time: 6 min
 - ⚠️ **Questions**:
-  - ✅ Does disliking an artist mark the events you marked "interested" as seen too? → no, they stay as they are, like
-    with "Mark all as seen"
   - ✅ At the 2000 limit, should a thumb tapped on a card show a message when it goes back? → yes, the same limit
     message as in the profile (task 5)
-  - ✅ Should a thumb down on a card mark all the upcoming events of the artist seen, like the disliked list does? → yes,
-    all of them; the interested ones stay as they are, except the show tapped (task 5)
 
 ## Task 4: the two lists in the profile, and the filter
 - Spec: M1–M3, M5, M8, M9, M11, M12, M16, M17, §Screens
@@ -115,9 +111,6 @@ How it works, from the paste to the filter:
   - ✅ (checked: Chrome, throwaway user) at 2000 artists, a tapped thumb goes back and the message shows
   - ✅ (checked: Chrome, throwaway user) the disliked filter with an empty list: the link opens the profile on "Disliked"
 - ⏱️ Agent time: 5 min
-- ⚠️ **Questions**:
-  - ✅ Does disliking an artist mark seen an event where an artist you like plays too (festival, support act)? → no, it
-    stays new, except the show whose card was tapped (task 6)
 
 ## Task 6: an event with a liked artist stays new
 - Spec: M10
@@ -128,3 +121,18 @@ How it works, from the paste to the filter:
 - ✅ docs: `docs/features/001-v1/specs/website-specs.md` (what a dislike does)
 - **STOP**:
   - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+- ⏱️ Agent time: 1 min
+
+## Task 7: a dislike no longer marks events as seen
+Replaces what tasks 3, 5 and 6 built for "disliked = seen" (decided on 2026-12-20: "seen" / "new" is about the user
+looking at an event, a dislike is about an artist).
+- Spec: M10
+- 🔲 a thumb down on a card, and names added to the disliked list, change only the artist's reaction; the code for
+  "disliked = seen" goes (server, the card's buttons, what only it used). "Seen" on every date of a show stays
+- 🔲 tests: database (a dislike from a thumb and from a pasted list leaves the marks as they are); the tests of the old
+  rule go
+- 🔲 docs: `docs/features/001-v1/specs/website-specs.md`, `docs/database/schema.md`, `docs/project-documentation.md`
+- **STOP**:
+  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - 🔲 a thumb down on a new event: the thumb turns red, the corner keeps its sparkles, also after a reload, and the
+    event is still in "New events"

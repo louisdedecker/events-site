@@ -451,3 +451,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 15:09 · Feature 004: ask before moving an artist, task 9 · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 15:12 · Feature 004 task 9: ask before moving an artist to the other list · [004-your-artists](features/004-your-artists/)
 - 2026-12-20 15:13 · Feature 004: the order left of the search · [004-your-artists](features/004-your-artists/)
+- 2026-12-20 15:15 · Feature 005: wireframes of the 9 screens, validated · [005-mcp-authentication](features/005-mcp-authentication/)

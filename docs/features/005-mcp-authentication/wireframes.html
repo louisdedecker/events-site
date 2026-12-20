@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes · Feature 005: MCP authentication</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1f1f1f; background: #fff; }
+  h1, h2, p, ul, ol { margin: 0; }
+  h1 { font-size: 24px; line-height: 1.25; } h2 { font-size: 16px; }
+  ul, ol { padding-left: 20px; }
+  a { color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  .btn { display: inline-block; min-height: 40px; padding: 8px 16px; border: 1px solid #999; border-radius: 6px; background: #fff; text-decoration: none; cursor: pointer; }
+  .btn.main { background: #1f1f1f; border-color: #1f1f1f; color: #fff; }
+  :focus-visible { outline: 3px solid #555; outline-offset: 2px; }
+  code { background: #eee; padding: 1px 5px; border-radius: 4px; font-size: 13px; overflow-wrap: anywhere; }
+  .small { font-size: 13px; color: #595959; }
+  .stack > * + * { margin-top: 12px; } .wide > * + * { margin-top: 30px; }
+  .box { border: 1px solid #bbb; border-radius: 8px; padding: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .push { margin-left: auto; }
+  .note { border-left: 3px solid #999; padding: 4px 10px; font-size: 13px; color: #595959; font-style: italic; }
+  /* the wireframe's own menu, hidden in the screenshots (#screen!shot) */
+  nav.review { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 16px; background: #333; color: #fff; font-size: 13px; }
+  nav.review a { color: #fff; padding: 2px 6px; } nav.review a[aria-current] { background: #fff; color: #222; text-decoration: none; }
+  body.shot nav.review { display: none; }
+  /* the site */
+  .site header, .site footer { border: 0 solid #ccc; } .site header { border-bottom-width: 1px; } .site footer { border-top-width: 1px; margin-top: 40px; }
+  .bar { max-width: 768px; margin: auto; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
+  .site main { max-width: 448px; margin: auto; padding: 36px 20px 0; } .site main.large { max-width: 672px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label { display: block; } input { width: 100%; min-height: 40px; padding: 8px; border: 1px solid #999; border-radius: 6px; }
+  .apps { list-style: none; padding: 0; } .apps li { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid #ccc; }
+  dialog { max-width: 400px; width: calc(100% - 40px); border: 1px solid #777; border-radius: 8px; padding: 20px; } dialog::backdrop { background: #0006; }
+  /* the AI app: not ours, only there to show where our cards are */
+  .chat { min-height: 100vh; background: #f3f3f3; } .chat .in { max-width: 760px; margin: auto; padding: 24px 16px 40px; }
+  .me { width: fit-content; max-width: 85%; margin-left: auto; background: #ddd; border-radius: 12px; padding: 10px 14px; }
+  .theirs { border: 1px dashed #888; border-radius: 8px; padding: 14px; }
+  /* our cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
+  .card[data-open] { cursor: pointer; }
+  .card { background: #fff; border: 1px solid #bbb; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .img { position: relative; aspect-ratio: 16/9; background: #ddd; display: grid; place-items: center; color: #595959; font-size: 13px; }
+  .body { padding: 8px 10px 10px; display: flex; flex-direction: column; flex: 1; gap: 3px; }
+  .t { display: flex; align-items: flex-start; gap: 4px; } .t a { flex: 1; font-weight: 600; text-decoration: none; padding-top: 5px; }
+  .artist { display: flex; align-items: center; margin-top: auto; font-size: 13px; } .artist span { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .i { flex: none; width: 36px; height: 36px; padding: 8px; border: 0; background: none; cursor: pointer; line-height: 0; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i[aria-pressed=true] svg { fill: #1f1f1f; } .i.down svg { transform: rotate(180deg); }
+  .seen { position: absolute; left: 0; bottom: 0; width: 56px; height: 56px; border: 0; padding: 0; background: #aaa; clip-path: polygon(0 0, 100% 100%, 0 100%); cursor: pointer; }
+  .seen svg { position: absolute; left: 5px; bottom: 5px; } .seen[aria-pressed=true] { background: #1f1f1f; color: #fff; }
+  .prev { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 16px; } .prev .card { display: grid; grid-template-columns: 160px minmax(0, 1fr); }
+  .prev .img { aspect-ratio: auto; min-height: 150px; } .prev .body { gap: 4px; padding: 12px 14px; } .prev .t { display: block; } .prev .t .i { vertical-align: middle; margin-left: 4px; } .prev .artist { justify-content: flex-start; margin-top: 0; } .prev .artist span { margin-right: 4px; }
+  .tags { display: flex; gap: 4px; margin-left: auto; } .tags li { list-style: none; border: 1px solid #bbb; border-radius: 99px; padding: 0 8px; font-size: 12px; } .prev .links { grid-column: 1 / -1; display: flex; gap: 10px; padding: 10px 14px 14px; } .links .btn { border-radius: 99px; text-align: center; } .links .btn:last-child { flex: 1; }
+  .player { border: 1px solid #bbb; border-radius: 8px; padding: 4px 14px 10px; } .player ol { list-style: none; padding: 0; } .player li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd; } .player button { width: 36px; height: 36px; border: 1px solid #999; border-radius: 50%; background: #fff; cursor: pointer; padding: 0; } .player button[aria-pressed=true] { background: #1f1f1f; color: #fff; }
+  @media (max-width: 560px) { .prev { padding: 10px; } .prev .card { grid-template-columns: 96px minmax(0, 1fr); } .prev .links { flex-wrap: wrap; } .prev .artist { flex-wrap: wrap; } }
+  .dates { list-style: none; padding: 0; } .dates li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0; border-top: 1px solid #ccc; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } .apps li { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<nav class="review" aria-label="Wireframe screens"></nav>
+<div id="app"></div>
+<script>
+const screens = { explain: "1 Connect your AI", connect: "2 AI asks to connect", login: "3 Log in", allow: "4 Allow", cards: "5 Cards, connected", event: "6 One event", "no-account": "7 Cards, no account", profile: "8 Profile", disconnect: "9 Disconnect" };
+const svg = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const heart = svg('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>');
+const thumb = svg('<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>');
+const eye = svg('<path d="M2 12a11 11 0 0 1 20 0 11 11 0 0 1-20 0"/><circle cx="12" cy="12" r="3"/>');
+const sparkle = svg('<path d="m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>');
+
+// Made-up events and apps; the state only lives until the page is reloaded.
+const events = [
+  { title: "Marble Tides", artist: "Marble Tides", cat: "concert", when: "Fri 8 Jan, 20:00", venue: "Botanique", interested: true, seen: true, artistMark: "like" },
+  { title: "Nora Velt Quartet", artist: "Nora Velt", cat: "concert", when: "Sat 16 Jan, 19:30", venue: "Ancienne Belgique", interested: true, seen: false, artistMark: null },
+  { title: "Paper Cities", artist: null, cat: "exhibition", when: "Fri 15 Jan → Sun 31 Jan", venue: "La Madeleine", interested: true, seen: false, artistMark: null },
+];
+let apps = [["Claude", "14 December 2026"], ["ChatGPT", "18 December 2026"]], closing = 0, sent = false;
+
+const site = (content, large = "", loggedIn = true) => `<div class="site"><header><div class="bar"><b>Events in Belgium</b><span class="push small">EN ▾</span><span class="small">Theme</span>${loggedIn ? `<a href="#profile" class="small">Profile</a>` : `<span class="small">Log in</span>`}</div></header>
+  <main class="${large}">${content}</main><footer><div class="bar small"><a href="#explain">Connect your AI</a><span>Suggest a venue · Report a bug</span></div></footer></div>`;
+const chat = (question, content) => `<div class="chat"><div class="in stack"><p class="small">The AI app (Claude, ChatGPT…): not ours, only our cards are.</p><p class="me">${question}</p>${content}</div></div>`;
+
+function card(e, i, marks) {
+  const btn = (key, on, label, icon, cls = "i") => `<button class="${cls}" data-do="${key}:${i}" id="${key}${i}" aria-pressed="${on}" aria-label="${label}" title="${label}">${icon}</button>`;
+  return `<article class="card" data-open="${i}"><div class="img">Image${marks ? btn("seen", e.seen, `Seen: ${e.title}`, e.seen ? eye : sparkle, "seen") : ""}</div>
+    <div class="body"><span class="small">${e.cat.toUpperCase()}</span>
+    <div class="t"><a href="#event" data-open="${i}">${e.title}</a>${marks ? btn("heart", e.interested, `Interested: ${e.title}`, heart) : ""}</div>
+    <span class="small">${e.when}<br>${e.venue}, Brussels</span>
+    ${e.artist && marks ? `<div class="artist"><span>${e.artist}</span>${btn("like", e.artistMark === "like", `Like ${e.artist}`, thumb)}${btn("dislike", e.artistMark === "dislike", `Dislike ${e.artist}`, thumb, "i down")}</div>` : ""}
+    </div></article>`;
+}
+// One event: the site's preview (its card, then the player), plus every date, which get_event shows today.
+const songs = [["Low Water", "3:42"], ["Harbour Lights", "4:05"], ["Second Moon", "3:18"], ["Glass Season", "5:01"]]; let playing = -1;
+let from = "", opened = 0; // the list a card was tapped in: the preview then takes its place, with a Back button
+function preview(e, i, marks = true) {
+  const btn = (key, on, label, icon, cls = "i") => !marks ? "" : `<button class="${cls}" data-do="${key}:${i}" id="${key}${i}" aria-pressed="${on}" aria-label="${label}" title="${label}">${icon}</button>`;
+  return `<section class="prev stack">${from ? `<a class="btn" href="#${from}">‹ Back to the events</a>` : ""}<article class="card"><div class="img">Image${btn("seen", e.seen, `Seen: ${e.title}`, e.seen ? eye : sparkle, "seen")}</div>
+    <div class="body"><div class="t"><b>${e.title}</b>${btn("heart", e.interested, `Interested: ${e.title}`, heart)}</div>
+    <span class="small"><b>${e.when} · ${e.cat[0].toUpperCase() + e.cat.slice(1)} · €22</b></span><p>The venue's description of the event, whole: not cut at 3 lines as in the site's list.</p><span class="small">${e.venue}, Brussels</span>
+    <div class="artist">${e.artist ? `<span>${e.artist}</span>${btn("like", e.artistMark === "like", `Like ${e.artist}`, thumb)}${btn("dislike", e.artistMark === "dislike", `Dislike ${e.artist}`, thumb, "i down")}` : ""}<ul class="tags"><li>Tag one</li><li>Tag two</li></ul></div></div>
+    <div class="links"><span class="btn">YouTube</span><span class="btn">Spotify</span><span class="btn">Event link</span></div></article>
+    <div class="player"><p class="small">Deezer's player, as on the site (or 30-second iTunes clips when Deezer doesn't have the artist)</p><ol>${songs.map(([n, d], k) => `<li><button data-do="play:${k}" id="play${k}" aria-pressed="${playing === k}" aria-label="${playing === k ? "Pause" : "Play"} ${n}">${playing === k ? "❚❚" : "▶"}</button><span>${n}</span><span class="push small">${d}</span></li>`).join("")}</ol></div>
+    <div><h2>Dates and tickets</h2><ul class="dates"><li><b>${e.when}</b><span>available</span><span class="small">Presale €18 · Door €22</span><span class="push"><u>Tickets</u></span></li>${i ? "" : `<li><b>Sat 9 Jan, 20:00</b><span>sold out</span></li>`}</ul></div></section>`;
+}
+const grid = (marks) => `<div class="grid">${events.map((e, i) => card(e, i, marks)).join("")}</div>`;
+
+const profile = () => site(`<div class="wide"><h1>Profile</h1><p><span class="small">E-mail</span><br><b>you@example.com</b></p>
+  <section class="box small">Your artists (exists already, unchanged)</section>
+  <section class="stack"><h2>Connected AI apps</h2>
+  ${apps.length ? `<p class="small">These apps can see and change your marks on bel-events.</p><ul class="apps">${apps.map(([n, d], i) => `<li><div><b>${n}</b><br><span class="small">Connected on ${d}</span></div><button class="btn push" data-do="ask:${i}">Disconnect</button></li>`).join("")}</ul>` : `<p>No AI app connected yet. <a href="#explain">Connect your AI</a></p>`}</section>
+  <span class="btn">Log out</span></div>`);
+
+const connectLine = `<p><a href="#explain">Connect your account</a> to mark events and like artists from here.</p>`;
+const draw = {
+  explain: () => site(`<div class="wide">
+    <div class="stack"><h1>Connect your AI</h1><p>Ask your AI assistant (Claude, ChatGPT…) about concerts, films, theatre and exhibitions in Belgium: it answers with the events on bel-events, with dates, venues and links. Connect your account, and it also knows what you like.</p></div>
+    <div class="cols"><section class="box stack"><h2>Without an account</h2><ul><li>Search events by artist, city, venue or date</li><li>See the details, prices and ticket links</li></ul></section>
+    <section class="box stack"><h2>With your account</h2><ul><li>Your marks on every event</li><li>Find your interested, new or seen events</li><li>Mark events, like or dislike artists</li></ul></section></div>
+    <section class="stack"><h2>The address to add</h2><div class="row"><code>https://bel-events.supertoaster.be/api/mcp</code><span class="btn">Copy</span></div></section>
+    <section class="stack"><h2>claude.ai and Claude Desktop</h2><ol><li>Open <code>Settings → Connectors</code>.</li><li>Click <code>Add custom connector</code>, name it bel-events and paste the address above.</li><li>In a new chat, check that bel-events is turned on in the tools menu, then ask your question.</li></ol></section>
+    <section class="box small">ChatGPT (paid plans), then Claude Code: 3 steps each, as today; for ChatGPT “No authentication” becomes “OAuth”</section>
+    <section class="stack"><h2>Connect your account</h2><ol><li>Ask something personal, for example “Show my interested events”.</li><li>Your AI app asks you to connect bel-events: click <code>Connect</code>.</li><li>Log in with your e-mail address, then click <code>Allow</code>.</li></ol><p class="note">Wireframe only: <a href="#connect">follow these steps</a></p></section>
+    <section class="stack"><h2>Questions to try</h2><ul><li>Any jazz concerts in Brussels next weekend?</li><li>What's on at the Botanique on Saturday?</li><li>Which events am I interested in this month? <span class="small">(with your account)</span></li><li>I like Nora Velt, remember that. <span class="small">(with your account)</span></li></ul></section>
+    <section class="stack"><h2>Disconnect</h2><p>On your <a href="#profile">profile</a>, under “Connected AI apps”. An app you don't use for 30 days is disconnected by itself.</p></section></div>`, "large"),
+  connect: () => chat("Show my interested events in Brussels in January", `<div class="theirs stack"><p class="small">Drawn by the AI app: its look and words differ per app</p><p><b>Connect bel-events</b><br>To use your account, bel-events needs you to log in.</p><a class="btn main" href="#login">Connect</a></div>`),
+  login: () => site(sent
+    ? `<div class="stack"><h1>Log in</h1><p>Check your mail: we sent a login link to <b>you@example.com</b>. It's valid for 15 minutes.</p><p>After logging in, you come back to connect <b>Claude</b>.</p><button class="btn" data-do="back">Use another address</button><p class="note">In the mail: “Log in to bel-events”, then the existing “Welcome” page with its Log in button. <a href="#allow">Continue as if you clicked both</a></p></div>`
+    : `<form class="stack"><h1>Log in</h1><p><b>Claude</b> wants to connect to your bel-events account. Log in first.</p><p class="small">Type your e-mail address: we send you a link to log in. No password, and your first login creates your account.</p><label>E-mail address<input type="email" value="you@example.com" required></label><button class="btn main">Send login mail</button><p class="note">Already logged in on this browser: this screen is skipped.</p></form>`, "", false),
+  allow: () => site(`<div class="stack"><h1>Connect Claude to bel-events?</h1><p class="small">You're logged in as you@example.com</p>
+    <section class="box stack"><h2>Claude will be able to</h2><ul><li>see the events you marked as interested or seen</li><li>see the artists you like and dislike</li><li>change these marks when you ask</li></ul></section>
+    <section class="box stack"><h2>Claude won't see</h2><ul><li>your e-mail address</li></ul></section>
+    <p class="small">You can disconnect it at any time on your profile.</p>
+    <div class="row"><a class="btn main" href="#cards">Allow</a><a class="btn" href="#connect">Cancel</a></div></div>`),
+  cards: () => chat("Show my interested events in Brussels in January", `<p>You're interested in 3 events in Brussels in January.</p>${grid(true)}<p class="small">Corner of the image: seen or new · heart: interested · thumbs: like or dislike the artist. A tap anywhere else on a card: its preview.</p>`),
+  event: () => !from ? chat("Tell me more about Marble Tides", `${preview(events[0], 0)}<p>They play two nights, and the second one is sold out.</p>`)
+    : chat(from === "cards" ? "Show my interested events in Brussels in January" : "What's on in Brussels in January?", `${preview(events[opened], opened, from === "cards")}${from === "cards" ? "" : connectLine}`),
+  "no-account": () => chat("What's on in Brussels in January?", `<p>Here are 3 events in Brussels in January.</p>${grid(false)}${connectLine}`),
+  profile, disconnect: profile,
+};
+
+const app = document.getElementById("app"), nav = document.querySelector("nav.review");
+function show() {
+  const [hash, shot] = (location.hash.slice(1) || "explain").split("!"), screen = draw[hash] ? hash : "explain";
+  document.body.classList.toggle("shot", shot === "shot");
+  nav.innerHTML = Object.entries(screens).map(([id, name]) => `<a href="#${id}" ${id === screen ? 'aria-current="page"' : ""}>${name}</a>`).join("");
+  const focus = document.activeElement.id;
+  app.innerHTML = draw[screen]();
+  if (focus) document.getElementById(focus)?.focus();
+  if (screen === "disconnect" && apps.length) {
+    closing = Math.min(closing, apps.length - 1);
+    const name = apps[closing][0];
+    app.insertAdjacentHTML("beforeend", `<dialog aria-labelledby="dt"><div class="stack"><h2 id="dt">Disconnect ${name}?</h2><p>${name} can no longer see or change your marks. Your marks stay on bel-events.</p><div class="row"><a class="btn push" href="#profile">Cancel</a><button class="btn main" data-do="yes">Disconnect</button></div></div></dialog>`);
+    const d = app.querySelector("dialog"); d.showModal(); d.addEventListener("cancel", () => (location.hash = "profile"));
+  }
+}
+nav.addEventListener("click", () => (from = "")); // the menu shows screen 6 as the answer to a question
+addEventListener("hashchange", () => { sent = false; playing = -1; if (!location.hash.startsWith("#event")) from = ""; show(); scrollTo(0, 0); });
+app.addEventListener("submit", (e) => { e.preventDefault(); sent = true; show(); });
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-do]"), tapped = e.target.closest("[data-open]");
+  if (!b && tapped) { e.preventDefault(); from = location.hash.slice(1); opened = +tapped.dataset.open; location.hash = "event"; return; }
+  if (!b) return;
+  const [what, i] = b.dataset.do.split(":"), ev = events[i];
+  if (what === "heart") ev.interested = !ev.interested;
+  if (what === "seen") ev.seen = !ev.seen;
+  if (what === "like" || what === "dislike") ev.artistMark = ev.artistMark === what ? null : what;
+  if (what === "play") playing = playing === +i ? -1 : +i;
+  if (what === "back") sent = false;
+  if (what === "ask") { closing = +i; location.hash = "disconnect"; return; }
+  if (what === "yes") { apps.splice(closing, 1); location.hash = "profile"; return; }
+  show();
+});
+show();
+</script>
+</body>
+</html>

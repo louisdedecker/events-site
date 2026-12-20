@@ -15,8 +15,8 @@ Part: MCP, website
 - ✅ same model as the site: **interested** and **seen** belong to an event, **like / dislike** to an artist. "I like
   this event" likes its main artist (the one with the thumbs on the card), and the AI says so; an event without an
   artist can only be marked interested or seen
-- ✅ same side effects as the site: disliking an artist from an event marks that event as seen; "seen" covers every
-  date of the show
+- ✅ same side effects as the site: "seen" covers every date of the show; disliking an artist doesn't change "seen"
+  (feature 004, M10)
 
 ### Connecting the account
 - ✅ it works in Claude and in ChatGPT, so with OAuth: the user clicks "Connect" in the AI app, logs in on bel-events
@@ -43,6 +43,9 @@ Part: MCP, website
 ### Event cards in the chat
 - ✅ the same buttons and icons as the site's card: heart (interested), seen corner, thumbs for the artist; a tap saves
   at once, without writing a message to the AI
+- ✅ one event in the chat has the design of the site's preview: the card, YouTube and Spotify links, the artist's songs
+  (Deezer or iTunes), then every date with its tickets
+- ✅ a tap on a small card opens that preview in the chat, in place of the list, with a Back button
 - ✅ without an account: no buttons, one line "Connect your account" with a link
 - ✅ an AI app that doesn't show cards: the same actions by asking in words
 
@@ -59,7 +62,82 @@ Part: MCP, website
   authentication, so a pasted token can't work there. Better Auth, which does the site's login, has the plugins for it:
   `@better-auth/mcp` and `@better-auth/cimd` (new packages, plus the `jwt` plugin it already contains)
 
+## Screens
+
+**Click an image to open that screen in the clickable prototype** ([wireframes.html](wireframes.html)). Made-up events and data.
+
+| | Screen | What it is for |
+|---|---|---|
+| ✅ | [Connect your AI](#connect-your-ai-extended) | the existing page `/connect-ai`, extended: what it does, how to connect |
+| ✅ | [The AI app asks to connect](#the-ai-app-asks-to-connect) | the moment the user asks something personal; drawn by the AI app, not by us |
+| ✅ | [Log in](#log-in-coming-from-an-ai-app) | the existing login page, saying which app wants to connect |
+| ✅ | [Allow](#allow-an-ai-app) | new page: which AI app asks, and what it may do |
+| ✅ | [Event cards, connected](#event-cards-connected) | the cards of a search in the chat, with the user's marks |
+| ✅ | [One event, connected](#one-event-connected) | the site's preview in the chat: the event's card, the artist's songs, the dates |
+| ✅ | [Event cards, no account](#event-cards-no-account) | the cards as today, plus one line to connect |
+| ✅ | [Profile](#profile-connected-ai-apps) | the existing page, with the new section "Connected AI apps" |
+| ✅ | [Disconnect, confirmation](#disconnect-confirmation) | dialog on the profile page |
+
+### Connect your AI, extended
+[![Connect your AI, extended](wireframes/explain.png)](wireframes.html#explain)
+- what works without and with an account, side by side, before the steps
+- copy the address; the steps per AI app; how to connect the account; questions to try; how to disconnect
+- ChatGPT's step changes from "No authentication" to "OAuth"
+
+### The AI app asks to connect
+[![The AI app asks to connect](wireframes/connect.png)](wireframes.html#connect)
+- click **Connect** → our login page
+- its look and words differ per AI app: we can't change them
+
+### Log in, coming from an AI app
+[![Log in, coming from an AI app](wireframes/login.png)](wireframes.html#login)
+- type the e-mail address, **Send login mail** → "Check your mail", which says the user comes back to connect Claude
+- the login link in the mail → the existing "Welcome" page → the "Allow" page
+- already logged in: this screen is skipped
+
+### Allow an AI app
+[![Allow an AI app](wireframes/allow.png)](wireframes.html#allow)
+- **Allow** → back in the AI app, connected
+- **Cancel** → back in the AI app, not connected
+- shows which account is used; the AI app doesn't get the e-mail address
+
+### Event cards, connected
+[![Event cards, connected](wireframes/cards.png)](wireframes.html#cards)
+- corner of the image: seen / new; heart: interested; thumbs: like / dislike the artist; a tap saves at once
+- an event without an artist has no thumbs
+- a tap anywhere else on a card opens its preview (the next screen) in place of the list, as on the site; **Back to the
+  events** returns to the list. The venue's site is one tap further, with **Event link**
+
+### One event, connected
+[![One event, connected](wireframes/event.png)](wireframes.html#event)
+- the design of the site's preview pop-up: the same card (corner, heart, thumbs, tags), then the player
+- **YouTube**, **Spotify** → a search for the artist; **Event link** → the venue's site
+- listen to the artist's songs: Deezer's player, or 30-second iTunes clips, the same source as the site
+- nothing plays by itself in a chat: the user taps play
+- every date with its status, prices and **Tickets**, as the big card shows today
+- to test first: whether Claude and ChatGPT let a card load Deezer's player and Apple's clips (the MCP Apps standard
+  has `frameDomains` and `resourceDomains` for it). An app that refuses: the YouTube and Spotify links stay
+
+### Event cards, no account
+[![Event cards, no account](wireframes/no-account.png)](wireframes.html#no-account)
+- no buttons on the cards; a tap on a card opens its preview, also without buttons
+- **Connect your account** → the "Connect your AI" page
+
+### Profile, connected AI apps
+[![Profile, connected AI apps](wireframes/profile.png)](wireframes.html#profile)
+- per app: its name, the date it was connected, **Disconnect** → the confirmation
+- no app: "No AI app connected yet" and a link to "Connect your AI"
+
+### Disconnect, confirmation
+[![Disconnect, confirmation](wireframes/disconnect.png)](wireframes.html#disconnect)
+- **Disconnect** → the app leaves the list; the marks stay
+- **Cancel** → back to the profile
+
 ## Notes
+- Legal: update the legal / about page (EN, FR, NL) in this feature: the connected AI apps stored per account, the marks
+  an AI app receives once the user allows it, and Deezer's / Apple's player in the chat.
+- Analytics: add Umami events for every clickable item and every action that matters in this feature (the website's
+  pages; the cards in the chat run inside the AI app, without our tracker).
 - This feature replaces the unplanned idea "MCP v2, authenticated" of feature 001 (same OAuth plan).
 - The functions that read and write the marks exist (`src/lib/marks/marks.ts`) and take a user id: the MCP tools call
   the same ones as the site.

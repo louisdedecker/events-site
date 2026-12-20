@@ -36,9 +36,9 @@ Coolify ──pg_dump──▶ bel-events-db ──▶ backup file on the VPS �
 | M3 | Clean-up | Backups older than 7 days on the VPS and 30 days on R2 are deleted automatically. |
 | M4 | Alert | A failed backup or upload sends the owner an e-mail. A successful one sends nothing. |
 | M5 | Manual backup | "Back up now" in Coolify makes the same backup in the same places. Documented, with when to use it: before a risky migration or a manual change of the data. |
-| M6 | Import on the Mac | `npm run db:pull` replaces the dev database with the latest prod backup on the VPS: every table, then the migrations prod doesn't have yet. |
-| M7 | Says what it took | The command shows the backup's date, and warns when it is more than 26 hours old (= a scheduled backup is missing). |
-| M8 | Exact copy | The data is the same as in the backup, visitors' personal data included. The command reminds of it, and the docs say how to remove it from the Mac (reset of the dev database). |
+| M6 | Import on the Mac | `npm run db:pull` replaces the dev database with the latest prod backup on the VPS: every table, then the migrations prod doesn't have yet. `npm run db:pull -- <file>` does the same with a backup file already downloaded (from Coolify or R2), without the VPS; a file that isn't a PostgreSQL custom-format backup (e.g. a `pg-dump-all-….gz`) is refused before any database is touched, and the file itself is never deleted. |
+| M7 | Says what it took | The command shows the backup's date (a file given: the unix time in its name, otherwise its modification date), and warns when it is more than 26 hours old (= a scheduled backup is missing). |
+| M8 | Exact copy | The data is the same as in the backup, visitors' personal data included. The command reminds of it (and, with a file given, to delete that file, trash included), and the docs say how to remove it from the Mac (reset of the dev database). |
 | M9 | A failed import changes nothing | Connection lost, damaged file, full disk…: the dev database stays as it was, and the temporary files and database are removed. |
 | M10 | Way back | The replaced dev database is kept as `bel_events_before_pull` until the next import. The way back to it is documented. |
 | M11 | Local only | `db:pull` can only write to the project's local Docker database, whatever `DATABASE_URL` says. |
@@ -66,12 +66,18 @@ This copy holds visitors' real data: don't share it. Restart npm run dev.
 - **Messages**:
   - old backup: "⚠️ This backup is 35 h old: a scheduled backup is missing, check Coolify."
   - no file: "No backup found on the VPS."
+  - a file given: "Backup file: <date> (N h ago)" instead of "Latest prod backup", and at the end "<file> holds visitors'
+    real data too: delete it now (and empty the trash)."
+  - a file given that isn't a custom-format backup: "<file> isn't a backup of one database (PostgreSQL custom format,
+    pg-dump-postgres-….dmp): nothing was imported."
   - local database stopped: "The local database isn't running: npm run db:up"
   - any failure: what failed, then "Your dev database was not changed."
 
 ## Data
 - No new table, no change to the prod database.
-- A backup = one PostgreSQL "custom format" file: structure and rows of the whole database, compressed.
+- A backup = one PostgreSQL "custom format" file: structure and rows of the whole database, compressed. Prod's database
+  and user are `postgres` (Coolify's default): the files are `pg-dump-postgres-<unix time>-<id>.dmp`. The copy on the Mac
+  keeps the dev names (`bel_events`).
 
 ## Limits and edge cases
 - Up to one day of data can be lost (the time since the last backup). The events come back with an import.
@@ -95,7 +101,7 @@ None.
 
 # Status
 - specs · approved ✅
-- M6–M11 (`db:pull`) · built ✅ · tested on a real prod backup 🔲 · task 3
+- M6–M11 (`db:pull`, from the VPS or from a downloaded file) · built ✅ · tested on a real prod backup 🔲 · task 3
 - M12 (restore procedure) · written ✅ · tried on a real backup (M13) 🔲 · task 4
 - M15 (legal) · in feature 006's briefing ✅ · on the page itself 🔲 · task 5, then feature 006
 - M1–M5, M13, M14, S1 · not built 🔲 · tasks 1, 2, 4

@@ -5,11 +5,12 @@ Input: [specs.md](specs.md). No new library. Tasks 1, 2 and 4 are mostly done by
 How `db:pull` works (simplified, the real one: `scripts/db-pull.sh`):
 
 ```shellscript
-# 1. copy the newest backup file from the VPS into a temporary folder, removed at the end (trap … EXIT)
+# 1. copy the newest backup file from the VPS (pg-dump-postgres-….dmp) into a temporary folder, removed at the end
+#    (trap … EXIT). Or `npm run db:pull -- <file>`: the file given is used as it is, the VPS isn't used
 ssh "$PROD_SSH" "sudo cat '$file'" > "$tmp/prod.dmp"
 
 # 2. restore it NEXT TO the dev database, in a new one. Everything or nothing (--single-transaction).
-#    --no-owner --no-acl: skip prod's users and rights (bel_events_dev_ro doesn't exist on the Mac)
+#    --no-owner --no-acl: skip prod's owner (user postgres) and rights: the copy belongs to bel_events
 docker compose exec -T db createdb -U bel_events bel_events_pull
 docker compose exec -T db pg_restore -U bel_events -d bel_events_pull \
   --no-owner --no-acl --single-transaction --exit-on-error < "$tmp/prod.dmp"
@@ -106,8 +107,9 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
   → "Keep local backup" (the 7 days on the VPS), then **Enable S3**. **Retention**: local backups 0 / 7 / 0, S3 backups
   0 / 30 / 0 (backups to keep / days to keep / maximum storage; 0 = no limit).
   Top of the schedule's window, **Backup schedule**: **Database selection** → "Specific databases", **Databases to back
-  up** → type `bel_events` and press Enter. "All databases" makes one `pg-dump-all-….gz` of the whole server (users and
-  password hashes included), which `db:pull` and `pg_restore` can't use: the file must be `pg-dump-bel_events-….dmp`.
+  up** → type `postgres` and press Enter: prod's database is `postgres` (Coolify's default, it holds every app table),
+  not `bel_events` (the dev name). "All databases" makes one `pg-dump-all-….gz` of the whole server (users and password
+  hashes included), which `db:pull` and `pg_restore` can't use: the file must be `pg-dump-postgres-….dmp`.
 
   Check after saving: close the schedule, open it again. The days to keep go back to 0 and the button still says
   **Enable S3** when the change wasn't saved (0 days = kept forever, never cleaned up).
@@ -154,13 +156,17 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
 * Spec: M6–M11, §Screens
 
-* 🔲 check first, read-only: SSH to the VPS works, `sudo` there asks no password, where the newest file is (login ✅ · `sudo` without a password ✅ · no backup file there yet: once task 1 runs, put its folder in `PROD_BACKUP_DIR` in `.env.local` 🔲)
+* ✅ check first, read-only: SSH to the VPS works, `sudo` there asks no password, where the newest file is (login ✅ · `sudo` without a password ✅ · backup files there, `pg-dump-postgres-….dmp`, checked by the owner on 2026-12-21, their folder in `PROD_BACKUP_DIR` in `.env.local` ✅)
 
 * ✅ `scripts/db-pull.sh`: the 4 steps above, the messages of the spec, temporary file and database removed on every exit
 
 * ✅ `PROD_SSH` and `PROD_BACKUP_DIR` in `.env.example` (empty) and `.env.local`; `db:pull` in `package.json`
 
 * ✅ docs: `docs/database/local-database.md` (use, way back to `bel_events_before_pull`, removing the prod data), `docs/project-documentation.md` (command)
+
+* ✅ prod's database and user are `postgres` (Coolify's default): the script takes only `pg-dump-postgres-*.dmp` on the VPS, never a `pg-dump-all-….gz`; the docs say `postgres` wherever prod's database, user or file name is given (`backups.md`, `README.md`, `local-database.md`, `project-documentation.md`, `specs.md`, task 1, `CLAUDE.md`)
+
+* ✅ `npm run db:pull -- <file>`: import a backup file already downloaded (Coolify or R2), without the VPS: its date and the 26 h warning, a file that doesn't start with `PGDMP` refused before any database is touched, the same restore → migrations → swap (M9, M10, M11), the file never deleted and a reminder to delete it; docs in `local-database.md`
 
 * **STOP**:
 
@@ -169,6 +175,10 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
   * 🔲 the number of rows in `users` and `user_event_marks` is the one of the backup
 
   * 🔲 no `.dmp` file left on the Mac
+
+  * 🔲 `npm run db:pull -- <a pg-dump-postgres-….dmp downloaded from Coolify or R2>`: its date is shown, the same result as from the VPS, the file is still there; then delete it (trash included)
+
+  * ✅ (checked: `db:pull` on local files) a `pg-dump-all-….gz` given: refused with a clear message, no database touched; on the (stand-in) VPS a newer `pg-dump-all-….gz` is ignored, the newest `pg-dump-postgres-….dmp` taken
 
   * 🔲 log in through Mailpit with your prod address: your likes of prod are there
 

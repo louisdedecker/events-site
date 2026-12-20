@@ -142,7 +142,7 @@ What you can do:
 | connection refused | the Docker database isn't running: `npm run db:up` |
 
 ⚠️ **Local database only.** Studio connects to whatever `DATABASE_URL` points at, and it can edit rows. For prod,
-use the read-only user over the SSH tunnel with DBeaver. Comparison with pgAdmin / DBeaver: task 010, step 1.
+use DBeaver over the SSH tunnel (prod has no read-only user: its user `postgres` can change everything). Comparison with pgAdmin / DBeaver: task 010, step 1.
 
 ## 5. Starting from scratch
 
@@ -159,10 +159,13 @@ copy of prod (see the next section).
 
 ## Prod data on the Mac (`npm run db:pull`)
 
-Replaces the dev database with the latest backup of the prod database (made by Coolify, see [backups.md](backups.md)).
-Code: `scripts/db-pull.sh`.
+Replaces the dev database with a backup of the prod database (made by Coolify, see [backups.md](backups.md)): the newest
+one on the VPS, or a backup file you downloaded. Code: `scripts/db-pull.sh`.
 
-### Set up once
+Prod's database and user are `postgres` (Coolify's default), its backups `pg-dump-postgres-<unix time>-<id>.dmp`
+(PostgreSQL custom format). The copy on the Mac keeps the dev names: database and user `bel_events`.
+
+### Set up once (from the VPS only)
 
 In `.env.local`:
 
@@ -172,6 +175,8 @@ In `.env.local`:
 | `PROD_BACKUP_DIR` | the folder of the backups on the VPS: **Backup path** of a run in Coolify, without the file name |
 
 ### Use it
+
+From the VPS, the newest backup:
 
 ```bash
 npm run db:pull
@@ -183,6 +188,26 @@ Restoring… migrating…
 Done: 892 events, 14 users. Previous database kept as bel_events_before_pull.
 This copy holds visitors' real data: don't share it. Restart npm run dev.
 ```
+
+From a file you downloaded (Coolify → `bel-events-db` → Backups → a run → download, or Cloudflare → R2 →
+`bel-events-backups`); the VPS isn't used, `PROD_SSH` and `PROD_BACKUP_DIR` aren't needed:
+
+```bash
+npm run db:pull -- ~/Downloads/pg-dump-postgres-1797818400-abc123.dmp
+```
+
+```
+Backup file: 2026-12-21 03:00 (11 h ago)
+Restoring… migrating…
+Done: 892 events, 14 users. Previous database kept as bel_events_before_pull.
+This copy holds visitors' real data: don't share it. Restart npm run dev.
+/Users/…/Downloads/pg-dump-postgres-1797818400-abc123.dmp holds visitors' real data too: delete it now (and empty the trash).
+```
+
+- take a `pg-dump-postgres-….dmp`. A `pg-dump-all-….gz` (a backup of "All databases") is refused before anything is
+  touched: it isn't a backup of one database
+- the date shown comes from the unix time in the file's name, otherwise from the file's modification date
+- your file is only read, never deleted: delete it yourself afterwards, trash included
 
 Then restart `npm run dev` (it keeps the old events in its cache) and log in again through Mailpit
 (http://localhost:8025): the dev login was in the replaced database. Use your prod address to get your prod likes.
@@ -197,12 +222,14 @@ VPS: newest .dmp ──ssh──▶ temporary file ──pg_restore──▶ bel
 
 - everything slow or risky happens in `bel_events_pull`, next to the dev database. An error (connection lost, damaged
   file, full disk) or `Ctrl+C` before the swap: the dev database stays as it was
-- the temporary file is deleted at the end, also after an error
+- the temporary file (from the VPS) is deleted at the end, also after an error. A file you gave stays where it is
+- a file that isn't in PostgreSQL custom format (first bytes `PGDMP`) is refused before any database is touched
 - the migrations prod doesn't have yet are applied to the copy
 - it closes the open connections to the dev database (DBeaver, `npm run dev`): PostgreSQL only renames a database that
   nobody uses
-- it never writes to prod: on the VPS it only reads files, and `DATABASE_URL` isn't used
-- the time shown is the Mac's; "⚠️ … a scheduled backup is missing" = the newest backup is 26 hours old or more
+- it never writes to prod: on the VPS it only reads files (only `pg-dump-postgres-*.dmp`, never the `pg-dump-all-….gz`),
+  and `DATABASE_URL` isn't used
+- the time shown is the Mac's; "⚠️ … a scheduled backup is missing" = the backup taken is 26 hours old or more
 
 ### Go back to the database from before
 

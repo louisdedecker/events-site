@@ -293,7 +293,8 @@ More: [`database/`](database/README.md).
 - code on GitHub (`git@github.com:louisdedecker/events-site.git`, remote `origin`, branch `main`); Coolify (v4.7.9,
   self-hosted on the VPS; apps, databases and n8n are its resources) builds the `Dockerfile` (Next.js `standalone`
   output) and runs it at https://bel-events.supertoaster.be
-- Coolify's proxy handles the domain and HTTPS; the database is its own Coolify resource (`bel-events-db`)
+- Coolify's proxy handles the domain and HTTPS; the database is its own Coolify resource (`bel-events-db`), database and
+  user `postgres` (Coolify's default; the dev database on the Mac is `bel_events`)
 - **backups** (feature 007): Coolify backs up `bel-events-db` every night at 03:00, kept 7 days on the VPS and 30 days on
   Cloudflare R2 (EU); not switched on yet 🔲. How it works, "Back up now": [backups.md](database/backups.md)
 - steps: [task 008](features/001-v1/tasks/008%20-%20✅%20-%20deploy%20on%20Coolify%20-%20bel-events.supertoaster.be.md)
@@ -328,7 +329,7 @@ More: [`database/`](database/README.md).
 | `npm run build` | builds for production |
 | `npm run db:generate` · `npm run db:migrate` | creates · applies a migration |
 | `npm run db:studio` | opens Drizzle Studio to browse the data |
-| `npm run db:pull` | replaces the dev database with the latest prod backup ([how](database/local-database.md#prod-data-on-the-mac-npm-run-dbpull)) |
+| `npm run db:pull` | replaces the dev database with the latest prod backup on the VPS; `npm run db:pull -- <file.dmp>`: with a backup file already downloaded ([how](database/local-database.md#prod-data-on-the-mac-npm-run-dbpull)) |
 
 ## Folders
 

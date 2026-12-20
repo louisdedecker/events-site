@@ -121,10 +121,10 @@ How it works, from the paste to the filter:
 
 ## Task 6: an event with a liked artist stays new
 - Spec: M10
-- 🔲 disliking an artist (a thumb on a card, names added in the profile) leaves out the events where an artist the user
+- ✅ disliking an artist (a thumb on a card, names added in the profile) leaves out the events where an artist the user
   likes plays too, and their other dates; the show whose card was tapped is marked seen anyway
-- 🔲 tests: database (event with a liked and a disliked artist, from a thumb and from a pasted list; the tapped show; an
+- ✅ tests: database (event with a liked and a disliked artist, from a thumb and from a pasted list; the tapped show; an
   artist that moves from liked to disliked no longer protects the event)
-- 🔲 docs: `docs/features/001-v1/specs/website-specs.md` (what a dislike does)
+- ✅ docs: `docs/features/001-v1/specs/website-specs.md` (what a dislike does)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass

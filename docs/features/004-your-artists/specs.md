@@ -115,4 +115,4 @@ None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 - the two lists in the profile, filter, texts, analytics (M1–M3, M8, M9, M11, M12, M16, M17) · built ✅ · task 4
 - changes from the answers: thumb down = all the artist's events seen, limit message on the cards, link to the matching
   list (M10, M12, M13) · built ✅ · task 5
-- an event with a liked artist stays new when another artist of it is disliked (M10) · to do 🔲
+- an event with a liked artist stays new when another artist of it is disliked (M10) · done ✅ · task 6

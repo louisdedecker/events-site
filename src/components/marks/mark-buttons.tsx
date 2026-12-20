@@ -142,8 +142,8 @@ export function InterestedButton({ eventId, title, initial, loggedIn, className 
 /**
  * Thumbs up / down right of an artist name (decision 3): one or the other, the tapped one is highlighted, tapping it
  * again clears it. Disliking the artist also marks their upcoming events as seen (feature 004, M10): `event`, the one
- * on this card, at once; the others when the server has answered which ones (not the interested ones). Clearing the
- * dislike doesn't un-see them. At the limit of artists the thumb goes back and a message says why (M13).
+ * on this card, at once; the others when the server has answered which ones (not the interested ones, nor those where
+ * a liked artist plays too). Clearing the dislike doesn't un-see them. At the limit of artists the thumb goes back and a message says why (M13).
  */
 export function ArtistThumbs({
   name,

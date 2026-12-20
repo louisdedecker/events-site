@@ -35,7 +35,8 @@ export async function getArtistReactions(userId: string): Promise<Record<string,
 
 /**
  * Adds names (from parseArtistNames) to a list; one that was in the other list moves. Disliked: the upcoming events of
- * those artists become seen. Returns how many are new in this list, or "tooMany" (nothing is changed).
+ * those artists become seen (markDislikedSeen). Returns how many are new in this list, or "tooMany" (nothing is
+ * changed).
  */
 export async function addToArtistList(userId: string, list: Reaction, names: string[]): Promise<number | "tooMany"> {
   const byKey = new Map<string, string>();
@@ -47,14 +48,14 @@ export async function addToArtistList(userId: string, list: Reaction, names: str
   if (byKey.size > YOUR_ARTISTS_LIMITS.artists) return "tooMany";
   return withinLimit(async (tx) => {
     const added = await upsertReactions(tx, userId, list, byKey);
-    if (list === "dislike") await markSeenUnlessInterested(tx, userId, await upcomingEventsOf(tx, byKey));
+    if (list === "dislike") await markDislikedSeen(tx, userId, byKey);
     return added;
   });
 }
 
 /**
  * A thumb on a card: puts the artist in that list, null takes it off. Disliked: the artist's upcoming events become
- * seen, except the interested ones; the show of `tappedEvent` (the card) always does. Returns the ids of the events
+ * seen (markDislikedSeen says which ones stay); the show of `tappedEvent` (the card) always does. Returns the ids of the events
  * marked seen, so the browser can update their cards, or "tooMany" (nothing is changed).
  */
 export async function setArtistReaction(
@@ -73,7 +74,7 @@ export async function setArtistReaction(
   return withinLimit(async (tx) => {
     await upsertReactions(tx, userId, reaction, byKey);
     if (reaction === "like") return [];
-    const marked = await markSeenUnlessInterested(tx, userId, await upcomingEventsOf(tx, byKey));
+    const marked = await markDislikedSeen(tx, userId, byKey);
     const tapped = tappedEvent ? await setShowSeen(tx, userId, tappedEvent, true) : [];
     return [...new Set([...marked, ...tapped])];
   });
@@ -148,16 +149,34 @@ async function upsertReactions(tx: Tx, userId: string, reaction: Reaction, byKey
 }
 
 /**
- * The upcoming events with one of these artists (match keys). Compared in TypeScript (~900 events), with the same
- * eventArtists + artistMatchKey as the filter: the rule is written once.
+ * Marks the upcoming events of these disliked artists (match keys) seen, with their other dates. Left as they are: the
+ * interested ones, and the shows where an artist the user likes plays too. Called after the reactions are written: an
+ * artist that just moved from liked to disliked is not a liked one any more. Returns the ids of the events marked.
  */
-async function upcomingEventsOf(tx: Tx, keys: { has(key: string): boolean }): Promise<string[]> {
+async function markDislikedSeen(tx: Tx, userId: string, disliked: { has(key: string): boolean }): Promise<string[]> {
+  const likedRows = await tx
+    .select({ key: artists.matchKey })
+    .from(userArtistReactions)
+    .innerJoin(artists, eq(artists.id, userArtistReactions.artistId))
+    .where(and(eq(userArtistReactions.userId, userId), eq(userArtistReactions.reaction, "like")));
+  const liked = new Set(likedRows.map((r) => r.key));
+  const upcoming = await upcomingEventArtists(tx);
+  const eventsOf = (keys: { has(key: string): boolean }) =>
+    upcoming.filter((e) => e.artistKeys.some((key) => keys.has(key))).map((e) => e.id);
+  return markSeenUnlessInterested(tx, userId, eventsOf(disliked), eventsOf(liked));
+}
+
+/**
+ * The upcoming events with the match keys of their artists, one row per language (the title can be the artist).
+ * Compared in TypeScript (~900 events), with the same eventArtists + artistMatchKey as the filter: the rule is written
+ * once.
+ */
+async function upcomingEventArtists(tx: Tx): Promise<{ id: string; artistKeys: string[] }[]> {
   const { rows } = await tx.execute<{ id: string } & Pick<Event, "category" | "title" | "sessions">>(sql`
     select e.id, e.category, t.title, coalesce(
       (select jsonb_agg(jsonb_build_object('participants', s.participants))
        from ${sessions} s where s.event_id = e.id and s.participants is not null), '[]') as sessions
     from ${events} e join ${eventTranslations} t on t.event_id = e.id
     where e.last_date >= current_date`);
-  // one row per language: the title can be the artist
-  return [...new Set(rows.filter((e) => eventArtists(e).some((p) => keys.has(artistMatchKey(p.name)))).map((e) => e.id))];
+  return rows.map((e) => ({ id: e.id, artistKeys: eventArtists(e).map((p) => artistMatchKey(p.name)) }));
 }

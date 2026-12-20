@@ -157,6 +157,50 @@ describe("disliking an artist marks their events seen", () => {
     expect(await seen()).toEqual([]);
   });
 
+  describe("an event where a liked artist plays too stays new", () => {
+    beforeEach(async () => {
+      await addEvent("fest", "Summer Fest", ["The Black Keys", "Zaz"]);
+      await addEvent("fest-date-2", "Summer Fest", ["The Black Keys"]); // Zaz doesn't play that day
+      await addToArtistList(ALICE, "like", ["zaz"]);
+    });
+
+    it("from a pasted list, with its other dates; another user's like doesn't count", async () => {
+      await addToArtistList(ALICE, "dislike", ["black keys"]);
+      expect(await seen()).toEqual(["keys", "keys-date-2"]);
+      await addToArtistList(BOB, "dislike", ["black keys"]);
+      expect(await seen(BOB)).toEqual(["fest", "fest-date-2", "keys", "keys-date-2"]);
+    });
+
+    it("also when only another date of the show has the liked artist", async () => {
+      await addEvent("gala", "Gala", ["Korn"]);
+      await addEvent("gala-date-2", "Gala", ["Zaz"]);
+      await addToArtistList(ALICE, "dislike", ["Korn"]);
+      expect(await seen()).toEqual([]);
+    });
+
+    it("from a thumb on another card", async () => {
+      const ids = await setArtistReaction(ALICE, "The Black Keys", "dislike", "keys");
+      expect([...ids].sort()).toEqual(["keys", "keys-date-2"]);
+      expect(await seen()).toEqual(["keys", "keys-date-2"]);
+    });
+
+    it("except the show whose card was tapped, every date", async () => {
+      const ids = await setArtistReaction(ALICE, "The Black Keys", "dislike", "fest-date-2");
+      expect([...ids].sort()).toEqual(["fest", "fest-date-2", "keys", "keys-date-2"]);
+      expect(await seen()).toEqual(["fest", "fest-date-2", "keys", "keys-date-2"]);
+    });
+
+    it("an artist that moves from liked to disliked no longer protects it", async () => {
+      await addToArtistList(ALICE, "dislike", ["black keys", "Zaz"]); // both in one paste
+      expect(await seen()).toEqual(["fest", "fest-date-2", "keys", "keys-date-2"]);
+      await addToArtistList(BOB, "like", ["Zaz", "The Black Keys"]);
+      await setArtistReaction(BOB, "Zaz", "dislike"); // The Black Keys still protect it
+      expect(await seen(BOB)).toEqual([]);
+      await setArtistReaction(BOB, "The Black Keys", "dislike");
+      expect(await seen(BOB)).toEqual(["fest", "fest-date-2", "keys", "keys-date-2"]);
+    });
+  });
+
   describe("with a thumb on a card", () => {
     beforeEach(() => addEvent("keys-acoustic", "An evening with Dan and Patrick", ["black keys"])); // a different show
 

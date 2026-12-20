@@ -38,11 +38,18 @@ export async function setShowSeen(db: Db | Tx, userId: string, eventId: string, 
 
 /**
  * Marks these events and the other dates of their shows seen, in ONE query, except the events the user is interested
- * in: they stay in the "new events" list. Returns the ids of the events marked.
+ * in: they stay in the "new events" list. The shows of `keep` (event ids) stay as they are too, every date. Returns the
+ * ids of the events marked.
  */
-export async function markSeenUnlessInterested(db: Db | Tx, userId: string, eventIds: string[]): Promise<string[]> {
+export async function markSeenUnlessInterested(
+  db: Db | Tx,
+  userId: string,
+  eventIds: string[],
+  keep: string[] = [],
+): Promise<string[]> {
+  const kept = new Set(await withOtherDates(db, keep));
   // each id once: the same id twice in one INSERT … ON CONFLICT would be an error
-  const ids = await withOtherDates(db, eventIds);
+  const ids = (await withOtherDates(db, eventIds)).filter((id) => !kept.has(id));
   if (ids.length === 0) return [];
   const marked = await db
     .insert(userEventMarks)

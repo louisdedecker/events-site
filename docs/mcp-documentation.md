@@ -20,7 +20,10 @@ way is in task 024 (tasks 025–027 for the build).
 ## Code
 | File | What |
 |---|---|
-| `src/app/api/mcp/route.ts` | the endpoint: registers the tools and the event cards page with `mcp-handler`, rate limit, one log line per call |
+| `src/app/api/mcp/route.ts` | the endpoint: registers the tools and the event cards page with `mcp-handler`, who is asking, rate limit, one log line per call |
+| `src/lib/mcp/caller.ts` | `identifyCaller()`: who is this request from? Nobody, a user, or a refused token, see "Accounts" |
+| `src/lib/mcp/login-needed.ts` | which calls need an account (`needsAccount()`), the `401` answer, `securitySchemes` |
+| `src/lib/mcp/list-my-artists.ts` | the personal tool `list_my_artists` |
 | `src/lib/mcp/search-events.ts` · `get-event.ts` · `list-venues.ts` | the tools' logic and zod input schemas, unit tested without HTTP |
 | `src/lib/mcp/instructions.ts` · `handler-cache.ts` | the server `instructions` with the venues from the database, and the handler that carries them, see "Instructions" |
 | `src/lib/mcp/cities.ts` | city names in other languages ("Anvers" → Antwerp) for the `city` argument |
@@ -28,7 +31,33 @@ way is in task 024 (tasks 025–027 for the build).
 | `src/lib/mcp/image-origins.ts` | the image origins of every event, for the cards page's CSP |
 | `src/lib/mcp/ui/event-cards.page.ts` | the event cards page (browser code, runs in the host's iframe), see "Event cards" |
 | `scripts/build-mcp-ui.mjs` → `src/lib/mcp/ui/event-cards.generated.ts` | `npm run mcp:ui`: bundles the page into one HTML string (generated, committed, rebuilt by `prebuild`) |
-| `src/app/api/mcp/route.test.ts` | the protocol: JSON-RPC messages POSTed to the handler |
+| `src/app/api/mcp/route.test.ts` · `account.test.ts` | the protocol: JSON-RPC messages POSTed to the handler · the same with accounts and tokens |
+
+## Accounts (feature 005)
+Searching needs no account. What belongs to a user (a **personal** tool) does: the AI app sends an access token from our
+OAuth server (`Authorization: Bearer …`, see [`api-reference.md`](api-reference.md), "OAuth server").
+
+`identifyCaller()` gives one of three answers, before any tool runs:
+
+| Caller | When | What happens |
+|---|---|---|
+| nobody | no `Authorization` header (the website's login cookie doesn't count) | open tools work; a personal call → `401` |
+| a user | the token is good | every tool works; the tools get the user id from the token, never from an argument |
+| refused | signature, issuer, audience, scope (`marks`) or expiry is wrong, or the user disconnected the app | `401` for **every** call, also the open ones: the AI app asks to connect again |
+
+- "still connected?" is read from the database (`oauth_consents`) at each request: an access token is valid for an hour by
+  itself, this check stops it at once after a disconnect or when the account is deleted. A token from before a disconnect
+  stays refused after connecting again
+- the check itself fails (database down): `503`, not `401`, which would ask the user to connect again for nothing
+- personal or not is decided on the JSON-RPC message (`needsAccount()`). In a batch, one personal call without a token
+  is enough for a `401` on all of it
+- the `401`: the header `WWW-Authenticate: Bearer resource_metadata="<site>/.well-known/oauth-protected-resource/api/mcp",
+  scope="marks"` (plus `error="invalid_token"` when a token was refused) makes Claude offer "Connect". ChatGPT also wants it
+  in the tool's answer, so the body of the `401` is a tool result with `_meta["mcp/www_authenticate"]`, and each tool says in
+  `_meta.securitySchemes` if it needs an account
+
+**A new personal tool**: add its name to `PERSONAL_TOOLS` (`login-needed.ts`), register it with
+`_meta: { securitySchemes: SECURITY_SCHEMES.accountNeeded }`, and read the user with `userIdOf(ctx)` (`route.ts`).
 
 ## Instructions (task 030)
 The host shows the model the server's `instructions` once, when it connects. They name **the venues with current
@@ -136,8 +165,8 @@ Bottom up (task 024, Part 4):
   `mcp-handler` 2.x + `@modelcontextprotocol/server` 2.x (SDK v2)
 - transport **Streamable HTTP**, **stateless** (MCP 2026-07-28, 2025-era clients served too): no session, no
   `Mcp-Session-Id`, each POST stands alone
-- auth: **none** (task 024: public data, read-only tools)
-- rate limit: **60 requests / minute per IP** (in memory, `src/lib/rate-limit.ts`; IP from `X-Real-IP`, else the last
+- auth: **none** for the public tools; an **OAuth access token** for the personal ones, see "Accounts"
+- rate limit: **60 requests / minute**, per user with an account, per IP without or with a refused token (in memory, `src/lib/rate-limit.ts`; IP from `X-Real-IP`, else the last
   `X-Forwarded-For` entry), then `429` + `Retry-After` (seconds) + `{ "error": "Too many requests, try again later." }`
 - never returns past events: only events with a session from today (Belgian time) on
 - `GET /api/mcp` answers `405` (stateless: no event stream to open)
@@ -145,13 +174,14 @@ Bottom up (task 024, Part 4):
 ### Request headers
 - `Content-Type: application/json`
 - `Accept: application/json, text/event-stream` (both, required by the spec; without it: `406`)
+- `Authorization: Bearer <access token>`: optional, only for a connected account
 
 ### Methods (JSON-RPC `method`)
 
 | Method | What |
 |---|---|
 | `initialize` | handshake of 2025-era clients: protocol version, `serverInfo` (`bel-events`, app version), `instructions` for the model |
-| `tools/list` | the 3 tools, with their description and input JSON Schema (made from the zod schemas) |
+| `tools/list` | the 4 tools, with their description and input JSON Schema (made from the zod schemas) |
 | `tools/call` | runs one tool: `params: { name, arguments }` |
 | `resources/list` | the event cards page `ui://bel-events/event-cards.html` (MCP Apps) |
 | `resources/read` | that page: `params: { uri }` → `{ contents: [{ uri, mimeType: "text/html;profile=mcp-app", text, _meta.ui.csp }] }` |
@@ -198,6 +228,9 @@ value are left out. Also in `structuredContent` (the big event card).
 **`list_venues`**: no arguments. `{ "venues": [{ "code": "ab", "name": "Ancienne Belgique", "city": "Brussels" }, …], "categories": [ … ] }`;
 only venues with current events, sorted by name. No `structuredContent`, no card.
 
+**`list_my_artists`** (needs an account): no arguments. `{ "liked": ["Étienne de Crécy", "Zaz"], "disliked": ["Lorde"] }`: the
+user's two lists, as typed, A to Z. No card.
+
 ### Errors
 
 | Where | When | What the client gets |
@@ -205,7 +238,9 @@ only venues with current events, sorted by name. No `structuredContent`, no card
 | tool result, `isError: true` | invalid arguments (zod), unknown venue, unknown / past event id | a sentence the model can act on: `"No venue 'x'. Venues: AFAS Dome, Ancienne Belgique, …."` |
 | tool result, `isError: true` | database down, unexpected error | `"The events service is unavailable, try again later."` (details in the server log) |
 | JSON-RPC `error` | unknown method / tool | e.g. `{ "code": -32601, "message": "Method not found" }` |
+| HTTP `401` + `WWW-Authenticate` | a personal call without a token, or a refused token | a tool result (`isError: true`) that says to connect the account; for another method a JSON-RPC `error` `-32000` |
 | HTTP `429` | over the rate limit | see above |
+| HTTP `503` | the token couldn't be checked (database down) | `{ "error": "The events service is unavailable, try again later." }` |
 
 Every tool call is logged: `[mcp] search_events {"q":"jazz",…} ok 12ms`.
 
@@ -229,6 +264,12 @@ curl -s http://localhost:3000/api/mcp \
 curl -s http://localhost:3000/api/mcp \
   -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_events","arguments":{"q":"jazz","limit":3}}}'
+
+# a personal tool without a token: 401, with the WWW-Authenticate header (-i shows the headers)
+curl -si http://localhost:3000/api/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_my_artists","arguments":{}}}'
+# with a token from the OAuth flow: add -H "Authorization: Bearer $TOKEN"
 
 # read the event cards page (MCP Apps): its CSP image origins
 curl -s http://localhost:3000/api/mcp \

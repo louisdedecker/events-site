@@ -67,24 +67,25 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - ✅ (checked: Chrome, Claude's real metadata document) in the browser, logged out: an authorize address → login
     page with the app's name → mail in Mailpit → Allow page → Allow → the app's address with a code; Cancel → the app's address with an error
   - 🔲 the login and Allow pages look right on your computer and your phone, light and dark
+- ⏱️ Agent time: 15 min
 
 ## Task 3: the MCP knows who asks
 - Spec: M1, M4–M7, M13, §Limits and edge cases
-- 🔲 one module that answers "who is this request from?": nobody, a user, or a refused token (signature, issuer, audience,
+- ✅ one module that answers "who is this request from?": nobody, a user, or a refused token (signature, issuer, audience,
   scope, expiry, and the connection still allowed: an access token stops working as soon as the user disconnects)
-- 🔲 `/api/mcp`: a refused token → `401` for every call; a personal call without a token → `401`; everything else works
+- ✅ `/api/mcp`: a refused token → `401` for every call; a personal call without a token → `401`; everything else works
   without an account. Decided on the parsed message before the tool runs, batches included, for 2025-era clients and the
   2026-07-28 protocol
-- 🔲 what ChatGPT needs besides the `401`: `securitySchemes` on each tool, `mcp/www_authenticate` in the answer
-- 🔲 the user id goes from the checked token to the tools, never from an argument
-- 🔲 the rate limit: per user with an account, per address without
-- 🔲 a first personal tool to prove it: list my artists (M13)
-- 🔲 tests: each case above, through the route
-- 🔲 docs: `docs/mcp-documentation.md`, `docs/features/001-v1/specs/mcp-specs.md`
+- ✅ what ChatGPT needs besides the `401`: `securitySchemes` on each tool, `mcp/www_authenticate` in the answer
+- ✅ the user id goes from the checked token to the tools, never from an argument
+- ✅ the rate limit: per user with an account, per address without
+- ✅ a first personal tool to prove it: list my artists (M13)
+- ✅ tests: each case above, through the route
+- ✅ docs: `docs/mcp-documentation.md`, `docs/features/001-v1/specs/mcp-specs.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 `curl`: `search_events` without a token answers; `list_my_artists` without a token gives `401` and the header
-  - 🔲 with a real token from the flow of task 2: `list_my_artists` answers; after removing the connection: `401`
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: curl) `search_events` without a token answers; `list_my_artists` without a token gives `401` and the header
+  - ✅ (checked: curl, the whole flow on a local server) with a real token from the flow of task 2: `list_my_artists` answers; after removing the connection: `401`
 
 ## Task 4: the personal tools
 - Spec: M6, M8–M12, M14, M23, §Limits and edge cases

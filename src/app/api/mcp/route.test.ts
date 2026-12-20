@@ -50,10 +50,10 @@ describe("POST /api/mcp", () => {
     expect(result.instructions).toContain("Venues: Brussels: Ancienne Belgique, Botanique; Antwerp: Trix.");
   });
 
-  it("tools/list: the 3 read-only tools, with a JSON Schema made from zod", async () => {
+  it("tools/list: the 4 read-only tools, with a JSON Schema made from zod", async () => {
     const { result } = await rpc("tools/list");
     const tools = result.tools as { name: string; inputSchema: { properties?: object }; annotations: object }[];
-    expect(tools.map((t) => t.name)).toEqual(["search_events", "get_event", "list_venues"]);
+    expect(tools.map((t) => t.name)).toEqual(["search_events", "get_event", "list_venues", "list_my_artists"]);
     expect((tools[0] as unknown as { description: string }).description).toContain("(Brussels, Antwerp)");
     for (const t of tools) expect(t.annotations).toMatchObject({ readOnlyHint: true });
     expect(Object.keys(tools[0].inputSchema.properties ?? {})).toEqual(

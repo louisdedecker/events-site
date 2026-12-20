@@ -58,6 +58,7 @@ const { getAuth } = await import("./auth");
 const { readConnectRequest } = await import("./connect-request");
 const authRoute = await import("@/app/api/auth/[...all]/route");
 const authorizationServer = await import("@/app/.well-known/oauth-authorization-server/api/auth/route");
+const mcpRoute = await import("@/app/api/mcp/route");
 const protectedResource = await import("@/app/.well-known/oauth-protected-resource/api/mcp/route");
 const protectedResourceRoot = await import("@/app/.well-known/oauth-protected-resource/route");
 
@@ -151,6 +152,23 @@ async function connect(app: App, cookie: string) {
   const { status, body } = await postToken(codeRequest(app, code, verifier));
   expect(status, JSON.stringify(body)).toBe(200);
   return body;
+}
+
+/** Calls a tool that needs the account, as the AI app does with its token. */
+async function listMyArtists(accessToken: string) {
+  const response = await mcpRoute.POST(
+    new Request(MCP, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_my_artists", arguments: {} } }),
+    }),
+  );
+  await response.text();
+  return response.status;
 }
 
 beforeEach(async () => {
@@ -427,6 +445,17 @@ describe("staying connected", () => {
     expect(await getDb().select().from(oauthConsents)).toHaveLength(1);
   });
 
+  it("the MCP accepts the token, also after a website logout and a refresh, until the user disconnects", async () => {
+    const tokens = await connect(CLAUDE, await login());
+    expect(await listMyArtists(tokens.access_token)).toBe(200);
+    await getDb().delete(authSessions);
+    expect(await listMyArtists(tokens.access_token)).toBe(200);
+    const { body: refreshed } = await postToken(refreshRequest(CLAUDE, tokens.refresh_token));
+    expect(await listMyArtists(refreshed.access_token)).toBe(200);
+    await getDb().delete(oauthConsents);
+    expect(await listMyArtists(refreshed.access_token)).toBe(401);
+  });
+
   it("user deleted → the connections are gone, another user's stay", async () => {
     const tokens = await connect(CLAUDE, await login());
     const other = await connect(CLAUDE, await login("other@example.be"));
@@ -487,5 +516,6 @@ describe("what is closed", () => {
     const [row] = await getDb().select().from(oauthAccessTokens);
     expect(row.token).not.toContain(body.access_token);
     expect(row.resources ?? []).toEqual([]);
+    expect(await listMyArtists(body.access_token)).toBe(401);
   });
 });

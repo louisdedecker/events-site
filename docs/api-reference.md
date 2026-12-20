@@ -13,7 +13,7 @@ Base URL in the examples: dev = `http://localhost:3000` (`npm run dev`). In prod
 | *      | `/api/auth/*`       | session cookie | login (Better Auth): send login mail, verify, session, log out |
 | GET    | `/.well-known/oauth-…` | none       | how an AI app connects to a user's account: where our OAuth server is (feature 005) |
 | *      | `/api/auth/oauth2/*` | depends    | our OAuth server: authorize, allow, token (feature 005) |
-| POST   | `/api/mcp`          | none (rate limited) | the MCP server: tools `search_events`, `get_event`, `list_venues` for AI assistants |
+| POST   | `/api/mcp`          | none, or an OAuth access token for `list_my_artists` (rate limited) | the MCP server: tools `search_events`, `get_event`, `list_venues`, `list_my_artists` for AI assistants |
 | GET    | `/api/artist-audio` | none (rate limited) | where to listen to an artist's top tracks: Deezer widget, iTunes clips or YouTube link |
 
 Errors are JSON `{ "error": "<short message>" }`. The details go to the server log only, never to the caller.
@@ -470,6 +470,7 @@ curl "http://localhost:3000/api/artist-audio?name=zzqxqzz"   # → source "youtu
 ## `POST /api/mcp` (MCP server, tasks 024–027)
 
 - route file: `src/app/api/mcp/route.ts`
-- the MCP server for AI assistants: JSON-RPC 2.0 over Streamable HTTP, stateless, no auth, 60 requests / minute per IP
+- the MCP server for AI assistants: JSON-RPC 2.0 over Streamable HTTP, stateless, 60 requests / minute (per user with an
+  account, per IP without). Auth: none, or an access token of the OAuth server above for what belongs to a user
 - full reference (methods, tools, arguments, results, errors, curl) and how to connect / test / debug:
   **`docs/mcp-documentation.md`**

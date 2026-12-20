@@ -23,7 +23,9 @@ model is in the user's client.
 - **never past events**: only events with a session from the day of the request on (decision in task 024)
 - results stay **small** (short fields, a `limit`): an AI's context is limited; descriptions are capped at
   ~500 chars for the MCP (scraper docs)
-- later: like / dislike / interested and "my" events for a logged-in user (`docs/features/005-mcp-authentication/`, needs OAuth)
+- **personal tools** (feature 005, `docs/features/005-mcp-authentication/`): need the user's bel-events account
+  - `list_my_artists`: the liked and the disliked artists
+  - later: the marks in the results, marking events, liking artists
 
 ## Tech
 - lives in the **same Next.js app** (D1), as a Route Handler at `/api/mcp`
@@ -34,9 +36,11 @@ model is in the user's client.
 - same abuse protection as the API (D6, `abuse protection.md`)
 
 ## Auth
-- v1, read-only tools: **open, no login** (decision in task 024), protected by rate limiting: **60 requests / minute
-  per IP**, in memory (`src/lib/rate-limit.ts`, task 027), then `429`
-- v2: **OAuth 2.1** login + user tools, later (`docs/features/005-mcp-authentication/`)
+- searching: **open, no login** (decision in task 024)
+- personal tools: **OAuth 2.1** (feature 005). Without an account the AI app is asked to connect (`401`); an expired,
+  wrong or disconnected token gets a `401` for every tool. The user comes from the checked token, never from an argument
+- rate limit: **60 requests / minute**, per user with an account, per IP without, in memory (`src/lib/rate-limit.ts`), then
+  `429`
 
 ## Documentation
 How it is built, how to connect a client, test and debug, and the endpoint's reference:
@@ -54,4 +58,5 @@ How it is built, how to connect a client, test and debug, and the endpoint's ref
 - venue names and cities in the instructions, venue by name, `city` filter · built ✅, to-dos from the review 🔲 · task 030
 - event cards in the chat (MCP Apps) + format hints · built ✅, claude.ai check with prod data 🔲 · task 031
 - auth v1: open, no login · decided ✅ · task 024
-- MCP v2: OAuth 2.1 + user tools (like, dislike, interested) · later 🔲 · `docs/features/005-mcp-authentication/`
+- tokens checked, login asked when needed, rate limit per user, `list_my_artists` · done ✅ · feature 005 task 3
+- user tools (marks, like, dislike, interested) · to do 🔲 · feature 005 task 4

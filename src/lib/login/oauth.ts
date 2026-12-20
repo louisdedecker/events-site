@@ -10,3 +10,8 @@ export const AI_APP_SCOPES = [MARKS_SCOPE, "offline_access"] as const;
 export function mcpAddress(siteUrl: string): string {
   return new URL("/api/mcp", siteUrl).toString();
 }
+
+/** The public document that says who gives the tokens for the MCP: a `401` of the MCP points an AI app to it. */
+export function mcpMetadataAddress(siteUrl: string): string {
+  return new URL("/.well-known/oauth-protected-resource/api/mcp", siteUrl).toString();
+}

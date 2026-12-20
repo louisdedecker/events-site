@@ -1,5 +1,5 @@
-// A small in-memory rate limiter per client IP (task 027, layer 3 of "abuse protection.md"): first used by
-// the open MCP server (/api/mcp, no login, task 024). In memory is enough for ONE container on Coolify; with several
+// A small in-memory rate limiter per client IP or per user (task 027, layer 3 of "abuse protection.md"): first used by
+// the MCP server (/api/mcp, open to everyone, task 024). In memory is enough for ONE container on Coolify; with several
 // instances each would count separately (then: Redis, or the Traefik `ratelimit` middleware in front).
 
 /**

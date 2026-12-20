@@ -1,15 +1,18 @@
-// The MCP server (tasks 024–026): POST /api/mcp, Streamable HTTP, stateless. Open, no login (task 024): the tools
-// are read-only and the data is public. Each tool is a thin wrapper around a function in src/lib/mcp/, which reads
-// PostgreSQL through the same src/lib/events code as the website and GET /api/events.
+// The MCP server (tasks 024–026): POST /api/mcp, Streamable HTTP, stateless. Searching is open to everyone; what belongs
+// to a user needs their account (feature 005): the AI app sends a token from our OAuth server. Each tool is a thin
+// wrapper around a function in src/lib/mcp/, which reads PostgreSQL through the same code as the website.
 // Runs on Node.js (the default; `pg` needs it). The next-intl proxy skips /api, so it doesn't touch this route.
 import { RESOURCE_MIME_TYPE, registerAppResource, registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { createMcpHandler } from "mcp-handler";
+import { type Caller, identifyCaller } from "@/lib/mcp/caller";
 import { ToolInputError } from "@/lib/mcp/common";
 import { getEventDetails, getEventInput } from "@/lib/mcp/get-event";
 import { createHandlerCache } from "@/lib/mcp/handler-cache";
 import { imageOrigins } from "@/lib/mcp/image-origins";
 import { buildInstructions } from "@/lib/mcp/instructions";
+import { listMyArtists } from "@/lib/mcp/list-my-artists";
 import { listVenues } from "@/lib/mcp/list-venues";
+import { loginNeeded, needsAccount, SECURITY_SCHEMES } from "@/lib/mcp/login-needed";
 import { searchEvents, searchEventsInput } from "@/lib/mcp/search-events";
 import { EVENT_CARDS_HTML } from "@/lib/mcp/ui/event-cards.generated";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
@@ -59,6 +62,13 @@ async function run(
   }
 }
 
+/** The user a tool works for: put there by `answer` below, from the checked token. */
+function userIdOf(ctx: { http?: { authInfo?: { extra?: Record<string, unknown> } } }): string {
+  const userId = ctx.http?.authInfo?.extra?.userId;
+  if (typeof userId !== "string") throw new Error("personal tool called without a user");
+  return userId;
+}
+
 type Venues = Awaited<ReturnType<typeof getVenues>>;
 
 /** The MCP server, with these venues in its instructions and their cities in search_events' description. */
@@ -81,7 +91,7 @@ function makeHandler(venues: Venues) {
             "Use get_event for the full details (description, all dates, prices, tickets) of one event.",
           inputSchema: searchEventsInput,
           annotations: { readOnlyHint: true, openWorldHint: false },
-          _meta: { ui: { resourceUri: CARDS_URI } },
+          _meta: { ui: { resourceUri: CARDS_URI }, securitySchemes: SECURITY_SCHEMES.withOrWithoutAccount },
         },
         async (args) => run("search_events", args, () => searchEvents(args), { cards: true }),
       );
@@ -97,7 +107,7 @@ function makeHandler(venues: Venues) {
             "link and performers when known, and the event's web page. Past events are not found.",
           inputSchema: getEventInput,
           annotations: { readOnlyHint: true, openWorldHint: false },
-          _meta: { ui: { resourceUri: CARDS_URI } },
+          _meta: { ui: { resourceUri: CARDS_URI }, securitySchemes: SECURITY_SCHEMES.withOrWithoutAccount },
         },
         async (args) => run("get_event", args, () => getEventDetails(args), { cards: true }),
       );
@@ -111,8 +121,23 @@ function makeHandler(venues: Venues) {
             "'Ancienne Belgique', city: 'Brussels' }), and the valid categories. For questions about the venues " +
             "themselves; search_events takes a venue's name or code directly, no need to call this first.",
           annotations: { readOnlyHint: true, openWorldHint: false },
+          _meta: { securitySchemes: SECURITY_SCHEMES.public },
         },
         async () => run("list_venues", {}, () => listVenues()),
+      );
+
+      server.registerTool(
+        "list_my_artists",
+        {
+          title: "List my artists",
+          description:
+            "The artists the user likes and dislikes on bel-events, as { liked: [names], disliked: [names] }, A to Z, " +
+            "as the user typed them. For questions like 'which artists do I like?'. Needs the user's bel-events " +
+            "account: the app asks the user to connect it.",
+          annotations: { readOnlyHint: true, openWorldHint: false },
+          _meta: { securitySchemes: SECURITY_SCHEMES.accountNeeded },
+        },
+        async (ctx) => run("list_my_artists", {}, () => listMyArtists(userIdOf(ctx))),
       );
 
       // The page itself (task 031). The CSP lists the image origins, read from the database: without them the
@@ -146,23 +171,43 @@ function makeHandler(venues: Venues) {
 const getHandler = createHandlerCache({ load: getVenues, make: makeHandler, maxAgeMs: 24 * 60 * 60_000 });
 
 /**
- * Open server = rate limited per IP (task 027). 60 requests / minute: a conversation makes a few calls per question,
- * a script in a loop gets 429 after one second. In memory: one container on Coolify.
+ * 60 requests / minute (task 027): a conversation makes a few calls per question, a script in a loop gets 429 after one
+ * second. Per user with an account, because all users of claude.ai come from the same few addresses; per IP without.
+ * In memory: one container on Coolify.
  */
 const limiter = createRateLimiter({ max: 60, windowMs: 60_000 });
 
-async function limited(request: Request): Promise<Response> {
+async function answer(request: Request): Promise<Response> {
+  let caller: Caller;
+  try {
+    caller = await identifyCaller(request);
+  } catch (err) {
+    // not a 401: the token may be fine, and the AI app would ask the user to connect again
+    console.error("[mcp] token not checked", err);
+    return Response.json({ error: "The events service is unavailable, try again later." }, { status: 503 });
+  }
+
   const ip = clientIp(request.headers);
-  const verdict = limiter.take(ip);
+  const verdict = limiter.take(caller.kind === "user" ? `user ${caller.userId}` : `ip ${ip}`);
   if (!verdict.ok) {
-    console.warn(`[mcp] rate limited ${ip}`);
+    console.warn(`[mcp] rate limited ${caller.kind === "user" ? "a user" : ip}`);
     return Response.json(
       { error: "Too many requests, try again later." },
       { status: 429, headers: { "Retry-After": String(verdict.retryAfter) } },
     );
   }
+
+  if (caller.kind === "user") {
+    // mcp-handler passes `auth` on to the tools as ctx.http.authInfo (see userIdOf). The token itself stays here.
+    request.auth = { token: "", clientId: caller.appId, scopes: [], extra: { userId: caller.userId } };
+  } else {
+    // a copy, because a body can be read only once; not JSON: the handler answers with its own error
+    const body: unknown = await request.clone().json().catch(() => undefined);
+    if (caller.kind === "refused") return loginNeeded(body, "refused");
+    if (needsAccount(body)) return loginNeeded(body, "noAccount");
+  }
   return (await getHandler())(request);
 }
 
 // GET: 405 from mcp-handler (stateless, no event stream to open); MCP messages are POSTs
-export { limited as GET, limited as POST };
+export { answer as GET, answer as POST };

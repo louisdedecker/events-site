@@ -161,7 +161,7 @@ Decided without the user on 2026-12-20, at their request. Each is built with the
 - OAuth server: tokens, 30 days, account deleted (M1, M4, M27) · done ✅ · task 1
 - login and Allow page (M2, M3) · done ✅ · task 2
 - tokens checked by the MCP, login asked when needed, list my artists (M1, M4–M7, M13) · done ✅ · task 3
-- tools: marks, show, sort, marking, artists (M6, M8–M12, M14, M23) · to do 🔲 · task 4
+- tools: marks, show, sort, marking, artists (M6, M8–M12, M14, M23) · done ✅ · task 4
 - shared components (M24) · to do 🔲 · task 5
 - cards and preview in the chat (M15–M22) · to do 🔲 · tasks 6–7
 - profile and "Connect your AI" (M25, M26, M30) · to do 🔲 · tasks 8–9

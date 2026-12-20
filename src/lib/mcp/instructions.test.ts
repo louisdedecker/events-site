@@ -11,6 +11,12 @@ describe("buildInstructions", () => {
     expect(text).toContain("Venues: Antwerp: AFAS Dome, Trix; Brussels: Botanique.");
   });
 
+  it("says what needs an account and what a like is", () => {
+    const text = buildInstructions([]);
+    expect(text).not.toContain("Read-only");
+    for (const word of ["no account", "`show`", "for-you", "mark_event", "react_to_artist", "main artist"]) expect(text).toContain(word);
+  });
+
   it("without venues (database down): the general text, no empty list", () => {
     const text = buildInstructions([]);
     expect(text).toContain("bel-events");

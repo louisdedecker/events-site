@@ -5,7 +5,7 @@ import { ToolInputError } from "./common";
 import { getEventDetails, getEventInput, MAX_DESCRIPTION, shorten } from "./get-event";
 
 const details = (args: Record<string, unknown>, today = "2026-12-01") =>
-  getEventDetails(getEventInput.parse(args), today);
+  getEventDetails(getEventInput.parse(args), { today });
 
 describe("getEventDetails (database)", () => {
   beforeAll(async () => {

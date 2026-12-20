@@ -5,7 +5,7 @@
 import { RESOURCE_MIME_TYPE, registerAppResource, registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { createMcpHandler } from "mcp-handler";
 import { type Caller, identifyCaller } from "@/lib/mcp/caller";
-import { ToolInputError } from "@/lib/mcp/common";
+import { errorForLog, ToolInputError } from "@/lib/mcp/common";
 import { getEventDetails, getEventInput } from "@/lib/mcp/get-event";
 import { createHandlerCache } from "@/lib/mcp/handler-cache";
 import { imageOrigins } from "@/lib/mcp/image-origins";
@@ -13,6 +13,8 @@ import { buildInstructions } from "@/lib/mcp/instructions";
 import { listMyArtists } from "@/lib/mcp/list-my-artists";
 import { listVenues } from "@/lib/mcp/list-venues";
 import { loginNeeded, needsAccount, SECURITY_SCHEMES } from "@/lib/mcp/login-needed";
+import { markEvent, markEventInput } from "@/lib/mcp/mark-event";
+import { reactionForLog, reactToArtist, reactToArtistInput } from "@/lib/mcp/react-to-artist";
 import { searchEvents, searchEventsInput } from "@/lib/mcp/search-events";
 import { EVENT_CARDS_HTML } from "@/lib/mcp/ui/event-cards.generated";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
@@ -39,7 +41,8 @@ const CARDS_URI = "ui://bel-events/event-cards.html";
  *   `structuredContent` when `cards` is set: what the event cards page draws (task 031)
  * - ToolInputError → `isError: true` + the message, so the model can fix its call (unknown venue, unknown id…)
  * - anything else (database down…) → `isError: true` + a generic message; the details go to the server log only
- * One log line per call (tool, arguments, time): enough to see what the model asked for (task 024, Part 4).
+ * One log line per call (tool, arguments, time): enough to see what the model asked for (task 024, Part 4). `args` is
+ * only for that line: a tool with something private in its arguments passes less.
  */
 async function run(
   tool: string,
@@ -57,17 +60,27 @@ async function run(
       console.log(`[mcp] ${tool} ${JSON.stringify(args)} rejected: ${err.message}`);
       return { content: [{ type: "text", text: err.message }], isError: true };
     }
-    console.error(`[mcp] ${tool} ${JSON.stringify(args)} failed`, err);
+    console.error(`[mcp] ${tool} ${JSON.stringify(args)} failed`, errorForLog(err));
     return { content: [{ type: "text", text: "The events service is unavailable, try again later." }], isError: true };
   }
 }
 
-/** The user a tool works for: put there by `answer` below, from the checked token. */
-function userIdOf(ctx: { http?: { authInfo?: { extra?: Record<string, unknown> } } }): string {
+type ToolContext = { http?: { authInfo?: { extra?: Record<string, unknown> } } };
+
+/** The user who asks, if there is one: put there by `answer` below, from the checked token. */
+function userOf(ctx: ToolContext): string | undefined {
   const userId = ctx.http?.authInfo?.extra?.userId;
-  if (typeof userId !== "string") throw new Error("personal tool called without a user");
+  return typeof userId === "string" ? userId : undefined;
+}
+/** The same, for a tool that can't work without. */
+function userIdOf(ctx: ToolContext): string {
+  const userId = userOf(ctx);
+  if (!userId) throw new Error("personal tool called without a user");
   return userId;
 }
+
+/** A tool that changes the user's marks (M14): the AI app may ask to confirm. Nothing is lost: each change can be undone. */
+const WRITES = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
 type Venues = Awaited<ReturnType<typeof getVenues>>;
 
@@ -87,13 +100,17 @@ function makeHandler(venues: Venues) {
             `venues in Belgium (${cities}): today and later only, never past events. All arguments are optional ` +
             "and combine (AND). Convert relative dates ('this weekend', 'next Friday') to from / to yourself. When the " +
             "user names a venue or a city, pass it as `venue` or `city`. Returns `total` (all matches) and at most " +
-            "`limit` short events, sorted by date; if total > the events returned, narrow the search or raise limit. " +
+            "`limit` short events; if total > the events returned, narrow the search, or get the next ones with `offset`. " +
+            "Works without an account, sorted by date. With the user's bel-events account: `show` gives their own events " +
+            "(interested, new, seen, liked or disliked artists), the default order is 'for-you', and each event has their " +
+            "`marks`: interested, seen, and its main artist with their reaction. " +
             "Use get_event for the full details (description, all dates, prices, tickets) of one event.",
           inputSchema: searchEventsInput,
           annotations: { readOnlyHint: true, openWorldHint: false },
           _meta: { ui: { resourceUri: CARDS_URI }, securitySchemes: SECURITY_SCHEMES.withOrWithoutAccount },
         },
-        async (args) => run("search_events", args, () => searchEvents(args), { cards: true }),
+        async (args, ctx) =>
+          run("search_events", args, () => searchEvents(args, { userId: userOf(ctx) }), { cards: true }),
       );
 
       registerAppTool(
@@ -104,12 +121,14 @@ function makeHandler(venues: Venues) {
           description:
             "Full details of ONE upcoming event, by its id from search_events: description (shortened), tags, " +
             "address, every date still to come with its status (available, sold_out, cancelled…), prices, ticket " +
-            "link and performers when known, and the event's web page. Past events are not found.",
+            "link and performers when known, and the event's web page. With the user's bel-events account also their " +
+            "`marks`, as in search_events. Past events are not found.",
           inputSchema: getEventInput,
           annotations: { readOnlyHint: true, openWorldHint: false },
           _meta: { ui: { resourceUri: CARDS_URI }, securitySchemes: SECURITY_SCHEMES.withOrWithoutAccount },
         },
-        async (args) => run("get_event", args, () => getEventDetails(args), { cards: true }),
+        async (args, ctx) =>
+          run("get_event", args, () => getEventDetails(args, { userId: userOf(ctx) }), { cards: true }),
       );
 
       server.registerTool(
@@ -138,6 +157,40 @@ function makeHandler(venues: Venues) {
           _meta: { securitySchemes: SECURITY_SCHEMES.accountNeeded },
         },
         async (ctx) => run("list_my_artists", {}, () => listMyArtists(userIdOf(ctx))),
+      );
+
+      server.registerTool(
+        "mark_event",
+        {
+          title: "Mark an event",
+          description:
+            "Marks ONE upcoming event as interested or seen for the user, or takes the mark off. For 'I'm interested in " +
+            "this one', 'remember this event', 'I've already seen that one'. For 'I like this event / artist' use " +
+            "react_to_artist. Only when the user asks for it. Answers the event's marks, and in `changed` the ids of the events " +
+            "changed ('seen' covers every date of the show). Needs the user's bel-events account: the app asks the user to connect it.",
+          inputSchema: markEventInput,
+          annotations: WRITES,
+          _meta: { securitySchemes: SECURITY_SCHEMES.accountNeeded },
+        },
+        async (args, ctx) => run("mark_event", args, () => markEvent(args, userIdOf(ctx))),
+      );
+
+      server.registerTool(
+        "react_to_artist",
+        {
+          title: "Like or dislike an artist",
+          description:
+            "Puts an artist in the user's liked or disliked artists, or takes it off them ('clear'). By name ('I love " +
+            "Stromae') or by event: on bel-events a like belongs to an artist, so 'I like this event' = like its main artist. " +
+            "Always tell the user which artist it was: the answer names it. An event without an artist (most exhibitions, " +
+            "movies…) can only be marked interested or seen, with mark_event. Only when the user asks for it. Needs the user's " +
+            "bel-events account: the app asks the user to connect it.",
+          inputSchema: reactToArtistInput,
+          annotations: WRITES,
+          _meta: { securitySchemes: SECURITY_SCHEMES.accountNeeded },
+        },
+        async (args, ctx) =>
+          run("react_to_artist", reactionForLog(args), () => reactToArtist(args, userIdOf(ctx))),
       );
 
       // The page itself (task 031). The CSP lists the image origins, read from the database: without them the
@@ -183,7 +236,7 @@ async function answer(request: Request): Promise<Response> {
     caller = await identifyCaller(request);
   } catch (err) {
     // not a 401: the token may be fine, and the AI app would ask the user to connect again
-    console.error("[mcp] token not checked", err);
+    console.error("[mcp] token not checked", errorForLog(err));
     return Response.json({ error: "The events service is unavailable, try again later." }, { status: 503 });
   }
 

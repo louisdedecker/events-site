@@ -86,22 +86,23 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: curl) `search_events` without a token answers; `list_my_artists` without a token gives `401` and the header
   - ✅ (checked: curl, the whole flow on a local server) with a real token from the flow of task 2: `list_my_artists` answers; after removing the connection: `401`
+- ⏱️ Agent time: 6 min
 
 ## Task 4: the personal tools
 - Spec: M6, M8–M12, M14, M23, §Limits and edge cases
-- 🔲 `search_events`: `show`, `sort` and `offset`; "for you" by default with an account; the same functions as the site
+- ✅ `search_events`: `show`, `sort` and `offset`; "for you" by default with an account; the same functions as the site
   (`filterByShow`, the order of feature 004); asking for `show` or "for you" without an account is a personal call
-- 🔲 the marks in the results of `search_events` and `get_event`
-- 🔲 the tool that marks an event (interested, seen; on, off), declared as a writing tool like the next one
-- 🔲 the tool that reacts to an artist (like, dislike, clear), by name or by event, with the main artist in the answer
-- 🔲 descriptions and server instructions: what needs an account, "I like this event" = its main artist, say so
-- 🔲 no artist's name of a reaction and no token in the logs
-- 🔲 tests: each tool with the database (two users never see each other's marks), no artist, unknown or past event, the
+- ✅ the marks in the results of `search_events` and `get_event`
+- ✅ the tool that marks an event (interested, seen; on, off), declared as a writing tool like the next one
+- ✅ the tool that reacts to an artist (like, dislike, clear), by name or by event, with the main artist in the answer
+- ✅ descriptions and server instructions: what needs an account, "I like this event" = its main artist, say so
+- ✅ no artist's name of a reaction and no token in the logs
+- ✅ tests: each tool with the database (two users never see each other's marks), no artist, unknown or past event, the
   2000 limit, `offset` with every filter
-- 🔲 docs: `docs/mcp-documentation.md`, `docs/features/001-v1/specs/mcp-specs.md`
+- ✅ docs: `docs/mcp-documentation.md`, `docs/features/001-v1/specs/mcp-specs.md`
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 with a real token and `curl`: mark an event interested → `show: interested` finds it, and the website shows the heart
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: curl with a token from the whole flow, on a local server) with a real token and `curl`: mark an event interested → `show: interested` finds it, and the website shows the heart
 
 ## Task 5: split the site's card in look and actions
 - Spec: M24

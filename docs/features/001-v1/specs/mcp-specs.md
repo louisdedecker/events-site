@@ -10,7 +10,7 @@ Brussels this weekend?"* and the assistant calls our tools to answer, with our d
 model is in the user's client.
 
 ## Features
-- first version: **simple and read-only**
+- **searching**: read-only, for everyone
   - `search_events`: search events with the website's filters (free text, category, venue by name or
     code, city, date range, language)
   - `get_event`: the full details of one event
@@ -25,7 +25,12 @@ model is in the user's client.
   ~500 chars for the MCP (scraper docs)
 - **personal tools** (feature 005, `docs/features/005-mcp-authentication/`): need the user's bel-events account
   - `list_my_artists`: the liked and the disliked artists
-  - later: the marks in the results, marking events, liking artists
+  - `search_events` with `show` (new, seen, interested, liked / disliked artists) and the order "for you", the default with an
+    account; `offset` for the next events
+  - the user's marks with each event of `search_events` and `get_event`
+  - `mark_event`: interested or seen, on or off
+  - `react_to_artist`: like, dislike or clear, by name or by event (its main artist, named in the answer)
+  - the last two are declared as writing tools, so the AI app can ask to confirm
 
 ## Tech
 - lives in the **same Next.js app** (D1), as a Route Handler at `/api/mcp`
@@ -37,7 +42,7 @@ model is in the user's client.
 
 ## Auth
 - searching: **open, no login** (decision in task 024)
-- personal tools: **OAuth 2.1** (feature 005). Without an account the AI app is asked to connect (`401`); an expired,
+- personal tools and personal searches: **OAuth 2.1** (feature 005). Without an account the AI app is asked to connect (`401`); an expired,
   wrong or disconnected token gets a `401` for every tool. The user comes from the checked token, never from an argument
 - rate limit: **60 requests / minute**, per user with an account, per IP without, in memory (`src/lib/rate-limit.ts`), then
   `429`
@@ -59,4 +64,4 @@ How it is built, how to connect a client, test and debug, and the endpoint's ref
 - event cards in the chat (MCP Apps) + format hints · built ✅, claude.ai check with prod data 🔲 · task 031
 - auth v1: open, no login · decided ✅ · task 024
 - tokens checked, login asked when needed, rate limit per user, `list_my_artists` · done ✅ · feature 005 task 3
-- user tools (marks, like, dislike, interested) · to do 🔲 · feature 005 task 4
+- user tools (marks, `show`, `sort`, `offset`, `mark_event`, `react_to_artist`) · done ✅ · feature 005 task 4

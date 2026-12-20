@@ -250,8 +250,9 @@ More: [`database/`](database/README.md).
 - details: [`api-reference.md`](api-reference.md)
 
 ### MCP server
-- `src/app/api/mcp/route.ts`: read-only tools. `search_events`, `get_event` and `list_venues` need no login;
-  `list_my_artists` needs the user's account (an access token of the OAuth server, checked in `src/lib/mcp/caller.ts`)
+- `src/app/api/mcp/route.ts`: tools. `search_events`, `get_event` and `list_venues` need no login;
+  `list_my_artists`, `mark_event`, `react_to_artist` and a search for the user's own events need the
+  user's account (an access token of the OAuth server, checked in `src/lib/mcp/caller.ts`)
 - 60 requests per minute, per user with an account, per IP without (in memory, `src/lib/rate-limit.ts`)
 - the event cards shown in the chat are one HTML page built by esbuild (`npm run mcp:ui`, also before each build)
 - details: [`mcp-documentation.md`](mcp-documentation.md)

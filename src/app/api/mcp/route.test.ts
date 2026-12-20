@@ -50,14 +50,17 @@ describe("POST /api/mcp", () => {
     expect(result.instructions).toContain("Venues: Brussels: Ancienne Belgique, Botanique; Antwerp: Trix.");
   });
 
-  it("tools/list: the 4 read-only tools, with a JSON Schema made from zod", async () => {
+  it("tools/list: the 6 tools, two of them writing, with a JSON Schema made from zod", async () => {
     const { result } = await rpc("tools/list");
     const tools = result.tools as { name: string; inputSchema: { properties?: object }; annotations: object }[];
-    expect(tools.map((t) => t.name)).toEqual(["search_events", "get_event", "list_venues", "list_my_artists"]);
+    expect(tools.map((t) => t.name)).toEqual([
+      "search_events", "get_event", "list_venues", "list_my_artists", "mark_event", "react_to_artist",
+    ]);
     expect((tools[0] as unknown as { description: string }).description).toContain("(Brussels, Antwerp)");
-    for (const t of tools) expect(t.annotations).toMatchObject({ readOnlyHint: true });
+    const writing = ["mark_event", "react_to_artist"];
+    for (const t of tools) expect(t.annotations).toMatchObject({ readOnlyHint: !writing.includes(t.name) });
     expect(Object.keys(tools[0].inputSchema.properties ?? {})).toEqual(
-      expect.arrayContaining(["q", "category", "venue", "city", "from", "to", "language", "limit"]),
+      expect.arrayContaining(["q", "category", "venue", "city", "from", "to", "show", "sort", "language", "limit", "offset"]),
     );
   });
 

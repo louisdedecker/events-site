@@ -2,8 +2,10 @@
 import { z } from "zod";
 import { filterEvents } from "@/lib/events/filter-events";
 import { getEvent } from "@/lib/events/get-events";
-import type { IsoDate } from "@/types/events-entities";
+import { getMarks } from "@/lib/marks/marks";
+import type { Event, IsoDate } from "@/types/events-entities";
 import { dayOf, languageInput, ToolInputError, upcomingSessions } from "./common";
+import { marksOf } from "./event-marks";
 
 export const getEventInput = z.object({
   id: z.string().max(200).describe("Event id from search_events, e.g. 'ab:12345'."),
@@ -23,13 +25,22 @@ export function shorten(text: string, max = MAX_DESCRIPTION): string {
   return `${(lastSpace > max / 2 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
 }
 
-export async function getEventDetails({ id, language }: GetEventArgs, today?: IsoDate) {
-  const day = dayOf(today);
+/** The event a tool is asked about. Never past events (task 024): one that is over is "not found", like an unknown id. */
+export async function findUpcomingEvent(id: string, language: string, today?: IsoDate): Promise<Event> {
   const e = await getEvent(id, language);
-  // never past events (task 024): an event that is over is "not found", like an unknown id
-  if (!e || filterEvents([e], { upcoming: true, today: day }).length === 0) {
+  if (!e || filterEvents([e], { upcoming: true, today: dayOf(today) }).length === 0) {
     throw new ToolInputError(`No upcoming event with the id '${id}'. Use search_events to find events and their ids.`);
   }
+  return e;
+}
+
+/** `userId`: the user's marks come along (feature 005). Reading an event never marks it as seen. */
+export async function getEventDetails(
+  { id, language }: GetEventArgs,
+  { userId, today }: { userId?: string; today?: IsoDate } = {},
+) {
+  const day = dayOf(today);
+  const [e, marks] = await Promise.all([findUpcomingEvent(id, language, day), userId ? getMarks(userId) : undefined]);
   return {
     id: e.id,
     title: e.title,
@@ -47,5 +58,6 @@ export async function getEventDetails({ id, language }: GetEventArgs, today?: Is
     // the big card's image (task 031): the full size, else the small one
     ...((e.image ?? e.thumbnail) && { image: e.image ?? e.thumbnail }),
     url: e.url,
+    ...(marks && { marks: marksOf(e, marks) }),
   };
 }

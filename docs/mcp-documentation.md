@@ -23,11 +23,12 @@ way is in task 024 (tasks 025–027 for the build).
 | `src/app/api/mcp/route.ts` | the endpoint: registers the tools and the event cards page with `mcp-handler`, who is asking, rate limit, one log line per call |
 | `src/lib/mcp/caller.ts` | `identifyCaller()`: who is this request from? Nobody, a user, or a refused token, see "Accounts" |
 | `src/lib/mcp/login-needed.ts` | which calls need an account (`needsAccount()`), the `401` answer, `securitySchemes` |
-| `src/lib/mcp/list-my-artists.ts` | the personal tool `list_my_artists` |
+| `src/lib/mcp/list-my-artists.ts` · `mark-event.ts` · `react-to-artist.ts` | the personal tools, on the same functions as the website (`src/lib/marks/`, `src/lib/your-artists/`) |
+| `src/lib/mcp/event-marks.ts` | `marksOf()`: the user's `marks` of one event in the answers of `search_events`, `get_event` and `mark_event` |
 | `src/lib/mcp/search-events.ts` · `get-event.ts` · `list-venues.ts` | the tools' logic and zod input schemas, unit tested without HTTP |
 | `src/lib/mcp/instructions.ts` · `handler-cache.ts` | the server `instructions` with the venues from the database, and the handler that carries them, see "Instructions" |
 | `src/lib/mcp/cities.ts` | city names in other languages ("Anvers" → Antwerp) for the `city` argument |
-| `src/lib/mcp/common.ts` | `language` argument, `resolveVenue()` (venue name → code), "never past events" helper, `ToolInputError` (an error the model can fix → `isError: true`) |
+| `src/lib/mcp/common.ts` | `language` argument, `resolveVenue()` (venue name → code), "never past events" helper, `ToolInputError` (an error the model can fix → `isError: true`), `errorForLog()` (an error without the values of a failed query) |
 | `src/lib/mcp/image-origins.ts` | the image origins of every event, for the cards page's CSP |
 | `src/lib/mcp/ui/event-cards.page.ts` | the event cards page (browser code, runs in the host's iframe), see "Event cards" |
 | `scripts/build-mcp-ui.mjs` → `src/lib/mcp/ui/event-cards.generated.ts` | `npm run mcp:ui`: bundles the page into one HTML string (generated, committed, rebuilt by `prebuild`) |
@@ -51,6 +52,7 @@ OAuth server (`Authorization: Bearer …`, see [`api-reference.md`](api-referenc
 - the check itself fails (database down): `503`, not `401`, which would ask the user to connect again for nothing
 - personal or not is decided on the JSON-RPC message (`needsAccount()`). In a batch, one personal call without a token
   is enough for a `401` on all of it
+- `search_events` is open, but personal when it gets a `show` or `sort: "for-you"` (`isPersonalSearch()`)
 - the `401`: the header `WWW-Authenticate: Bearer resource_metadata="<site>/.well-known/oauth-protected-resource/api/mcp",
   scope="marks"` (plus `error="invalid_token"` when a token was refused) makes Claude offer "Connect". ChatGPT also wants it
   in the tool's answer, so the body of the `401` is a tool result with `_meta["mcp/www_authenticate"]`, and each tool says in
@@ -58,11 +60,14 @@ OAuth server (`Authorization: Bearer …`, see [`api-reference.md`](api-referenc
 
 **A new personal tool**: add its name to `PERSONAL_TOOLS` (`login-needed.ts`), register it with
 `_meta: { securitySchemes: SECURITY_SCHEMES.accountNeeded }`, and read the user with `userIdOf(ctx)` (`route.ts`).
+A tool that changes something also gets `annotations: WRITES` (the AI app may ask to confirm). Something private in its
+arguments: pass `run()` only what the log may hold, as `react_to_artist` does.
 
 ## Instructions (task 030)
 The host shows the model the server's `instructions` once, when it connects. They name **the venues with current
 events, by city** (`Venues: Antwerp: AFAS Dome, …; Brussels: …`), so the model knows that "anything at Reflektor?" is
-for this server; the description of `search_events` names the cities.
+for this server; the description of `search_events` names the cities. They also say what needs an account, and that "I like this
+event" means its main artist.
 - built from the database (`getVenues()` → `buildInstructions()`): a new venue needs no code change
 - `createHandlerCache()` keeps the handler in memory and checks the venues when a request arrives, at most every
   **24 h** (no cron); the handler is rebuilt when they changed. A restart empties the cache
@@ -181,7 +186,7 @@ Bottom up (task 024, Part 4):
 | Method | What |
 |---|---|
 | `initialize` | handshake of 2025-era clients: protocol version, `serverInfo` (`bel-events`, app version), `instructions` for the model |
-| `tools/list` | the 4 tools, with their description and input JSON Schema (made from the zod schemas) |
+| `tools/list` | the 6 tools, with their description and input JSON Schema (made from the zod schemas) |
 | `tools/call` | runs one tool: `params: { name, arguments }` |
 | `resources/list` | the event cards page `ui://bel-events/event-cards.html` (MCP Apps) |
 | `resources/read` | that page: `params: { uri }` → `{ contents: [{ uri, mimeType: "text/html;profile=mcp-app", text, _meta.ui.csp }] }` |
@@ -189,7 +194,7 @@ Bottom up (task 024, Part 4):
 
 ### Tools
 
-**`search_events`**: upcoming events matching all the given filters, sorted by date.
+**`search_events`**: upcoming events matching all the given filters, by date; with an account in the user's order and with their marks.
 
 | Argument | Type | Required | Default | Allowed values |
 |---|---|---|---|---|
@@ -199,7 +204,10 @@ Bottom up (task 024, Part 4):
 | `city` | string (≤ 50) | no | – | a city, also by its French / Dutch / German name (`Antwerp`, `Antwerpen`, `Anvers`) |
 | `from` / `to` | string | no | – | `YYYY-MM-DD`, both days included; days before today are ignored |
 | `language` | string | no | `en` | `en`, `fr`, `nl`: the texts' language, with fallback per event (en → fr → nl) |
+| `show` | string | no | all events | `new` (not seen yet), `seen`, `interested`, `liked`, `disliked` (an artist of the event is on that list). Needs an account: without → `401` |
+| `sort` | string | no | `for-you` with an account, `date` without | `for-you` (liked artists and interested first, disliked artists last, by date inside each group; needs an account), `date` |
 | `limit` | integer | no | `10` | 1–50 |
+| `offset` | integer | no | `0` | ≥ 0: how many events to skip, for the next ones. Past the last one: `events` is empty, `total` stays |
 
 Result (the `text` of the result's first `content` item, as JSON, and the same object in `structuredContent` for the
 event cards): `total` = all matches; `events` = at most `limit`; `dates` = the first 3 sessions not over yet (the
@@ -213,6 +221,12 @@ image (the small version, else the big one); `hint` only when the city has no ve
   "url": "https://botanique.be/en/concert/…" } ] }
 ```
 
+With an account each event also has the user's `marks`; `artist` is the main artist (the one with thumbs on the site's
+card), left out when the event has none; `reaction`: `"like"`, `"dislike"` or `null`:
+```json
+"marks": { "interested": true, "seen": false, "artist": { "name": "Lorde", "reaction": "like" } }
+```
+
 **`get_event`**: one upcoming event, in detail.
 
 | Argument | Type | Required | Default | Allowed values |
@@ -223,7 +237,7 @@ image (the small version, else the big one); `hint` only when the city has no ve
 Result: `id`, `title`, `subtitle`, `category`, `description` (cut to 500 characters), `tags`, `language`, `venue`,
 `address`, `city`, `sessions` (every session not over yet, the scraper's JSON: status, prices, ticketUrl,
 participants…), `details` (category-specific), `image` (the big version, else the small one), `url`. Keys without a
-value are left out. Also in `structuredContent` (the big event card).
+value are left out. With an account also `marks`, as above; asking for an event doesn't mark it as seen. Also in `structuredContent` (the big event card).
 
 **`list_venues`**: no arguments. `{ "venues": [{ "code": "ab", "name": "Ancienne Belgique", "city": "Brussels" }, …], "categories": [ … ] }`;
 only venues with current events, sorted by name. No `structuredContent`, no card.
@@ -231,18 +245,46 @@ only venues with current events, sorted by name. No `structuredContent`, no card
 **`list_my_artists`** (needs an account): no arguments. `{ "liked": ["Étienne de Crécy", "Zaz"], "disliked": ["Lorde"] }`: the
 user's two lists, as typed, A to Z. No card.
 
+**`mark_event`** (needs an account, writing tool): the heart and the seen corner of the site's card.
+
+| Argument | Type | Required | Default | Allowed values |
+|---|---|---|---|---|
+| `id` | string (≤ 200) | yes | – | an id from `search_events`. Unknown or past → `isError` |
+| `mark` | string | yes | – | `interested` (this date), `seen` (every date of the show) |
+| `on` | boolean | no | `true` | `false` takes the mark off |
+| `language` | string | no | `en` | `en`, `fr`, `nl` |
+
+Result: the event's marks after the change, and the ids of every event changed (with `seen`, the other dates of the show too):
+```json
+{ "id": "ab:lorde", "title": "Lorde", "changed": ["ab:lorde"],
+  "marks": { "interested": true, "seen": false, "artist": { "name": "Lorde", "reaction": null } } }
+```
+
+**`react_to_artist`** (needs an account, writing tool): the thumbs of the site's card.
+
+| Argument | Type | Required | Default | Allowed values |
+|---|---|---|---|---|
+| `reaction` | string | yes | – | `like`, `dislike`, `clear` (off both lists) |
+| `artist` | string (≤ 200) | this or `eventId` | – | the artist's name |
+| `eventId` | string (≤ 200) | this or `artist` | – | an event: its main artist gets the reaction. Unknown, past or without an artist → `isError` |
+| `language` | string | no | `en` | the language the event was shown in: without a list of artists, a concert's title is its artist |
+
+Result: `{ "artist": "Lorde", "reaction": "like" }`, `reaction: null` after `clear`. More than 2000 artists (both lists
+together) → `isError`, nothing changed.
+
 ### Errors
 
 | Where | When | What the client gets |
 |---|---|---|
-| tool result, `isError: true` | invalid arguments (zod), unknown venue, unknown / past event id | a sentence the model can act on: `"No venue 'x'. Venues: AFAS Dome, Ancienne Belgique, …."` |
+| tool result, `isError: true` | invalid arguments (zod), unknown venue, unknown / past event id, event without an artist, more than 2000 artists | a sentence the model can act on: `"No venue 'x'. Venues: AFAS Dome, Ancienne Belgique, …."` |
 | tool result, `isError: true` | database down, unexpected error | `"The events service is unavailable, try again later."` (details in the server log) |
 | JSON-RPC `error` | unknown method / tool | e.g. `{ "code": -32601, "message": "Method not found" }` |
 | HTTP `401` + `WWW-Authenticate` | a personal call without a token, or a refused token | a tool result (`isError: true`) that says to connect the account; for another method a JSON-RPC `error` `-32000` |
 | HTTP `429` | over the rate limit | see above |
 | HTTP `503` | the token couldn't be checked (database down) | `{ "error": "The events service is unavailable, try again later." }` |
 
-Every tool call is logged: `[mcp] search_events {"q":"jazz",…} ok 12ms`.
+Every tool call is logged: `[mcp] search_events {"q":"jazz",…} ok 12ms`. Never a token, the user's id or the artist
+of a reaction: `[mcp] react_to_artist {"reaction":"like","by":"event"} ok 9ms`; of a failed query only the SQL, without its values.
 
 ### curl
 
@@ -270,6 +312,14 @@ curl -si http://localhost:3000/api/mcp \
   -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_my_artists","arguments":{}}}'
 # with a token from the OAuth flow: add -H "Authorization: Bearer $TOKEN"
+
+# mark an event, then find it back
+curl -s http://localhost:3000/api/mcp -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"mark_event","arguments":{"id":"ab:12345","mark":"interested"}}}'
+curl -s http://localhost:3000/api/mcp -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"search_events","arguments":{"show":"interested"}}}'
 
 # read the event cards page (MCP Apps): its CSP image origins
 curl -s http://localhost:3000/api/mcp \

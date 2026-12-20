@@ -9,7 +9,7 @@ import { searchEvents, searchEventsInput } from "./search-events";
 const ids = (r: { events: { id: string }[] }) => r.events.map((e) => e.id);
 /** Arguments as the route gets them: through zod, so language / limit have their defaults. */
 const search = (args: Record<string, unknown> = {}, today = "2026-12-01") =>
-  searchEvents(searchEventsInput.parse(args), today);
+  searchEvents(searchEventsInput.parse(args), { today });
 
 describe("searchEvents (database)", () => {
   beforeAll(async () => {
@@ -87,6 +87,21 @@ describe("searchEvents (database)", () => {
     expect(r.events).toHaveLength(2);
   });
 
+  it("`offset` skips events, also with a filter; after the last one: nothing, same total", async () => {
+    expect(ids(await search({ limit: 2, offset: 2 }))).toEqual(["ab:lorde", "botanique:two-nights"]);
+    const filters = [
+      { category: "concert" }, { q: "e" }, { venue: "ab" }, { city: "Brussels" }, { from: "2027-01-01", to: "2027-04-01" },
+    ];
+    for (const filter of filters) {
+      const whole = await search(filter);
+      expect(whole.total).toBeGreaterThan(1);
+      const rest = await search({ ...filter, offset: 1 });
+      expect(ids(rest)).toEqual(ids(whole).slice(1));
+      expect(rest.total).toBe(whole.total);
+    }
+    expect(await search({ offset: 4 })).toEqual({ total: 4, events: [] });
+  });
+
   it("uses the requested language, with the usual fallback", async () => {
     const r = await search({ language: "fr", venue: "ab" });
     expect(r.events.map((e) => e.title)).toEqual(["Jazz Night", "Lorde (FR)"]);
@@ -94,8 +109,8 @@ describe("searchEvents (database)", () => {
 });
 
 describe("searchEventsInput (what zod accepts before our code runs)", () => {
-  it("fills in the defaults: language en, limit 10", () => {
-    expect(searchEventsInput.parse({})).toEqual({ language: "en", limit: 10 });
+  it("fills in the defaults: language en, limit 10, offset 0", () => {
+    expect(searchEventsInput.parse({})).toEqual({ language: "en", limit: 10, offset: 0 });
   });
 
   it("rejects bad dates, unknown categories and a limit over 50", () => {

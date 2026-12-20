@@ -1,11 +1,12 @@
 // Asking the AI app to connect the user's account (feature 005, M6 and M7): which calls need one, and the `401` answer.
 import { env } from "@/lib/env";
 import { MARKS_SCOPE, mcpMetadataAddress } from "@/lib/login/oauth";
+import { isPersonalSearch } from "./search-events";
 
-type Message = { id?: unknown; method?: unknown; params?: { name?: unknown } };
+type Message = { id?: unknown; method?: unknown; params?: { name?: unknown; arguments?: unknown } };
 
 /** The tools that are always about the user. */
-const PERSONAL_TOOLS = new Set(["list_my_artists"]);
+const PERSONAL_TOOLS = new Set(["list_my_artists", "mark_event", "react_to_artist"]);
 
 const OAUTH = { type: "oauth2", scopes: [MARKS_SCOPE] };
 /**
@@ -26,7 +27,11 @@ function messagesOf(body: unknown): Message[] {
 
 /** Does one of these messages ask for something of the user? */
 export function needsAccount(body: unknown): boolean {
-  return messagesOf(body).some((m) => m.method === "tools/call" && PERSONAL_TOOLS.has(String(m.params?.name)));
+  return messagesOf(body).some((m) => {
+    if (m.method !== "tools/call") return false;
+    const { name, arguments: args } = m.params ?? {};
+    return PERSONAL_TOOLS.has(String(name)) || (name === "search_events" && isPersonalSearch(args));
+  });
 }
 
 const REASONS = {

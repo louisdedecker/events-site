@@ -1,9 +1,11 @@
 // The MCP endpoint and the user's account (feature 005): who may call what, with tokens signed by our own OAuth server
 // and the test database. How an app gets such a token: src/lib/login/oauth.test.ts.
+import { inspect } from "node:util";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/db";
 import { oauthClients, oauthConsents, users } from "@/db/schema";
+import { importEvents } from "@/lib/import/import-events";
 import { getAuth } from "@/lib/login/auth";
 import { setArtistReaction } from "@/lib/your-artists/artist-lists";
 import { resetDatabase } from "../../../../test/db";
@@ -97,6 +99,24 @@ describe("without a token", () => {
     expect((await post(tool("list_my_artists", { userId: "ann" }), from())).status).toBe(401);
   });
 
+  it.each([
+    ["search_events", { show: "interested" }],
+    ["search_events", { show: "new" }],
+    ["search_events", { show: "seen" }],
+    ["search_events", { show: "liked" }],
+    ["search_events", { show: "disliked" }],
+    ["search_events", { sort: "for-you" }],
+    ["mark_event", { id: "ab:lorde", mark: "seen" }],
+    ["react_to_artist", { artist: "Zaz", reaction: "like" }],
+  ])("%s with %j: 401", async (name, args) => {
+    expect((await post(tool(name, args), from())).status).toBe(401);
+  });
+
+  it("sorted by date, or a wrong `show`: no login asked", async () => {
+    expect((await post(tool("search_events", { sort: "date" }), from())).status).toBe(200);
+    expect((await post(tool("search_events", { show: "nope" }), from())).status).toBe(200); // the tool explains it
+  });
+
   it("a batch with one personal call: 401 for all of it, an answer per request", async () => {
     const notification = { jsonrpc: "2.0", method: "notifications/initialized" };
     const response = await post([tool("list_venues", {}, 1), notification, tool("list_my_artists", {}, 2)], from());
@@ -145,6 +165,8 @@ describe("without a token", () => {
       get_event: ["noauth", "oauth2"],
       list_venues: ["noauth"],
       list_my_artists: ["oauth2"],
+      mark_event: ["oauth2"],
+      react_to_artist: ["oauth2"],
     });
   });
 });
@@ -161,6 +183,44 @@ describe("with a token", () => {
     expect(await toolResult(ann)).toEqual({ liked: ["Étienne de Crécy", "Zaz"], disliked: ["Lorde"] });
     const bob = await post(tool("list_my_artists"), bearer(await signToken("bob")));
     expect(await toolResult(bob)).toEqual({ liked: ["Stromae"], disliked: [] });
+  });
+
+  it("marks and artists: written for the token's user, found back by the search", async () => {
+    await importEvents({ dir: "test/fixtures/scraped" });
+    await addUser("bob");
+    await allow("bob");
+    const ann = bearer(await signToken("ann"));
+    const bob = bearer(await signToken("bob"));
+    const marked = await toolResult(await post(tool("mark_event", { id: "ab:jazz-night", mark: "interested", userId: "bob" }), ann));
+    expect(marked.marks.interested).toBe(true);
+    const liked = await toolResult(await post(tool("react_to_artist", { eventId: "ab:lorde", reaction: "like" }), ann));
+    expect(liked).toEqual({ artist: "Lorde", reaction: "like" });
+
+    const ids = async (args: object, token: typeof ann) =>
+      (await toolResult(await post(tool("search_events", args), token))).events.map((e: { id: string }) => e.id);
+    expect(await ids({ show: "interested" }, ann)).toEqual(["ab:jazz-night"]);
+    expect(await ids({ limit: 2 }, ann)).toEqual(["ab:jazz-night", "ab:lorde"]); // "for you" by default
+    expect(await ids({ show: "interested" }, bob)).toEqual([]);
+    const one = await toolResult(await post(tool("get_event", { id: "ab:lorde" }), ann));
+    expect(one.marks).toEqual({ interested: false, seen: false, artist: { name: "Lorde", reaction: "like" } });
+  });
+
+  it("no artist of a reaction in the log, also when the database refuses it", async () => {
+    await importEvents({ dir: "test/fixtures/scraped" });
+    const spies = (["log", "warn", "error"] as const).map((level) => vi.spyOn(console, level).mockImplementation(() => {}));
+    for (const spy of spies) spy.mockClear(); // what the import wrote
+    const token = bearer(await signToken("ann"));
+    const react = async (args: object) =>
+      (await messages(await post(tool("react_to_artist", { reaction: "like", ...args }), token)))[0].result;
+    expect((await react({ artist: "Zaz" })).isError).toBeFalsy();
+    expect((await react({ eventId: "ab:lorde" })).isError).toBeFalsy();
+    expect((await react({ eventId: "ab:lorde-gone" })).isError).toBe(true);
+    expect((await react({ eventId: "trix:expo-posters" })).isError).toBe(true);
+    // PostgreSQL has no \0 in a text: a query that really fails, with the name in its values
+    expect((await react({ artist: "Zaz\0" })).content[0].text).toContain("unavailable");
+    const logged = spies.flatMap((spy) => spy.mock.calls.flat()).map((v) => inspect(v)).join("\n");
+    expect(logged.match(/\[mcp\] react_to_artist/g)).toHaveLength(5);
+    expect(logged).not.toMatch(/zaz|lorde|expo-posters|\bann\b/i);
   });
 
   it("searching works too", async () => {

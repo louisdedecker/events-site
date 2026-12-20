@@ -462,3 +462,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 16:25 · Feature 005 task 1: the OAuth server · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 16:41 · Feature 005 task 2: log in and allow · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 16:48 · Feature 005 task 3: the MCP knows who asks · [005-mcp-authentication](features/005-mcp-authentication/)
+- 2026-12-20 16:51 · Feature 005 task 4: the personal tools · [005-mcp-authentication](features/005-mcp-authentication/)

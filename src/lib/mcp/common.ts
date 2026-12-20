@@ -1,5 +1,6 @@
 // Shared bits of the MCP tools (tasks 025–026): the `language` argument, the "never past events" rule, the venue by
 // name or code (task 030), and the error a tool returns to the model.
+import { DrizzleQueryError } from "drizzle-orm";
 import { z } from "zod";
 import { todayInBelgium } from "@/lib/events/date-range";
 import { fold } from "@/lib/events/filter-events";
@@ -19,6 +20,16 @@ export const languageInput = z
  * `isError: true` and this message, so the model reads it and retries, instead of a protocol error.
  */
 export class ToolInputError extends Error {}
+
+/**
+ * An error as the log may hold it. Drizzle puts the values of a failed query in its message (a user's id, the name of an
+ * artist they like): then only the query and PostgreSQL's own message are kept.
+ */
+export function errorForLog(err: unknown): unknown {
+  if (!(err instanceof DrizzleQueryError)) return err;
+  const cause = err.cause as (Error & { code?: string }) | undefined;
+  return `${cause?.code ?? ""} ${cause?.message ?? "query failed"} (${err.query})`.trim();
+}
 
 /** The day the tools count from: today in Belgium, or the day a test passes in. */
 export function dayOf(today?: IsoDate): IsoDate {

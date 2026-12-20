@@ -23,6 +23,19 @@ export async function withOtherDates(db: Db | Tx, eventIds: string[]): Promise<s
   return [...new Set([...eventIds, ...rows.map((r) => r.id)])];
 }
 
+/** "seen" on / off for one event and the other dates of its show, the interested ones too. Returns the ids changed. */
+export async function setShowSeen(db: Db | Tx, userId: string, eventId: string, seen: boolean): Promise<string[]> {
+  const ids = await withOtherDates(db, [eventId]);
+  await db
+    .insert(userEventMarks)
+    .values(ids.map((id) => ({ userId, eventId: id, seen })))
+    .onConflictDoUpdate({
+      target: [userEventMarks.userId, userEventMarks.eventId],
+      set: { seen, updatedAt: new Date() },
+    });
+  return ids;
+}
+
 /**
  * Marks these events and the other dates of their shows seen, in ONE query, except the events the user is interested
  * in: they stay in the "new events" list. Returns the ids of the events marked.

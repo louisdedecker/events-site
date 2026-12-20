@@ -114,4 +114,4 @@ None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 - one liked / disliked state, data moved (M4–M7, M10, M13–M15) · done ✅ · task 3
 - the two lists in the profile, filter, texts, analytics (M1–M3, M8, M9, M11, M12, M16, M17) · built ✅ · task 4
 - changes from the answers: thumb down = all the artist's events seen, limit message on the cards, link to the matching
-  list (M10, M12, M13) · to do 🔲
+  list (M10, M12, M13) · built ✅ · task 5

@@ -428,3 +428,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 14:45 · New feature skill: a feature that touches legal updates the legal / about page
   The briefing gets a "Legal:" note when the feature changes what the site does, stores or sends to outside services.
 - 2026-12-20 14:46 · Feature 005: decisions (OAuth for Claude and ChatGPT, likes as on the site) · [005-mcp-authentication](features/005-mcp-authentication/)
+- 2026-12-20 14:48 · Feature 004 task 5: a thumb down marks all the artist's events seen, limit message, link to the matching list · [004-your-artists](features/004-your-artists/)

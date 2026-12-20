@@ -107,7 +107,11 @@ async function EventsList({ params, searchParams }: Pick<PageProps<"/[locale]/ev
         emptyList ? (
           <p>
             {t(emptyList === "like" ? "noLiked" : "noDisliked")}{" "}
-            <Link href="/profile" data-track="your-artists-profile" className="text-primary underline">
+            <Link
+              href={`/profile?artists=${show}`} // opens that list
+              data-track="your-artists-profile"
+              className="text-primary underline"
+            >
               {t("addArtists")}
             </Link>
           </p>

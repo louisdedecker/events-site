@@ -123,15 +123,19 @@ of the artists you like, the events you’re interested in and the new events co
   - right of the artist name, thumbs up / thumbs down icons
   - event card: for the headliner only (or the first participant when there is no headliner); no artist = no thumbs
   - one or the other, never both; the tapped button is highlighted, tapping it again clears it
-  - disliking an artist also marks the event it is shown on as **seen**; clearing the dislike
-    doesn't un-see it
+  - disliking an artist also marks all their upcoming events as **seen**, every date included, and the cards on the page
+    follow without a reload (feature 004)
+    - the events marked "interested" stay as they are, except the show whose card was tapped
+    - clearing the dislike doesn't un-see them
+  - at most 2000 artists per user, both reactions together: above it the thumb goes back and a message says so
   - liking does nothing else for now (later: tell the user when a liked artist comes to town)
 - **interested** button (per event): a **heart** icon, right after the title (icon only)
   - event card: the heart **right after the event title** (in its line of text, small: 20px, lined up with the
     title; a long title wraps and it follows its last line); the eye under the "Event link" button
   - a toggle, independent of the others: outlined when off, filled **red** when on
 - new filter (logged-in only): **all** (default, seen ones grayed out) / new events (= not seen) / seen / interested /
-  liked artists / disliked artists; with an empty liked / disliked list, a message and a link to the profile
+  liked artists / disliked artists; with an empty liked / disliked list, a message and a link to that list in
+  the profile
 - **"Your artists"** in the profile (feature 004): the liked and the disliked list, the same data as the thumbs; paste
   names into the open list, × takes one off, "Clear all" empties it after a question
 - **"Mark all as seen"** button left of "Next" (logged-in only), with an eye (the seen corner's icon): after a yes / cancel question it

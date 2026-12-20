@@ -5,7 +5,7 @@ import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { artists, events, eventTranslations, sessions, userArtistReactions } from "@/db/schema";
 import { eventArtists } from "@/lib/marks/artists";
-import { markSeenUnlessInterested } from "@/lib/marks/same-show";
+import { markSeenUnlessInterested, setShowSeen } from "@/lib/marks/same-show";
 import type { Reaction } from "@/lib/marks/types";
 import type { Event } from "@/types/events-entities";
 import { artistMatchKey, YOUR_ARTISTS_LIMITS } from "./names";
@@ -45,24 +45,38 @@ export async function addToArtistList(userId: string, list: Reaction, names: str
   }
   if (byKey.size === 0) return 0;
   if (byKey.size > YOUR_ARTISTS_LIMITS.artists) return "tooMany";
-  try {
-    return await getDb().transaction(async (tx) => {
-      const added = await upsertReactions(tx, userId, list, byKey);
-      if (list === "dislike") await markSeenUnlessInterested(tx, userId, await upcomingEventsOf(tx, byKey));
-      return added;
-    });
-  } catch (err) {
-    if (err instanceof TooManyArtists) return "tooMany";
-    throw err;
-  }
+  return withinLimit(async (tx) => {
+    const added = await upsertReactions(tx, userId, list, byKey);
+    if (list === "dislike") await markSeenUnlessInterested(tx, userId, await upcomingEventsOf(tx, byKey));
+    return added;
+  });
 }
 
-/** A thumb on a card: puts the artist in that list, null takes it off. Throws above the limit. */
-export async function setArtistReaction(userId: string, name: string, reaction: Reaction | null) {
+/**
+ * A thumb on a card: puts the artist in that list, null takes it off. Disliked: the artist's upcoming events become
+ * seen, except the interested ones; the show of `tappedEvent` (the card) always does. Returns the ids of the events
+ * marked seen, so the browser can update their cards, or "tooMany" (nothing is changed).
+ */
+export async function setArtistReaction(
+  userId: string,
+  name: string,
+  reaction: Reaction | null,
+  tappedEvent?: string,
+): Promise<string[] | "tooMany"> {
   const key = artistMatchKey(name);
   if (!key) throw new Error("empty artist name");
-  if (reaction === null) await removeReaction(userId, key);
-  else await getDb().transaction((tx) => upsertReactions(tx, userId, reaction, new Map([[key, name.trim()]])));
+  if (reaction === null) {
+    await removeReaction(userId, key);
+    return [];
+  }
+  const byKey = new Map([[key, name.trim()]]);
+  return withinLimit(async (tx) => {
+    await upsertReactions(tx, userId, reaction, byKey);
+    if (reaction === "like") return [];
+    const marked = await markSeenUnlessInterested(tx, userId, await upcomingEventsOf(tx, byKey));
+    const tapped = tappedEvent ? await setShowSeen(tx, userId, tappedEvent, true) : [];
+    return [...new Set([...marked, ...tapped])];
+  });
 }
 
 /** Takes one artist off a list (not off the other one, if it moved there meanwhile). */
@@ -79,6 +93,16 @@ export async function clearArtistList(userId: string, list: Reaction) {
 
 class TooManyArtists extends Error {
   message = `more than ${YOUR_ARTISTS_LIMITS.artists} artists`;
+}
+
+/** Runs the changes in one transaction; above the limit of artists they are all undone and the answer is "tooMany". */
+async function withinLimit<T>(change: (tx: Tx) => Promise<T>): Promise<T | "tooMany"> {
+  try {
+    return await getDb().transaction(change);
+  } catch (err) {
+    if (err instanceof TooManyArtists) return "tooMany";
+    throw err;
+  }
 }
 
 /** The `artists` row stays: other users may have it. */

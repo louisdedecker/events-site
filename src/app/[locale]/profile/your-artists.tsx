@@ -5,6 +5,7 @@
 // database says.
 import { ThumbsDownIcon, ThumbsUpIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { useForgetTaps } from "@/components/marks/marks-context";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -28,7 +29,10 @@ const LISTS = [
 export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
   const t = useTranslations("yourArtists");
   const id = useId();
-  const [list, setList] = useState<Reaction>("like"); // the open one
+  // the open list: the one in the URL (?artists=disliked, the events list's link for an empty list), else the last tapped
+  const inUrl = useSearchParams().get("artists");
+  const [lastTapped, setLastTapped] = useState<Reaction>("like");
+  const list: Reaction = inUrl === "liked" ? "like" : inUrl === "disliked" ? "dislike" : lastTapped;
   const artists = lists[list];
   const openButton = useRef<HTMLButtonElement>(null);
   const [text, setText] = useState("");
@@ -39,7 +43,9 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
 
   function open(next: Reaction) {
     track("your-artists-list", { list: next });
-    setList(next);
+    setLastTapped(next);
+    // the URL follows the tap, without asking the server (Next.js sees it: useSearchParams changes)
+    if (inUrl) window.history.replaceState(null, "", `?artists=${next}d`);
     setMessage(null); // it was about the other list; the text in the field stays
   }
 

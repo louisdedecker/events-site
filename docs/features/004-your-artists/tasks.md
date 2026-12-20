@@ -100,17 +100,21 @@ How it works, from the paste to the filter:
 
 ## Task 5: changes from the answers
 - Spec: M10, M12, M13, §Screens/Events list
-- 🔲 a thumb down on a card marks all the upcoming events of the artist seen, every date included, like the disliked
+- ✅ a thumb down on a card marks all the upcoming events of the artist seen, every date included, like the disliked
   list; the interested ones stay as they are, except the show tapped; the cards on the page change at once, without a
   reload; taking the thumb off un-sees nothing (M10)
-- 🔲 at the limit, a thumb tapped on a card goes back and the limit message of the profile shows, with the components
+- ✅ at the limit, a thumb tapped on a card goes back and the limit message of the profile shows, with the components
   the project has (no new library), read by screen readers too (M13)
-- 🔲 the link for an empty disliked list opens the profile on the disliked list (M12)
-- 🔲 translations EN / FR / NL for any new text; analytics for anything new that can be tapped
-- 🔲 tests: database (thumb down = all the artist's upcoming events, interested stays, the tapped show too, limit)
-- 🔲 docs: `docs/features/001-v1/specs/website-specs.md` (what a thumb down does)
+- ✅ the link for an empty disliked list opens the profile on the disliked list (M12)
+- ✅ translations EN / FR / NL for any new text; analytics for anything new that can be tapped
+- ✅ tests: database (thumb down = all the artist's upcoming events, interested stays, the tapped show too, limit)
+- ✅ docs: `docs/features/001-v1/specs/website-specs.md` (what a thumb down does)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 a thumb down on an artist with two different shows: both leave "New events"
-  - 🔲 at 2000 artists, a tapped thumb goes back and the message shows
-  - 🔲 the disliked filter with an empty list: the link opens the profile on "Disliked"
+  - ✅ (checked: ran all four) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: Chrome, throwaway user) a thumb down on an artist with two different shows: both leave "New events"
+  - ✅ (checked: Chrome, throwaway user) at 2000 artists, a tapped thumb goes back and the message shows
+  - ✅ (checked: Chrome, throwaway user) the disliked filter with an empty list: the link opens the profile on "Disliked"
+- ⚠️ **Questions**:
+  - 🔲 Disliking an artist also marks seen the events where they are only one name on the bill (support act, festival),
+    even when an artist you like plays there too. Built that way, as for the pasted list: keep it, or leave out the
+    events with a liked artist?

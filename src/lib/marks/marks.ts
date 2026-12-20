@@ -5,7 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { userEventMarks } from "@/db/schema";
 import { getArtistReactions } from "@/lib/your-artists/artist-lists";
-import { markSeenUnlessInterested, withOtherDates } from "./same-show";
+import { markSeenUnlessInterested, setShowSeen, withOtherDates } from "./same-show";
 import type { UserMarks } from "./types";
 
 /**
@@ -13,15 +13,7 @@ import type { UserMarks } from "./types";
  * can update their cards too. A row with seen and interested both false stays: harmless, the next tap reuses it.
  */
 export async function setSeen(userId: string, eventId: string, seen: boolean): Promise<string[]> {
-  const ids = await withOtherDates(getDb(), [eventId]);
-  await getDb()
-    .insert(userEventMarks)
-    .values(ids.map((id) => ({ userId, eventId: id, seen })))
-    .onConflictDoUpdate({
-      target: [userEventMarks.userId, userEventMarks.eventId],
-      set: { seen, updatedAt: new Date() },
-    });
-  return ids;
+  return setShowSeen(getDb(), userId, eventId, seen);
 }
 
 /** "interested" on / off, independent of "seen" (decision 4), for this date only. */

@@ -6,13 +6,13 @@
 // Task 036: lucide icons (the same as in the "show" filter), no hand-drawn SVGs.
 import { EyeIcon, HeartIcon, SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { startTransition } from "react";
+import { startTransition, useLayoutEffect, useRef, useState } from "react";
 import { setArtistReactionAction, setInterestedAction, setSeenAction } from "@/app/[locale]/events/actions";
 import { loginHref } from "@/components/login-button";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import type { EventMark, Reaction } from "@/lib/marks/types";
-import { artistMatchKey } from "@/lib/your-artists/names";
+import { artistMatchKey, YOUR_ARTISTS_LIMITS } from "@/lib/your-artists/names";
 import { useArtistReaction, useEventMark, useEventMarks } from "./marks-context";
 
 /** Runs the save in a transition; on error, puts the previous state back. Logged out: to the login page. */
@@ -73,7 +73,7 @@ interface EventButtonProps {
 export function SeenCorner({ eventId, title, initial, loggedIn }: Omit<EventButtonProps, "className" | "small">) {
   const t = useTranslations("marks");
   const [mark, setMark] = useEventMark(eventId, initial);
-  const { setOtherDates } = useEventMarks();
+  const { setOthers } = useEventMarks();
   const save = useSave(loggedIn);
   if (!loggedIn) return null;
   const seen = mark.seen;
@@ -90,7 +90,7 @@ export function SeenCorner({ eventId, title, initial, loggedIn }: Omit<EventButt
         save(
           () => setMark({ seen: !seen }),
           () => setMark({ seen }),
-          async () => setOtherDates(eventId, await setSeenAction(eventId, !seen), !seen),
+          async () => setOthers(eventId, await setSeenAction(eventId, !seen), !seen),
         );
       }}
       className="group/seen absolute bottom-0 left-0 z-10 size-14 cursor-pointer"
@@ -141,8 +141,9 @@ export function InterestedButton({ eventId, title, initial, loggedIn, className 
 
 /**
  * Thumbs up / down right of an artist name (decision 3): one or the other, the tapped one is highlighted, tapping it
- * again clears it. Disliking the artist also marks `event` (the event this artist is shown on) as seen: not
- * interested in the artist → no need to see the event again. Clearing the dislike doesn't un-see it.
+ * again clears it. Disliking the artist also marks their upcoming events as seen (feature 004, M10): `event`, the one
+ * on this card, at once; the others when the server has answered which ones (not the interested ones). Clearing the
+ * dislike doesn't un-see them. At the limit of artists the thumb goes back and a message says why (M13).
  */
 export function ArtistThumbs({
   name,
@@ -158,25 +159,31 @@ export function ArtistThumbs({
   const t = useTranslations("marks");
   const [reaction, setReaction] = useArtistReaction(artistMatchKey(name), initial);
   const [mark, setMark] = useEventMark(event.id, event.initial);
-  const { setOtherDates } = useEventMarks();
+  const { setOthers } = useEventMarks();
   const save = useSave(loggedIn);
+  const [tooMany, setTooMany] = useState(false);
 
   function tap(target: Reaction) {
     const next = reaction === target ? null : target; // tapping the highlighted one clears it
     const seeEvent = next === "dislike" && !mark.seen;
     track(`${target}-artist`, { artist: name, on: next !== null, loggedIn });
+    const undo = () => {
+      setReaction(reaction);
+      if (seeEvent) setMark({ seen: false });
+    };
     save(
       () => {
+        setTooMany(false);
         setReaction(next);
         if (seeEvent) setMark({ seen: true });
       },
-      () => {
-        setReaction(reaction);
-        if (seeEvent) setMark({ seen: false });
-      },
+      undo,
       async () => {
-        await setArtistReactionAction(name, next);
-        if (seeEvent) setOtherDates(event.id, await setSeenAction(event.id, true), true);
+        const seen = await setArtistReactionAction(name, next, event.id);
+        if (seen === "tooMany") {
+          undo();
+          setTooMany(true);
+        } else setOthers(event.id, seen, true);
       },
     );
   }
@@ -205,6 +212,30 @@ export function ArtistThumbs({
       >
         <ThumbsDownIcon aria-hidden="true" className="size-4" />
       </button>
+      {tooMany && <TooManyArtistsMessage onClose={() => setTooMany(false)} />}
+    </span>
+  );
+}
+
+/**
+ * The limit message (feature 004, M13) at the bottom of the screen, until the next tap or Escape. The browser's own
+ * popover: it shows above everything, the preview's <dialog> included, where a message elsewhere in the page would be
+ * hidden and not read. role="alert": screen readers read it, the focus stays on the thumb.
+ */
+function TooManyArtistsMessage({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("yourArtists");
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => ref.current?.showPopover(), []);
+  return (
+    <span
+      ref={ref}
+      popover="auto"
+      role="alert"
+      data-card-actions // a tap on the message doesn't open the card's preview (event-card-opener.tsx)
+      onToggle={(e) => e.newState === "closed" && onClose()}
+      className="fixed inset-auto bottom-20 left-1/2 m-0 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 cursor-default rounded-lg border bg-background px-4 py-3 text-sm text-destructive shadow-lg"
+    >
+      {t("tooMany", { max: YOUR_ARTISTS_LIMITS.artists })}
     </span>
   );
 }
@@ -222,7 +253,7 @@ export function useMarkSeen(loggedIn: boolean): (eventId: string, initial: Event
     marks.set(eventId, { seen: true });
     startTransition(async () => {
       try {
-        marks.setOtherDates(eventId, await setSeenAction(eventId, true), true);
+        marks.setOthers(eventId, await setSeenAction(eventId, true), true);
       } catch (err) {
         console.error("[marks] not saved", err);
         marks.set(eventId, { seen: false });

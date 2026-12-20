@@ -84,7 +84,7 @@ describe("liked / disliked lists (database)", () => {
     expect(await getArtistList(ALICE, "like")).toHaveLength(1999);
     expect(await countOf("artists")).toBe(1999);
     await setArtistReaction(ALICE, "Korn", "like");
-    await expect(setArtistReaction(ALICE, "Moby", "dislike")).rejects.toThrow();
+    expect(await setArtistReaction(ALICE, "Moby", "like")).toBe("tooMany");
     // at the limit, an artist already listed can still move
     expect(await addToArtistList(ALICE, "dislike", ["Korn"])).toBe(1);
     await setArtistReaction(ALICE, "Korn", "like");
@@ -100,7 +100,7 @@ describe("liked / disliked lists (database)", () => {
   });
 });
 
-describe("adding to the disliked list marks the events seen", () => {
+describe("disliking an artist marks their events seen", () => {
   async function addEvent(id: string, title: string, artists: string[], opts: { category?: string; date?: string } = {}) {
     const date = opts.date ?? "2099-01-20";
     await getDb().execute(sql`
@@ -155,5 +155,42 @@ describe("adding to the disliked list marks the events seen", () => {
     await addToArtistList(ALICE, "like", bands(2000));
     expect(await addToArtistList(ALICE, "dislike", ["black keys"])).toBe("tooMany");
     expect(await seen()).toEqual([]);
+  });
+
+  describe("with a thumb on a card", () => {
+    beforeEach(() => addEvent("keys-acoustic", "An evening with Dan and Patrick", ["black keys"])); // a different show
+
+    it("every upcoming show of the artist, every date; the ids are answered to the browser", async () => {
+      const ids = await setArtistReaction(ALICE, "The Black Keys", "dislike", "keys");
+      expect([...ids].sort()).toEqual(["keys", "keys-acoustic", "keys-date-2"]);
+      expect(await seen()).toEqual(["keys", "keys-acoustic", "keys-date-2"]);
+      expect(await seen(BOB)).toEqual([]);
+    });
+
+    it("the interested ones stay, except the show tapped (every date)", async () => {
+      for (const id of ["keys", "keys-date-2", "keys-acoustic"]) await setInterested(ALICE, id, true);
+      const ids = await setArtistReaction(ALICE, "The Black Keys", "dislike", "keys");
+      expect([...ids].sort()).toEqual(["keys", "keys-date-2"]);
+      expect((await getMarks(ALICE)).events).toEqual({
+        keys: { seen: true, interested: true },
+        "keys-date-2": { seen: true, interested: true },
+        "keys-acoustic": { seen: false, interested: true },
+      });
+    });
+
+    it("a like marks nothing; taking the thumb off doesn't un-see", async () => {
+      expect(await setArtistReaction(ALICE, "The Black Keys", "like", "keys")).toEqual([]);
+      expect(await seen()).toEqual([]);
+      await setArtistReaction(ALICE, "The Black Keys", "dislike", "keys");
+      expect(await setArtistReaction(ALICE, "The Black Keys", null, "keys")).toEqual([]);
+      expect(await seen()).toEqual(["keys", "keys-acoustic", "keys-date-2"]);
+    });
+
+    it("over the limit: refused, nothing is marked, not even the show tapped", async () => {
+      await addToArtistList(ALICE, "like", bands(2000));
+      expect(await setArtistReaction(ALICE, "The Black Keys", "dislike", "keys")).toBe("tooMany");
+      expect(await getArtistList(ALICE, "dislike")).toEqual([]);
+      expect(await seen()).toEqual([]);
+    });
   });
 });

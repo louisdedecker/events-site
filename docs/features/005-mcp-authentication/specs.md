@@ -28,7 +28,7 @@ Input: [briefing.md](briefing.md). Part: MCP, website.
 | M1 | Connect with OAuth | Claude, Claude Code and ChatGPT can connect a bel-events account: "Connect" in the AI app, login by magic link, "Allow", back in the AI app. The AI app identifies itself with its public metadata document. |
 | M2 | Login in between | Not logged in: the login page says which app wants to connect. The login link brings the user back to the "Allow" page, also in another tab. Already logged in: the login is skipped. |
 | M3 | Allow page | Which AI app asks (its name and its web address), what it may do and what it won't see, the account used. "Allow" connects, "Cancel" goes back without connecting. |
-| M4 | Stays connected | Until the user disconnects, or 30 days without use. Logging out of the website doesn't disconnect an AI app. |
+| M4 | Stays connected | Until the user disconnects, or 30 days without use; after that, connecting again shows the Allow page again. Logging out of the website doesn't disconnect an AI app. |
 | M5 | Search without an account | `search_events`, `get_event` and `list_venues` work without a login, as today, sorted by date. |
 | M6 | Login asked when needed | Something personal without a login (the "show" filter, the order "For you" asked for, marking, reacting, listing artists) → the AI app offers to connect. |
 | M7 | Expired or disconnected | A login that is expired, wrong or disconnected makes the AI app ask to connect again, for every tool; never treated as "no account". Disconnecting works at once. |
@@ -49,7 +49,7 @@ Input: [briefing.md](briefing.md). Part: MCP, website.
 | M22 | Player refused | An AI app that blocks Deezer or Apple: the YouTube and Spotify links stay. |
 | M23 | AI apps without cards | Everything can be asked in words; the tools answer with text. |
 | M24 | Shared components | The site's event cell is split in look and actions, with no visible change on the site; the chat's cards use the look. |
-| M25 | Connected AI apps | On the profile: each connected app with its name and date, and "Disconnect" with a confirmation. The marks stay. |
+| M25 | Connected AI apps | On the profile: each connected app with its name, its web address (a name can be copied by another app) and date, and "Disconnect" with a confirmation. The marks stay. |
 | M26 | "Connect your AI" page | Extended: without / with an account, the address, steps per AI app (ChatGPT: "OAuth"), connecting the account, questions to try, disconnecting. |
 | M27 | Account deleted | Its connections go with it. |
 | M28 | Languages | Every new text of the website and of the cards in EN / FR / NL. The cards follow the `language` of the search. |
@@ -125,8 +125,8 @@ Click an image to open that screen in the [clickable prototype](wireframes.html)
 
 ### Profile, connected AI apps
 [![Profile, connected AI apps](wireframes/profile.png)](wireframes.html#profile)
-- **Content**: section "Connected AI apps": "These apps can see and change your marks on bel-events."; per app its name
-  and "Connected on 14 December 2026" (M25).
+- **Content**: section "Connected AI apps": "These apps can see and change your marks on bel-events."; per app its name,
+  its web address and "Connected on 14 December 2026" (M25).
 - **Actions**: **Disconnect** (click) → the confirmation · **Connect your AI** (click) → that page
 - **States and messages**: none: "No AI app connected yet." and the link.
 
@@ -150,8 +150,8 @@ Click an image to open that screen in the [clickable prototype](wireframes.html)
 - The logs never hold a token, an e-mail address or an artist's name a user reacted to.
 
 ## Open questions
-Decided without the user on 2026-12-20, at their request. Each is built with the choice written in [tasks.md](tasks.md),
-"Questions for the end" 🔲.
+The ones still 🔲 in [tasks.md](tasks.md) ("Questions for the end" and the tasks' ⚠️ questions): built with a default choice,
+most need the test in the real AI apps.
 
 ## Later
 - AI apps that can only register themselves (no public metadata document): open registration of apps.

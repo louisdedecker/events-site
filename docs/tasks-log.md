@@ -469,3 +469,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 17:29 · Feature 005 task 8: connected AI apps on the profile · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 17:33 · Feature 005 task 9: "Connect your AI" and the documentation · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 17:47 · Feature 005 task 1: fix the build without secrets · [005-mcp-authentication](features/005-mcp-authentication/)
+- 2026-12-20 20:28 · Feature 005: answers on the apps, the Allow page and the legal page · [005-mcp-authentication](features/005-mcp-authentication/)

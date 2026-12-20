@@ -18,14 +18,13 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
 - 🔲 **The test in Claude and ChatGPT was planned before the cards** (briefing, "order of the work", 1). It needs a public
   address and your accounts, so it comes at the end. If Claude or ChatGPT refuses the cards' look or the Deezer player:
   come back to the decision to share the components.
-- 🔲 **Which AI apps can connect?** Now: the ones with a public metadata document (Claude, Claude Code, ChatGPT). Others
-  (some small clients, the MCP Inspector) would need open registration: anyone on the internet could add rows to our
-  database.
+- ✅ **Which AI apps can connect?** → only the ones with a public metadata document (Claude, Claude Code, ChatGPT): open
+  registration would let anyone on the internet add rows to our database
 - 🔲 **Rate limit with an account**: now 60 requests a minute per user instead of per address. Is 60 enough, as each tap on
   a card counts as one?
 - 🔲 **Tags on the chat's cards**: now plain text, not links (a tap would need a new search by the AI).
-- 🔲 **Legal text**: the legal page doesn't exist yet (feature 006). Now: what it must say is added to the notes of
-  feature 006's briefing. OK that this feature ships before that page?
+- ✅ **Legal text**: can this feature go live before the legal page? → yes, the page follows with feature 006 (what it must
+  say is in the notes of its briefing)
 - 🔲 **Tailwind in the chat page's build**: now with `@tailwindcss/node` and `@tailwindcss/oxide`, already installed as
   parts of `@tailwindcss/turbopack`, so no new package. Declare them in `package.json` to be explicit?
 
@@ -176,15 +175,15 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   034's list updated
 - ✅ tests: database (two apps, two users, the same app twice, the token refused afterwards)
 - ✅ docs: `docs/features/001-v1/specs/website-specs.md`
+- 🔲 an app unused for 30 days has to be allowed again: its old "Allow" no longer counts (M4)
+- 🔲 the app's web address under its name in the list, as on the Allow page (M25)
 - **STOP**:
   - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: Chrome, production build, tokens from the whole flow) in the browser: a connected app is listed; Cancel changes nothing; Disconnect removes it and its token gets `401`
   - 🔲 the section looks right on your computer and your phone, light and dark
 - ⚠️ **Questions**:
-  - 🔲 An app unused for 30 days leaves the list by itself, but your "Allow" is kept: connecting it again while you're
-    logged in skips the Allow page. OK, or ask again?
-  - 🔲 The list shows the name the app gives itself, as in the spec. Another app could also call itself "Claude": add the
-    app's web address under the name, as on the Allow page?
+  - ✅ An app unused for 30 days: ask to allow it again when it is connected again? → yes, the Allow page shows again
+  - ✅ Add the app's web address under its name in the list? → yes, as on the Allow page
 - ⏱️ Agent time: 4 min
 
 ## Task 9: "Connect your AI" and the documentation

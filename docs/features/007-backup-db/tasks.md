@@ -30,7 +30,9 @@ docker compose exec -T db pg_restore -U bel_events -d bel_events_pull \
 
 * 🔲 (owner) Cloudflare: R2 bucket `bel-events-backups`, jurisdiction **EU** (can't be changed later), private; API token "Object Read & Write" for this bucket only; keys in the password manager (bucket ✅ · token 🔲). The token, step by step:
 
-  1. Cloudflare → **R2 Object Storage** → **Overview** → on the right, **API Tokens** → **Manage** (or "Manage API tokens").
+  Use **R2's own token page**, not Cloudflare's general "Create token" page (Policies, Token expiration…): that one gives a "Token value", not the Access Key ID and Secret Access Key that Coolify asks for.
+
+  1. Cloudflare → left menu → **R2 Object Storage** → **Overview** → on the right, under **Account Details**, **API Tokens** → **Manage**.
 
 1. **Create Account API token** (tied to the account, not to your login).
 

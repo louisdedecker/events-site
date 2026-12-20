@@ -79,7 +79,9 @@ This copy holds visitors' real data: don't share it. Restart npm run dev.
   `SMTP_HOST` in `.env.local` stays `localhost`.
 - An account deleted on prod stays in the local copy, and in `bel_events_before_pull`, until the next imports.
 - A restore brings back accounts deleted since the backup: they are deleted again (in the procedure).
+- A backup that keeps failing sends at most one e-mail a day, and one when it works again.
 - VPS or Coolify completely down: no alert e-mail, but the site is down too.
+- Database stopped at 03:00: the run is skipped without an e-mail; `db:pull` warns that the backup is old (M7).
 - After `db:pull`, the dev login is gone: log in again through Mailpit, with the prod address to get its likes.
 
 ## Open questions

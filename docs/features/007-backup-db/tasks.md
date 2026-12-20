@@ -43,14 +43,17 @@ task.
   - 🔲 the same file is in the bucket (Cloudflare dashboard)
   - 🔲 the next day: the run of 03:00 is in the list
   - 🔲 note the folder of the files ("Backup path" of a run): task 3 needs it
+- ⏱️ Agent time: 2 min
 
 ## Task 2: alert by e-mail
 - Spec: M4
 - 🔲 (owner) Coolify → Notifications → Email: Resend, with its own API key, "Backup failure" on, "Backup success" off
-- 🔲 `docs/database/backups.md`: what to do when the mail arrives
+- ✅ `docs/database/backups.md`: what to do when the mail arrives
 - **STOP**:
   - 🔲 "Send test" arrives in the inbox
   - 🔲 a temporary second schedule to a storage with a wrong key → "Back up now" → the failure mail arrives; remove both
+    (Coolify refuses to save a wrong key: save a second storage with a temporary Cloudflare token, then delete that
+    token. Expected mail: "Backup succeeded locally but the storage upload failed")
 
 ## Task 3: `npm run db:pull`
 - Spec: M6–M11, §Screens

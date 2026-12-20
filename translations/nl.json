@@ -249,6 +249,7 @@
     "adding": "Toevoegen…",
     "added": "{count, plural, =0 {Staat al in je lijst.} one {# artiest toegevoegd.} other {# artiesten toegevoegd.}}",
     "tooMany": "Te veel artiesten: maximaal {max}.",
+    "nothingAdded": "Niets toegevoegd.",
     "nothingFound": "Geen artiestennaam gevonden in deze tekst.",
     "error": "Er ging iets mis, probeer het later opnieuw.",
     "count": "{count, plural, one {# artiest} other {# artiesten}}",

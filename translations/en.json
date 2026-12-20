@@ -249,6 +249,7 @@
     "adding": "Adding…",
     "added": "{count, plural, =0 {Already in your list.} one {# artist added.} other {# artists added.}}",
     "tooMany": "Too many artists: {max} at most.",
+    "nothingAdded": "Nothing added.",
     "nothingFound": "No artist name found in this text.",
     "error": "Something went wrong, try again later.",
     "count": "{count, plural, one {# artist} other {# artists}}",

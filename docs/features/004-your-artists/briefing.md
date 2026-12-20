@@ -3,7 +3,7 @@
 Part: website
 
 ## What it should do
-Revised by the user on 2026-12-20. The first version (a separate "Your artists" list) is built; this one is not yet 🔲.
+Revised by the user on 2026-12-20. The first version (a separate "Your artists" list) was replaced by this one, built ✅.
 
 - One state per artist and user: **liked**, **disliked** or nothing. No separate list of favourite artists: an artist
   could be a favourite and disliked at the same time.

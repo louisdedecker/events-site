@@ -86,8 +86,8 @@ How it works, from the paste to the filter:
   - ✅ (checked: Chrome, throwaway user) paste "Angèle" in liked, then in disliked: it moves, the counts follow, it shows as typed
   - ✅ (checked: Chrome, throwaway user) on the events list, the thumbs of a pasted artist are lit; clearing the thumb takes it off the profile's list
   - ✅ (checked: Chrome, throwaway user) "Clear all" asks first, then empties the open list only
-  - 🔲 on your phone: the two buttons, the field and the list look right, light and dark
-  - 🔲 paste your own real lists and check that the events are the ones you expect
+  - ✅ on your phone: the two buttons, the field and the list look right, light and dark
+  - ✅ paste your own real lists and check that the events are the ones you expect
 - ⏱️ Agent time: 6 min
 - ⚠️ **Questions**:
   - ✅ Which list is open first? → the liked one when the page loads; coming back without a reload, the one that was open
@@ -155,7 +155,7 @@ looking at an event, a dislike is about an artist).
   - ✅ (checked: Chrome, throwaway user) like one artist and dislike another, reload the list: the first one's events are at the top of page 1, the
     other's at the end of the last page; "By date" puts them back at their date
   - ✅ (checked: Chrome) logged out: no "Sort", the list is by date
-  - 🔲 the sort control looks right on your computer and in your phone's Filters panel
+  - ✅ the sort control looks right on your computer and in your phone's Filters panel
 - ⏱️ Agent time: 4 min
 - ⚠️ **Questions**:
   - ✅ Which order is the default when logged in? → "For you", "By date" one tap away
@@ -179,5 +179,4 @@ looking at an event, a dislike is about an artist).
     added; again with Yes → it leaves "Disliked" and is in "Liked"; Escape → nothing changes, the text stays
 - ⏱️ Agent time: 4 min
 - ⚠️ **Questions**:
-  - 🔲 "No" when every pasted name is in the other list: nothing is added, so "Already in your list." would be wrong.
-    Built: the field empties and no message shows. Is that ok, or do you want a message ("Nothing added.")?
+  - ✅ What shows after "No" when every pasted name is in the other list? → "Nothing added." (built)

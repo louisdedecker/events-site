@@ -71,7 +71,8 @@ The Black Keys                            ×
   - **See their events** (tap) → `/events?show=liked` or `?show=disliked` (M11)
   - **Clear all** (tap) → the confirmation (M9)
 - **States and messages**:
-  - added: "2 artists added." · nothing new: "Already in your list."
+  - added: "2 artists added." · nothing new: "Already in your list." · "No" to the question and nothing else to add:
+    "Nothing added."
   - "Too many artists: 2000 at most." · "No artist name found in this text." · "Something went wrong, try again later."
   - an empty list: only the buttons and the field, no "See their events", no "Clear all"
 
@@ -138,7 +139,7 @@ None: answered on 2026-12-20 ([tasks.md](tasks.md), ⚠️ Questions).
 - Genres per artist (`docs/backlog.md`).
 
 # Status
-- first version: a separate "Your artists" list · replaced
+- first version: a separate "Your artists" list · replaced ✅
 - one liked / disliked state, data moved (M4–M7, M13–M15) · done ✅ · task 3
 - the two lists in the profile, filter, texts, analytics (M1–M3, M8, M9, M11, M12, M16, M17) · built ✅ · task 4
 - changes from the answers: limit message on the cards, link to the matching list (M12, M13) · built ✅ · task 5

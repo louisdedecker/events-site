@@ -20,7 +20,7 @@ import { addArtistsAction, removeArtistAction } from "./actions";
 import { ClearArtists } from "./clear-artists";
 import { MoveArtists } from "./move-artists";
 
-type Message = { kind: "added"; count: number } | { kind: "tooMany" | "empty" | "error" };
+type Message = { kind: "added"; count: number } | { kind: "nothing" | "tooMany" | "empty" | "error" };
 
 /** The two lists: the thumbs of the cards, in their colours (mark-buttons.tsx). */
 const LISTS = [
@@ -70,7 +70,7 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
         track("your-artists-add", { list, added: result.added }); // how many, never the names
         setText("");
         // "No" and nothing else to add: "already in your list" would be wrong, they are in the other one
-        if (move !== "no" || result.added > 0) setMessage({ kind: "added", count: result.added });
+        setMessage(move === "no" && result.added === 0 ? { kind: "nothing" } : { kind: "added", count: result.added });
       } catch (err) {
         console.error("[your-artists] not added", err);
         setMessage({ kind: "error" }); // the text stays in the field, the question stays open
@@ -145,9 +145,10 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
             ref={status}
             role="status"
             tabIndex={-1} // gets the focus after the question
-            className={cn("text-sm outline-none", message && message.kind !== "added" && "text-destructive")}
+            className={cn("text-sm outline-none", message && message.kind !== "added" && message.kind !== "nothing" && "text-destructive")}
           >
             {message?.kind === "added" && t("added", { count: message.count })}
+            {message?.kind === "nothing" && t("nothingAdded")}
             {message?.kind === "tooMany" && t("tooMany", { max: YOUR_ARTISTS_LIMITS.artists })}
             {message?.kind === "empty" && t("nothingFound")}
             {message?.kind === "error" && t("error")}

@@ -240,6 +240,6 @@ Live 2026-11-30 ✅: `/api/health` → `ok` + db `ok` (`env: production`); `http
 ## Not in this task
 
 - automatic deploy on push: **task 009**
-- backups: `postgresql backups on coolify.md`
+- backups: [feature 007](../../007-backup-db/)
 - rate limiting: `abuse protection.md`
 - final name / domain: `project name.md` (new domain = new DNS record + the Domains field)

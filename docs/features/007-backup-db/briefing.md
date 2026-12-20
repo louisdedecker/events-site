@@ -9,8 +9,8 @@ Part: infrastructure (Coolify, PostgreSQL), dev tools
 - All of this is automatic.
 
 ## From the brainstorm
-Proposed by Claude Code (I asked it to take the initiative), then decided. Background: the older idea
-[postgresql backups on coolify](../001-v1/tasks/postgresql%20backups%20on%20coolify.md), which this feature replaces.
+Proposed by Claude Code (I asked it to take the initiative), then decided. Background: an older idea
+of feature 001, which this feature replaces; its concepts are in [backups.md](../../database/backups.md).
 
 - ✅ **how**: Coolify's own scheduled backups. It runs `pg_dump` inside the database container; the site stays online
 - ✅ **how often**: once a night, at 03:00: a crash loses one day of likes and accounts at most

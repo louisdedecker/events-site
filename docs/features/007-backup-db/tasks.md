@@ -33,9 +33,11 @@ task.
   then "Validate Connection"
 - 🔲 (owner) Coolify → `bel-events-db` → Backups → add: `0 3 * * *`, the R2 storage on, "Days to keep" 7 on the VPS and 30
   on R2, the other limits at 0 (= none)
-- 🔲 `docs/database/backups.md`: how it works, where, how often, "Back up now" and when to use it; takes over the concepts
+- ✅ `docs/database/backups.md`: how it works, where, how often, "Back up now" and when to use it; takes over the concepts
   of the old `postgresql backups on coolify.md`, which is removed, its links updated; line in `docs/database/README.md`
-- 🔲 `docs/project-documentation.md`: the backups under Hosting
+- ✅ `docs/project-documentation.md`: the backups under Hosting
+- 🔲 once the owner's steps are done: remove "to do 🔲" in `docs/database/backups.md` and "not switched on yet 🔲" in
+  `docs/project-documentation.md`
 - **STOP**:
   - 🔲 "Back up now": the run is green, the file isn't 0 bytes
   - 🔲 the same file is in the bucket (Cloudflare dashboard)

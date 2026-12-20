@@ -475,3 +475,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 20:32 · Feature 005: agent time · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 20:33 · Feature 005 task 3: fix a test that failed now and then · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-20 20:39 · Feature 007: specs and tasks approved, order decided · [007-backup-db](features/007-backup-db/)
+- 2026-12-20 20:40 · Feature 007 task 1: backups documented · [007-backup-db](features/007-backup-db/)

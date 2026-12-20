@@ -11,6 +11,7 @@ task documents (`../tasks/`).
 | [`local-database.md`](local-database.md) | the dev database on the Mac (Docker): ports, daily commands, DBeaver, Drizzle Studio, reset, troubleshooting | ✅ |
 | [`schema.md`](schema.md) | table structure, based on the scraped JSON format: every table, column, key and index, why, example queries | ✅ |
 | [`migrations.md`](migrations.md) | how structure changes are made and applied (dev / test / prod), the list of migrations, troubleshooting | ✅ |
+| [`backups.md`](backups.md) | backups of the prod database: how, where, how often, "Back up now", settings, concepts | ✅ |
 
 ## Quick facts
 
@@ -32,4 +33,4 @@ Code: `src/db/index.ts` (connection pool), `src/db/schema.ts` (tables), `drizzle
 | `003 - 🔲 - REST API - postgresql setup.md` | dev and prod setup, Drizzle connection, dev vs prod, migrations flow |
 | `004 - ✅ - REST API - database schema.md` | table design and first migration |
 | `010 - 🔲 - REST API - database GUI to browse the data.md` | DBeaver, Drizzle Studio, pgAdmin, useful queries |
-| `postgresql backups on coolify.md` | nightly backups and restore tests |
+| [feature 007](../features/007-backup-db/) | backups of the prod database |

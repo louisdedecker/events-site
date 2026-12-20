@@ -69,7 +69,7 @@ UMAMI_SCRIPT_URL=https://umami-analytics.supertoaster.be/script.js
 UMAMI_WEBSITE_ID=9a484982-f6ea-474a-809e-f45b61064416
 ```
 
-Backups: Umami's database is a new one to back up, see `postgresql backups on coolify.md`.
+Backups: Umami's database is a new one to back up, see [feature 007](../../007-backup-db/).
 
 ## B · The tracker
 

@@ -157,8 +157,8 @@ database that disappears when the container is recreated**. Check it once, befor
 
 ### A2. Backups
 
-Explained and planned in its own task: **`postgresql backups on coolify.md`** (concepts, S3
-off-site copy, scheduled `pg_dump` in Coolify, restore tests). Do it before the website has its first real user.
+Built in [feature 007](../../007-backup-db/), explained in [backups.md](../../../database/backups.md) (concepts, off-site
+copy, scheduled `pg_dump` in Coolify). Do it before the website has its first real user.
 
 ### A3. Looking inside the prod database (rarely, carefully)
 
@@ -486,7 +486,7 @@ not needed at the start: dev + prod is enough for a project this size.
 ## Done when
 
 - [ ] Prod: Coolify PostgreSQL resource `bel-events-db` in the project's own Coolify project, running and **not public**
-- [ ] Backups: see the separate task `postgresql backups on coolify.md`
+- [ ] Backups: see [feature 007](../../007-backup-db/)
 - [x] Dev: `npm run db:up` starts a healthy PostgreSQL on the Mac, and you can open it with `psql` and a GUI
 - [x] `/api/health` returns the database time and `APP_ENV`
 - [x] `.env.example` is committed, `.env.local` is ignored by git

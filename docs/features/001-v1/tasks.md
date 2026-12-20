@@ -48,7 +48,6 @@ Ideas without a number. When one gets planned, it becomes a new feature folder (
 - [bruno collection](tasks/bruno%20collection.md)
 - [google login](tasks/google%20login.md)
 - [mobile app](tasks/mobile%20app.md)
-- [postgresql backups on coolify](tasks/postgresql%20backups%20on%20coolify.md)
 - [profile - my artists](tasks/profile%20-%20my%20artists.md)
 - [project name](tasks/project%20name.md)
 

@@ -88,10 +88,11 @@ task.
   - 🔲 the counts of `events`, `users`, `user_event_marks` and `user_artist_reactions` match prod, or nearly
   - 🔲 delete the temporary resource and the downloaded file
   - 🔲 the first Umami and Coolify backups are in the bucket
+- ⏱️ Agent time: 21 min
 
 ## Task 5: legal text
 - Spec: M15
-- 🔲 the legal / about page (EN, FR, NL): backups kept 30 days, stored by Cloudflare in the EU, a
+- ✅ the legal / about page (EN, FR, NL): backups kept 30 days, stored by Cloudflare in the EU, a
   copy possible on the owner's computer for development; page not built yet → a
   line in [feature 006's briefing](../006-legal-about-page/briefing.md)
 - **STOP**:

@@ -479,3 +479,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-20 20:42 · Feature 007 task 2: what to do when the alert e-mail arrives · [007-backup-db](features/007-backup-db/)
 - 2026-12-20 20:45 · Feature 007 task 3: npm run db:pull, the prod database on the Mac · [007-backup-db](features/007-backup-db/)
 - 2026-12-20 21:07 · Feature 007 task 4: restore procedure, three cases · [007-backup-db](features/007-backup-db/)
+- 2026-12-20 21:08 · Feature 007 task 5: legal text about the backups, in feature 006's briefing · [007-backup-db](features/007-backup-db/)

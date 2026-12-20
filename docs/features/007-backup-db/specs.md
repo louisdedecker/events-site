@@ -97,4 +97,5 @@ None.
 - specs · approved ✅
 - M6–M11 (`db:pull`) · built ✅ · tested on a real prod backup 🔲 · task 3
 - M12 (restore procedure) · written ✅ · tried on a real backup (M13) 🔲 · task 4
-- M1–M5, M13–M15, S1 · not built 🔲 · tasks 1, 2, 4, 5
+- M15 (legal) · in feature 006's briefing ✅ · on the page itself 🔲 · task 5, then feature 006
+- M1–M5, M13, M14, S1 · not built 🔲 · tasks 1, 2, 4

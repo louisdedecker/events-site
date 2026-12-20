@@ -56,4 +56,10 @@ Part: website
     maker (Anthropic, OpenAI…)
   - the event cards in the chat can load Deezer's player and Apple's song clips: those companies then see the visitor's IP
     address, as with the preview on the site
+- From feature 007 (backup DB, M15), what the page must say, in EN, FR and NL:
+  - backups: the database is copied every night. Data a visitor deletes, or asks to delete, stays in these backups for up
+    to 30 days, then it is gone there too
+  - Cloudflare stores the backups, in the EU, in a private space
+  - the owner can have a copy of the data, e-mail addresses included, on their own computer for development. That copy
+    isn't covered by the 30 days: it stays until it is replaced or removed
 - Analytics: add Umami events for every clickable item and every action that matters in this feature

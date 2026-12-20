@@ -8,9 +8,9 @@
 //
 // The pop-up, top to bottom: ×, the event's card (same component as in the list: marks included),
 // then what our route GET /api/artist-audio found for the artist:
-// - deezer: Deezer's widget, loaded and playing its first song as soon as the event is shown (it sets Deezer's cookies, no consent step)
-// - itunes: up to 10 songs with a 30 s clip each, the first plays by itself, one at a time, + Apple's credits and links
-// - youtube: nothing to play here, a link to a YouTube search
+// Deezer's widget, iTunes clips or a YouTube link (<Songs>, event-cell/songs.tsx); the first song plays by itself as
+// soon as the event is shown.
+// The songs, the bottom bar and the look of the ▶ button are shared with the chat's preview (event-cell/, feature 005).
 // Nothing is fetched for the events nobody opens; each artist's answer is kept, so going back to an event doesn't ask
 // the server again. Showing an event marks it as seen (logged in only, useMarkSeen).
 // Past the first / last event of the page, the arrows load the previous / next page of the list behind the pop-up
@@ -24,22 +24,21 @@
 // On a phone, a left / right swipe in the pop-up does what › / ‹ do (task 5); a mostly vertical move is a scroll.
 // 2026-12-16 (phone feedback): "Event 3 / 78" at the top left (the place in the whole filtered list, not the page),
 // a bigger hint, and the bottom bar fills with a light teal from the left as you go through the list (progress).
-import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
+import { PreviewButtonLook } from "@/components/event-cell/preview-button-look";
+import { Songs, type SongsState } from "@/components/event-cell/songs";
+import { StepBar } from "@/components/event-cell/step-bar";
 import { useMarkSeen } from "@/components/marks/mark-buttons";
 import { useCloseOnBack } from "@/components/use-close-on-back";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { YoutubeIcon } from "@/components/brand-icons";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import { PHONE_QUERY } from "@/lib/phone";
 import type { EventMark } from "@/lib/marks/types";
-import { youtubeSearchUrl, type ArtistAudio } from "@/lib/previews/artist-audio";
+import type { ArtistAudio } from "@/lib/previews/artist-audio";
 import { swipeDirection } from "@/lib/previews/swipe";
-
-type State = { status: "loading" } | { status: "error" } | { status: "ready"; audio: ArtistAudio };
 
 /** One event of the page, as the pop-up shows it (built by eventPreviewItem, event-card.tsx). */
 export interface PreviewItem {
@@ -95,7 +94,7 @@ export function PreviewProvider({
   const [goingTo, setGoingTo] = useState<"first" | "last" | null>(null);
   const [loadingPage, startPageLoad] = useTransition();
   // the route's answer per artist; no entry yet = loading
-  const [answers, setAnswers] = useState<Record<string, State>>({});
+  const [answers, setAnswers] = useState<Record<string, SongsState>>({});
   const inFlight = useRef(new Set<string>()); // artists being asked now: no second request for the same one
   const markSeen = useMarkSeen(loggedIn);
   // Back closes the pop-up (dialog.close() → onClose below, like ×); no analytics event for it
@@ -104,7 +103,7 @@ export function PreviewProvider({
   async function load(artist: string) {
     if (inFlight.current.has(artist)) return;
     inFlight.current.add(artist);
-    let next: State;
+    let next: SongsState;
     try {
       const res = await fetch(`/api/artist-audio?name=${encodeURIComponent(artist)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -318,14 +317,15 @@ export function PreviewProvider({
               >
                 <div className="shrink-0 px-4">{item.card}</div>
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4 text-sm max-sm:flex-[1_0_auto] max-sm:overflow-visible phone:flex-[1_0_auto] phone:overflow-visible">
-                  <PreviewContent artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
+                  <PreviewSongs artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
                 </div>
               </div>
-              <PhoneBar
+              {/* on a phone or in a narrow window; the same step() as the big arrows on a computer */}
+              <StepBar
                 hasPrev={hasPrev}
                 hasNext={hasNext}
                 disabled={loadingPage}
-                step={step}
+                onStep={step}
                 progress={total > 0 ? place / total : 0}
               />
             </div>
@@ -336,200 +336,39 @@ export function PreviewProvider({
   );
 }
 
-/** The bottom bar of the pop-up, on a phone or in a narrow window: ‹ on the left, › on the right, and on a phone the
- *  hint "Swipe for more events" in the middle. Behind them, the bar fills with a light teal from the left, as far as
- *  the event shown in the whole list (`progress`, 0–1): the whole height of the bar, growing to the right. An arrow with nothing further is not shown, its place stays empty (the hint doesn't
- *  move). The arrows call the same step() as the big arrows on a computer: same events (preview-prev / preview-next), same
- *  page loads, disabled while a page loads. */
-function PhoneBar({
-  hasPrev,
-  hasNext,
-  disabled,
-  step,
-  progress,
-}: {
-  hasPrev: boolean;
-  hasNext: boolean;
-  disabled: boolean;
-  step: (delta: -1 | 1) => void;
-  progress: number;
-}) {
-  const t = useTranslations("preview");
-  const arrow = "relative size-11 rounded-full disabled:cursor-wait";
-  return (
-    <div className="relative hidden shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-sm:flex phone:flex">
-      {/* the progress: behind the arrows and the hint (they are `relative`, so they paint over it) */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 bg-primary/15 transition-[width] duration-300"
-        style={{ width: `${Math.min(100, progress * 100)}%` }}
-      />
-      {hasPrev ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={() => step(-1)}
-          disabled={disabled}
-          aria-label={t("previous")}
-          className={arrow}
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
-        </Button>
-      ) : (
-        <span aria-hidden="true" className="size-11 shrink-0" />
-      )}
-      <p className="relative hidden text-center text-base font-medium phone:block">{t("swipeHint")}</p>
-      {hasNext ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={() => step(1)}
-          disabled={disabled}
-          aria-label={t("next")}
-          className={arrow}
-        >
-          <ChevronRightIcon aria-hidden="true" className="size-7" strokeWidth={2.5} />
-        </Button>
-      ) : (
-        <span aria-hidden="true" className="size-11 shrink-0" />
-      )}
-    </div>
-  );
-}
-
 /** The card's ▶ Preview button: opens the list's pop-up at this event. */
 export function PreviewButton({
   eventId,
   artist,
   venue,
-  className,
 }: {
   eventId: string;
   artist: string;
   venue: string;
-  /** the card's size on a phone (event-card.tsx) */
-  className?: string;
 }) {
-  const tCard = useTranslations("card");
   const preview = use(PreviewContext);
   if (!preview) throw new Error("PreviewButton must be inside <PreviewProvider> (events/page.tsx)");
   return (
-    // task 036: shadcn's Button (default variant: the brand teal, task 037), round: the card's main action. Same size
-    // on a computer (96 × 36px); on a phone the card makes it take the rest of the line
-    <Button
-      type="button"
+    <PreviewButtonLook
+      artist={artist}
       onClick={() => preview.open(eventId)}
-      aria-label={tCard("previewLabel", { artist })}
-      aria-haspopup="dialog"
-      data-track="preview"
-      data-track-event={eventId}
-      data-track-venue={venue}
-      className={cn("h-9 w-24 rounded-full", className)}
-    >
-      <PlayIcon aria-hidden="true" fill="currentColor" className="size-3" /> {tCard("preview")}
-    </Button>
+      data={{ "data-track": "preview", "data-track-event": eventId, "data-track-venue": venue }}
+    />
   );
 }
 
-function PreviewContent({ artist, state }: { artist: string; state: State }) {
-  const t = useTranslations("preview");
-  if (state.status === "loading") return <p className="text-zinc-500 dark:text-zinc-400">{t("loading")}</p>;
-  if (state.status === "error") {
-    return (
-      <>
-        <p>{t("error")}</p>
-        <YoutubeLink href={youtubeSearchUrl(artist)} source="error" label={t("youtubeSearch", { artist })} />
-      </>
-    );
-  }
-
-  const { audio } = state;
+/** The shared songs with the site's analytics. */
+function PreviewSongs({ artist, state }: { artist: string; state: SongsState }) {
   return (
-    <>
-      {audio.source === "deezer" && (
-        <iframe
-          title={t("deezerTitle", { artist: audio.artist })}
-          // autoplay=1: plays the first song by itself (2026-12-19; the widget ignores "true"), also after ‹ › (a new
-          // iframe). The browser allows it because the visitor just tapped and `allow` passes that on to Deezer's page
-          src={`${audio.widgetUrl}?autoplay=1`}
-          className="min-h-[300px] w-full flex-1 rounded"
-          allow="autoplay; encrypted-media; clipboard-write"
-        />
-      )}
-
-      {audio.source === "itunes" && <ItunesSongs songs={audio.songs} />}
-
-      {/* no Deezer, no iTunes: the YouTube search is all there is, as a big link. Otherwise YouTube (and Spotify) are
-          the icons in the card's button line (2026-12-16, event-card.tsx), no "More on YouTube" under the player */}
-      {audio.source === "youtube" && (
-        <YoutubeLink href={audio.youtubeSearchUrl} source={audio.source} label={t("youtubeSearch", { artist })} />
-      )}
-    </>
+    <Songs
+      artist={artist}
+      state={state}
+      autoPlay
+      onClip={() => track("preview-clip")}
+      linkData={{
+        youtube: { "data-track": "youtube-link", "data-track-source": state.status === "error" ? "error" : "youtube" },
+        apple: { "data-track": "apple-music-link" },
+      }}
+    />
   );
 }
-
-function ItunesSongs({ songs }: { songs: Extract<ArtistAudio, { source: "itunes" }>["songs"] }) {
-  const t = useTranslations("preview");
-  // the clip playing now: starting another one pauses it (one clip at a time)
-  const playing = useRef<HTMLAudioElement | null>(null);
-  const autoPlayed = useRef(false); // the first clip started by itself: not something the user did, not counted
-
-  function onPlay(e: React.SyntheticEvent<HTMLAudioElement>) {
-    if (playing.current && playing.current !== e.currentTarget) playing.current.pause();
-    playing.current = e.currentTarget;
-    if (e.currentTarget.autoplay && !autoPlayed.current) autoPlayed.current = true;
-    else track("preview-clip");
-  }
-
-  return (
-    <>
-      <ul className="flex flex-col gap-3">
-        {songs.map((s, i) => (
-          <li key={s.previewUrl} className="flex items-center gap-3">
-            {/* Apple's 100×100 artwork: next/image would need Apple's image domain in next.config.ts */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.artwork} alt="" width={50} height={50} loading="lazy" className="h-12 w-12 shrink-0 rounded" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{s.title}</p>
-              {/* the first clip plays by itself, like Deezer's first song (2026-12-20); the others: nothing is
-                  downloaded before the tap. The browser streams Apple's file directly */}
-              <audio src={s.previewUrl} controls autoPlay={i === 0} preload="none" onPlay={onPlay} className="mt-1 h-8 w-full" />
-              <a
-                href={s.appleMusicUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-track="apple-music-link"
-                className="text-xs text-zinc-500 dark:text-zinc-400 underline hover:text-foreground"
-              >
-                {t("appleMusic")}
-              </a>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">{t("itunesCredit")}</p>
-    </>
-  );
-}
-
-function YoutubeLink({ href, source, label }: { href: string; source: string; label: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-track="youtube-link"
-      data-track-source={source}
-      // max-sm: on a phone a long artist name wraps inside the button instead of running off the screen
-      className={cn(
-        buttonVariants({ variant: "outline", size: "lg" }),
-        "mt-4 self-start rounded-full px-4 max-sm:h-auto max-sm:min-h-10 max-sm:max-w-full max-sm:py-2 max-sm:whitespace-normal",
-      )}
-    >
-      <YoutubeIcon /> {label} ↗
-    </a>
-  );
-}
-

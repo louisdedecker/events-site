@@ -103,19 +103,20 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
 - **STOP**:
   - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: curl with a token from the whole flow, on a local server) with a real token and `curl`: mark an event interested → `show: interested` finds it, and the website shows the heart
+- ⏱️ Agent time: 4 min
 
 ## Task 5: split the site's card in look and actions
 - Spec: M24
-- 🔲 the event cell and its small parts (seen corner, heart, thumbs, tags, date and price line, buttons, the songs, the
+- ✅ the event cell and its small parts (seen corner, heart, thumbs, tags, date and price line, buttons, the songs, the
   bar with ‹ ›) as components that only draw, with what a tap does passed in; nothing of Next.js, Server Actions or
   analytics in them
-- 🔲 the site's `EventCard` and preview use them, with its actions and analytics as they are
-- 🔲 the texts of the parts come from the same `translations/*.json` keys on both sides
-- 🔲 tests: what the parts show for an event (sold out, price, no artist, no image, more dates)
-- 🔲 docs: `docs/project-documentation.md`, and `CLAUDE.md` "## components" (where the shared look lives)
+- ✅ the site's `EventCard` and preview use them, with its actions and analytics as they are
+- ✅ the texts of the parts come from the same `translations/*.json` keys on both sides
+- ✅ tests: what the parts show for an event (sold out, price, no artist, no image, more dates)
+- ✅ docs: `docs/project-documentation.md`, and `CLAUDE.md` "## components" (where the shared look lives)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
-  - 🔲 the HTML of the events list is the same before and after, apart from generated ids
+  - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
+  - ✅ (checked: curl, 3 languages, logged out and with marks, 25 and all 623 events) the HTML of the events list is the same before and after, apart from generated ids
   - 🔲 the events list and the preview look and work as before on your computer and your phone
 
 ## Task 6: the event cells in the chat

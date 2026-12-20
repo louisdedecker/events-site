@@ -3,16 +3,15 @@
 // Optimistic: a tap changes the button at once (marks-context.tsx), then the Server Action saves it; if saving
 // fails, the button goes back to what it was. Logged out (decision 7): the same buttons, a tap goes to the login
 // page (and back here after logging in); nothing is saved.
-// Task 036: lucide icons (the same as in the "show" filter), no hand-drawn SVGs.
-import { EyeIcon, HeartIcon, SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { startTransition, useLayoutEffect, useRef, useState } from "react";
+// What they look like: event-cell/mark-looks.tsx, shared with the chat's cards (feature 005).
+import { startTransition, useState } from "react";
 import { setArtistReactionAction, setInterestedAction, setSeenAction } from "@/app/[locale]/events/actions";
+import { HeartLook, SeenCornerLook, ThumbsLook, TooManyArtistsMessage } from "@/components/event-cell/mark-looks";
 import { loginHref } from "@/components/login-button";
 import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import type { EventMark, Reaction } from "@/lib/marks/types";
-import { artistMatchKey, YOUR_ARTISTS_LIMITS } from "@/lib/your-artists/names";
+import { artistMatchKey } from "@/lib/your-artists/names";
 import { useArtistReaction, useEventMark, useEventMarks } from "./marks-context";
 
 /** Runs the save in a transition; on error, puts the previous state back. Logged out: to the login page. */
@@ -37,55 +36,26 @@ function useSave(loggedIn: boolean) {
   };
 }
 
-/** The two event toggles (heart, eye): icon only, as wide as the icon. Default: 24px icon, 36px tall; `small` (next
- *  to the title, on the card and in the details): 20px icon, 24px tall, in a row as tall as the title's line. */
-const icon = "inline-flex h-9 shrink-0 items-center justify-center transition-colors";
-const iconSmall = "inline-flex h-6 shrink-0 items-center justify-center transition-colors";
-
-/** Feature 002 (M20): on a phone (below 640px), an invisible 44 × 44px tap area centred on the button (a `::before`
- *  pseudo-element: it belongs to the button, so a tap on it is a tap on the button); the icon keeps its size.
- *  From 640px: nothing, a mouse is precise. The two thumbs touch each other: their areas are not centred, each one
- *  grows away from the other thumb (Left / Right), so they don't overlap. */
-const tapAreaBase =
-  "relative max-sm:before:absolute max-sm:before:top-1/2 max-sm:before:size-11 max-sm:before:-translate-y-1/2";
-const tapArea = `${tapAreaBase} max-sm:before:left-1/2 max-sm:before:-translate-x-1/2`;
-const tapAreaLeft = `${tapAreaBase} max-sm:before:right-0`;
-const tapAreaRight = `${tapAreaBase} max-sm:before:left-0`;
-
 interface EventButtonProps {
   eventId: string;
   title: string;
   initial: EventMark;
   loggedIn: boolean;
-  /** extra tap area, e.g. "pl-3"; default: none, as wide as the icon */
-  className?: string;
-  /** smaller, for the card's title line */
-  small?: boolean;
 }
 
-/**
- * "Seen" toggle (decision 2), since 2026-12-16 (phone feedback 6) the bottom-left corner of the card's image instead
- * of an eye button: seen → a teal triangle with a white eye; not seen (new, 2026-12-17) → a triangle in the page's
- * background colour (white / dark) with sparkles in the text colour (dark / white). A tap on the corner
- * (a 56px square, more than a finger) toggles it; hovering shows what a tap does (the `title` tooltip). Inside the
- * image's box (event-card.tsx), which is `relative`. It applies to every date of the show (lib/marks/same-show.ts). Logged out: nothing (there is no "seen" without an account).
- */
-export function SeenCorner({ eventId, title, initial, loggedIn }: Omit<EventButtonProps, "className" | "small">) {
-  const t = useTranslations("marks");
+/** "Seen" toggle (decision 2), the bottom-left corner of the card's image. It applies to every date of the show
+ *  (lib/marks/same-show.ts). Logged out: nothing (there is no "seen" without an account). */
+export function SeenCorner({ eventId, title, initial, loggedIn }: EventButtonProps) {
   const [mark, setMark] = useEventMark(eventId, initial);
   const { setOthers } = useEventMarks();
   const save = useSave(loggedIn);
   if (!loggedIn) return null;
   const seen = mark.seen;
-  const Icon = seen ? EyeIcon : SparklesIcon;
   return (
-    <button
-      type="button"
-      data-seen={seen}
-      aria-pressed={seen}
-      aria-label={t("seenLabel", { title })}
-      title={seen ? t("markNotSeen") : t("markSeen")}
-      onClick={() => {
+    <SeenCornerLook
+      title={title}
+      seen={seen}
+      onToggle={() => {
         track("seen", { event: eventId, on: !seen, loggedIn });
         save(
           () => setMark({ seen: !seen }),
@@ -93,38 +63,20 @@ export function SeenCorner({ eventId, title, initial, loggedIn }: Omit<EventButt
           async () => setOthers(eventId, await setSeenAction(eventId, !seen), !seen),
         );
       }}
-      className="group/seen absolute bottom-0 left-0 z-10 size-14 cursor-pointer"
-    >
-      {/* the triangle: the square's lower-left half (clip-path), cut out of the image: the brand teal when seen, the
-          page's background when new (the card and the preview pop-up are both on bg-background) */}
-      <span
-        aria-hidden="true"
-        className={`absolute inset-0 [clip-path:polygon(0_0,0_100%,100%_100%)] ${seen ? "bg-primary" : "bg-background"}`}
-      />
-      <Icon
-        aria-hidden="true"
-        className={`absolute bottom-2 left-2 size-5 transition-transform group-hover/seen:scale-110 ${seen ? "text-white" : "text-foreground"}`}
-      />
-    </button>
+    />
   );
 }
 
-/**
- * "Interested" toggle (decision 4): a heart, outlined when off, filled red when on. Icon only, left of the "seen"
- * eye; on the card, right after the title (event-card.tsx).
- */
-export function InterestedButton({ eventId, title, initial, loggedIn, className = "", small = false }: EventButtonProps) {
-  const t = useTranslations("marks");
+/** "Interested" toggle (decision 4), right after the card's title. */
+export function InterestedButton({ eventId, title, initial, loggedIn }: EventButtonProps) {
   const [mark, setMark] = useEventMark(eventId, initial);
   const save = useSave(loggedIn);
   const interested = mark.interested;
   return (
-    <button
-      type="button"
-      aria-pressed={interested}
-      aria-label={t("interestedLabel", { title })}
-      title={t("interested")}
-      onClick={() => {
+    <HeartLook
+      title={title}
+      interested={interested}
+      onToggle={() => {
         track("interested", { event: eventId, on: !interested, loggedIn });
         save(
           () => setMark({ interested: !interested }),
@@ -132,10 +84,7 @@ export function InterestedButton({ eventId, title, initial, loggedIn, className 
           () => setInterestedAction(eventId, !interested),
         );
       }}
-      className={`${small ? iconSmall : icon} ${tapArea} ${className} ${interested ? "text-red-600" : "text-zinc-400 hover:text-red-600"}`}
-    >
-      <HeartIcon aria-hidden="true" fill={interested ? "currentColor" : "none"} className={small ? "size-5" : "size-6"} />
-    </button>
+    />
   );
 }
 
@@ -153,7 +102,6 @@ export function ArtistThumbs({
   initial: Reaction | null;
   loggedIn: boolean;
 }) {
-  const t = useTranslations("marks");
   const [reaction, setReaction] = useArtistReaction(artistMatchKey(name), initial);
   const save = useSave(loggedIn);
   const [tooMany, setTooMany] = useState(false);
@@ -177,55 +125,10 @@ export function ArtistThumbs({
     );
   }
 
-  const thumb = "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors";
   return (
-    // no gap: the two 28px thumbs touch, on every screen size (M20)
-    <span className="inline-flex shrink-0 items-center align-middle">
-      <button
-        type="button"
-        aria-pressed={reaction === "like"}
-        aria-label={t("likeLabel", { name })}
-        title={t("likeLabel", { name })}
-        onClick={() => tap("like")}
-        className={`${thumb} ${tapAreaLeft} ${reaction === "like" ? "bg-blue-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
-      >
-        <ThumbsUpIcon aria-hidden="true" className="size-4" />
-      </button>
-      <button
-        type="button"
-        aria-pressed={reaction === "dislike"}
-        aria-label={t("dislikeLabel", { name })}
-        title={t("dislikeLabel", { name })}
-        onClick={() => tap("dislike")}
-        className={`${thumb} ${tapAreaRight} ${reaction === "dislike" ? "bg-red-600 text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"}`}
-      >
-        <ThumbsDownIcon aria-hidden="true" className="size-4" />
-      </button>
+    <ThumbsLook name={name} reaction={reaction} onTap={tap}>
       {tooMany && <TooManyArtistsMessage onClose={() => setTooMany(false)} />}
-    </span>
-  );
-}
-
-/**
- * The limit message (feature 004, M13) at the bottom of the screen, until the next tap or Escape. The browser's own
- * popover: it shows above everything, the preview's <dialog> included, where a message elsewhere in the page would be
- * hidden and not read. role="alert": screen readers read it, the focus stays on the thumb.
- */
-function TooManyArtistsMessage({ onClose }: { onClose: () => void }) {
-  const t = useTranslations("yourArtists");
-  const ref = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => ref.current?.showPopover(), []);
-  return (
-    <span
-      ref={ref}
-      popover="auto"
-      role="alert"
-      data-card-actions // a tap on the message doesn't open the card's preview (event-card-opener.tsx)
-      onToggle={(e) => e.newState === "closed" && onClose()}
-      className="fixed inset-auto bottom-20 left-1/2 m-0 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 cursor-default rounded-lg border bg-background px-4 py-3 text-sm text-destructive shadow-lg"
-    >
-      {t("tooMany", { max: YOUR_ARTISTS_LIMITS.artists })}
-    </span>
+    </ThumbsLook>
   );
 }
 

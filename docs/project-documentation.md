@@ -55,6 +55,17 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 - `src/app/[locale]/` = website pages, `src/app/api/` = API routes (Route Handlers)
 - components are Server Components by default; only the interactive ones (filters, buttons, overlay…) start with
   `"use client"`
+- **the event card, look and actions** (feature 005): the look is in `src/components/event-cell/`, the actions around it
+  - look, shared by the site and the chat's event cards: the cell and its boxes (`event-cell.tsx`), the seen corner,
+    heart and thumbs (`mark-looks.tsx`), ▶ Preview, a tag, the songs (`songs.tsx`), the bar with ‹ › (`step-bar.tsx`).
+    They get their state, what a tap does and any `data-track` attributes from the caller
+  - they take a small `CellEvent` (first date, price, sold out, main artist…), made from an event by `toCellEvent`
+    (`src/lib/events/cell-event.ts`), and their texts from `translations/*.json` with `useTranslations`: outside
+    Next.js, put a `NextIntlClientProvider` around them
+  - actions, the site's own: `event-card.tsx`, `event-card-opener.tsx`, `artist-preview.tsx`, `marks/mark-buttons.tsx`
+    (Server Actions, links, login, analytics)
+  - `event-cell/bundle.test.ts` bundles each shared part with esbuild and fails when one needs Next.js or other
+    site-only code
 - **Server Actions** (`src/app/[locale]/events/actions.ts`, `login/verify/actions.ts`, `feedback/actions.ts`,
   `profile/actions.ts`, `admin/actions.ts`): the browser calls a server function directly, for the seen / interested / like buttons, the
   login, the feedback form, the profile's artist lists and the admin part. Each marks action checks the session itself, each admin message
@@ -313,7 +324,7 @@ More: [`database/`](database/README.md).
 | Folder | Content |
 |---|---|
 | `src/app/` | pages and API routes |
-| `src/components/` | React components (`EventCard` is shared by every list and the preview) |
+| `src/components/` | React components (`EventCard` is shared by every list and the preview, its look in `event-cell/` also by the chat) |
 | `src/lib/` | the logic: admin, events, feedback, import, login, marks, MCP, venues, your artists |
 | `src/db/`, `drizzle/` | schema and connection, migrations |
 | `src/i18n/`, `translations/` | language setup, strings |

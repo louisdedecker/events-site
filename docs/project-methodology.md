@@ -8,6 +8,7 @@ Like Spec Kit, every feature gets its own folder; each step produces a written o
 - `docs/features.md`: the index of every feature, one line each, with its status (see "Features index")
 - `docs/features/NNN-feature-name/`: one folder per feature
   - `briefing.md`: the input, what the feature should do (step 1)
+  - `wireframes.html` and `wireframes/`: its screens, clickable page and images, when it has some (steps 1 and 2)
   - `specs.md`: output of step 2
   - `tasks.md`: output of step 3
   - other files about this feature when needed: research, notes, sample code, decisions (`notes.md`, …)
@@ -96,8 +97,8 @@ All paths are inside the feature's folder `docs/features/NNN-feature-name/`.
 
 | Step | Skill | Reads | Writes |
 |---|---|---|---|
-| 1. Analysis | `/sdd-new-feature` | `docs/features.md` | the folder, `briefing.md` (the user's explanation), its line in `docs/features.md` |
-| 2. Spec | `/sdd-briefing-to-specs` | `briefing.md` | `specs.md` |
+| 1. Analysis | `/sdd-new-feature` | `docs/features.md` | the folder, `briefing.md` (the user's explanation), the wireframes after a brainstorm, its line in `docs/features.md` |
+| 2. Spec | `/sdd-briefing-to-specs` | `briefing.md`, the wireframes | `specs.md`, the wireframes (made or updated) |
 | 3. Plan | `/sdd-specs-to-tasks` | `specs.md` | `tasks.md` |
 | 4. Cross-check | `/sdd-cross-check-tasks` | `specs.md`, `tasks.md` | a report, then the fixes the user picks |
 | 5. Implement | `/sdd-implement-task` | one task in `tasks.md` | the code, ✅ in `tasks.md`, one commit |
@@ -106,6 +107,8 @@ All paths are inside the feature's folder `docs/features/NNN-feature-name/`.
 ### Helper skills (in `./.claude/skills/`, loaded by `/sdd-implement-task`)
 
 - `codebase-design`: designing modules and their interfaces.
+- `html-wireframe`: drawing a feature's screens; loaded by `/sdd-new-feature` and `/sdd-briefing-to-specs` instead. Copied
+  from [plannotator/effective-html](https://github.com/plannotator/effective-html) (MIT), commit `5ce160a`.
 - `vercel-react-best-practices`: performance rules for React and Next.js code.
 - `web-design-guidelines`: review of UI code (accessibility, interface rules).
 

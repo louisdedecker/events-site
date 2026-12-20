@@ -166,6 +166,7 @@ How we work, step by step, and which skill runs each step: [docs/project-methodo
   at its STOP), `/sdd-implement-tasks` (several in a row, one subagent per task)
 - helper skills, in `.claude/skills/`, loaded while building: `codebase-design`, `vercel-react-best-practices`,
   `web-design-guidelines`
+- helper skill, loaded while writing a briefing or a spec: `html-wireframe` (the screens of a feature)
 - Superpowers: only the ones the methodology names (`brainstorming` for the analysis, `test-driven-development`,
   `systematic-debugging`, `verification-before-completion`, `finishing-a-development-branch`); the step skills replace
   `writing-plans`, `executing-plans` and `subagent-driven-development`

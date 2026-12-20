@@ -70,6 +70,33 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
      - 🔲 <another approach, kept for the spec step>: <trade-offs>
      ```
      `/sdd-briefing-to-specs` asks the user about every 🔲 before writing the spec.
+   - **Screens**, when a brainstormed feature has something to see or click: add `## Screens` before `## Notes`, and let
+     the user validate it:
+     - first the list of the screens the feature adds or changes: `| | Screen | What it is for |`, with ✅ / 🔲
+     - draw them with the `html-wireframe` skill (call it by name), in **one page for the whole feature**:
+       `wireframes.html` in the feature folder, self-contained, with a menu to switch between the screens (`#main`, …),
+       made-up data, and the main clicks working. Layout already decided → one direction, not several; a status
+       colour that means something may stay. A screen that exists already: start from its wireframe in an earlier
+       feature's folder, or else from the page as it is on the site
+     - build `!shot` into the page: `#main!shot` shows the screen `main` without the page's own menu, for the
+       screenshots. The page's script, run at load and on `hashchange`:
+       ```js
+       const [screen, shot] = (location.hash.slice(1) || "main").split("!");
+       document.body.classList.toggle("shot", shot === "shot"); // CSS: body.shot nav.review { display: none; }
+       document.querySelectorAll("[data-screen]").forEach((s) => (s.hidden = s.dataset.screen !== screen));
+       ```
+     - create `wireframes/` in the feature folder, take one screenshot per screen in it (`wireframes/<screen>.png`),
+       look at each one, and fix what is wrong. Take them again whenever the page changes:
+       ```bash
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+         --user-data-dir=<a temporary folder> --window-size=1280,760 --screenshot="<full path>/wireframes/main.png" \
+         "file://<full path, spaces as %20>/wireframes.html#main!shot"
+       ```
+     - in the briefing: the line "**Click an image to open that screen in the clickable prototype**" with a link to
+       `wireframes.html`, then one section per screen: its image inline, which links to the same screen in the page
+       (`[![what it shows](wireframes/main.png)](wireframes.html#main)`), and a few bullets on what the user can do there
+     - open the page in the user's browser (`open`), and ask about **one screen per message**: validate or change it; a
+       screen becomes ✅ once the user agrees with it
    - **Legal / about page**: does the feature change what the site does or doesn't do, what it stores about a visitor
      (account, e-mail, IP address, cookies, browser storage, statistics), how long, or which outside service receives
      data (mail, analytics, player, AI…)? Then add under `## Notes`:
@@ -99,6 +126,7 @@ preference: no `AskUserQuestion` dialog, no numbered list of questions.)
 | "The idea is clear, I'll skip the brainstorm question" | Ask it: the user picks. Recommend no when the idea is clear. |
 | "Brainstorm done, I'll write its design doc and the plan" | The result goes into `briefing.md`; then stop. |
 | "The legal page can be updated later" | Write the `Legal:` line in the briefing now, so the spec and tasks include it. |
+| "A quick ASCII sketch is enough for the screens" | Draw them in `wireframes.html` with `html-wireframe`, with their screenshots. |
 | "Analytics is for the tasks step" | Write the `Analytics:` line in every briefing, so the spec and tasks include it. |
 | "Number 002 looks free" | Take the highest number in `docs/features/` + 1. |
 | "Briefing done, I'll write the spec" | Stop. The user refines the briefing first. |

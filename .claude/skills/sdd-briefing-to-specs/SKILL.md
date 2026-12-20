@@ -70,8 +70,13 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅ for statuses). Sections,
      (`CLAUDE.md` "# ANALYTICS"), also when an older briefing has no `Analytics:` line. Only a feature without any
      web page (API or MCP only) has none.
 4. **Screens**: one section per screen (or per part of a screen the feature changes):
-   - starts with an ASCII wireframe of the layout (take the briefing's sketches when it has them, updated to the
-     decisions of this step; draw one when it doesn't). Step 3 only reads the spec, so the layout must be here.
+   - starts with the wireframe: its image inline, which opens the same screen in the clickable prototype
+     (`[![what it shows](wireframes/main.png)](wireframes.html#main)`); say so once at the top of the section. Step 3
+     only reads the spec, so the layout must be here.
+   - no wireframe yet, or a decision of this step changes one: make or update the page and its images as step 4 of
+     `/sdd-new-feature` says ("Screens", `.claude/skills/sdd-new-feature/SKILL.md`)
+   - a wireframe the user hasn't validated yet (🔲 or missing in the briefing): show it, one screen per message, and
+     ask, **before writing the spec**; write the answer into the briefing
    - then these sub-headers, in this order:
      - **Content**: what's on the screen, area by area (texts, counters, indicators).
      - **Actions**: every element the user can act on (button, link, card, toggle, dropdown, filter, search, dialog
@@ -90,7 +95,8 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅ for statuses). Sections,
 - Everything in the spec traces back to the briefing or to an answer from the user. Nothing invented.
 - Briefing wording that is unclear: rewrite it clearly, keep the meaning.
 - One requirement per row. A long briefing bullet becomes several rows.
-- The briefing stays as it is, except the 🔲 → ✅ marks and the changes the user asked for during validation.
+- The briefing stays as it is, except the 🔲 → ✅ marks, the changes the user asked for during validation, and its
+  `## Screens` section (wireframes made or changed in this step).
 
 ## Finish
 
@@ -113,6 +119,6 @@ Follow the md styling in `CLAUDE.md` (bullets, 🔲/✅ for statuses). Sections,
 | "I'll fix the briefing while I'm at it" | Leave the briefing alone; note the difference in the report. |
 | "These 🔲 items look fine, I'll treat them as validated" | Ask. Only the user turns 🔲 into ✅. |
 | "I'll ask all my questions at once" | One question per message, wait for the answer. |
-| "The briefing has the wireframes, the spec can just describe the screens" | Copy the wireframes into Screens, updated to the answers. |
+| "The briefing has the wireframes, the spec can just describe the screens" | Put each wireframe's image and link in Screens, updated to the answers. |
 | "The button is obvious, no need to list it under Actions" | List it: every clickable element gets its bullet, with what it does. |
 | "Spec is written, I'll start the tasks" | Stop. The user approves first. |

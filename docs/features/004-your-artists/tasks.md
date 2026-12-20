@@ -114,7 +114,17 @@ How it works, from the paste to the filter:
   - ✅ (checked: Chrome, throwaway user) a thumb down on an artist with two different shows: both leave "New events"
   - ✅ (checked: Chrome, throwaway user) at 2000 artists, a tapped thumb goes back and the message shows
   - ✅ (checked: Chrome, throwaway user) the disliked filter with an empty list: the link opens the profile on "Disliked"
+- ⏱️ Agent time: 5 min
 - ⚠️ **Questions**:
-  - 🔲 Disliking an artist also marks seen the events where they are only one name on the bill (support act, festival),
-    even when an artist you like plays there too. Built that way, as for the pasted list: keep it, or leave out the
-    events with a liked artist?
+  - ✅ Does disliking an artist mark seen an event where an artist you like plays too (festival, support act)? → no, it
+    stays new, except the show whose card was tapped (task 6)
+
+## Task 6: an event with a liked artist stays new
+- Spec: M10
+- 🔲 disliking an artist (a thumb on a card, names added in the profile) leaves out the events where an artist the user
+  likes plays too, and their other dates; the show whose card was tapped is marked seen anyway
+- 🔲 tests: database (event with a liked and a disliked artist, from a thumb and from a pasted list; the tapped show; an
+  artist that moves from liked to disliked no longer protects the event)
+- 🔲 docs: `docs/features/001-v1/specs/website-specs.md` (what a dislike does)
+- **STOP**:
+  - 🔲 `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass

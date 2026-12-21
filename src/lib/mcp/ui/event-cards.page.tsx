@@ -58,8 +58,13 @@ app.ontoolcancelled = () => root.render(null);
 
 function applyContext(context: McpUiHostContext | undefined) {
   if (context?.theme) applyDocumentTheme(context.theme); // <html data-theme="dark">, what the site's `dark:` looks at
-  if (context?.styles?.variables) applyHostStyleVariables(context.styles.variables); // only the font is used (event-cards.css)
+  if (context?.styles?.variables) applyHostStyleVariables(context.styles.variables); // the font (event-cards.css)
   if (context?.styles?.css?.fonts) applyHostFonts(context.styles.css.fonts);
+  // The cells take the AI app's background (decided 2026-12-21): every `bg-background` and the "new" corner follow
+  // `--background`. An inline style on <html> wins over the site's light and dark values, which stay when the app
+  // sends no colour.
+  const background = context?.styles?.variables?.["--color-background-primary"];
+  if (background) document.documentElement.style.setProperty("--background", background);
 }
 app.onhostcontextchanged = applyContext;
 

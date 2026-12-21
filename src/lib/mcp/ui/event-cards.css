@@ -3,7 +3,7 @@
 @import "../../../app/globals.css";
 
 body {
-  /* the conversation shows through, the cells have their own background (below) */
+  /* the conversation shows through; the cells have the AI app's background, or the site's (event-cards.page.tsx) */
   background: transparent;
   padding: 4px;
   /* the AI app's font, when it gives one */

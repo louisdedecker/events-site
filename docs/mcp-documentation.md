@@ -92,7 +92,7 @@ How it works:
 3. on each call, the result holds the data twice: `content[0].text` (short JSON, for the model) and `structuredContent`
    (for the page): the same data plus `ui`, see below. The host loads the page in a sandboxed iframe and sends it the
    result by `postMessage`
-4. the page draws the cells with React, in the host's light or dark theme and its font, texts in the `language` of the
+4. the page draws the cells with React, in the host's light or dark theme, its background colour and its font, texts in the `language` of the
    search; links open through the host (`app.openLink`)
 5. **Show more**, the mark buttons and the songs call our tools **through the host** (`app.callServerTool`), which adds the user's
    token: the page never sees it, and the AI gets no message
@@ -113,7 +113,7 @@ The files:
 
 | File (`src/lib/mcp/ui/`) | What |
 |---|---|
-| `event-cards.page.tsx` | the link with the host: result, theme, font, tool calls, links |
+| `event-cards.page.tsx` | the link with the host: result, theme, background colour, font, tool calls, links |
 | `cards-store.ts` | the state, without browser or React (tested in `cards-store.test.ts`) |
 | `event-cards.tsx` | the list, made of the shared parts of `src/components/event-cell/` |
 | `event-preview.tsx` | one event: cell, songs, "Dates and tickets"; from a list also the number, ✕ and ‹ › |

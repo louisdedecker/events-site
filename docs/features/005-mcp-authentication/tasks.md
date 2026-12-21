@@ -30,7 +30,7 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
 - ✅ **Tailwind in the chat page's build**: `@tailwindcss/node` and `@tailwindcss/oxide` (already installed as parts of
   `@tailwindcss/turbopack`, so no new package) are declared in `package.json`, at the installed versions, so an update
   of `@tailwindcss/turbopack` that drops them can't break the build silently
-  - 🔲 add them to `package.json`
+  - ✅ added to `package.json` (`devDependencies`, 4.3.3)
 
 ## Task 1: the OAuth server
 - Spec: M1, M4, M27, §Data
@@ -144,10 +144,10 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
     database, no account = no buttons; at 375 px and 760 px, light and dark
 - ⚠️ **Questions**:
   - ✅ The cells take the AI app's background colour: the app sends it in its host context
-    (`--color-background-primary`, already applied to the page by `applyHostStyleVariables`); the site's white or black
-    stays the fallback when the app sends none
-    - 🔲 `event-cards.css`: the cells' background `var(--color-background-primary, var(--background))`; check in the
-      local test host, then in Claude and ChatGPT (task 9)
+    (`--color-background-primary`); the site's white or black stays when the app sends none
+    - ✅ `event-cards.page.tsx` (`applyContext`): that colour becomes the page's `--background`, which every
+      `bg-background` of the cells and the "new" corner follow
+    - 🔲 check in Claude and ChatGPT after the deploy (task 9): the cells have the chat's background, light and dark
 - ⏱️ Agent time: 13 min
 
 ## Task 7: the preview in the chat

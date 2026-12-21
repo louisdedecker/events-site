@@ -194,7 +194,7 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
 * ✅ restore procedure in `docs/database/backups.md`: stop the app → back up the current state → restore → start the app → delete again the accounts deleted since → `POST /api/events/fetch`; plus the "VPS gone" case (new VPS, Coolify with the saved `APP_KEY`, databases from R2)
 
-* 🔲 (owner) Umami's database: daily backup, R2, 7 / 30 days
+* ✅ (owner) Umami's database: daily backup, R2, 7 / 30 days
 
   How, step by step (the same window as `bel-events-db`'s schedule, task 1):
   1. Coolify → project of Umami → the Umami **service** → its database part, **`postgresql`** (not `umami`, the app) →

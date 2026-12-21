@@ -2,9 +2,6 @@
 
 Input: [specs.md](specs.md). Part: website. No new library, no database change.
 
-The tasks follow the spec's proposals; the open questions of the spec are asked before task 1 starts, and a different
-answer changes the task it touches (task 2 for the layout, task 4 for the words of the form).
-
 ## How it works
 
 ### Tabs with their own address (task 2)

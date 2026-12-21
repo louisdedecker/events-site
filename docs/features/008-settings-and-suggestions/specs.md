@@ -2,10 +2,6 @@
 
 Input: [briefing.md](briefing.md). Part: website.
 
-Written without the user's answers (they asked to go straight to the tasks and be asked afterwards): every choice that
-comes from a 🔲 proposal of the briefing is listed under **Open questions**, and the requirements follow the
-proposal until the user answers.
-
 ## Goal
 - A logged-in user finds their settings sorted by subject: their account, their artists, later their venues, and the
   AI apps connected to their account.
@@ -47,7 +43,7 @@ proposal until the user answers.
 | M12 | Nothing typed is lost | Switching the choice keeps what was typed in the message and the e-mail; the venue fields keep their text while hidden and come back with "a venue". Only the fields of the chosen type are sent. |
 | M13 | Same checks | The checks, limits, error messages, honeypot, rate limit, thank-you message and "Send another message" of feature 003 stay as they are. |
 | M14 | Autoplay investigated | The preview's autoplay is tested on an iPhone (Safari) and an Android phone (Chrome), with the Deezer widget and with the iTunes clips; what plays, what doesn't and why is written down in the feature folder (`notes.md`). |
-| M15 | Autoplay on phones | A player that can be made to play by itself on a phone is fixed; one that can't gets no autoplay on a phone (`phone:`, a small touch screen): it waits for a tap, like in the chat. On a computer nothing changes. |
+| M15 | Autoplay on phones | A player that can be made to play by itself on a phone is fixed; one that can't gets no autoplay on a phone (`phone:`, a small touch screen): it waits for a tap, like in the chat. The Deezer widget stays the player on phones (no switch to iTunes clips to keep autoplay). On a computer nothing changes. |
 | M16 | Languages | Every new or changed text in EN / FR / NL. |
 | M17 | Analytics | `settings-tab` (to: `profile`, `artists`, `ai`; `to` is already an allowed field) on each tab; `connect-ai-link` with place `settings` on "How to connect your AI →"; `feedback-type` (type: `venue`, `bug`, `other`) on each choice, replacing the dropdown's event; `feedback-link` stays on the footer link; the events of feature 004 and 005 stay. A test of autoplay sends nothing new. Never an e-mail, a name, a message or an app's name. |
 | M18 | Spec status | `docs/features/001-v1/specs/website-specs.md` "# Status" lists the settings tabs, the suggestion choices and the autoplay on phones. |
@@ -111,12 +107,6 @@ Each image opens the same screen in the clickable prototype ([wireframes.html](w
 - texts: "Connect another AI app" · "Ask Claude, ChatGPT or Claude Code about the events, your marks and your
   artists." · "How to connect your AI →"
 
-### Settings, direction B: one page
-[![Settings as one page with a side menu](wireframes/sections.png)](wireframes.html#sections)
-
-The alternative to the tabs, not built unless the user picks it (Open questions): the four sections on one page, a menu
-that jumps to each (on the side on a computer, a line on top on a phone).
-
 ### Suggest something: a venue
 [![The suggestion form, a venue chosen](wireframes/suggest.png)](wireframes.html#suggest)
 
@@ -169,17 +159,8 @@ that jumps to each (on the side on a computer, a line on top on a phone).
   follows what can be detected (a phone, not a browser brand), unless the test shows a fix that works on both.
 
 ## Open questions
-- 🔲 the page's name: **Settings** (proposed), or keep "Profile"?
-- 🔲 the layout: **tabs with their own address** (direction A, proposed) or one page with a menu (direction B)?
-- 🔲 "Your venues": a greyed tab with "Soon" (proposed), or no tab until it's built?
-- 🔲 the Connect to AI tab: the connected apps + a link to the "Connect your AI" page (proposed), or move the whole
-  "Connect your AI" explanation into the tab?
-- 🔲 the name of the suggestion page and link: **"Suggest something"** (proposed), or another ("Feedback", "Tell us",
-  "Contact")?
-- 🔲 the words of the choices: **a venue · a bug fix · something else** (proposed)? Also a fourth one ("an idea")?
-- 🔲 a choice made when the page opens: **"a venue"** (proposed), or none (the fields appear after the first tap)?
-- 🔲 autoplay: if the Deezer widget can't play by itself on phones, is switching it off there enough, or should iTunes
-  clips (which can be started from the tap) be used on phones instead of the Deezer widget?
+
+None: the user answered them on 2026-12-21 (see the briefing's Decisions).
 
 ## Later
 - "Your venues": choosing favourite venues (its own feature).

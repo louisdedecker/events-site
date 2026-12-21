@@ -32,22 +32,13 @@
   .bar { max-width: 768px; margin: auto; padding: 12px 20px; } .top { display: flex; justify-content: space-between; gap: 12px; }
   main { max-width: 672px; margin: auto; padding: 32px 20px 0; }
 
-  /* direction A: tabs */
+  /* the tabs */
   .tabs { display: flex; gap: 2px; border-bottom: 1px solid #bbb; overflow-x: auto; }
   .tabs a { padding: 8px 12px; text-decoration: none; border: 1px solid transparent; border-bottom: none; white-space: nowrap; font-size: 14px; }
   .tabs a[aria-current] { border-color: #bbb; background: #fff; font-weight: 700; margin-bottom: -1px; }
   .tabs a.soon { color: #888; }
   @media (max-width: 640px) { .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: none; gap: 4px; } .tabs a { border: 1px solid #ccc; text-align: center; } .tabs a[aria-current] { margin-bottom: 0; border-color: #333; } }
   .badge { font-size: 11px; border: 1px solid #999; border-radius: 8px; padding: 0 5px; margin-left: 4px; color: #666; }
-
-  /* direction B: sections with a side menu (computer) / a jump line (phone) */
-  .split { display: grid; grid-template-columns: 170px 1fr; gap: 28px; max-width: 860px; margin: auto; padding: 32px 20px 0; }
-  .split aside a { display: block; padding: 5px 8px; text-decoration: none; font-size: 14px; }
-  .split aside a[aria-current] { background: #eee; font-weight: 700; }
-  @media (max-width: 640px) {
-    .split { grid-template-columns: 1fr; }
-    .split aside { display: flex; overflow-x: auto; gap: 6px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
-  }
 
   /* suggestion chips */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -61,9 +52,8 @@
 <body>
 <nav class="review" aria-label="Wireframe screens">
   <strong>Feature 008</strong>
-  <span>A · tabs:</span>
+  <span>Settings:</span>
   <a href="#tabs">Profile</a><a href="#tabs-artists">Your artists</a><a href="#tabs-ai">Connect to AI</a>
-  <span>B · one page:</span><a href="#sections">Sections</a>
   <span>Suggest:</span><a href="#suggest">a venue</a><a href="#suggest-bug">a bug</a>
 </nav>
 
@@ -144,27 +134,6 @@ The Black Keys</textarea>
       <p class="note">No app connected: "No AI app connected yet." and the same link.</p>
     </section>
   </main>
-</div>
-
-<!-- ===================== B · ONE PAGE, SECTIONS ===================== -->
-<div class="site" data-screen="sections" hidden>
-  <header><div class="bar top"><strong>bel-events</strong><span class="small">EN · FR · NL &nbsp; ☾ &nbsp; [👤]</span></div></header>
-  <div class="split">
-    <aside aria-label="On this page">
-      <a href="#sections" aria-current="true">Profile</a>
-      <a href="#sections">Your artists</a>
-      <a class="soon" style="color:#888">Your venues <span class="badge">soon</span></a>
-      <a href="#sections">Connect to AI</a>
-    </aside>
-    <div class="wide">
-      <h1>Settings</h1>
-      <section class="stack box"><h2>Profile</h2><p><span class="small">E-mail</span><br><strong>louis@example.be</strong></p><button class="primary" type="button">Log out</button></section>
-      <section class="stack box"><h2>Your artists</h2><div class="placeholder">liked / disliked lists, paste field, list (as today)</div></section>
-      <section class="stack box"><h2>Your venues <span class="badge">soon</span></h2><p class="small">Pick your favourite venues. Coming later.</p></section>
-      <section class="stack box"><h2>Connect to AI</h2><div class="placeholder">connected apps + "How to connect your AI →"</div></section>
-      <p class="note">Direction B: everything on one long page, the menu jumps to a section (side menu on a computer, a line on top on a phone). Less clicking, but a long page once the artists' list is full.</p>
-    </div>
-  </div>
 </div>
 
 <!-- ===================== SUGGEST: a venue ===================== -->

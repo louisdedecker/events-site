@@ -507,3 +507,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 13:55 · Feature 008 task 5: spec status and wrap-up (website spec's Status and pages, settings-tab in task 034's table) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 14:04 · Feature 008 task 1: STOP checked · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 14:08 · Feature 008 task 2: fix the × under the scroll bar of the artists list · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
+- 2026-12-21 14:30 · Deep research: concert halls and locations in Belgium
+  12 verified venues (city, capacity, biggest first) in docs_ignored/researcg/locations.md (ignored by git); gaps listed.

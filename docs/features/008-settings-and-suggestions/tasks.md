@@ -108,25 +108,26 @@ const deezerAutoPlay = autoPlay && !isPhone;
 - ⚠️ **Questions**:
   - 🔲 the phone test: what played by itself on the iPhone (Safari) and the Android phone (Chrome), for the Deezer
     event and the iTunes event (`notes.md`, "How to test")? The answers go into the "Tested" column of `notes.md`
+- ⏱️ Agent time: 8 min
 
 ## Task 2: settings with tabs
 - Spec: M1–M6, M16, §Screens/Settings: Profile tab, Your artists tab
-- 🔲 `profile/layout.tsx` (title "Settings", the tabs) and `settings-tabs.tsx` (links, `aria-current`, 2 × 2 grid on a
+- ✅ `profile/layout.tsx` (title "Settings", the tabs) and `settings-tabs.tsx` (links, `aria-current`, 2 × 2 grid on a
   phone, "Your venues" greyed with a "Soon" badge, not a link)
-- 🔲 `profile/page.tsx` = Profile tab: e-mail, "Logged in on this browser." and "Log out"
-- 🔲 `profile/artists/page.tsx` = Your artists tab: `<YourArtists>` unchanged, its own login check (back to
+- ✅ `profile/page.tsx` = Profile tab: e-mail, "Logged in on this browser." and "Log out"
+- ✅ `profile/artists/page.tsx` = Your artists tab: `<YourArtists>` unchanged, its own login check (back to
   `/profile/artists` after the login)
-- 🔲 `/profile?artists=liked|disliked` → redirect to `/profile/artists?artists=…`; the events list's link for an empty
+- ✅ `/profile?artists=liked|disliked` → redirect to `/profile/artists?artists=…`; the events list's link for an empty
   list (`events/page.tsx`) points to `/profile/artists?artists=…`
-- 🔲 the 👤 button's label and the page title "Settings" (`header.profile`, `profile.title`)
-- 🔲 translations EN / FR / NL: `profile.title`, `profile.tabs`, `profile.tab.*`, `profile.soon`, `profile.loggedIn`
-- 🔲 analytics: `settings-tab` on each tab link (data `to`: `profile`, `artists`, `ai`; `to` is already in `EVENT_FIELDS`, nothing to add); `logout` and feature 004's
+- ✅ the 👤 button's label and the page title "Settings" (`header.profile`, `profile.title`)
+- ✅ translations EN / FR / NL: `profile.title`, `profile.tabs`, `profile.tab.*`, `profile.soon`, `profile.loggedIn`
+- ✅ analytics: `settings-tab` on each tab link (data `to`: `profile`, `artists`, `ai`; `to` is already in `EVENT_FIELDS`, nothing to add); `logout` and feature 004's
   events stay
-- 🔲 tests: the redirect of `?artists=` (a small function that builds the new address, unit-tested)
-- 🔲 docs: `docs/project-documentation.md` (the profile's pages)
+- ✅ tests: the redirect of `?artists=` (a small function that builds the new address, unit-tested)
+- ✅ docs: `docs/project-documentation.md` (the profile's pages)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
-  - 🔲 (curl) `/en/profile?artists=disliked` logged in → redirect to `/en/profile/artists?artists=disliked`
+  - ✅ (checked: the four commands) `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
+  - ✅ (checked: curl with a test session cookie, and logged out) (curl) `/en/profile?artists=disliked` logged in → redirect to `/en/profile/artists?artists=disliked`
   - 🔲 logged out, open `/en/profile/artists` → login → back on the Your artists tab
   - 🔲 the tabs on a computer and on a phone (2 × 2), the open one marked; "Your venues" can't be clicked
   - 🔲 add and remove an artist in the Your artists tab: the list follows (as before)

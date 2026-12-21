@@ -6,7 +6,7 @@
     "home": "Tous les événements",
     "language": "Langue",
     "login": "Se connecter",
-    "profile": "Profil",
+    "profile": "Paramètres",
     "theme": "Thème clair / sombre"
   },
   "footer": {
@@ -142,8 +142,17 @@
     "connectSent": "Une fois connecté, vous revenez ici pour connecter <b>{app}</b>."
   },
   "profile": {
-    "title": "Profil",
+    "title": "Paramètres",
+    "tabs": "Onglets des paramètres",
+    "tab": {
+      "profile": "Profil",
+      "artists": "Vos artistes",
+      "venues": "Vos salles",
+      "ai": "Connecter une IA"
+    },
+    "soon": "Bientôt",
     "email": "E-mail",
+    "loggedIn": "Connecté sur ce navigateur.",
     "logout": "Se déconnecter",
     "loggingOut": "Déconnexion…",
     "loading": "Chargement…"

@@ -1,58 +1,52 @@
-// /<locale>/profile (task 013): the logged-in user's e-mail, "Your artists" (feature 004), the connected AI
-// apps (feature 005) and "Log out".
-// Later: liked events, delete my account…
+// /<locale>/profile (task 013, feature 008): the Profile tab of the settings, the logged-in user's e-mail and "Log out".
+// The connected AI apps (feature 005) stay here until they get their own tab (feature 008, task 3).
+// The old link to a list of artists, /profile?artists=liked|disliked, goes on to the Your artists tab (M5).
+// Later: delete my account…
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { redirect } from "@/i18n/navigation";
 import { getConnectedApps } from "@/lib/login/connected-apps";
-import { getSession } from "@/lib/login/session";
-import { getArtistList } from "@/lib/your-artists/artist-lists";
+import { oldArtistsLink } from "@/lib/settings-tabs";
 import { ConnectedApps } from "./connected-apps";
 import { LogoutButton } from "./logout-button";
-import { YourArtists } from "./your-artists";
+import { sessionOrLogin } from "./session-or-login";
 
-export async function generateMetadata() {
-  const t = await getTranslations("profile");
-  return { title: t("title") };
-}
-
-export default function ProfilePage({ params }: PageProps<"/[locale]/profile">) {
+export default function ProfilePage(props: PageProps<"/[locale]/profile">) {
   const t = useTranslations("profile");
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10 sm:px-6">
-      <h1 className="mb-6 text-2xl font-semibold">{t("title")}</h1>
-      <Suspense fallback={<p>{t("loading")}</p>}>
-        <Profile params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p>{t("loading")}</p>}>
+      <Profile {...props} />
+    </Suspense>
   );
 }
 
-async function Profile({ params }: Pick<PageProps<"/[locale]/profile">, "params">) {
-  const [{ locale }, session, t] = await Promise.all([params, getSession(), getTranslations("profile")]);
-  // not logged in: to the login page, coming back here afterwards
-  if (!session) redirect({ href: `/login?redirect=${encodeURIComponent(`/${locale}/profile`)}`, locale });
+async function Profile({ params, searchParams }: PageProps<"/[locale]/profile">) {
+  const [{ locale }, { artists }] = await Promise.all([params, searchParams]);
+  const artistsLink = oldArtistsLink(artists);
+  if (artistsLink) redirect({ href: artistsLink, locale });
 
-  const [like, dislike, apps] = await Promise.all([
-    getArtistList(session!.user.id, "like"),
-    getArtistList(session!.user.id, "dislike"),
-    getConnectedApps(session!.user.id),
-  ]);
+  const [session, t] = await Promise.all([sessionOrLogin(locale, "/profile"), getTranslations("profile")]);
+  const apps = await getConnectedApps(session.user.id);
   // written here, in Belgian time: the browser could be in another time zone
   const day = new Intl.DateTimeFormat(`${locale}-BE`, { dateStyle: "long", timeZone: "Europe/Brussels" });
   return (
     <div className="space-y-8">
-      <p>
-        <span className="text-sm text-zinc-500 dark:text-zinc-400">{t("email")}</span>
-        <br />
-        <span className="font-medium">{session!.user.email}</span>
-      </p>
-      <YourArtists lists={{ like, dislike }} />
+      <section className="space-y-6">
+        <h2 className="text-lg font-semibold">{t("tab.profile")}</h2>
+        <p>
+          <span className="text-sm text-zinc-500 dark:text-zinc-400">{t("email")}</span>
+          <br />
+          <span className="font-medium">{session.user.email}</span>
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-4">
+          <p>{t("loggedIn")}</p>
+          <LogoutButton />
+        </div>
+      </section>
       <ConnectedApps
         apps={apps.map(({ id, name, site, connectedAt }) => ({ id, name, site, connectedOn: day.format(connectedAt) }))}
       />
-      <LogoutButton />
     </div>
   );
 }

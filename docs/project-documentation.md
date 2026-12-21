@@ -259,7 +259,12 @@ More: [`database/`](database/README.md).
   after the filters and before `paginate`. "For you" makes three groups (liked or interested, the others, disliked), each
   in the date order of `getEvents`; `?sort=date` keeps the list by date. "Seen" is left out on purpose
 - `setSeenAction` answers the ids of the other dates it changed: the browser updates their cards without a reload
-- `/profile?artists=liked` or `?artists=disliked` opens the profile on that list
+- the profile is **Settings** (feature 008), one page per tab under `src/app/[locale]/profile/`: `layout.tsx` (title and
+  tabs, `settings-tabs.tsx`: links with `aria-current`, the open one from `usePathname()`), `page.tsx` = Profile
+  (`/profile`), `artists/page.tsx` = Your artists (`/profile/artists`); "Your venues" is greyed, no page yet. Each page
+  checks the login itself (`sessionOrLogin`, `profile/session-or-login.ts`), not the layout. The tabs' addresses and
+  the old-link rule: `src/lib/settings-tabs.ts`
+- `/profile/artists?artists=liked` or `?artists=disliked` opens that list; the old `/profile?artists=…` redirects there
 
 ### REST API
 - `GET /api/events` needs `Authorization: Bearer <EVENTS_API_TOKEN>`; `POST /api/events/fetch` needs

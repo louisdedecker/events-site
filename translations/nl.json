@@ -6,7 +6,7 @@
     "home": "Alle evenementen",
     "language": "Taal",
     "login": "Inloggen",
-    "profile": "Profiel",
+    "profile": "Instellingen",
     "theme": "Licht / donker thema"
   },
   "footer": {
@@ -142,8 +142,17 @@
     "connectSent": "Na het inloggen kom je terug om <b>{app}</b> te verbinden."
   },
   "profile": {
-    "title": "Profiel",
+    "title": "Instellingen",
+    "tabs": "Tabbladen van de instellingen",
+    "tab": {
+      "profile": "Profiel",
+      "artists": "Jouw artiesten",
+      "venues": "Jouw zalen",
+      "ai": "Verbinden met AI"
+    },
+    "soon": "Binnenkort",
     "email": "E-mail",
+    "loggedIn": "Ingelogd in deze browser.",
     "logout": "Uitloggen",
     "loggingOut": "Uitloggen…",
     "loading": "Laden…"

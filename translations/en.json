@@ -6,7 +6,7 @@
     "home": "All events",
     "language": "Language",
     "login": "Log in",
-    "profile": "Profile",
+    "profile": "Settings",
     "theme": "Light / dark theme"
   },
   "footer": {
@@ -142,8 +142,17 @@
     "connectSent": "After logging in, you come back to connect <b>{app}</b>."
   },
   "profile": {
-    "title": "Profile",
+    "title": "Settings",
+    "tabs": "Settings tabs",
+    "tab": {
+      "profile": "Profile",
+      "artists": "Your artists",
+      "venues": "Your venues",
+      "ai": "Connect to AI"
+    },
+    "soon": "Soon",
     "email": "E-mail",
+    "loggedIn": "Logged in on this browser.",
     "logout": "Log out",
     "loggingOut": "Logging out…",
     "loading": "Loading…"

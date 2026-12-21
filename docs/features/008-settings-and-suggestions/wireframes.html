@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes · Feature 008: settings and suggestions</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1f1f1f; background: #fff; }
+  h1, h2, h3, p, ul { margin: 0; }
+  h1 { font-size: 24px; line-height: 1.25; } h2 { font-size: 17px; } h3 { font-size: 15px; }
+  ul { padding-left: 20px; } a { color: inherit; }
+  :focus-visible { outline: 3px solid #555; outline-offset: 2px; }
+  button { font: inherit; color: inherit; background: #fff; border: 1px solid #888; border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+  button.primary { background: #333; color: #fff; border-color: #333; }
+  input, textarea { font: inherit; width: 100%; border: 1px solid #999; border-radius: 4px; padding: 7px 9px; }
+  textarea { min-height: 90px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .small { font-size: 13px; color: #595959; }
+  .stack > * + * { margin-top: 12px; } .wide > * + * { margin-top: 28px; }
+  .note { border-left: 3px solid #999; background: #f3f3f3; padding: 6px 10px; font-size: 13px; color: #444; }
+  .box { border: 1px solid #ccc; border-radius: 4px; padding: 14px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .placeholder { border: 1px dashed #999; padding: 14px; text-align: center; color: #666; font-size: 13px; }
+
+  nav.review { padding: 8px 16px; background: #333; color: #fff; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  nav.review a { color: #fff; } nav.review a[aria-current] { font-weight: 700; text-decoration: none; }
+  body.shot nav.review { display: none; }
+
+  .site header { border-bottom: 1px solid #ccc; } .site footer { border-top: 1px solid #ccc; margin-top: 40px; }
+  .bar { max-width: 768px; margin: auto; padding: 12px 20px; } .top { display: flex; justify-content: space-between; gap: 12px; }
+  main { max-width: 672px; margin: auto; padding: 32px 20px 0; }
+
+  /* direction A: tabs */
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid #bbb; overflow-x: auto; }
+  .tabs a { padding: 8px 12px; text-decoration: none; border: 1px solid transparent; border-bottom: none; white-space: nowrap; font-size: 14px; }
+  .tabs a[aria-current] { border-color: #bbb; background: #fff; font-weight: 700; margin-bottom: -1px; }
+  .tabs a.soon { color: #888; }
+  @media (max-width: 640px) { .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: none; gap: 4px; } .tabs a { border: 1px solid #ccc; text-align: center; } .tabs a[aria-current] { margin-bottom: 0; border-color: #333; } }
+  .badge { font-size: 11px; border: 1px solid #999; border-radius: 8px; padding: 0 5px; margin-left: 4px; color: #666; }
+
+  /* direction B: sections with a side menu (computer) / a jump line (phone) */
+  .split { display: grid; grid-template-columns: 170px 1fr; gap: 28px; max-width: 860px; margin: auto; padding: 32px 20px 0; }
+  .split aside a { display: block; padding: 5px 8px; text-decoration: none; font-size: 14px; }
+  .split aside a[aria-current] { background: #eee; font-weight: 700; }
+  @media (max-width: 640px) {
+    .split { grid-template-columns: 1fr; }
+    .split aside { display: flex; overflow-x: auto; gap: 6px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  }
+
+  /* suggestion chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chips .lead { font-weight: 700; font-size: 18px; margin-right: 4px; }
+  .chip { border-radius: 999px; padding: 6px 14px; }
+  .chip[aria-pressed="true"] { background: #333; color: #fff; border-color: #333; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="review" aria-label="Wireframe screens">
+  <strong>Feature 008</strong>
+  <span>A · tabs:</span>
+  <a href="#tabs">Profile</a><a href="#tabs-artists">Your artists</a><a href="#tabs-ai">Connect to AI</a>
+  <span>B · one page:</span><a href="#sections">Sections</a>
+  <span>Suggest:</span><a href="#suggest">a venue</a><a href="#suggest-bug">a bug</a>
+</nav>
+
+<!-- ===================== A · TABS: Profile ===================== -->
+<div class="site" data-screen="tabs">
+  <header><div class="bar top"><strong>bel-events</strong><span class="small">EN · FR · NL &nbsp; ☾ &nbsp; [👤]</span></div></header>
+  <main class="stack">
+    <h1>Settings</h1>
+    <nav class="tabs" aria-label="Settings">
+      <a href="#tabs" aria-current="page">Profile</a>
+      <a href="#tabs-artists">Your artists</a>
+      <a class="soon" aria-disabled="true">Your venues<span class="badge">soon</span></a>
+      <a href="#tabs-ai">Connect to AI</a>
+    </nav>
+    <section class="wide" style="padding-top:12px">
+      <div class="stack">
+        <h2>Profile</h2>
+        <p><span class="small">E-mail</span><br><strong>louis@example.be</strong></p>
+      </div>
+      <div class="row box">
+        <p>Logged in on this browser.</p>
+        <button class="primary" type="button">Log out</button>
+      </div>
+      <p class="note">"…": room for what comes later (delete my account). Nothing else is added by this feature.</p>
+    </section>
+  </main>
+  <footer><div class="bar small">Connect your AI · Suggest something · About and legal</div></footer>
+</div>
+
+<!-- ===================== A · TABS: Your artists ===================== -->
+<div class="site" data-screen="tabs-artists" hidden>
+  <header><div class="bar top"><strong>bel-events</strong><span class="small">EN · FR · NL &nbsp; ☾ &nbsp; [👤]</span></div></header>
+  <main class="stack">
+    <h1>Settings</h1>
+    <nav class="tabs" aria-label="Settings">
+      <a href="#tabs">Profile</a>
+      <a href="#tabs-artists" aria-current="page">Your artists</a>
+      <a class="soon" aria-disabled="true">Your venues<span class="badge">soon</span></a>
+      <a href="#tabs-ai">Connect to AI</a>
+    </nav>
+    <section class="stack" style="padding-top:12px">
+      <h2>Your artists</h2>
+      <div class="row" style="justify-content:flex-start"><button type="button" aria-pressed="true"><strong>👍 Liked 12</strong></button><button type="button">👎 Disliked 3</button></div>
+      <p class="small">Paste a list of artists you like, one per line.</p>
+      <textarea aria-label="Artists">Angèle
+The Black Keys</textarea>
+      <button type="button" class="primary">Add</button>
+      <div class="row"><span>12 artists</span><button type="button">See their events</button></div>
+      <ul class="small"><li>Angèle ×</li><li>The Black Keys ×</li><li>…</li></ul>
+      <button type="button">Clear all</button>
+      <p class="note">Unchanged from feature 004: only moved into its own tab.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ===================== A · TABS: Connect to AI ===================== -->
+<div class="site" data-screen="tabs-ai" hidden>
+  <header><div class="bar top"><strong>bel-events</strong><span class="small">EN · FR · NL &nbsp; ☾ &nbsp; [👤]</span></div></header>
+  <main class="stack">
+    <h1>Settings</h1>
+    <nav class="tabs" aria-label="Settings">
+      <a href="#tabs">Profile</a>
+      <a href="#tabs-artists">Your artists</a>
+      <a class="soon" aria-disabled="true">Your venues<span class="badge">soon</span></a>
+      <a href="#tabs-ai" aria-current="page">Connect to AI</a>
+    </nav>
+    <section class="wide" style="padding-top:12px">
+      <div class="stack">
+        <h2>Connected AI apps</h2>
+        <p class="small">These apps can see and change your marks on bel-events.</p>
+        <div class="row box"><div><strong>Claude</strong> <span class="small">claude.ai</span><br><span class="small">Connected on 14 December 2026</span></div><button type="button">Disconnect</button></div>
+      </div>
+      <div class="stack">
+        <h2>Connect another AI app</h2>
+        <p>Ask Claude, ChatGPT or Claude Code about the events, your marks and your artists.</p>
+        <p><a href="#tabs-ai"><strong>How to connect your AI →</strong></a> <span class="small">(the existing "Connect your AI" page)</span></p>
+      </div>
+      <p class="note">No app connected: "No AI app connected yet." and the same link.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ===================== B · ONE PAGE, SECTIONS ===================== -->
+<div class="site" data-screen="sections" hidden>
+  <header><div class="bar top"><strong>bel-events</strong><span class="small">EN · FR · NL &nbsp; ☾ &nbsp; [👤]</span></div></header>
+  <div class="split">
+    <aside aria-label="On this page">
+      <a href="#sections" aria-current="true">Profile</a>
+      <a href="#sections">Your artists</a>
+      <a class="soon" style="color:#888">Your venues <span class="badge">soon</span></a>
+      <a href="#sections">Connect to AI</a>
+    </aside>
+    <div class="wide">
+      <h1>Settings</h1>
+      <section class="stack box"><h2>Profile</h2><p><span class="small">E-mail</span><br><strong>louis@example.be</strong></p><button class="primary" type="button">Log out</button></section>
+      <section class="stack box"><h2>Your artists</h2><div class="placeholder">liked / disliked lists, paste field, list (as today)</div></section>
+      <section class="stack box"><h2>Your venues <span class="badge">soon</span></h2><p class="small">Pick your favourite venues. Coming later.</p></section>
+      <section class="stack box"><h2>Connect to AI</h2><div class="placeholder">connected apps + "How to connect your AI →"</div></section>
+      <p class="note">Direction B: everything on one long page, the menu jumps to a section (side menu on a computer, a line on top on a phone). Less clicking, but a long page once the artists' list is full.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SUGGEST: a venue ===================== -->
+<div class="site" data-screen="suggest" hidden>
+  <header><div class="bar top"><strong>bel-events</strong><span class="small">EN · FR · NL &nbsp; ☾ &nbsp; Log in</span></div></header>
+  <main class="stack">
+    <h1>Suggest something</h1>
+    <p class="small">A venue missing? Something broken? Tell us.</p>
+    <div class="chips" role="group" aria-label="Suggest">
+      <span class="lead">Suggest:</span>
+      <button class="chip" type="button" aria-pressed="true" data-go="suggest">a venue</button>
+      <button class="chip" type="button" aria-pressed="false" data-go="suggest-bug">a bug fix</button>
+      <button class="chip" type="button" aria-pressed="false" data-go="suggest-bug">something else</button>
+    </div>
+    <form class="stack box" onsubmit="return false">
+      <div class="two">
+        <div><label for="vn">Venue name</label><input id="vn" placeholder="Het Depot"></div>
+        <div><label for="vc">City <span class="small">(optional)</span></label><input id="vc" placeholder="Leuven"></div>
+      </div>
+      <div><label for="vw">Website <span class="small">(optional)</span></label><input id="vw" placeholder="https://"></div>
+      <div><label for="vm">Anything to add? <span class="small">(optional)</span></label><textarea id="vm"></textarea></div>
+      <div><label for="ve">Your e-mail <span class="small">(optional)</span></label><input id="ve"><p class="small">So we can answer you.</p></div>
+      <div class="row" style="justify-content:flex-end"><button class="primary" type="submit">Send</button></div>
+    </form>
+  </main>
+  <footer><div class="bar small">Connect your AI · <strong>Suggest something</strong> · About and legal</div></footer>
+</div>
+
+<!-- ===================== SUGGEST: a bug ===================== -->
+<div class="site" data-screen="suggest-bug" hidden>
+  <header><div class="bar top"><strong>bel-events</strong><span class="small">EN · FR · NL &nbsp; ☾ &nbsp; Log in</span></div></header>
+  <main class="stack">
+    <h1>Suggest something</h1>
+    <p class="small">A venue missing? Something broken? Tell us.</p>
+    <div class="chips" role="group" aria-label="Suggest">
+      <span class="lead">Suggest:</span>
+      <button class="chip" type="button" aria-pressed="false" data-go="suggest">a venue</button>
+      <button class="chip" type="button" aria-pressed="true" data-go="suggest-bug">a bug fix</button>
+      <button class="chip" type="button" aria-pressed="false" data-go="suggest-bug">something else</button>
+    </div>
+    <form class="stack box" onsubmit="return false">
+      <div><label for="bm">What went wrong?</label><textarea id="bm" placeholder="On which page, what did you do, what happened?"></textarea></div>
+      <div><label for="be">Your e-mail <span class="small">(optional)</span></label><input id="be"><p class="small">So we can answer you.</p></div>
+      <div class="row" style="justify-content:flex-end"><button class="primary" type="submit">Send</button></div>
+    </form>
+    <p class="note">"something else": the same two fields, the label "Your message". What is typed in the message stays when switching chips.</p>
+  </main>
+</div>
+
+<script>
+  function show() {
+    const [screen, shot] = (location.hash.slice(1) || "tabs").split("!");
+    document.body.classList.toggle("shot", shot === "shot");
+    document.querySelectorAll("[data-screen]").forEach((s) => (s.hidden = s.dataset.screen !== screen));
+    document.querySelectorAll("nav.review a").forEach((a) =>
+      a.getAttribute("href") === "#" + screen ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    scrollTo(0, 0);
+  }
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => (location.hash = b.dataset.go)));
+  addEventListener("hashchange", show); show();
+</script>
+</body>
+</html>

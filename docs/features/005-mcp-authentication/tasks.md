@@ -20,13 +20,17 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   come back to the decision to share the components.
 - ✅ **Which AI apps can connect?** → only the ones with a public metadata document (Claude, Claude Code, ChatGPT): open
   registration would let anyone on the internet add rows to our database
-- 🔲 **Rate limit with an account**: now 60 requests a minute per user instead of per address. Is 60 enough, as each tap on
-  a card counts as one?
-- 🔲 **Tags on the chat's cards**: now plain text, not links (a tap would need a new search by the AI).
+- ✅ **Rate limit with an account**: 60 requests a minute per user (per address without an account). A request costs
+  little (one database query); the limit stops misuse (a script copying the database, a stolen token), and a person
+  tapping cards (one request each) stays far below it
+- ✅ **Tags on the chat's cards**: plain text, not links (a tap would need a new search by the AI); tappable tags are in
+  [the backlog](../../backlog.md)
 - ✅ **Legal text**: can this feature go live before the legal page? → yes, the page follows with feature 006 (what it must
   say is in the notes of its briefing)
-- 🔲 **Tailwind in the chat page's build**: now with `@tailwindcss/node` and `@tailwindcss/oxide`, already installed as
-  parts of `@tailwindcss/turbopack`, so no new package. Declare them in `package.json` to be explicit?
+- ✅ **Tailwind in the chat page's build**: `@tailwindcss/node` and `@tailwindcss/oxide` (already installed as parts of
+  `@tailwindcss/turbopack`, so no new package) are declared in `package.json`, at the installed versions, so an update
+  of `@tailwindcss/turbopack` that drops them can't break the build silently
+  - 🔲 add them to `package.json`
 
 ## Task 1: the OAuth server
 - Spec: M1, M4, M27, §Data
@@ -139,8 +143,11 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - ✅ (checked: Chrome, production build, a token from the whole flow) the page in a local test host (an iframe that plays the AI app): 5 cells, Show more, a heart is saved in the
     database, no account = no buttons; at 375 px and 760 px, light and dark
 - ⚠️ **Questions**:
-  - 🔲 The cells have the site's own white or black background, also when the AI app's is cream or dark grey (Claude). Keep
-    it, or take over the AI app's background colour?
+  - ✅ The cells take the AI app's background colour: the app sends it in its host context
+    (`--color-background-primary`, already applied to the page by `applyHostStyleVariables`); the site's white or black
+    stays the fallback when the app sends none
+    - 🔲 `event-cards.css`: the cells' background `var(--color-background-primary, var(--background))`; check in the
+      local test host, then in Claude and ChatGPT (task 9)
 - ⏱️ Agent time: 13 min
 
 ## Task 7: the preview in the chat
@@ -159,8 +166,8 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - ✅ (checked: run) `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass
   - ✅ (checked: Chrome, production build, a token from the whole flow) in the local test host: list → preview → › → ✕; the event is seen in the database; the Deezer player loads
 - ⚠️ **Questions**:
-  - 🔲 ✕ goes back to the event you looked at last, not to the one you tapped first, and the list gets longer when ‹ › went
-    past its end. OK?
+  - ✅ ✕ goes back to the event you looked at last, not to the one you tapped first, and the list gets longer when ‹ › went
+    past its end: as on the website, you land where you were looking
   - 🔲 Showing a preview marks the event as seen with `mark_event`, a writing tool: an AI app could ask to confirm at each
     preview. Only a test in Claude and ChatGPT tells (task 9). If it does: no automatic "seen" there, or leave it?
 - ⏱️ Agent time: 9 min
@@ -204,7 +211,7 @@ Choices made without asking, at the user's request (2026-12-20). Each one is bui
   - 🔲 the same in **Claude Code** (`/mcp`), in words
   - 🔲 disconnect on the profile → the AI app asks to connect again
 - ⚠️ **Questions**:
-  - 🔲 The page says "I like Stromae, remember that." as an example (the wireframe had a made-up artist). OK, or another one?
+  - ✅ The page says "I like Stromae, remember that." as an example: a real Belgian artist, known in the 3 languages
   - 🔲 ChatGPT with "OAuth" may ask to log in as soon as the connector is added, also for someone who only wants to search. If
     your test shows it: say so on the page?
 - ⏱️ Agent time: 4 min

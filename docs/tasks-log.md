@@ -493,3 +493,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 01:13 · Feature 007 task 4: Umami's database name checked · [007-backup-db](features/007-backup-db/)
 - 2026-12-21 01:15 · Feature 007 task 4: Umami's database backed up · [007-backup-db](features/007-backup-db/)
 - 2026-12-21 01:20 · Feature 007 task 4: Coolify's own backup and APP_KEY saved · [007-backup-db](features/007-backup-db/)
+- 2026-12-21 12:06 · Features 002 and 005: answers to the open questions · [005-mcp-authentication](features/005-mcp-authentication/), [002-responsive-design](features/002-responsive-design/)

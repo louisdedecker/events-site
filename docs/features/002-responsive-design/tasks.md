@@ -50,8 +50,9 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
     117 px each, no sideways scroll; also at 320 and 620 px) at 375 px on `/events`: the
     image is narrow, titles break normally (not every word or two), the button line under the image reads
     👁 ⓘ [Link] [▶ Preview] and takes the card's width
-  - 🔲 at 375 px: each button does what it did (eye greys the card, ⓘ opens the details, Link opens the venue's page,
-    ▶ opens the preview); a tap between the buttons opens nothing; a tap elsewhere on the card opens the preview
+  - 🔲 at 375 px: each button does what it did (eye greys the card, Link opens the venue's page, ▶ opens the
+    preview); a tap between the buttons opens nothing; a tap elsewhere on the card opens the preview (the ⓘ button
+    and the details went with the details view, 2026-12-16)
   - 🔲 at 375 px (or on a phone): the heart, eye and thumbs are easy to hit; tapping just next to a thumb still hits
     it, and 👍 / 👎 never hit each other
   - ✅ (checked: headless Chrome at 1024 px, the position and size of every card, image and button measured before
@@ -73,7 +74,8 @@ the Filters counter). What you see on screen is checked by hand at each STOP, in
     bottom
   - ✅ (checked: headless Chrome at 375 px, × then `history.back()`: dialog closed, back on `/en/events` with its
     25 events) at 375 px: × and the Back gesture close the details, back on the list
-  - 🔲 at 375 px, logged in: "mark this page as seen" shows a small centred confirmation, not a full screen
+  - 🔲 at 375 px, logged in: "mark this page as seen" (next to the page numbers since the details view went,
+    2026-12-16) shows a small centred confirmation, not a full screen
   - ✅ (checked: headless Chrome at 1024 px: 672 px wide box, centred, 10 px rounded corners; the classes from
     640 px are unchanged) at 1024 px: the details are the centred box as before
 - ⏱️ Agent time: 3 min

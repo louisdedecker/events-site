@@ -174,15 +174,16 @@ const deezerAutoPlay = autoPlay && !isPhone;
     admin page shows them as before
   - 🔲 keyboard only: Tab to the choices, Space picks one, Tab goes on to its first field
   - 🔲 the form on a phone
+- ⏱️ Agent time: 3 min
 
 ## Task 5: spec status and wrap-up
 - Spec: M18
-- 🔲 `docs/features/001-v1/specs/website-specs.md` "# Status": the settings tabs, the suggestion choices, autoplay on
+- ✅ `docs/features/001-v1/specs/website-specs.md` "# Status": the settings tabs, the suggestion choices, autoplay on
   phones (feature 008)
 - 🔲 `docs/features.md`: feature 008 `done ✅` once every STOP is ✅
-- 🔲 task 034's analytics table: a row for `settings-tab` (`profile/settings-tabs.tsx`, data `to`) (from Task 3)
+- ✅ task 034's analytics table: a row for `settings-tab` (`profile/settings-tabs.tsx`, data `to`) (from Task 3)
 - **STOP**:
-  - 🔲 the status lines match what was built
+  - ✅ (checked: the status lines against the code, `profile/`, `feedback-form.tsx`, `songs.tsx`) the status lines match what was built
 
 ## After the line
 None: the spec has no Should.

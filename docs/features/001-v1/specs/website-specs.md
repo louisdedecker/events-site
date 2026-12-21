@@ -52,9 +52,9 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
 - every event: a **▶ Preview** button (task 035): on tap a pop-up opens with the top tracks of the card's artist
   (headliner / first participant, else the event title), without leaving the site:
   - Deezer's player, loaded as soon as the pop-up opens (80% of the screen height); the first song plays by itself
-    (2026-12-19)
-  - else up to 10 iTunes 30 s clips (the first one plays by itself too; one at a time, "Listen on
-    Apple Music" links, iTunes credit)
+    (2026-12-19); on a phone it waits for a tap (feature 008: Deezer's widget can't be started from our page)
+  - else up to 10 iTunes 30 s clips (the first one plays by itself too, on a phone as well: started from the tap,
+    feature 008; one at a time, "Listen on Apple Music" links, iTunes credit)
   - else only a link to a YouTube search (no "no preview found" text); every preview also has a "More on YouTube"
     link with YouTube's icon
   - on top: "Event 3 / 78" (its place in the whole filtered list) and ×, then the event's card (the same component,
@@ -95,6 +95,10 @@ same Next.js app as the API (D1), at `/<language>/events` (`/en/events`, `/fr/ev
     (a person); on a phone Log in is that icon too (no room for the text next to the site's title)
   - (task 013) pages: `/[locale]/login` (e-mail field, separate page, no modal), `/[locale]/login/verify` (the
     mail link's "Log in" button), `/[locale]/profile` (the user's e-mail + "Log out")
+  - (feature 008) the profile is **Settings**, with tabs, each with its own address: **Profile**
+    (`/profile`: e-mail, "Log out"), **Your artists** (`/profile/artists`), **Connect to AI** (`/profile/ai`: the
+    connected AI apps and "How to connect your AI →"), **Your venues** greyed with a "Soon" badge (not a link); on a
+    phone the tabs are a 2 × 2 grid. The old `/profile?artists=…` redirects to `/profile/artists?artists=…`
   - (task 013) after logging in, the user lands back where they were (filters and page included)
 - login process: passwordless e-mail login with a **magic link** (Better Auth), sessions of 30 days, see task 013;
   a 6-digit code can be added later, needed before the mobile app
@@ -158,11 +162,11 @@ of the artists you like, the events you’re interested in and the new events co
     disliked artist; by date inside each group. A liked artist or "interested" wins over a disliked one
   - **"By date"** (`?sort=date`): as for logged-out visitors, who have no choice
   - "seen" doesn't move an event; a thumb or a heart changes the order at the next page load only
-- **"Your artists"** in the profile (feature 004): the liked and the disliked list, the same data as the thumbs; paste
+- **"Your artists"** in the profile (feature 004; its own Settings tab since feature 008): the liked and the disliked list, the same data as the thumbs; paste
   names into the open list, × takes one off, "Clear all" empties it after a question
   - a pasted artist that is in the other list: a question names it first (Yes moves it, No leaves it there, the rest is
     added either way; Escape adds nothing). A thumb on a card switches without a question
-- **"Connected AI apps"** in the profile (feature 005): the apps the user allowed, with their name, their web address and
+- **"Connected AI apps"** in the profile (feature 005; in the Connect to AI tab since feature 008): the apps the user allowed, with their name, their web address and
   the day, the oldest first; an app allowed twice is one line. **Disconnect** asks first ("Your marks stay on bel-events."), then the app's
   access stops at once. Logging out of the website disconnects nothing
   - an app not used for 30 days is no longer listed: connecting it again shows the Allow page again
@@ -222,6 +226,9 @@ of the artists you like, the events you’re interested in and the new events co
 | events list cached between imports (server memory, cleared by the import) | built ✅ · prod check 🔲 | 033 |
 | visitor statistics (Umami) | built ✅ · Coolify variables + prod check 🔲 | 034 |
 | venue suggestion · bug report: feedback page + footer link (EN/FR/NL), messages stored in PostgreSQL, admin page (password, list, filters, status, delete) | built ✅ | feature 003 |
+| Settings with tabs: Profile, Your artists, Connect to AI, Your venues ("Soon"); old `/profile?artists=` link redirected (EN/FR/NL) | built ✅ | feature 008 |
+| suggestion form "Suggest something": three choices (a venue, a bug fix, something else) instead of the dropdown, fields per choice (EN/FR/NL) | built ✅ | feature 008 |
+| preview on a phone: iTunes clips start from the tap, Deezer's widget waits for a tap | built ✅ · phone test 🔲 | feature 008 |
 | "Your artists": the liked and disliked lists in the profile (paste, remove, clear), the same data as the thumbs | built ✅ | feature 004 |
 | order "For you" (liked artists and interested first, disliked artists last) or "By date", logged in | built ✅ | feature 004 |
 | "seen" applies to every date of a show (same venue + title) | done ✅ | – |

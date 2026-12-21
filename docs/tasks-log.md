@@ -504,3 +504,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 13:58 · Feature 008 task 2: settings with tabs (Profile, Your artists, Your venues soon; old artists link redirected) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 13:50 · Feature 008 task 3: Connect to AI tab (connected AI apps and the link to Connect your AI) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 13:54 · Feature 008 task 4: suggestion form with choices ("Suggest:" a venue, a bug fix, something else; fields per choice) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
+- 2026-12-21 13:55 · Feature 008 task 5: spec status and wrap-up (website spec's Status and pages, settings-tab in task 034's table) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)

@@ -197,6 +197,7 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `ai-app-allow`, `ai-app-cancel` | `connect-ai/allow/allow-buttons.tsx`: the answer to "Connect Claude to bel-events?" (feature 005) | – (never the app's name) | call |
 | `ai-app-disconnect` | `profile/connected-apps.tsx`: "Disconnect" on a connected AI app (feature 005) | – (never the app's name) | attribute |
 | `ai-app-disconnect-confirm` | `profile/connected-apps.tsx`: the answer to "Disconnect Claude?" (feature 005) | answer: yes / cancel | call |
+| `settings-tab` | `profile/settings-tabs.tsx`: a tab of Settings (Profile, Your artists, Connect to AI; feature 008) | to: `profile`, `artists`, `ai` | attribute |
 | `connect-ai-link` | `profile/ai/page.tsx`: "How to connect your AI →" in the settings' Connect to AI tab (feature 008) | place: `settings` | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `your-artists-list`, `your-artists-add`, `your-artists-remove`, `your-artists-events` | `profile/your-artists.tsx`: Liked / Disliked, Add, × on an artist, "See their events" (feature 004) | list: `like` / `dislike`, added: how many (`your-artists-add`); never a name | call, attribute (`your-artists-events`) |

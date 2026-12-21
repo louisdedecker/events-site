@@ -129,8 +129,8 @@ const deezerAutoPlay = autoPlay && !isPhone;
 - **STOP**:
   - ✅ (checked: the four commands) `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
   - ✅ (checked: curl with a test session cookie, and logged out) (curl) `/en/profile?artists=disliked` logged in → redirect to `/en/profile/artists?artists=disliked`
-  - 🔲 logged out, open `/en/profile/artists` → login → back on the Your artists tab
-  - 🔲 the tabs on a computer and on a phone (2 × 2), the open one marked; "Your venues" can't be clicked
+  - ✅ logged out, open `/en/profile/artists` → login → back on the Your artists tab
+  - ✅ the tabs on a computer and on a phone (2 × 2), the open one marked; "Your venues" can't be clicked
   - 🔲 add and remove an artist in the Your artists tab: the list follows (as before)
 - ⏱️ Agent time: 4 min
 

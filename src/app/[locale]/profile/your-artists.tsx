@@ -168,8 +168,9 @@ export function YourArtists({ lists }: { lists: Record<Reaction, string[]> }) {
               {t("seeEvents")}
             </Link>
           </div>
-          {/* one artist per line, only a thin line between them; a long list scrolls */}
-          <ul key={list} className="max-h-96 divide-y overflow-y-auto">
+          {/* one artist per line, only a thin line between them; a long list scrolls. pr-4: room for the scroll bar,
+              which lies over the content on a Mac and a phone (overlay scroll bars), so it never covers the × */}
+          <ul key={list} className="max-h-96 divide-y overflow-y-auto pr-4">
             {artists.map((name) => (
               <li key={name} className="flex items-center justify-between gap-2 py-0.5 text-sm">
                 <span className="truncate">{name}</span>

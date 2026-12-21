@@ -248,7 +248,7 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
   * 🔲 delete the temporary resource and the downloaded file
 
-  * 🔲 the first Umami and Coolify backups are in the bucket
+  * ✅ the first Umami and Coolify backups are in the bucket
 
 * ⏱️ Agent time: 21 min
 

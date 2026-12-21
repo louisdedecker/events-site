@@ -508,8 +508,10 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 14:04 · Feature 008 task 1: STOP checked · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 14:08 · Feature 008 task 2: fix the × under the scroll bar of the artists list · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 14:30 · Deep research: concert halls and locations in Belgium
-  12 verified venues (city, capacity, biggest first) in docs_ignored/researcg/locations.md (ignored by git); gaps listed.
+  12 verified venues (city, capacity, biggest first) in docs_ignored/research/locations.md (ignored by git); gaps listed.
 - 2026-12-21 14:13 · Feature 008 task 2: STOP checked · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 14:45 · Deep research: concert halls in Belgium, second pass
   12 more verified venues (festival sites, Trixxo Arena, Antwerp/Ghent halls, Reflektor): 24 in total, gaps listed.
 - 2026-12-21 14:40 · Feature 008 task 3: STOP checked · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
+- 2026-12-21 15:00 · Deep research: concert halls in Belgium, third pass (smaller venues, in-app marks)
+  6 more verified venues (30 in total) and an "In app" column marking the 10 venues already in the database.

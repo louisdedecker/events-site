@@ -510,3 +510,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 14:30 · Deep research: concert halls and locations in Belgium
   12 verified venues (city, capacity, biggest first) in docs_ignored/researcg/locations.md (ignored by git); gaps listed.
 - 2026-12-21 14:13 · Feature 008 task 2: STOP checked · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
+- 2026-12-21 14:45 · Deep research: concert halls in Belgium, second pass
+  12 more verified venues (festival sites, Trixxo Arena, Antwerp/Ghent halls, Reflektor): 24 in total, gaps listed.

@@ -29,3 +29,16 @@ export type FeedbackErrorKey =
   | "emailInvalid"
   | "tooLong";
 export type FeedbackFieldErrors = Partial<Record<FeedbackField, FeedbackErrorKey>>;
+
+const VENUE_FIELDS: FeedbackField[] = ["venueName", "venueCity", "venueWebsite"];
+
+/**
+ * The errors still shown after the choice changed from `from` to `to` (feature 008, §Limits): the errors of the
+ * fields that leave go. The venue fields leave with "a venue"; the message field changes with every choice (its label
+ * and whether it's required), so its error goes too. The e-mail stays. The next "Send" checks everything again.
+ */
+export function dropLeavingErrors(errors: FeedbackFieldErrors, from: FeedbackType, to: FeedbackType): FeedbackFieldErrors {
+  if (from === to) return errors;
+  const leaving = new Set<FeedbackField>(["message", ...(from === "venue" ? VENUE_FIELDS : [])]);
+  return Object.fromEntries(Object.entries(errors).filter(([field]) => !leaving.has(field as FeedbackField)));
+}

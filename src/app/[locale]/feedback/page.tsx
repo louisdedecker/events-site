@@ -1,4 +1,4 @@
-// /<locale>/feedback (feature 003, M1–M10): suggest a venue, report a bug, or anything else. Open to every visitor.
+// /<locale>/feedback (feature 003, M1–M10; "Suggest something", feature 008): suggest a venue, a bug fix, or anything else. Open to every visitor.
 // The title and intro are static (built per language); the form waits for the session (to prefill the e-mail, M6).
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";

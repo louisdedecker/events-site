@@ -2,15 +2,25 @@
 // The feedback form (feature 003, M2–M10, §Screens/Feedback page). The checks happen on the server (sendFeedback):
 // the form only shows what comes back: an error under each wrong field, "too many", or the thank-you message.
 // The fields are controlled (useState) so they stay filled when the server answers with errors (M7).
+// Feature 008 (M10–M12): "Suggest:" and three choice buttons instead of the dropdown; the fields follow the choice. The
+// type still goes to the server through the hidden <input name="type">, so the server side doesn't change (M13).
 import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { track } from "@/lib/analytics";
 import type { SendFeedbackResult } from "@/lib/feedback/send";
-import { FEEDBACK_LIMITS, FEEDBACK_TYPES, HONEYPOT_FIELD, type FeedbackErrorKey, type FeedbackField, type FeedbackType } from "@/lib/feedback/fields";
+import {
+  dropLeavingErrors,
+  FEEDBACK_LIMITS,
+  FEEDBACK_TYPES,
+  HONEYPOT_FIELD,
+  type FeedbackErrorKey,
+  type FeedbackField,
+  type FeedbackFieldErrors,
+  type FeedbackType,
+} from "@/lib/feedback/fields";
 import { sendFeedback } from "./actions";
 
 /** defaultEmail: the logged-in visitor's e-mail (M6), "" otherwise. */
@@ -25,7 +35,10 @@ function FeedbackRound({ defaultEmail, onAgain }: { defaultEmail: string; onAgai
   const locale = useLocale();
   const id = useId();
   const [type, setType] = useState<FeedbackType>("venue");
+  // one state for every field (M12): the venue fields are only left out of the DOM when hidden, their text stays here
   const [values, setValues] = useState({ venueName: "", venueCity: "", venueWebsite: "", message: "", email: defaultEmail });
+  // the errors still shown after a switch of the choice, for the server's answer they belong to (`result`)
+  const [shown, setShown] = useState<{ result: SendFeedbackResult | null; errors: FeedbackFieldErrors } | null>(null);
 
   // useActionState: runs the Server Action, `pending` is true meanwhile, `result` = what it returned
   const [result, action, pending] = useActionState<SendFeedbackResult | null, FormData>(async (_previous, formData) => {
@@ -56,7 +69,16 @@ function FeedbackRound({ defaultEmail, onAgain }: { defaultEmail: string; onAgai
     );
   }
 
-  const errors = result?.status === "fieldErrors" ? result.fieldErrors : {};
+  const resultErrors = result?.status === "fieldErrors" ? result.fieldErrors : {};
+  // a new answer from the server shows all its errors again (the next "Send" checks everything)
+  const errors = shown && shown.result === result ? shown.errors : resultErrors;
+
+  function choose(next: FeedbackType) {
+    if (next === type) return;
+    setShown({ result, errors: dropLeavingErrors(errors, type, next) });
+    setType(next);
+    track("feedback-type", { type: next });
+  }
   /** The text of a field's error, under the field ("2000 characters at most." uses the field's limit). */
   const errorText = (field: FeedbackField, key: FeedbackErrorKey) =>
     key === "tooLong" ? t("errors.tooLong", { max: FEEDBACK_LIMITS[field as keyof typeof FEEDBACK_LIMITS] }) : t(`errors.${key}`);
@@ -97,44 +119,47 @@ function FeedbackRound({ defaultEmail, onAgain }: { defaultEmail: string; onAgai
   return (
     // noValidate: the server checks the fields and shows its own messages, in the page's language (M7)
     <form onSubmit={onSubmit} noValidate className="space-y-5">
-      <div className="space-y-1.5">
-        <label htmlFor={`${id}-type`} className="block text-sm font-medium">
-          {t("type")}
-        </label>
+      {/* M10: a group of toggle buttons, one pressed; a screen reader reads "a venue, toggle button, pressed" */}
+      <div role="group" aria-labelledby={`${id}-suggest`} className="flex flex-wrap items-center gap-2">
+        <span id={`${id}-suggest`} className="mr-1 text-lg font-semibold">
+          {t("suggest")}
+        </span>
         <input type="hidden" name="type" value={type} />
-        <Select
-          value={type}
-          onValueChange={(v) => {
-            setType(v as FeedbackType);
-            track("feedback-type", { type: v });
-          }}
-        >
-          <SelectTrigger id={`${id}-type`} className="w-full data-[size=default]:h-10">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent position="popper">
-            {FEEDBACK_TYPES.map((v) => (
-              <SelectItem key={v} value={v}>
-                {t(`types.${v}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {FEEDBACK_TYPES.map((v) => (
+          <Button
+            key={v}
+            type="button"
+            variant={type === v ? "default" : "outline"}
+            aria-pressed={type === v}
+            className="rounded-full"
+            onClick={() => choose(v)}
+          >
+            {t(`choices.${v}`)}
+          </Button>
+        ))}
       </div>
 
-      {/* M4: the venue fields only for "Suggest a venue" (not in the DOM otherwise: not sent) */}
+      {/* M11: the venue fields only for "a venue" (not in the DOM otherwise: not sent); name and city side by side
+          from sm: */}
       {isVenue && (
         <>
-          {field("venueName", t("venueName"), (p) => <Input {...p} {...text("venueName")} autoComplete="organization" className="h-10" />)}
-          {field("venueCity", t("venueCity") + optional, (p) => <Input {...p} {...text("venueCity")} autoComplete="address-level2" className="h-10" />)}
+          <div className="grid gap-5 sm:grid-cols-2">
+            {field("venueName", t("venueName"), (p) => <Input {...p} {...text("venueName")} autoComplete="organization" className="h-10" />)}
+            {field("venueCity", t("venueCity") + optional, (p) => <Input {...p} {...text("venueCity")} autoComplete="address-level2" className="h-10" />)}
+          </div>
           {field("venueWebsite", t("venueWebsite") + optional, (p) => (
             <Input {...p} {...text("venueWebsite")} type="text" inputMode="url" placeholder="https://" autoComplete="url" spellCheck={false} className="h-10" />
           ))}
         </>
       )}
 
-      {/* M5: optional for a venue suggestion, required for the other types */}
-      {field("message", t("message") + (isVenue ? optional : ""), (p) => <Textarea {...p} {...text("message")} rows={5} className="min-h-28" />)}
+      {/* M11: one message field, its label per choice; optional for a venue, required for the other choices */}
+      {field(
+        "message",
+        type === "venue" ? t("venueMessage") + optional : type === "bug" ? t("bugMessage") : t("otherMessage"),
+        (p) => <Textarea {...p} {...text("message")} rows={5} className="min-h-28" />,
+        type === "bug" ? t("bugHint") : undefined,
+      )}
 
       {field(
         "email",

@@ -148,26 +148,27 @@ const deezerAutoPlay = autoPlay && !isPhone;
   - 🔲 Connect to AI tab with a connected app: Disconnect → confirmation → the app leaves the list
   - ✅ (checked: curl on the production build, with a test session, and the "Connect your AI" page's link) without an app: "No AI app connected yet." and the link; the link opens "Connect your AI", whose link comes back
     to this tab
+- ⏱️ Agent time: 4 min
 
 ## Task 4: suggestion form with choices
 - Spec: M9–M13, M16, M17, §Screens/Suggest something
-- 🔲 `feedback-form.tsx`: "Suggest:" and the three choice buttons (`aria-pressed`, `role="group"`) instead of the
+- ✅ `feedback-form.tsx`: "Suggest:" and the three choice buttons (`aria-pressed`, `role="group"`) instead of the
   `<Select>`; "a venue" chosen at first
-- 🔲 the fields per choice (M11): venue name and city side by side from `sm:`, "Anything to add?" for a venue, "What
+- ✅ the fields per choice (M11): venue name and city side by side from `sm:`, "Anything to add?" for a venue, "What
   went wrong?" with its hint for a bug fix, "Your message" for something else
-- 🔲 switching the choice keeps the message, the e-mail and the hidden venue fields' text; the errors of the fields
+- ✅ switching the choice keeps the message, the e-mail and the hidden venue fields' text; the errors of the fields
   that leave are hidden
-- 🔲 footer link and page title "Suggest something" (`footer.feedback`, `feedback.title`)
-- 🔲 translations EN / FR / NL: `feedback.suggest`, `feedback.choices.*`, `feedback.venueMessage`, `feedback.bugMessage`,
+- ✅ footer link and page title "Suggest something" (`footer.feedback`, `feedback.title`)
+- ✅ translations EN / FR / NL: `feedback.suggest`, `feedback.choices.*`, `feedback.venueMessage`, `feedback.bugMessage`,
   `feedback.bugHint`, `feedback.otherMessage`; `feedback.type` and `feedback.types.*` go if nothing else uses them
   (the admin page has its own labels: check `admin/labels.ts`)
-- 🔲 the server side (`validate.ts`, `send.ts`) and its tests stay as they are (M13): run them
-- 🔲 analytics: `feedback-type` (data `type`) on each choice button, replacing the dropdown's; `feedback-submit`,
+- ✅ the server side (`validate.ts`, `send.ts`) and its tests stay as they are (M13): run them
+- ✅ analytics: `feedback-type` (data `type`) on each choice button, replacing the dropdown's; `feedback-submit`,
   `feedback-sent`, `feedback-again`, `feedback-link` stay; the 034 table in its task document updated (the dropdown →
   the choices)
-- 🔲 docs: `docs/project-documentation.md` (the footer link's name)
+- ✅ docs: `docs/project-documentation.md` (the footer link's name)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
+  - ✅ (checked: the four commands) `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
   - 🔲 tap the three choices: the fields change; type in the message, switch, switch back: the text is still there
   - 🔲 send a venue, a bug fix and something else: three rows in `feedback_messages` with `venue`, `bug`, `other`; the
     admin page shows them as before
@@ -179,6 +180,7 @@ const deezerAutoPlay = autoPlay && !isPhone;
 - 🔲 `docs/features/001-v1/specs/website-specs.md` "# Status": the settings tabs, the suggestion choices, autoplay on
   phones (feature 008)
 - 🔲 `docs/features.md`: feature 008 `done ✅` once every STOP is ✅
+- 🔲 task 034's analytics table: a row for `settings-tab` (`profile/settings-tabs.tsx`, data `to`) (from Task 3)
 - **STOP**:
   - 🔲 the status lines match what was built
 

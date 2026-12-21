@@ -190,8 +190,8 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `login-confirm`, `login-new-link` | `verify-form.tsx` | – (never the token) | attribute |
 | `logout` | `logout-button.tsx` | – | attribute |
 | `connect-ai`, `footer-linkedin`, `footer-supertoaster` | `site-footer.tsx` | – | attribute |
-| `feedback-link` | `site-footer.tsx`: "Suggest a venue · Report a bug" (feature 003) | – | attribute |
-| `feedback-type`, `feedback-submit`, `feedback-sent`, `feedback-again` | `feedback/feedback-form.tsx`: type chosen, Send, message stored, "Send another message" (feature 003) | type (`venue`, `bug`, `other`; not `feedback-again`); never the e-mail, venue or message | call, attribute (`feedback-again`) |
+| `feedback-link` | `site-footer.tsx`: "Suggest something" (feature 003, renamed by feature 008) | – | attribute |
+| `feedback-type`, `feedback-submit`, `feedback-sent`, `feedback-again` | `feedback/feedback-form.tsx`: a choice button tapped ("a venue", "a bug fix", "something else", feature 008), Send, message stored, "Send another message" (feature 003) | type (`venue`, `bug`, `other`; not `feedback-again`); never the e-mail, venue or message | call, attribute (`feedback-again`) |
 | `connect-ai-copy` | `copy-button.tsx`: "Copy" next to the address on "Connect your AI" (was `copy` before feature 005) | – | attribute |
 | `connect-ai-profile` | `connect-ai/page.tsx`: the link to the settings' Connect to AI tab, under "Disconnect" (feature 005) | – | attribute |
 | `ai-app-allow`, `ai-app-cancel` | `connect-ai/allow/allow-buttons.tsx`: the answer to "Connect Claude to bel-events?" (feature 005) | – (never the app's name) | call |

@@ -14,7 +14,7 @@
     "noRefresh": "Aucun événement importé pour l'instant",
     "createdBy": "Créé par",
     "connectAi": "Connectez votre IA",
-    "feedback": "Suggérer une salle · Signaler un bug"
+    "feedback": "Suggérer quelque chose"
   },
   "events": {
     "title": "Événements",
@@ -244,18 +244,21 @@
     "other": "Autres événements en Belgique"
   },
   "feedback": {
-    "title": "Suggérer une salle · Signaler un bug",
+    "title": "Suggérer quelque chose",
     "intro": "Une salle manque ? Quelque chose ne marche pas ? Dites-le-nous.",
-    "type": "Type",
-    "types": {
-      "venue": "Suggérer une salle",
-      "bug": "Signaler un bug",
-      "other": "Autre"
+    "suggest": "Suggérer :",
+    "choices": {
+      "venue": "une salle",
+      "bug": "une correction de bug",
+      "other": "autre chose"
     },
     "venueName": "Nom de la salle",
     "venueCity": "Ville",
     "venueWebsite": "Site web",
-    "message": "Message",
+    "venueMessage": "Autre chose à ajouter ?",
+    "bugMessage": "Qu'est-ce qui n'a pas marché ?",
+    "bugHint": "Sur quelle page, qu'avez-vous fait, que s'est-il passé ?",
+    "otherMessage": "Votre message",
     "email": "Votre e-mail",
     "emailHint": "Pour que nous puissions vous répondre.",
     "optional": "facultatif",

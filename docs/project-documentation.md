@@ -71,8 +71,9 @@ The import is the only code that reads the JSON files. Everything else reads Pos
   `profile/actions.ts`, `admin/actions.ts`): the browser calls a server function directly, for the seen / interested / like buttons, the
   login, the feedback form, the profile's artist lists and connected AI apps, and the admin part. Each marks action checks the session itself, each admin message
   action the admin cookie
-- **feedback page** `/<locale>/feedback` (feature 003, footer link "Suggest a venue · Report a bug"): a form open to
-  everyone; its Server Action reads the request (IP, session, user agent) and hands the rest to
+- **feedback page** `/<locale>/feedback` (feature 003, footer link and title "Suggest something", feature 008): a form
+  open to everyone, "Suggest:" with three choice buttons (a venue, a bug fix, something else) whose fields follow the
+  choice; its Server Action reads the request (IP, session, user agent) and hands the rest to
   `src/lib/feedback/send.ts` (hidden "honeypot" field, 5 messages per 10 minutes per IP, checks, then the
   `feedback_messages` table)
 - **admin part** `/<locale>/admin` (feature 003, English only, `noindex`, no analytics events, no link to it): the

@@ -14,7 +14,7 @@
     "noRefresh": "No events imported yet",
     "createdBy": "Created by",
     "connectAi": "Connect your AI",
-    "feedback": "Suggest a venue · Report a bug"
+    "feedback": "Suggest something"
   },
   "events": {
     "title": "Events",
@@ -244,18 +244,21 @@
     "other": "Other events in Belgium"
   },
   "feedback": {
-    "title": "Suggest a venue · Report a bug",
+    "title": "Suggest something",
     "intro": "A venue missing? Something broken? Tell us.",
-    "type": "Type",
-    "types": {
-      "venue": "Suggest a venue",
-      "bug": "Report a bug",
-      "other": "Other"
+    "suggest": "Suggest:",
+    "choices": {
+      "venue": "a venue",
+      "bug": "a bug fix",
+      "other": "something else"
     },
     "venueName": "Venue name",
     "venueCity": "City",
     "venueWebsite": "Website",
-    "message": "Message",
+    "venueMessage": "Anything to add?",
+    "bugMessage": "What went wrong?",
+    "bugHint": "On which page, what did you do, what happened?",
+    "otherMessage": "Your message",
     "email": "Your e-mail",
     "emailHint": "So we can answer you.",
     "optional": "optional",

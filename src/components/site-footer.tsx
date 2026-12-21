@@ -1,4 +1,4 @@
-// The bottom bar of every page (task 019): "Connect your AI" (task 027) and "Suggest a venue · Report a bug"
+// The bottom bar of every page (task 019): "Connect your AI" (task 027) and "Suggest something" (feature 008)
 // (feature 003), then one line with the credits, the app version and when the events were last imported.
 import { getFormatter, getTranslations } from "next-intl/server";
 import { connection } from "next/server";

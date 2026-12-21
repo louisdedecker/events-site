@@ -14,7 +14,7 @@
     "noRefresh": "Nog geen evenementen geïmporteerd",
     "createdBy": "Gemaakt door",
     "connectAi": "Verbind je AI",
-    "feedback": "Zaal voorstellen · Bug melden"
+    "feedback": "Iets voorstellen"
   },
   "events": {
     "title": "Evenementen",
@@ -244,18 +244,21 @@
     "other": "Andere evenementen in België"
   },
   "feedback": {
-    "title": "Zaal voorstellen · Bug melden",
+    "title": "Iets voorstellen",
     "intro": "Ontbreekt er een zaal? Werkt er iets niet? Laat het ons weten.",
-    "type": "Soort",
-    "types": {
-      "venue": "Zaal voorstellen",
-      "bug": "Bug melden",
-      "other": "Andere"
+    "suggest": "Voorstellen:",
+    "choices": {
+      "venue": "een zaal",
+      "bug": "een bugfix",
+      "other": "iets anders"
     },
     "venueName": "Naam van de zaal",
     "venueCity": "Stad",
     "venueWebsite": "Website",
-    "message": "Bericht",
+    "venueMessage": "Nog iets toe te voegen?",
+    "bugMessage": "Wat ging er mis?",
+    "bugHint": "Op welke pagina, wat deed je, wat gebeurde er?",
+    "otherMessage": "Je bericht",
     "email": "Je e-mailadres",
     "emailHint": "Zodat we je kunnen antwoorden.",
     "optional": "optioneel",

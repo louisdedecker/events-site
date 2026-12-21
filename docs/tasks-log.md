@@ -498,3 +498,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 12:08 · Feature 005: chat cells take the AI app's background, Tailwind packages declared · [005-mcp-authentication](features/005-mcp-authentication/)
 - 2026-12-21 12:49 · Feature 008: new feature, settings and suggestions (briefing, specs, tasks) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 13:34 · Feature 008: answers to the open questions · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
+- 2026-12-21 13:35 · sdd-implement-tasks: STOP steps always tested at the end
+  The skill no longer asks when to test the STOPs nor pauses at a task's STOP; the methodology's table says so too.

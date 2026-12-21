@@ -146,7 +146,7 @@ const deezerAutoPlay = autoPlay && !isPhone;
   already there (task 2); `ai-app-disconnect`, `ai-app-disconnect-confirm` stay
 - **STOP**:
   - ✅ (checked: the four commands) `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
-  - 🔲 Connect to AI tab with a connected app: Disconnect → confirmation → the app leaves the list
+  - ✅ Connect to AI tab with a connected app: Disconnect → confirmation → the app leaves the list
   - ✅ (checked: curl on the production build, with a test session, and the "Connect your AI" page's link) without an app: "No AI app connected yet." and the link; the link opens "Connect your AI", whose link comes back
     to this tab
 - ⏱️ Agent time: 4 min

@@ -515,3 +515,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 14:40 · Feature 008 task 3: STOP checked · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 15:00 · Deep research: concert halls in Belgium, third pass (smaller venues, in-app marks)
   6 more verified venues (30 in total) and an "In app" column marking the 10 venues already in the database.
+- 2026-12-21 15:10 · Locations research: all venues in one list, festival sites in their own table
+  Venues without a verified capacity added at the end of the list ("unknown"); festival sites moved to a second table.

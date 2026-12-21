@@ -521,3 +521,5 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   New "Scraping attempts" table: Flagey waits for a key or client id, VIERNULVIER blocked by Bunny Shield (HTTP 403).
 - 2026-12-21 16:40 · Locations research: other research merged, website and agenda URLs, official capacities
   French research added (unverified); site + agenda URL for 56 venues; 18 capacities from the venues' own sites.
+- 2026-12-21 17:10 · Locations research: website and agenda links for every venue
+  Links for the 37 venues left and better stadium pages; capacities from Halles de Schaerbeek, Le Delta, Grand Manège.

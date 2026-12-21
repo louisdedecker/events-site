@@ -38,16 +38,16 @@ What the preview does after the tap on ▶ (or a card, an arrow, a swipe): it op
 - Then ‹ › (or a swipe) to the next events: each tap starts the next event's player the same way.
 
 ## Results
-Expected from the browser rules above; the column "tested" is the user's test on real phones (STOP of task 1).
+Expected from the browser rules above; the column "Tested" is the user's test on real phones (STOP of task 1, 2026-12-21).
 
 | Browser | Player | Before task 1 | Now (expected) | Tested |
 |---|---|---|---|---|
-| computer (Chrome, Safari, Firefox) | Deezer widget | plays | plays (unchanged) | 🔲 |
-| computer | iTunes clips | plays | plays (unchanged) | 🔲 |
-| iPhone Safari | Deezer widget | doesn't play, the widget looks stuck (the user's report) | waits for a tap | 🔲 |
-| iPhone Safari | iTunes clips | doesn't play (`<audio autoplay>` after the fetch) | plays (primed element) | 🔲 |
-| Android Chrome | Deezer widget | not known | waits for a tap | 🔲 |
-| Android Chrome | iTunes clips | likely plays (sticky activation) | plays (primed element) | 🔲 |
+| computer (Chrome, Safari, Firefox) | Deezer widget | plays | plays (unchanged) | plays ✅ |
+| computer | iTunes clips | plays | plays (unchanged) | plays ✅ |
+| iPhone Safari | Deezer widget | doesn't play, the widget looks stuck (the user's report) | waits for a tap | waits for a tap ✅ |
+| iPhone Safari | iTunes clips | doesn't play (`<audio autoplay>` after the fetch) | plays (primed element) | plays ✅ |
+| Android Chrome | Deezer widget | not known | waits for a tap | waits for a tap ✅ |
+| Android Chrome | iTunes clips | likely plays (sticky activation) | plays (primed element) | plays ✅ |
 
 If the test shows the Deezer widget does play by itself on Android Chrome: the rule can only tell a phone from a
 computer, not one browser from another (spec, "Limits and edge cases"), so the widget keeps waiting for a tap on every

@@ -102,12 +102,13 @@ const deezerAutoPlay = autoPlay && !isPhone;
 - ✅ analytics: none new (spec M17)
 - **STOP**:
   - ✅ (checked: the four commands) `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
-  - 🔲 on a computer: ▶ Preview on a Deezer event and an iTunes event, the first song plays by itself (as today)
-  - 🔲 on the iPhone and the Android phone: the same two events; each one either plays by itself or shows its player
+  - ✅ on a computer: ▶ Preview on a Deezer event and an iTunes event, the first song plays by itself (as today)
+  - ✅ on the iPhone and the Android phone: the same two events; each one either plays by itself or shows its player
     waiting for a tap, never a player that looks stuck
 - ⚠️ **Questions**:
-  - 🔲 the phone test: what played by itself on the iPhone (Safari) and the Android phone (Chrome), for the Deezer
-    event and the iTunes event (`notes.md`, "How to test")? The answers go into the "Tested" column of `notes.md`
+  - ✅ the phone test: what played by itself on the iPhone (Safari) and the Android phone (Chrome), for the Deezer
+    event and the iTunes event (`notes.md`, "How to test")? → on both phones the iTunes clip plays by itself and the
+    Deezer widget waits for a tap (in `notes.md`)
 - ⏱️ Agent time: 8 min
 
 ## Task 2: settings with tabs
@@ -184,6 +185,7 @@ const deezerAutoPlay = autoPlay && !isPhone;
 - ✅ task 034's analytics table: a row for `settings-tab` (`profile/settings-tabs.tsx`, data `to`) (from Task 3)
 - **STOP**:
   - ✅ (checked: the status lines against the code, `profile/`, `feedback-form.tsx`, `songs.tsx`) the status lines match what was built
+- ⏱️ Agent time: 1 min
 
 ## After the line
 None: the spec has no Should.

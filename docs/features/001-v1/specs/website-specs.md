@@ -228,7 +228,7 @@ of the artists you like, the events you’re interested in and the new events co
 | venue suggestion · bug report: feedback page + footer link (EN/FR/NL), messages stored in PostgreSQL, admin page (password, list, filters, status, delete) | built ✅ | feature 003 |
 | Settings with tabs: Profile, Your artists, Connect to AI, Your venues ("Soon"); old `/profile?artists=` link redirected (EN/FR/NL) | built ✅ | feature 008 |
 | suggestion form "Suggest something": three choices (a venue, a bug fix, something else) instead of the dropdown, fields per choice (EN/FR/NL) | built ✅ | feature 008 |
-| preview on a phone: iTunes clips start from the tap, Deezer's widget waits for a tap | built ✅ · phone test 🔲 | feature 008 |
+| preview on a phone: iTunes clips start from the tap, Deezer's widget waits for a tap | built ✅ · phone test ✅ | feature 008 |
 | "Your artists": the liked and disliked lists in the profile (paste, remove, clear), the same data as the thumbs | built ✅ | feature 004 |
 | order "For you" (liked artists and interested first, disliked artists last) or "By date", logged in | built ✅ | feature 004 |
 | "seen" applies to every date of a show (same venue + title) | done ✅ | – |

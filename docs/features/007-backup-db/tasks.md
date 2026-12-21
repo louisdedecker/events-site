@@ -216,7 +216,7 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
      a `pg-dump-umami-….dmp` in the bucket.
   - No **Backups** tab on the service's database? Then Coolify doesn't see it as a database: say so, it needs another way.
 
-* 🔲 (owner) Coolify → Settings → Backup: daily, R2, 7 / 30 days; `APP_KEY` (`/data/coolify/source/.env`) in the password manager
+* ✅ (owner) Coolify → Settings → Backup: daily, R2, 7 / 30 days; `APP_KEY` (`/data/coolify/source/.env`) in the password manager (backup ✅ · `APP_KEY` ✅)
 
   Coolify's own database: its projects, resources, settings, environment variables and backup schedules (not the data
   of the databases: each has its own backup). Needed to rebuild the VPS (restore case 3 in `docs/database/backups.md`).

@@ -281,6 +281,11 @@ Where each setting lives, to check or redo it. The secrets are in the password m
 | | host | `<account id>.eu.r2.cloudflarestorage.com` (with `.eu`: the host without it doesn't see an EU bucket), port and path empty |
 | | bucket, region | `bel-events-backups`, `auto` |
 | | path-style URLs | on |
+| Umami service → `postgresql` → Backups | database, frequency | `umami`, `15 3 * * *` |
+| | S3, days to keep | on, `bel-events-backups`; 7 on the VPS, 30 on R2 |
+| Coolify → Settings → Backup | frequency | `30 3 * * *` |
+| | S3, days to keep | on, `bel-events-backups`; 7 on the VPS, 30 on R2 |
+| password manager | Coolify's `APP_KEY` | from `/data/coolify/source/.env` on the VPS |
 | `bel-events-db` → Backups | frequency | `0 3 * * *` |
 | | database selection | "Specific databases", `postgres` (not "All databases": its `pg-dump-all-….gz` can't be restored with `pg_restore`) |
 | | S3 | on, the R2 storage |

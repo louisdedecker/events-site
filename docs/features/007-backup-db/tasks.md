@@ -196,7 +196,49 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
 * 🔲 (owner) Umami's database: daily backup, R2, 7 / 30 days
 
+  How, step by step (the same window as `bel-events-db`'s schedule, task 1):
+  1. Coolify → project of Umami → the Umami **service** → its database part, **`postgresql`** (not `umami`, the app) →
+     **Backups** → **+ Add**.
+  2. **Backup schedule**:
+
+     | Field | Value |
+     |---|---|
+     | Database selection | Specific databases |
+     | Databases to back up | `umami` + Enter (its name in Umami's `DATABASE_URL`; check: the service's **Environment Variables**) |
+     | Frequency | `15 3 * * *` (03:15: a quarter of an hour after `bel-events-db`, not at the same moment) |
+     | Timezone, Timeout | as they are (`UTC`, `3600`) |
+
+  3. **S3 storage**: S3 storages → `bel-events-backups` (the same storage, the files go to their own folder), Local copy
+     → "Keep local backup", **Enable S3**.
+  4. **Retention**: local 0 / **7** / 0, S3 0 / **30** / 0 (backups to keep / days to keep / maximum storage; 0 = no
+     limit).
+  5. Save, close, open again: 7, 30, S3 on and `umami` still there? Then **Back up now**: a green run, not 0 bytes, and
+     a `pg-dump-umami-….dmp` in the bucket.
+  - No **Backups** tab on the service's database? Then Coolify doesn't see it as a database: say so, it needs another way.
+
 * 🔲 (owner) Coolify → Settings → Backup: daily, R2, 7 / 30 days; `APP_KEY` (`/data/coolify/source/.env`) in the password manager
+
+  Coolify's own database: its projects, resources, settings, environment variables and backup schedules (not the data
+  of the databases: each has its own backup). Needed to rebuild the VPS (restore case 3 in `docs/database/backups.md`).
+  1. Coolify → **Settings** (left menu) → **Backup** tab.
+  2. Fill it in:
+
+     | Field | Value |
+     |---|---|
+     | Backup enabled | on |
+     | Frequency | `30 3 * * *` (03:30, after the two others) |
+     | S3 | on, storage `bel-events-backups` |
+     | Days to keep | **7** locally, **30** on S3; the other limits at 0 |
+
+  3. Save, open again to check, then **Back up now**: a green run, and the file in the bucket.
+  4. **`APP_KEY` in the password manager**: Coolify encrypts the passwords and keys it stores with it. Without it, the
+     backup of step 3 can't be used on a new VPS. On the VPS, in a terminal (it's a secret: not in a chat, not in the
+     repo):
+     ```bash
+     sudo grep '^APP_KEY=' /data/coolify/source/.env
+     ```
+     Copy the value after `APP_KEY=` (it starts with `base64:`) into the password manager, entry "Coolify APP_KEY",
+     then `clear` the terminal. It never changes, unless Coolify is installed anew.
 
 * **STOP**:
 

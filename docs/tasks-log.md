@@ -489,3 +489,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 00:58 · Feature 007 task 1: backups switched on, "to do" markers removed · [007-backup-db](features/007-backup-db/)
 - 2026-12-21 00:58 · Feature 007 task 3: STOP checked (db:pull from the VPS) · [007-backup-db](features/007-backup-db/)
 - 2026-12-21 01:09 · Feature 007 task 2: alert e-mail set up, test mail received · [007-backup-db](features/007-backup-db/)
+- 2026-12-21 01:10 · Feature 007 task 4: guides for the Umami and Coolify backups · [007-backup-db](features/007-backup-db/)

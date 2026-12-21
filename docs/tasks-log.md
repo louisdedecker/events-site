@@ -517,3 +517,7 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   6 more verified venues (30 in total) and an "In app" column marking the 10 venues already in the database.
 - 2026-12-21 15:10 · Locations research: all venues in one list, festival sites in their own table
   Venues without a verified capacity added at the end of the list ("unknown"); festival sites moved to a second table.
+- 2026-12-21 16:05 · Locations research: scraping attempts for Flagey and De Vooruit
+  New "Scraping attempts" table: Flagey waits for a key or client id, VIERNULVIER blocked by Bunny Shield (HTTP 403).
+- 2026-12-21 16:40 · Locations research: other research merged, website and agenda URLs, official capacities
+  French research added (unverified); site + agenda URL for 56 venues; 18 capacities from the venues' own sites.

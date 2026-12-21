@@ -131,8 +131,8 @@ const deezerAutoPlay = autoPlay && !isPhone;
   - ✅ (checked: curl with a test session cookie, and logged out) (curl) `/en/profile?artists=disliked` logged in → redirect to `/en/profile/artists?artists=disliked`
   - ✅ logged out, open `/en/profile/artists` → login → back on the Your artists tab
   - ✅ the tabs on a computer and on a phone (2 × 2), the open one marked; "Your venues" can't be clicked
-  - 🔲 add and remove an artist in the Your artists tab: the list follows (as before)
-- ⏱️ Agent time: 4 min
+  - ✅ add and remove an artist in the Your artists tab: the list follows (as before)
+- ⏱️ Agent time: 4 min (+ 1 min fix)
 
 ## Task 3: Connect to AI tab
 - Spec: M7, M8, M16, M17, §Screens/Connect to AI tab

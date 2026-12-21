@@ -9,4 +9,4 @@ One line per feature: number · folder · part · status. How it works: [project
 - 005 · [MCP authentication](features/005-mcp-authentication/) · MCP, website · tasks 9/9 🔲
 - 006 · [legal / about page](features/006-legal-about-page/) · website · briefing 🔲
 - 007 · [backup DB](features/007-backup-db/) · infrastructure, dev tools · tasks 1/5 🔲
-- 008 · [settings and suggestions](features/008-settings-and-suggestions/) · website · tasks 1/5 🔲
+- 008 · [settings and suggestions](features/008-settings-and-suggestions/) · website · tasks 2/5 🔲

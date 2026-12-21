@@ -140,13 +140,13 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
 
 * Spec: M4
 
-* 🔲 (owner) Coolify → Notifications → Email: Resend, with its own API key, "Backup failure" on, "Backup success" off
+* ✅ (owner) Coolify → Notifications → Email: Resend, with its own API key, "Backup failure" on, "Backup success" off
 
 * ✅ `docs/database/backups.md`: what to do when the mail arrives
 
 * **STOP**:
 
-  * 🔲 "Send test" arrives in the inbox
+  * ✅ "Send test" arrives in the inbox
 
   * 🔲 a temporary second schedule to a storage with a wrong key → "Back up now" → the failure mail arrives; remove both (Coolify refuses to save a wrong key: save a second storage with a temporary Cloudflare token, then delete that token. Expected mail: "Backup succeeded locally but the storage upload failed")
 

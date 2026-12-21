@@ -204,7 +204,7 @@ Not the token's "Token value": that one is for Cloudflare's own API, not for S3.
      | Field | Value |
      |---|---|
      | Database selection | Specific databases |
-     | Databases to back up | `umami` + Enter (its name in Umami's `DATABASE_URL`; check: the service's **Environment Variables**) |
+     | Databases to back up | type `umami`, press **Enter** (it becomes a tag). Checked on the VPS on 2026-12-21: `umami` holds Umami's data (133 MB); the other database there, `postgres`, is PostgreSQL's empty default (7.5 MB), not needed. Left empty, Coolify takes the one in the container's `POSTGRES_DB`, also `umami`: typing it is clearer |
      | Frequency | `15 3 * * *` (03:15: a quarter of an hour after `bel-events-db`, not at the same moment) |
      | Timezone, Timeout | as they are (`UTC`, `3600`) |
 

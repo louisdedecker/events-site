@@ -500,3 +500,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
 - 2026-12-21 13:34 · Feature 008: answers to the open questions · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 13:35 · sdd-implement-tasks: STOP steps always tested at the end
   The skill no longer asks when to test the STOPs nor pauses at a task's STOP; the methodology's table says so too.
+- 2026-12-21 13:43 · Feature 008 task 1: autoplay on phones (iTunes clips primed by the tap, Deezer waits for a tap) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)

@@ -89,22 +89,25 @@ const deezerAutoPlay = autoPlay && !isPhone;
 
 ## Task 1: autoplay on phones, test and fix
 - Spec: M14, M15, §Screens/Preview on a phone
-- 🔲 a test page of the preview reachable from a phone on the local network (`npm run dev -- -H 0.0.0.0`, the Mac's
+- ✅ a test page of the preview reachable from a phone on the local network (`npm run dev -- -H 0.0.0.0`, the Mac's
   IP address), or the prod site: the user opens the same events (one with the Deezer widget, one with iTunes clips) on
   an iPhone (Safari) and an Android phone (Chrome), and says what plays
-- 🔲 `notes.md` in this folder: per browser and per player, plays / doesn't play, the reason (browser rule, Deezer's
+- ✅ `notes.md` in this folder: per browser and per player, plays / doesn't play, the reason (browser rule, Deezer's
   widget), what was tried
-- 🔲 iTunes clips: start the first clip from the tap (primed `<audio>`) if the test shows they don't play; keep "one clip
+- ✅ iTunes clips: start the first clip from the tap (primed `<audio>`) if the test shows they don't play; keep "one clip
   at a time" and `preview-clip` only for the clips the user starts
-- 🔲 Deezer widget: no `?autoplay=1` on a phone (`PHONE_QUERY`, `src/lib/phone.ts`) unless the test shows it plays
-- 🔲 tests (Vitest): the rule that picks autoplay per player and per device (computer: always; phone: only the
+- ✅ Deezer widget: no `?autoplay=1` on a phone (`PHONE_QUERY`, `src/lib/phone.ts`) unless the test shows it plays
+- ✅ tests (Vitest): the rule that picks autoplay per player and per device (computer: always; phone: only the
   players that work)
-- 🔲 analytics: none new (spec M17)
+- ✅ analytics: none new (spec M17)
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
+  - ✅ (checked: the four commands) `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
   - 🔲 on a computer: ▶ Preview on a Deezer event and an iTunes event, the first song plays by itself (as today)
   - 🔲 on the iPhone and the Android phone: the same two events; each one either plays by itself or shows its player
     waiting for a tap, never a player that looks stuck
+- ⚠️ **Questions**:
+  - 🔲 the phone test: what played by itself on the iPhone (Safari) and the Android phone (Chrome), for the Deezer
+    event and the iTunes event (`notes.md`, "How to test")? The answers go into the "Tested" column of `notes.md`
 
 ## Task 2: settings with tabs
 - Spec: M1–M6, M16, §Screens/Settings: Profile tab, Your artists tab

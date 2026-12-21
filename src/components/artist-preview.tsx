@@ -24,6 +24,8 @@
 // On a phone, a left / right swipe in the pop-up does what › / ‹ do (task 5); a mostly vertical move is a scroll.
 // 2026-12-16 (phone feedback): "Event 3 / 78" at the top left (the place in the whole filtered list, not the page),
 // a bigger hint, and the bottom bar fills with a light teal from the left as you go through the list (progress).
+// Feature 008 (autoplay on phones): each tap that shows an event (▶, a card, an arrow, a swipe) primes one audio element
+// (primeAudio, lib/previews/autoplay.ts), in which the first iTunes clip plays on a phone; Deezer waits for a tap there.
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, use, useEffect, useEffectEvent, useRef, useState, useTransition, type ReactNode } from "react";
@@ -38,6 +40,7 @@ import { useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import type { EventMark } from "@/lib/marks/types";
 import type { ArtistAudio } from "@/lib/previews/artist-audio";
+import { currentDevice, primeAudio } from "@/lib/previews/autoplay";
 
 /** One event of the page, as the pop-up shows it (built by eventPreviewItem, event-card.tsx). */
 export interface PreviewItem {
@@ -96,6 +99,14 @@ export function PreviewProvider({
   const [answers, setAnswers] = useState<Record<string, SongsState>>({});
   const inFlight = useRef(new Set<string>()); // artists being asked now: no second request for the same one
   const markSeen = useMarkSeen(loggedIn);
+  // on a phone: the audio element unlocked by the taps (made at the first one, then reused), for the first iTunes clip
+  const [primedAudio, setPrimedAudio] = useState<HTMLAudioElement | null>(null);
+  // during the tap itself, before anything waits: later is too late for a phone
+  function prime() {
+    if (currentDevice() !== "phone") return; // a computer plays <audio autoPlay> as before
+    const audio = primeAudio(primedAudio);
+    if (audio !== primedAudio) setPrimedAudio(audio);
+  }
   // Back closes the pop-up (dialog.close() → onClose below, like ×); no analytics event for it
   useCloseOnBack(shown !== null, () => dialog.current?.close());
 
@@ -131,6 +142,7 @@ export function PreviewProvider({
   function open(eventId: string) {
     const item = items.find((it) => it.eventId === eventId);
     if (!item) return;
+    prime();
     dialog.current?.showModal();
     setShown(item);
   }
@@ -157,6 +169,7 @@ export function PreviewProvider({
   // preview-next, a swipe preview-swipe with its direction
   function step(delta: -1 | 1, via: "arrow" | "swipe" = "arrow") {
     if (index < 0 || loadingPage) return; // closed, or a page is loading
+    prime();
     const record = (data: Record<string, string>) =>
       via === "swipe"
         ? track("preview-swipe", { direction: delta < 0 ? "prev" : "next" })
@@ -296,7 +309,11 @@ export function PreviewProvider({
               >
                 <div className="shrink-0 px-4">{item.card}</div>
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4 text-sm max-sm:flex-[1_0_auto] max-sm:overflow-visible phone:flex-[1_0_auto] phone:overflow-visible">
-                  <PreviewSongs artist={item.artist} state={answers[item.artist] ?? { status: "loading" }} />
+                  <PreviewSongs
+                    artist={item.artist}
+                    state={answers[item.artist] ?? { status: "loading" }}
+                    primedAudio={primedAudio}
+                  />
                 </div>
               </div>
               {/* on a phone or in a narrow window; the same step() as the big arrows on a computer */}
@@ -337,12 +354,21 @@ export function PreviewButton({
 }
 
 /** The shared songs with the site's analytics. */
-function PreviewSongs({ artist, state }: { artist: string; state: SongsState }) {
+function PreviewSongs({
+  artist,
+  state,
+  primedAudio,
+}: {
+  artist: string;
+  state: SongsState;
+  primedAudio: HTMLAudioElement | null;
+}) {
   return (
     <Songs
       artist={artist}
       state={state}
       autoPlay
+      primedAudio={primedAudio}
       onClip={() => track("preview-clip")}
       linkData={{
         youtube: { "data-track": "youtube-link", "data-track-source": state.status === "error" ? "error" : "youtube" },

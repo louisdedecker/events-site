@@ -95,6 +95,8 @@ The import is the only code that reads the JSON files. Everything else reads Pos
 - no page per event: the details overlay and `/events/[id]` were removed (2026-12-16); `next.config.ts` redirects
   an old `/<locale>/events/<id>` link to the list (307). The preview pop-up (`artist-preview.tsx`) is the one view of
   an event
+- the preview's first song plays by itself; on a phone only the iTunes clips do (the tap primes an `<audio>` element),
+  the Deezer widget waits for a tap: `src/lib/previews/autoplay.ts`, why in feature 008's `notes.md`
 - **cache** (`cacheComponents`): the functions that read the shared data use `"use cache"`
   (`src/lib/events/cache.ts`). The import clears that cache. Sessions and marks are never cached
 - `src/proxy.ts` runs before each page and redirects a URL without a language (`/events` → `/fr/events`); it also

@@ -3,11 +3,14 @@
 // - itunes: up to 10 songs with a 30 s clip each, one at a time, + Apple's credits and links
 // - youtube: nothing to play here, a link to a YouTube search (also when loading the answer failed)
 // `autoPlay`: the first song starts by itself (the site); without it nothing plays before a tap (the chat).
+// On a phone only the players that can (feature 008, lib/previews/autoplay.ts): the iTunes clips, through the audio
+// element primed during the tap (`primedAudio`); the Deezer widget waits for a tap.
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { YoutubeIcon } from "@/components/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { youtubeSearchUrl, type ArtistAudio } from "@/lib/previews/artist-audio";
+import { currentDevice, playPrimed, playsByItself } from "@/lib/previews/autoplay";
 import { cn } from "@/lib/utils";
 import type { DataAttributes } from "./data-attributes";
 
@@ -17,13 +20,17 @@ interface SongsProps {
   artist: string;
   state: SongsState;
   autoPlay?: boolean;
+  /** an audio element unlocked during the tap (primeAudio): on a phone the first iTunes clip plays in it */
+  primedAudio?: HTMLAudioElement | null;
   /** the user started a clip (not the one that plays by itself) */
   onClip?: () => void;
   linkData?: { youtube?: DataAttributes; apple?: DataAttributes };
 }
 
-export function Songs({ artist, state, autoPlay = false, onClip, linkData }: SongsProps) {
+export function Songs({ artist, state, autoPlay = false, primedAudio = null, onClip, linkData }: SongsProps) {
   const t = useTranslations("preview");
+  // read once: <Songs> is shown after a tap (never rendered on the server), and a new event mounts a new one
+  const [device] = useState(currentDevice);
   if (state.status === "loading") return <p className="text-zinc-500 dark:text-zinc-400">{t("loading")}</p>;
   if (state.status === "error") {
     return (
@@ -41,15 +48,23 @@ export function Songs({ artist, state, autoPlay = false, onClip, linkData }: Son
         <iframe
           title={t("deezerTitle", { artist: audio.artist })}
           // autoplay=1: plays the first song by itself (2026-12-19; the widget ignores "true"), also after ‹ › (a new
-          // iframe). The browser allows it because the visitor just tapped and `allow` passes that on to Deezer's page
-          src={autoPlay ? `${audio.widgetUrl}?autoplay=1` : audio.widgetUrl}
+          // iframe). A computer allows it because the visitor just tapped and `allow` passes that on to Deezer's page;
+          // a phone doesn't (feature 008, notes.md): there the widget waits for a tap
+          src={autoPlay && playsByItself("deezer", device) ? `${audio.widgetUrl}?autoplay=1` : audio.widgetUrl}
           className="min-h-[300px] w-full flex-1 rounded"
           allow="autoplay; encrypted-media; clipboard-write"
         />
       )}
 
       {audio.source === "itunes" && (
-        <ItunesSongs songs={audio.songs} autoPlay={autoPlay} onClip={onClip} appleData={linkData?.apple} />
+        <ItunesSongs
+          songs={audio.songs}
+          autoPlay={autoPlay && playsByItself("itunes", device)}
+          // a computer plays the <audio autoPlay> as before; a phone needs the element unlocked by the tap
+          primedAudio={device === "phone" ? primedAudio : null}
+          onClip={onClip}
+          appleData={linkData?.apple}
+        />
       )}
 
       {/* no Deezer, no iTunes: the YouTube search is all there is, as a big link. Otherwise YouTube (and Spotify) are
@@ -64,11 +79,13 @@ export function Songs({ artist, state, autoPlay = false, onClip, linkData }: Son
 function ItunesSongs({
   songs,
   autoPlay,
+  primedAudio,
   onClip,
   appleData,
 }: {
   songs: Extract<ArtistAudio, { source: "itunes" }>["songs"];
   autoPlay: boolean;
+  primedAudio: HTMLAudioElement | null;
   onClip?: () => void;
   appleData?: DataAttributes;
 }) {
@@ -77,10 +94,11 @@ function ItunesSongs({
   const playing = useRef<HTMLAudioElement | null>(null);
   const autoPlayed = useRef(false); // the first clip started by itself: not something the user did
 
-  function onPlay(e: React.SyntheticEvent<HTMLAudioElement>) {
-    if (playing.current && playing.current !== e.currentTarget) playing.current.pause();
-    playing.current = e.currentTarget;
-    if (e.currentTarget.autoplay && !autoPlayed.current) autoPlayed.current = true;
+  /** a clip starts; `byItself`: our autoplay, not a tap of the user (no onClip) */
+  function played(el: HTMLAudioElement, byItself: boolean) {
+    if (playing.current && playing.current !== el) playing.current.pause();
+    playing.current = el;
+    if (byItself && !autoPlayed.current) autoPlayed.current = true;
     else onClip?.();
   }
 
@@ -95,15 +113,20 @@ function ItunesSongs({
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{s.title}</p>
               {/* with autoPlay the first clip plays by itself, like Deezer's first song (2026-12-20); the others: nothing
-                  is downloaded before the tap. The browser streams Apple's file directly */}
-              <audio
-                src={s.previewUrl}
-                controls
-                autoPlay={autoPlay && i === 0}
-                preload="none"
-                onPlay={onPlay}
-                className="mt-1 h-8 w-full"
-              />
+                  is downloaded before the tap. The browser streams Apple's file directly. On a phone the first clip
+                  plays in the element primed by the tap (feature 008) */}
+              {autoPlay && i === 0 && primedAudio ? (
+                <PrimedClip audio={primedAudio} src={s.previewUrl} onPlay={played} />
+              ) : (
+                <audio
+                  src={s.previewUrl}
+                  controls
+                  autoPlay={autoPlay && i === 0}
+                  preload="none"
+                  onPlay={(e) => played(e.currentTarget, e.currentTarget.autoplay)}
+                  className={CLIP_CLASS}
+                />
+              )}
               <a
                 href={s.appleMusicUrl}
                 target="_blank"
@@ -120,6 +143,32 @@ function ItunesSongs({
       <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">{t("itunesCredit")}</p>
     </>
   );
+}
+
+const CLIP_CLASS = "mt-1 h-8 w-full";
+
+/**
+ * The first clip on a phone: the <audio> element unlocked during the tap (primeAudio, lib/previews/autoplay.ts) is put
+ * here and started, so the clip plays although the answer came after the tap. React doesn't draw this element (it
+ * was made before), it only gives it its place: a <span> that the effect fills, and empties when the event changes.
+ * Refused anyway: the player stays, paused, and waits for a tap.
+ */
+function PrimedClip({
+  audio,
+  src,
+  onPlay,
+}: {
+  audio: HTMLAudioElement;
+  src: string;
+  onPlay: (el: HTMLAudioElement, byItself: boolean) => void;
+}) {
+  const box = useRef<HTMLSpanElement>(null);
+  const played = useEffectEvent(onPlay);
+  useEffect(() => {
+    if (!box.current) return;
+    return playPrimed(audio, box.current, src, CLIP_CLASS, (byItself) => played(audio, byItself));
+  }, [audio, src]);
+  return <span ref={box} className="contents" />;
 }
 
 function YoutubeLink({ href, data, label }: { href: string; data?: DataAttributes; label: string }) {

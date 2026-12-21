@@ -216,7 +216,7 @@
     "withYourAccount": "(with your account)",
     "disconnect": {
       "title": "Disconnect",
-      "text": "On your <profile>profile</profile>, under “{section}”. An app you don't use for 30 days is disconnected by itself."
+      "text": "In your <profile>settings</profile>, under “{section}”. An app you don't use for 30 days is disconnected by itself."
     },
     "note": "Free. Only upcoming events. Your AI assistant does the thinking: bel-events only sends it the events and, with your account, your marks."
   },
@@ -329,7 +329,9 @@
     "disconnect": "Disconnect",
     "disconnectApp": "Disconnect {app}",
     "none": "No AI app connected yet.",
-    "connect": "Connect your AI",
+    "another": "Connect another AI app",
+    "anotherText": "Ask Claude, ChatGPT or Claude Code about the events, your marks and your artists.",
+    "howTo": "How to connect your AI →",
     "question": "Disconnect {app}?",
     "text": "{app} can no longer see or change your marks. Your marks stay on bel-events.",
     "cancel": "Cancel",

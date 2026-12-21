@@ -1,6 +1,7 @@
 "use client";
-// "Connected AI apps" on the profile (feature 005, M25): the apps the user allowed, each with "Disconnect", which asks
-// first (shadcn's AlertDialog). One pop-up for the whole list: the line it is about goes away, the pop-up must not.
+// "Connected AI apps" in the Connect to AI tab of the settings (feature 005 M25, feature 008 M7): the apps the user
+// allowed, each with "Disconnect", which asks first (shadcn's AlertDialog). One pop-up for the whole list: the line it
+// is about goes away, the pop-up must not. No link here: the tab's "How to connect your AI →" is the one link.
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import {
@@ -14,7 +15,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import { disconnectAppAction } from "./actions";
 
@@ -72,17 +72,7 @@ export function ConnectedApps({ apps }: { apps: App[] }) {
         {t("title")}
       </h2>
       {apps.length === 0 ? (
-        <p className="text-sm">
-          {t("none")}{" "}
-          <Link
-            href="/connect-ai"
-            data-track="connect-ai-link"
-            data-track-place="profile"
-            className="text-primary underline"
-          >
-            {t("connect")}
-          </Link>
-        </p>
+        <p className="text-sm">{t("none")}</p>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">{t("intro")}</p>

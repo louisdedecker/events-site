@@ -216,7 +216,7 @@
     "withYourAccount": "(met je account)",
     "disconnect": {
       "title": "Loskoppelen",
-      "text": "In je <profile>profiel</profile>, onder “{section}”. Een app die je 30 dagen niet gebruikt, wordt vanzelf losgekoppeld."
+      "text": "In je <profile>instellingen</profile>, onder “{section}”. Een app die je 30 dagen niet gebruikt, wordt vanzelf losgekoppeld."
     },
     "note": "Gratis. Alleen komende evenementen. Je AI-assistent doet het denkwerk: bel-events stuurt hem alleen de evenementen en, met je account, je markeringen."
   },
@@ -329,7 +329,9 @@
     "disconnect": "Loskoppelen",
     "disconnectApp": "{app} loskoppelen",
     "none": "Nog geen AI-app verbonden.",
-    "connect": "Verbind je AI",
+    "another": "Nog een AI-app verbinden",
+    "anotherText": "Vraag Claude, ChatGPT of Claude Code naar de evenementen, je markeringen en je artiesten.",
+    "howTo": "Zo verbind je je AI →",
     "question": "{app} loskoppelen?",
     "text": "{app} kan je markeringen niet meer zien of wijzigen. Je markeringen blijven op bel-events.",
     "cancel": "Annuleren",

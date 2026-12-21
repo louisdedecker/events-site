@@ -241,7 +241,7 @@ More: [`database/`](database/README.md).
     (`src/lib/login/connect-request.ts`): it checks the signature first, and cleans and cuts the app's name
   - the login mail's link leads back to the authorize address, not to a page, so the browser goes there itself
     (`goTo` in `login/verify/actions.ts`): a `redirect()` would make Next.js fetch it and use up the app's code
-  - the connected apps on the profile: `src/lib/login/connected-apps.ts` (list, disconnect = the permission and every token,
+  - the connected apps in the settings' Connect to AI tab (`/profile/ai`): `src/lib/login/connected-apps.ts` (list, disconnect = the permission and every token,
     in one transaction)
   - an app unused for 30 days has to be allowed again: `src/lib/login/app-permission.ts`, the one rule for the profile's
     list, the MCP and the authorize address (a `before` hook in `auth.ts`, as Better Auth keeps an "Allow" for ever)
@@ -261,7 +261,8 @@ More: [`database/`](database/README.md).
 - `setSeenAction` answers the ids of the other dates it changed: the browser updates their cards without a reload
 - the profile is **Settings** (feature 008), one page per tab under `src/app/[locale]/profile/`: `layout.tsx` (title and
   tabs, `settings-tabs.tsx`: links with `aria-current`, the open one from `usePathname()`), `page.tsx` = Profile
-  (`/profile`), `artists/page.tsx` = Your artists (`/profile/artists`); "Your venues" is greyed, no page yet. Each page
+  (`/profile`), `artists/page.tsx` = Your artists (`/profile/artists`), `ai/page.tsx` = Connect to AI (`/profile/ai`:
+  the connected AI apps, `connected-apps.tsx`, and the link to "Connect your AI"); "Your venues" is greyed, no page yet. Each page
   checks the login itself (`sessionOrLogin`, `profile/session-or-login.ts`), not the layout. The tabs' addresses and
   the old-link rule: `src/lib/settings-tabs.ts`
 - `/profile/artists?artists=liked` or `?artists=disliked` opens that list; the old `/profile?artists=…` redirects there

@@ -502,3 +502,4 @@ One entry per task I asked Claude Code to perform, newest at the bottom (rules i
   The skill no longer asks when to test the STOPs nor pauses at a task's STOP; the methodology's table says so too.
 - 2026-12-21 13:43 · Feature 008 task 1: autoplay on phones (iTunes clips primed by the tap, Deezer waits for a tap) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
 - 2026-12-21 13:58 · Feature 008 task 2: settings with tabs (Profile, Your artists, Your venues soon; old artists link redirected) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)
+- 2026-12-21 13:50 · Feature 008 task 3: Connect to AI tab (connected AI apps and the link to Connect your AI) · [008-settings-and-suggestions](features/008-settings-and-suggestions/)

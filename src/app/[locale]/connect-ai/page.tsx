@@ -109,7 +109,7 @@ export default function ConnectAiPage() {
           {t.rich("disconnect.text", {
             section: profileSection,
             profile: (chunks) => (
-              <Link href="/profile" data-track="connect-ai-profile" className="text-primary underline">
+              <Link href="/profile/ai" data-track="connect-ai-profile" className="text-primary underline">
                 {chunks}
               </Link>
             ),

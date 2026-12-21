@@ -216,7 +216,7 @@
     "withYourAccount": "(avec votre compte)",
     "disconnect": {
       "title": "Déconnecter",
-      "text": "Dans votre <profile>profil</profile>, sous « {section} ». Une application que vous n’utilisez pas pendant 30 jours est déconnectée automatiquement."
+      "text": "Dans vos <profile>paramètres</profile>, sous « {section} ». Une application que vous n’utilisez pas pendant 30 jours est déconnectée automatiquement."
     },
     "note": "Gratuit. Uniquement les événements à venir. C’est votre assistant IA qui réfléchit : bel-events lui envoie seulement les événements et, avec votre compte, vos marques."
   },
@@ -329,7 +329,9 @@
     "disconnect": "Déconnecter",
     "disconnectApp": "Déconnecter {app}",
     "none": "Aucune application d'IA connectée pour l'instant.",
-    "connect": "Connectez votre IA",
+    "another": "Connecter une autre application d'IA",
+    "anotherText": "Interrogez Claude, ChatGPT ou Claude Code sur les événements, vos marques et vos artistes.",
+    "howTo": "Comment connecter votre IA →",
     "question": "Déconnecter {app} ?",
     "text": "{app} ne pourra plus voir ni modifier vos marques. Vos marques restent sur bel-events.",
     "cancel": "Annuler",

@@ -131,21 +131,22 @@ const deezerAutoPlay = autoPlay && !isPhone;
   - 🔲 logged out, open `/en/profile/artists` → login → back on the Your artists tab
   - 🔲 the tabs on a computer and on a phone (2 × 2), the open one marked; "Your venues" can't be clicked
   - 🔲 add and remove an artist in the Your artists tab: the list follows (as before)
+- ⏱️ Agent time: 4 min
 
 ## Task 3: Connect to AI tab
 - Spec: M7, M8, M16, M17, §Screens/Connect to AI tab
-- 🔲 `profile/ai/page.tsx`: `<ConnectedApps>` (unchanged), then "Connect another AI app", its sentence and "How to
+- ✅ `profile/ai/page.tsx`: `<ConnectedApps>` (unchanged), then "Connect another AI app", its sentence and "How to
   connect your AI →"; its own login check
-- 🔲 `<ConnectedApps>` leaves the Profile tab; its own "Connect your AI" link (no app, place `profile`) goes: the tab's
+- ✅ `<ConnectedApps>` leaves the Profile tab; its own "Connect your AI" link (no app, place `profile`) goes: the tab's
   "How to connect your AI →" is the one link (M7)
-- 🔲 the "Connect your AI" page's link to the profile goes to `/profile/ai`
-- 🔲 translations EN / FR / NL: `connectedApps.another`, `connectedApps.anotherText`, `connectedApps.howTo`
-- 🔲 analytics: `connect-ai-link` with `data-track-place="settings"` on "How to connect your AI →"; `settings-tab`
+- ✅ the "Connect your AI" page's link to the profile goes to `/profile/ai`
+- ✅ translations EN / FR / NL: `connectedApps.another`, `connectedApps.anotherText`, `connectedApps.howTo`
+- ✅ analytics: `connect-ai-link` with `data-track-place="settings"` on "How to connect your AI →"; `settings-tab`
   already there (task 2); `ai-app-disconnect`, `ai-app-disconnect-confirm` stay
 - **STOP**:
-  - 🔲 `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
+  - ✅ (checked: the four commands) `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` pass
   - 🔲 Connect to AI tab with a connected app: Disconnect → confirmation → the app leaves the list
-  - 🔲 without an app: "No AI app connected yet." and the link; the link opens "Connect your AI", whose link comes back
+  - ✅ (checked: curl on the production build, with a test session, and the "Connect your AI" page's link) without an app: "No AI app connected yet." and the link; the link opens "Connect your AI", whose link comes back
     to this tab
 
 ## Task 4: suggestion form with choices

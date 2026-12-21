@@ -193,11 +193,11 @@ of the id before the first `:`. `place` is `card` or `preview` (the details, and
 | `feedback-link` | `site-footer.tsx`: "Suggest a venue · Report a bug" (feature 003) | – | attribute |
 | `feedback-type`, `feedback-submit`, `feedback-sent`, `feedback-again` | `feedback/feedback-form.tsx`: type chosen, Send, message stored, "Send another message" (feature 003) | type (`venue`, `bug`, `other`; not `feedback-again`); never the e-mail, venue or message | call, attribute (`feedback-again`) |
 | `connect-ai-copy` | `copy-button.tsx`: "Copy" next to the address on "Connect your AI" (was `copy` before feature 005) | – | attribute |
-| `connect-ai-profile` | `connect-ai/page.tsx`: the link to the profile, under "Disconnect" (feature 005) | – | attribute |
+| `connect-ai-profile` | `connect-ai/page.tsx`: the link to the settings' Connect to AI tab, under "Disconnect" (feature 005) | – | attribute |
 | `ai-app-allow`, `ai-app-cancel` | `connect-ai/allow/allow-buttons.tsx`: the answer to "Connect Claude to bel-events?" (feature 005) | – (never the app's name) | call |
 | `ai-app-disconnect` | `profile/connected-apps.tsx`: "Disconnect" on a connected AI app (feature 005) | – (never the app's name) | attribute |
 | `ai-app-disconnect-confirm` | `profile/connected-apps.tsx`: the answer to "Disconnect Claude?" (feature 005) | answer: yes / cancel | call |
-| `connect-ai-link` | `profile/connected-apps.tsx`: the link to "Connect your AI" when no app is connected (feature 005) | place: `profile` | attribute |
+| `connect-ai-link` | `profile/ai/page.tsx`: "How to connect your AI →" in the settings' Connect to AI tab (feature 008) | place: `settings` | attribute |
 | `error-retry` | `events/error.tsx` | – | attribute |
 | `your-artists-list`, `your-artists-add`, `your-artists-remove`, `your-artists-events` | `profile/your-artists.tsx`: Liked / Disliked, Add, × on an artist, "See their events" (feature 004) | list: `like` / `dislike`, added: how many (`your-artists-add`); never a name | call, attribute (`your-artists-events`) |
 | `your-artists-clear` | `profile/clear-artists.tsx`: the answer to "Clear all" (feature 004) | list: `like` / `dislike`, answer: yes / cancel | call |
